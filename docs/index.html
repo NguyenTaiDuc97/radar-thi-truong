@@ -174,7 +174,37 @@ const LINKS = (kw) => [
   ['Trends', `https://trends.google.com/trends/explore?geo=VN&date=today%203-m&q=${enc(kw)}`],
 ];
 
-let D, state = { cat: '', kw: '', plat: '', q: '', sort: 'score', dir: -1 };
+let D, activeCreds = null, currentSalt = '', lastCheckAt = 0, autoRefreshBound = false;
+let state = { cat: '', kw: '', plat: '', q: '', sort: 'score', dir: -1 };
+
+const RAW_DATA_URL = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const repo = location.pathname.split('/').filter(Boolean)[0];
+  if (m && repo) return `https://raw.githubusercontent.com/${m[1]}/${repo}/main/docs/data.json`;
+  return 'https://raw.githubusercontent.com/NguyenTaiDuc97/radar-thi-truong/main/docs/data.json';
+})();
+
+// Lấy data.json mới nhất giữa bản tại chỗ (GitHub Pages / máy tính) và bản trực tiếp trên GitHub
+// -> kể cả khi GitHub Pages deploy lỗi hoặc chưa git pull trên máy vẫn luôn thấy dữ liệu hôm nay.
+async function fetchLatestPayload() {
+  lastCheckAt = Date.now();
+  const load = async (url) => {
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  };
+  const [locRes, rawRes] = await Promise.allSettled([load('data.json'), load(RAW_DATA_URL)]);
+  const loc = locRes.status === 'fulfilled' ? locRes.value : null;
+  const raw = rawRes.status === 'fulfilled' ? rawRes.value : null;
+  if (!loc && !raw) throw new Error('Không đọc được data.json');
+  if (!loc) return raw;
+  if (!raw) return loc;
+  const tLoc = Date.parse(loc.updated_at || '') || 0;
+  const tRaw = Date.parse(raw.updated_at || '') || 0;
+  if (tRaw > tLoc) return raw;
+  if (tLoc > tRaw) return loc;
+  return tLoc === 0 ? raw : loc;
+}
 
 // ---------- Đăng nhập: dữ liệu được mã hóa, chỉ giải được bằng đúng tài khoản + mật khẩu ----------
 const KEY_STORE = 'radar_key';
@@ -208,15 +238,55 @@ async function recall() {
 }
 async function forget() { try { await idbOp('readwrite', (s) => s.delete(KEY_STORE)); } catch {} sessionStorage.removeItem(KEY_STORE); }
 
+async function tryDecrypt(enc, pair) {
+  if (!enc.encrypted) return enc;
+  if (!pair) return null;
+  try { return await decryptWith(await deriveRaw(pair[0], pair[1], enc), enc); } catch { return null; }
+}
+
+async function refreshData(force = false) {
+  if (!D) return false;
+  try {
+    const enc = await fetchLatestPayload();
+    const tNew = Date.parse(enc.updated_at || '') || 0;
+    const tCur = Date.parse(D.updated_at || '') || 0;
+    const changed = (tNew > tCur) || (!tNew && enc.salt && enc.salt !== currentSalt);
+    if (!changed && !force) return false;
+    const d = await tryDecrypt(enc, activeCreds);
+    if (!d) return false;
+    if (Date.parse(d.updated_at || '') > tCur) {
+      D = d;
+      currentSalt = enc.salt || '';
+      init();
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+function bindAutoRefresh() {
+  if (autoRefreshBound) return;
+  autoRefreshBound = true;
+  // Tự kiểm tra dữ liệu mới mỗi 15 phút khi tab đang mở, và ngay khi quay lại tab sau 5 phút
+  setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 15 * 60e3);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheckAt > 5 * 60e3) refreshData();
+  });
+}
+
 async function start() {
   let enc;
-  try { enc = await (await fetch('data.json?' + Date.now())).json(); }
+  try { enc = await fetchLatestPayload(); }
   catch { $('#updated').textContent = ''; $('#msg').innerHTML = '<div class="err">Không đọc được data.json. Hãy chạy <code>node scripts/collect.mjs</code> trước, và mở trang qua máy chủ (node scripts/serve.mjs), không mở trực tiếp file.</div>'; return; }
-  if (!enc.encrypted) { D = enc; return init(); }   // chạy trên máy chưa đặt mật khẩu
+  currentSalt = enc.salt || '';
+  if (!enc.encrypted) { D = enc; bindAutoRefresh(); return init(); }   // chạy trên máy chưa đặt mật khẩu
 
-  const tryLogin = async (user, pass) => { try { return await decryptWith(await deriveRaw(user, pass, enc), enc); } catch { return null; } };
   const saved = JSON.parse(sessionStorage.getItem(KEY_STORE) || 'null') || await recall();
-  if (saved) { const d = await tryLogin(...saved); if (d) { D = d; return init(); } await forget(); }
+  if (saved) {
+    const d = await tryDecrypt(enc, saved);
+    if (d) { activeCreds = saved; D = d; bindAutoRefresh(); return init(); }
+    await forget();
+  }
 
   $('#login').hidden = false;
   $('#loginForm').onsubmit = async (e) => {
@@ -224,13 +294,14 @@ async function start() {
     const user = $('#lu').value, pass = $('#lp').value;
     $('#lb').disabled = true; $('#lb').textContent = 'Đang kiểm tra…'; $('#loginErr').textContent = '';
     // thử thêm trường hợp nhập ngược tài khoản / mật khẩu
-    let pair = [user, pass], d = await tryLogin(...pair);
-    if (!d) { pair = [pass, user]; d = await tryLogin(...pair); }
+    let pair = [user, pass], d = await tryDecrypt(enc, pair);
+    if (!d) { pair = [pass, user]; d = await tryDecrypt(enc, pair); }
     $('#lb').disabled = false; $('#lb').textContent = 'Đăng nhập';
     if (!d) { $('#loginErr').textContent = 'Sai tài khoản hoặc mật khẩu.'; $('#lp').select(); return; }
+    activeCreds = pair;
     sessionStorage.setItem(KEY_STORE, JSON.stringify(pair));
     if ($('#lr').checked) await remember(...pair);
-    $('#login').hidden = true; D = d; init();
+    $('#login').hidden = true; D = d; bindAutoRefresh(); init();
   };
 }
 start();
@@ -238,7 +309,14 @@ start();
 function init() {
   const t = new Date(D.updated_at);
   $('#updated').innerHTML = 'Cập nhật: ' + t.toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' })
+    + ' <button class="logout" id="refreshBtn" title="Kiểm tra dữ liệu mới ngay">↻ Làm mới</button>'
     + ' <button class="logout" id="logout">Đăng xuất</button>';
+  $('#refreshBtn').onclick = async () => {
+    const b = $('#refreshBtn');
+    b.disabled = true; b.textContent = 'Đang kiểm tra…';
+    const updated = await refreshData(true);
+    if (!updated) { b.textContent = 'Đã mới nhất'; setTimeout(() => { b.disabled = false; b.textContent = '↻ Làm mới'; }, 1500); }
+  };
   $('#logout').onclick = async () => { await forget(); location.reload(); };
 
   const all = D.keywords.flatMap((k) => k.products.map((p) => ({ ...p, keyword: k.keyword, cat: k.category })));
@@ -249,7 +327,7 @@ function init() {
 
   let msg = '';
   const ageH = (Date.now() - t) / 3600e3;
-  if (ageH > 12) msg += `<div class="err">⏰ Dữ liệu đã ${Math.floor(ageH)} giờ chưa được cập nhật (lịch tự động chạy 6h, 9h, 12h, 15h, 18h). Có thể GitHub đã bỏ lỡ lịch – vào GitHub → Actions → "Cập nhật dữ liệu thị trường" → Run workflow để chạy tay.</div>`;
+  if (ageH > 12) msg += `<div class="err">⏰ Dữ liệu đã ${Math.floor(ageH)} giờ chưa được cập nhật (lịch tự động chạy định kỳ suốt ngày). Có thể GitHub đang trễ – bấm <b>↻ Làm mới</b> ở góc trên hoặc vào GitHub → Actions → "Cập nhật dữ liệu thị trường" → Run workflow.</div>`;
   if (!D.history_days) msg += '<div class="note">📌 Đây là ngày dữ liệu đầu tiên nên chưa tính được <b>bán/ngày</b>. Điểm hot tạm tính theo tổng đã bán và đánh giá. Từ ngày mai, app sẽ so số bán giữa các ngày để tìm sản phẩm đang <b>tăng nhanh</b>.</div>';
   if (D.errors?.length) msg += `<div class="err">⚠️ Lần cập nhật này có ${D.errors.length} lỗi: ${D.errors.map(esc).join(' · ')}</div>`;
   $('#msg').innerHTML = msg;
@@ -269,13 +347,17 @@ function init() {
   renderTrends();
 
   const cats = [...new Set(D.keywords.map((k) => k.category))];
-  $('#fCat').innerHTML = '<option value="">Tất cả ngành hàng</option>' + cats.map((c) => `<option>${esc(c)}</option>`).join('');
+  if (state.cat && !cats.includes(state.cat)) state.cat = '';
+  if (state.kw && !D.keywords.some((k) => k.keyword === state.kw)) state.kw = '';
+  $('#fCat').innerHTML = '<option value="">Tất cả ngành hàng</option>' + cats.map((c) => `<option ${c === state.cat ? 'selected' : ''}>${esc(c)}</option>`).join('');
   $('#fCat').onchange = (e) => { state.cat = e.target.value; state.kw = ''; fillKw(); renderP(); };
   $('#fKw').onchange = (e) => { state.kw = e.target.value; renderP(); syncChina(state.kw); };
   initChina();
+  $('#fQ').value = state.q;
   $('#fQ').oninput = (e) => { state.q = e.target.value.toLowerCase(); renderP(); };
   const plats = [...new Set(all.map((p) => p.platform))];
-  $('#fPlat').innerHTML = ['', ...plats].map((p) => `<button class="chip ${p === '' ? 'on' : ''}" data-p="${esc(p)}">${p || 'Tất cả nền tảng'}</button>`).join('');
+  if (state.plat && !plats.includes(state.plat)) state.plat = '';
+  $('#fPlat').innerHTML = ['', ...plats].map((p) => `<button class="chip ${p === state.plat ? 'on' : ''}" data-p="${esc(p)}">${p || 'Tất cả nền tảng'}</button>`).join('');
   $('#fPlat').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; state.plat = b.dataset.p;
     $('#fPlat').querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); renderP(); };
   fillKw(); renderP();
@@ -318,9 +400,12 @@ const median = (a) => { const s = a.filter((x) => x > 0).sort((x, y) => x - y); 
 function initChina() {
   const ks = D.keywords.filter((k) => k.china);
   if (!ks.length) { $('#cnPanel').hidden = true; return; }
-  $('#cnKw').innerHTML = ks.map((k) => `<option>${esc(k.keyword)}</option>`).join('');
+  $('#cnPanel').hidden = false;
+  const prevKw = $('#cnKw').value;
+  const activeKw = ks.some((k) => k.keyword === prevKw) ? prevKw : ks[0].keyword;
+  $('#cnKw').innerHTML = ks.map((k) => `<option ${k.keyword === activeKw ? 'selected' : ''}>${esc(k.keyword)}</option>`).join('');
   $('#cnKw').onchange = (e) => renderChina(e.target.value);
-  renderChina(ks[0].keyword);
+  renderChina(activeKw);
 }
 function syncChina(kw) { if (D.keywords.find((k) => k.keyword === kw)?.china) { $('#cnKw').value = kw; renderChina(kw); } }
 

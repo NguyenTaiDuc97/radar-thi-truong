@@ -271,7 +271,30 @@ async function encrypt(obj) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deriveKey(salt), new TextEncoder().encode(JSON.stringify(obj)));
-  return { encrypted: true, v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(ct)) };
+  return {
+    encrypted: true,
+    v: 1,
+    updated_at: obj.updated_at,
+    date: obj.date,
+    iter: ITER,
+    salt: b64(salt),
+    iv: b64(iv),
+    data: b64(new Uint8Array(ct)),
+  };
+}
+function shouldSkipByInterval() {
+  const minHours = Number(process.env.MIN_INTERVAL_HOURS || 0);
+  if (!(minHours > 0) || !fs.existsSync(OUT)) return false;
+  try {
+    const j = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+    if (!j.updated_at || j.date !== today) return false;
+    const ageHours = (Date.now() - Date.parse(j.updated_at)) / 3600e3;
+    if (Number.isFinite(ageHours) && ageHours >= 0 && ageHours < minHours) {
+      console.log(`⏭️ Dữ liệu hôm nay (${today}) vừa cập nhật ${ageHours.toFixed(1)} giờ trước (< ${minHours}h), bỏ qua lần chạy này.`);
+      return true;
+    }
+  } catch {}
+  return false;
 }
 async function readPrev() {
   if (!fs.existsSync(OUT)) return null;
@@ -284,6 +307,7 @@ async function readPrev() {
 }
 
 async function main() {
+  if (shouldSkipByInterval()) return;
   if (process.env.CI && !(USER && PASS)) {
     throw new Error('Thiếu DASHBOARD_USER / DASHBOARD_PASSWORD trong GitHub Secrets (ADMIN, ADMIN2) – dừng để không công khai dữ liệu chưa mã hóa.');
   }
