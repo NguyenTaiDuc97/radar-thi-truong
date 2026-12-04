@@ -445,6 +445,141 @@ async function collectEvAi(cfgStocks, usdVnd, btc, prevEvAi, errors) {
   return { stocks, news_vn: newsVn, news_ai: newsAi, hot_topics: hotTopics };
 }
 
+// ---------- Thị trường Chứng khoán Việt Nam (VNDirect + dự phòng Yahoo *.VN + tin CKVN) ----------
+async function vndirectHistory(symbol, isIndex = false) {
+  const now = Math.floor(Date.now() / 1000);
+  const from = now - 45 * 86400;
+  const url = `https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${encodeURIComponent(symbol)}&from=${from}&to=${now}`;
+  let j;
+  for (let i = 1; i <= 3; i++) {
+    try {
+      // VNDirect trả text/plain -> phải gửi Accept: */* để tránh HTTP 406
+      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      j = await r.json();
+      break;
+    } catch (e) {
+      if (i === 3) throw e;
+      await sleep(1000 * i);
+    }
+  }
+  if (j?.s !== 'ok' || !Array.isArray(j.c) || !j.c.length) throw new Error('không có dữ liệu');
+  const mult = isIndex ? 1 : 1000;
+  const closes = j.c.map((x) => Number(x) * mult).filter((x) => Number.isFinite(x) && x > 0);
+  if (!closes.length) throw new Error('thiếu giá đóng cửa');
+  const n = closes.length;
+  const price = closes[n - 1];
+  const prev1 = n >= 2 ? closes[n - 2] : price;
+  const base7 = closes[Math.max(0, n - 6)];
+  const base30 = closes[Math.max(0, n - 22)];
+  const vols = Array.isArray(j.v) ? j.v : [];
+  const volume = (vols[n - 1] || (n >= 2 ? vols[n - 2] : 0) || 0);
+  const lastTs = j.t?.[j.t.length - 1];
+  return {
+    price: isIndex ? round2(price) : Math.round(price),
+    diff_1d: isIndex ? round2(price - prev1) : Math.round(price - prev1),
+    change_24h: pctChange(price, prev1),
+    change_7d: pctChange(price, base7),
+    change_30d: pctChange(price, base30),
+    volume: Math.round(volume),
+    session_date: lastTs ? vnDate(new Date(lastTs * 1000)) : today,
+    spark: closes.slice(-14).map((x) => (isIndex ? round2(x) : Math.round(x))),
+  };
+}
+
+const VN_INDICES = [
+  { symbol: 'VNINDEX', name: 'VN-Index', exchange: 'HOSE' },
+  { symbol: 'VN30', name: 'VN30', exchange: 'Top 30 HOSE' },
+  { symbol: 'HNX', name: 'HNX-Index', exchange: 'HNX' },
+  { symbol: 'UPCOM', name: 'UPCoM', exchange: 'UPCoM' },
+];
+
+async function collectVnStocks(cfgStocks, usdVnd, btc, prevVn, errors) {
+  const btcPrice = btc?.price_usd || 0;
+  const indices = [];
+  for (const idx of VN_INDICES) {
+    try {
+      const q = await vndirectHistory(idx.symbol, true);
+      indices.push({
+        ...idx,
+        value: q.price,
+        diff_1d: q.diff_1d,
+        change_24h: q.change_24h,
+        change_7d: q.change_7d,
+        change_30d: q.change_30d,
+        vs_btc_24h: relVsBtc(q.change_24h, btc?.change_24h),
+        vs_btc_7d: relVsBtc(q.change_7d, btc?.change_7d),
+        session_date: q.session_date,
+        spark: q.spark,
+      });
+    } catch (e) {
+      errors.push(`Chỉ số ${idx.name}: ${e.message}`);
+      const old = prevVn?.indices?.find((x) => x.symbol === idx.symbol);
+      if (old) indices.push(old);
+    }
+    await sleep(180);
+  }
+
+  const list = Array.isArray(cfgStocks) ? cfgStocks : [];
+  const stocks = [];
+  for (const cfg of list) {
+    try {
+      let q;
+      try {
+        q = await vndirectHistory(cfg.symbol, false);
+      } catch {
+        // Dự phòng Yahoo Finance (*.VN) nếu VNDirect lỗi
+        const y = await yahooChart(cfg.symbol + '.VN');
+        q = {
+          price: Math.round(y.price),
+          diff_1d: null,
+          change_24h: y.change_24h,
+          change_7d: y.change_7d,
+          change_30d: y.change_30d,
+          volume: 0,
+          session_date: today,
+          spark: y.spark.map((x) => Math.round(x)),
+        };
+      }
+      const priceUsd = usdVnd > 0 ? q.price / usdVnd : null;
+      stocks.push({
+        symbol: cfg.symbol,
+        name: cfg.name || cfg.symbol,
+        group: cfg.group || 'Cổ phiếu VN',
+        note: cfg.note || '',
+        price_vnd: q.price,
+        price_usd: round2(priceUsd),
+        price_btc: (priceUsd != null && btcPrice > 0) ? priceUsd / btcPrice : null,
+        shares_per_btc: (priceUsd > 0 && btcPrice > 0) ? Math.round(btcPrice / priceUsd) : null,
+        diff_1d: q.diff_1d,
+        change_24h: q.change_24h,
+        change_7d: q.change_7d,
+        change_30d: q.change_30d,
+        vs_btc_24h: relVsBtc(q.change_24h, btc?.change_24h),
+        vs_btc_7d: relVsBtc(q.change_7d, btc?.change_7d),
+        volume: q.volume,
+        session_date: q.session_date,
+        spark: q.spark,
+        url: `https://fireant.vn/ma-chung-khoan/${encodeURIComponent(cfg.symbol)}`,
+      });
+    } catch (e) {
+      errors.push(`CKVN ${cfg.symbol}: ${e.message}`);
+      const old = prevVn?.stocks?.find((x) => x.symbol === cfg.symbol);
+      if (old) stocks.push(old);
+    }
+    await sleep(180);
+  }
+
+  let news = prevVn?.news || [];
+  try {
+    news = await googleNews('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu" HOSE) when:7d', 'vi', 'VN', 'VN:vi', 10);
+  } catch (e) { errors.push('Tin CKVN: ' + e.message); }
+
+  const vni = indices.find((x) => x.symbol === 'VNINDEX');
+  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN`);
+  return { indices, stocks, news };
+}
+
 // ---------- Dữ liệu nhập tay (Shopee, TikTok, Lazada, Facebook...) ----------
 function parseCSV(text) {
   const rows = [];
@@ -657,10 +792,13 @@ async function main() {
   const usdVnd = config.ty_gia_usd_vnd || 26000;
   const crypto = await collectCrypto(config.thi_truong_crypto, usdVnd, prev?.crypto, errors);
   const ev_ai = await collectEvAi(config.thi_truong_xe_dien_ai, usdVnd, crypto?.btc, prev?.ev_ai, errors);
+  const vn_stocks = await collectVnStocks(config.thi_truong_chung_khoan_vn, usdVnd, crypto?.btc, prev?.vn_stocks, errors);
 
   const marketSnap = {
     btc_usd: crypto?.btc?.price_usd ?? null,
+    vnindex: vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX')?.value ?? null,
     stocks: Object.fromEntries((ev_ai?.stocks || []).map((s) => [s.symbol, s.price_usd])),
+    vn_stocks: Object.fromEntries((vn_stocks?.stocks || []).map((s) => [s.symbol, s.price_vnd])),
     coins: Object.fromEntries((crypto?.coins || []).map((c) => [c.symbol, c.price_usd])),
   };
 
@@ -680,12 +818,13 @@ async function main() {
     trends,
     crypto,
     ev_ai,
+    vn_stocks,
     errors,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(USER && PASS ? await encrypt(out) : out));
   if (!(USER && PASS)) console.log('⚠️  Chưa đặt DASHBOARD_USER/DASHBOARD_PASSWORD: data.json KHÔNG mã hóa (chỉ dùng trên máy).');
-  console.log(`\nXong: ${keywords.length} từ khóa, ${trends.length} xu hướng Google, ${ev_ai.stocks.length} mã Xe điện/AI, ${crypto.coins.length} coin Crypto. Lỗi: ${errors.length}`);
+  console.log(`\nXong: ${keywords.length} từ khóa, ${trends.length} xu hướng Google, ${ev_ai.stocks.length} mã EV/AI, ${vn_stocks.stocks.length} mã CKVN, ${crypto.coins.length} coin Crypto. Lỗi: ${errors.length}`);
   if (errors.length) console.log(errors.join('\n'));
 }
 

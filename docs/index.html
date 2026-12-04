@@ -132,7 +132,7 @@
   <header>
     <div>
       <h1>📈 Radar Thị Trường</h1>
-      <div class="sub">Xe điện &amp; AI · Crypto đối chiếu BTC · Sản phẩm bán chạy &amp; nguồn hàng</div>
+      <div class="sub">Chứng khoán VN · Xe điện &amp; AI · Crypto đối chiếu BTC · Sản phẩm bán chạy</div>
     </div>
     <div class="sub" id="updated">Đang tải…</div>
   </header>
@@ -140,11 +140,39 @@
   <div id="msg"></div>
   <div class="tabs" id="navTabs">
     <button class="tab on" data-tab="all">🏠 Tổng quan</button>
+    <button class="tab" data-tab="vn">🇻🇳 Chứng khoán VN</button>
     <button class="tab" data-tab="ev">⚡ Xe điện &amp; AI</button>
     <button class="tab" data-tab="crypto">₿ Crypto &amp; So sánh BTC</button>
     <button class="tab" data-tab="ecom">🛒 TMĐT &amp; Nguồn TQ</button>
   </div>
   <div class="tiles" id="tiles"></div>
+
+  <!-- ========== THỊ TRƯỜNG CHỨNG KHOÁN VIỆT NAM ========== -->
+  <div class="sec" id="secVnStocks">
+    <div class="panel">
+      <h2>🇻🇳 Thị trường Chứng khoán Việt Nam <span class="sub">– chỉ số VN-Index / VN30 / HNX / UPCoM, cổ phiếu đầu ngành &amp; đối chiếu với BTC</span></h2>
+      <div class="cmp" id="vnIndices"></div>
+      <div class="filters">
+        <div class="filters" id="vnFilters" style="margin:0"></div>
+        <input type="search" id="vnQ" placeholder="Tìm mã CP (VD: FPT, VIC, VCB, HPG)…">
+      </div>
+      <div class="scroll" style="max-height:540px"><table id="vnTable"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>📰 Tin nóng Chứng khoán Việt Nam (7 ngày qua)</h2>
+        <div id="vnNews"></div>
+      </div>
+      <div class="panel tools">
+        <h2>📊 Bảng giá &amp; Biểu đồ CKVN (mở nhanh)</h2>
+        <a href="https://fireant.vn/dashboard" target="_blank" rel="noopener">FireAnt – Biểu đồ &amp; Dòng tiền<span>Xem đồ thị kỹ thuật, thanh khoản, khối ngoại realtime</span></a>
+        <a href="https://iboard.ssi.com.vn/" target="_blank" rel="noopener">SSI iBoard – Bảng giá trực tuyến<span>Bảng giá HOSE / HNX / UPCoM / Phái sinh</span></a>
+        <a href="https://cafef.vn/thi-truong-chung-khoan.chn" target="_blank" rel="noopener">CafeF – Thị trường chứng khoán<span>Tin doanh nghiệp, BCTC, lịch cổ tức</span></a>
+        <a href="https://finance.vietstock.vn/" target="_blank" rel="noopener">Vietstock Finance<span>Tra cứu chỉ số tài chính P/E, ROE, EPS</span></a>
+        <a href="https://www.tradingview.com/symbols/HOSE-VNINDEX/" target="_blank" rel="noopener">TradingView – VN-Index<span>Đồ thị VN-Index so sánh trực tiếp với BTCUSD</span></a>
+      </div>
+    </div>
+  </div>
 
   <!-- ========== THỊ TRƯỜNG XE ĐIỆN & AI (ĐỐI CHIẾU BTC) ========== -->
   <div class="sec" id="secEvAi">
@@ -244,6 +272,7 @@ let D, activeCreds = null, currentSalt = '', lastCheckAt = 0, autoRefreshBound =
 let state = {
   tab: 'all',
   cat: '', kw: '', plat: '', q: '', sort: 'score', dir: -1,
+  vnGroup: '', vnQ: '', vnSort: 'change_7d', vnDir: -1,
   evGroup: '', evSort: 'vs_btc_7d', evDir: -1,
   cGroup: '', cSort: 'vs_btc_7d', cDir: -1,
 };
@@ -469,12 +498,16 @@ function init() {
   const topP = [...all].sort((a, b) => hasVel ? (b.per_day || 0) - (a.per_day || 0) : b.sold - a.sold)[0];
   const btc = D.crypto?.btc;
   const fng = D.crypto?.fng;
+  const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX');
   const topEv = [...(D.ev_ai?.stocks || [])].filter((s) => s.vs_btc_7d != null).sort((a, b) => b.vs_btc_7d - a.vs_btc_7d)[0];
   const topAiCoin = [...(D.crypto?.coins || [])]
     .filter((c) => c.id !== 'bitcoin' && /AI|Xe điện|DePIN|EV/i.test(c.group) && c.vs_btc_7d != null)
     .sort((a, b) => b.vs_btc_7d - a.vs_btc_7d)[0];
 
   const tileList = [];
+  if (vni?.value != null) {
+    tileList.push(['🇻🇳 VN-Index', `${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} <span style="font-size:13px">${pctTag(vni.change_24h)}</span>`, '', `${vni.diff_1d != null ? (vni.diff_1d >= 0 ? '+' : '') + vni.diff_1d.toFixed(2) + ' đ' : ''} · 7d ${vni.change_7d != null ? (vni.change_7d >= 0 ? '+' : '') + vni.change_7d + '%' : '–'}${vni.vs_btc_7d != null ? ' · vs BTC ' + (vni.vs_btc_7d >= 0 ? '+' : '') + vni.vs_btc_7d + '%' : ''}`]);
+  }
   if (btc?.price_usd) {
     tileList.push(['₿ Giá Bitcoin (BTC)', `${usd(btc.price_usd)} <span style="font-size:13px">${pctTag(btc.change_24h)}</span>`, '', `${vndBig(btc.price_vnd)} · 7d ${btc.change_7d != null ? (btc.change_7d > 0 ? '+' : '') + btc.change_7d + '%' : '–'}`]);
   }
@@ -499,6 +532,7 @@ function init() {
     applyTab();
   };
   applyTab();
+  renderVnStocks();
   renderEvAi();
   renderCrypto();
 
@@ -525,11 +559,87 @@ function init() {
 function applyTab() {
   const t = state.tab;
   $('#navTabs').querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  const hasVn = !!(D.vn_stocks?.indices?.length || D.vn_stocks?.stocks?.length);
   const hasEv = !!(D.ev_ai?.stocks?.length || D.ev_ai?.news_vn?.length || D.ev_ai?.news_ai?.length);
   const hasCr = !!(D.crypto?.coins?.length || D.crypto?.btc);
+  $('#secVnStocks').hidden = !hasVn || (t !== 'all' && t !== 'vn');
   $('#secEvAi').hidden = !hasEv || (t !== 'all' && t !== 'ev');
   $('#secCrypto').hidden = !hasCr || (t !== 'all' && t !== 'crypto');
   $('#secEcom').hidden = (t !== 'all' && t !== 'ecom');
+}
+
+// ---------- Thị trường Chứng khoán Việt Nam ----------
+const VN_COLS = [
+  ['Mã / Doanh nghiệp', null], ['Xu hướng 14d', null, 'hide-m'], ['Giá (VNĐ)', 'price_vnd', 'num'],
+  ['1 phiên', 'change_24h', 'num'], ['7 ngày', 'change_7d', 'num'], ['30 ngày', 'change_30d', 'num hide-m'],
+  ['KL giao dịch', 'volume', 'num hide-m'], ['So với BTC (7d)', 'vs_btc_7d', 'num'],
+];
+function renderVnStocks() {
+  const vn = D.vn_stocks;
+  if (!vn) return;
+  const indices = vn.indices || [];
+  $('#vnIndices').innerHTML = indices.map((idx) => `
+    <div class="tile">
+      <div class="k">${esc(idx.name)} <span class="tag">${esc(idx.exchange)}</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+        <div class="v">${idx.value != null ? idx.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '–'}</div>
+        ${sparkSvg(idx.spark)}
+      </div>
+      <div class="meta">${idx.diff_1d != null ? (idx.diff_1d >= 0 ? '+' : '') + idx.diff_1d.toFixed(2) + ' đ · ' : ''}${pctTag(idx.change_24h)} · 7d ${pctTag(idx.change_7d)} · 30d ${pctTag(idx.change_30d)}</div>
+      <div class="meta">So với BTC (7d): ${vsBtcBadge(idx.vs_btc_7d)}</div>
+    </div>`).join('');
+
+  const stocks = vn.stocks || [];
+  const groups = ['', ...new Set(stocks.map((s) => s.group)), '__up7__', '__beat__'];
+  if (state.vnGroup && !groups.includes(state.vnGroup)) state.vnGroup = '';
+  $('#vnFilters').innerHTML = groups.map((g) => `<button class="chip ${g === state.vnGroup ? 'on' : ''}" data-g="${esc(g)}">${
+    g === '' ? 'Tất cả CP VN' : g === '__up7__' ? '📈 Tăng 7d' : g === '__beat__' ? '₿ Vượt BTC (7d)' : esc(g)
+  }</button>`).join('');
+  $('#vnFilters').onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    state.vnGroup = b.dataset.g;
+    renderVnTable();
+    $('#vnFilters').querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b));
+  };
+  $('#vnQ').value = state.vnQ;
+  $('#vnQ').oninput = (e) => { state.vnQ = e.target.value.toLowerCase(); renderVnTable(); };
+  renderVnTable();
+
+  const news = vn.news || [];
+  $('#vnNews').innerHTML = news.length ? news.map((n) => `<div class="news-it">
+    <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+    <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+  </div>`).join('') : '<div class="empty">Chưa có tin mới</div>';
+}
+
+function renderVnTable() {
+  let list = [...(D.vn_stocks?.stocks || [])];
+  if (state.vnGroup === '__up7__') list = list.filter((s) => (s.change_7d ?? -999) > 0);
+  else if (state.vnGroup === '__beat__') list = list.filter((s) => (s.vs_btc_7d ?? -999) > 0);
+  else if (state.vnGroup) list = list.filter((s) => s.group === state.vnGroup);
+  if (state.vnQ) list = list.filter((s) => (s.symbol + ' ' + s.name + ' ' + s.note).toLowerCase().includes(state.vnQ));
+  const k = state.vnSort;
+  list.sort((a, b) => ((a[k] ?? -1e12) - (b[k] ?? -1e12)) * state.vnDir);
+
+  const head = '<thead><tr>' + VN_COLS.map(([n, f, c]) => `<th class="${c || ''}" data-s="${f || ''}">${n}${f === k ? (state.vnDir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr></thead>';
+  const body = list.length ? list.map((s) => `<tr>
+    <td>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>
+      <div><span class="tag ${/Xe điện|Công nghệ/.test(s.group) ? 'ai' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}</span></div>
+    </td>
+    <td class="hide-m">${sparkSvg(s.spark)}</td>
+    <td class="num"><b>${money(s.price_vnd)}</b><div class="meta">${s.diff_1d != null ? (s.diff_1d >= 0 ? '+' : '') + fmt(s.diff_1d) + '₫ · ' : ''}${usd(s.price_usd)}</div></td>
+    <td class="num">${pctTag(s.change_24h)}</td>
+    <td class="num">${pctTag(s.change_7d)}</td>
+    <td class="num hide-m">${pctTag(s.change_30d)}</td>
+    <td class="num hide-m">${s.volume ? (s.volume >= 1e6 ? (s.volume / 1e6).toFixed(2) + ' tr' : fmt(s.volume)) : '<span class="meta">–</span>'}</td>
+    <td class="num">${vsBtcBadge(s.vs_btc_7d)}<div class="meta">${s.shares_per_btc ? '1 BTC ≈ ' + fmt(s.shares_per_btc) + ' CP' : '–'}</div></td>
+  </tr>`).join('') : `<tr><td colspan="8" class="empty">Không có mã cổ phiếu phù hợp</td></tr>`;
+  $('#vnTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+  $('#vnTable').querySelector('thead').onclick = (e) => {
+    const f = e.target.closest('th')?.dataset.s; if (!f) return;
+    state.vnDir = state.vnSort === f ? -state.vnDir : -1; state.vnSort = f; renderVnTable();
+  };
 }
 
 // ---------- Thị trường Xe điện & AI (đối chiếu BTC) ----------
@@ -615,10 +725,13 @@ function renderCrypto() {
     `<div class="tile"><div class="k">Chỉ số Tham lam &amp; Sợ hãi</div><div class="v">${fng ? fng.value + '/100' : '–'}</div><div class="meta">${fng ? fngVi(fng.label) : '–'}</div>${fng ? `<div class="fng-bar"><i class="fng-dot" style="left:${Math.min(100, Math.max(0, fng.value))}%"></i></div>` : ''}</div>`,
   ].join('');
 
-  // Bảng xếp hạng tổng hợp: Cổ phiếu EV/AI + Crypto cùng đối chiếu trực tiếp với BTC (7 ngày)
+  // Bảng xếp hạng tổng hợp: Cổ phiếu EV/AI + Chứng khoán VN + Crypto cùng đối chiếu trực tiếp với BTC (7 ngày)
   const mixed = [
     ...(D.ev_ai?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({
       sym: s.symbol, name: s.name, kind: '⚡ ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url,
+    })),
+    ...(D.vn_stocks?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({
+      sym: s.symbol, name: s.name, kind: '🇻🇳 ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url,
     })),
     ...(cr.coins || []).filter((c) => c.id !== 'bitcoin' && c.vs_btc_7d != null).map((c) => ({
       sym: c.symbol, name: c.name, kind: '₿ ' + c.group, vs: c.vs_btc_7d, ch7: c.change_7d, url: c.url,
@@ -631,8 +744,8 @@ function renderCrypto() {
     <div style="text-align:right;white-space:nowrap">${vsBtcBadge(x.vs)} <span class="meta">(7d ${x.ch7 != null ? (x.ch7 >= 0 ? '+' : '') + x.ch7 + '%' : '–'})</span></div>
   </div>`;
   $('#btcArena').innerHTML = mixed.length ? `
-    <div class="topic"><h3>🏆 Mạnh hơn BTC nhất 7 ngày qua (EV/AI + Crypto)</h3>${winners.map(mkRow).join('')}</div>
-    <div class="topic"><h3>📉 Yếu hơn BTC nhất 7 ngày qua (EV/AI + Crypto)</h3>${laggards.map(mkRow).join('')}</div>
+    <div class="topic"><h3>🏆 Mạnh hơn BTC nhất 7 ngày qua (CKVN + EV/AI + Crypto)</h3>${winners.map(mkRow).join('')}</div>
+    <div class="topic"><h3>📉 Yếu hơn BTC nhất 7 ngày qua (CKVN + EV/AI + Crypto)</h3>${laggards.map(mkRow).join('')}</div>
   ` : '';
 
   const coins = cr.coins || [];

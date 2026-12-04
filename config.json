@@ -57,5 +57,25 @@
     { "id": "dimo", "symbol": "DIMO", "name": "DIMO", "group": "Xe điện & DePIN" },
     { "id": "peaq-2", "symbol": "PEAQ", "name": "peaq", "group": "Xe điện & DePIN" },
     { "id": "vechain", "symbol": "VET", "name": "VeChain", "group": "Chuỗi cung ứng EV" }
+  ],
+  "thi_truong_chung_khoan_vn": [
+    { "symbol": "VIC", "name": "Vingroup", "group": "Xe điện & Công nghệ", "note": "Tập đoàn mẹ VinFast / BĐS" },
+    { "symbol": "FPT", "name": "FPT Corp", "group": "Xe điện & Công nghệ", "note": "AI, phần mềm & chuyển đổi số" },
+    { "symbol": "CMG", "name": "Tập đoàn CMC", "group": "Xe điện & Công nghệ", "note": "AI, Cloud & hạ tầng số" },
+    { "symbol": "GEX", "name": "Gelex", "group": "Xe điện & Công nghệ", "note": "Thiết bị điện & hạ tầng năng lượng" },
+    { "symbol": "VCB", "name": "Vietcombank", "group": "Ngân hàng", "note": "Ngân hàng vốn hóa lớn nhất VN" },
+    { "symbol": "BID", "name": "BIDV", "group": "Ngân hàng", "note": "Ngân hàng Big 4" },
+    { "symbol": "CTG", "name": "VietinBank", "group": "Ngân hàng", "note": "Ngân hàng Big 4" },
+    { "symbol": "TCB", "name": "Techcombank", "group": "Ngân hàng", "note": "Ngân hàng tư nhân đầu ngành" },
+    { "symbol": "MBB", "name": "MBBank", "group": "Ngân hàng", "note": "Ngân hàng TMCP Quân Đội" },
+    { "symbol": "VPB", "name": "VPBank", "group": "Ngân hàng", "note": "Tài chính tiêu dùng & bán lẻ" },
+    { "symbol": "SSI", "name": "Chứng khoán SSI", "group": "Chứng khoán", "note": "Công ty chứng khoán đầu ngành" },
+    { "symbol": "VCI", "name": "Chứng khoán Vietcap", "group": "Chứng khoán", "note": "Môi giới & tư vấn đầu tư" },
+    { "symbol": "HPG", "name": "Hòa Phát", "group": "Sản xuất & Bán lẻ", "note": "Thép số 1 Việt Nam" },
+    { "symbol": "MWG", "name": "Thế Giới Di Động", "group": "Sản xuất & Bán lẻ", "note": "Bán lẻ điện máy & Bách Hóa Xanh" },
+    { "symbol": "VNM", "name": "Vinamilk", "group": "Sản xuất & Bán lẻ", "note": "Sữa & hàng tiêu dùng" },
+    { "symbol": "MSN", "name": "Masan Group", "group": "Sản xuất & Bán lẻ", "note": "Tiêu dùng & WinCommerce" },
+    { "symbol": "VHM", "name": "Vinhomes", "group": "BĐS & Năng lượng", "note": "Bất động sản số 1 VN" },
+    { "symbol": "GAS", "name": "PV Gas", "group": "BĐS & Năng lượng", "note": "Khí & hạ tầng năng lượng" }
   ]
 }
