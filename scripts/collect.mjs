@@ -190,7 +190,16 @@ async function yahooChart(symbol) {
   const res = j?.chart?.result?.[0];
   if (!res) throw new Error('không có dữ liệu');
   const meta = res.meta || {};
-  const closes = (res.indicators?.quote?.[0]?.close || []).filter((x) => typeof x === 'number' && Number.isFinite(x));
+  const rawCloses = res.indicators?.quote?.[0]?.close || [];
+  const rawTs = res.timestamp || [];
+  const points = [];
+  for (let i = 0; i < rawCloses.length; i++) {
+    const v = rawCloses[i], ts = rawTs[i];
+    if (typeof v === 'number' && Number.isFinite(v) && ts) {
+      points.push({ d: vnDate(new Date(ts * 1000)), v: Math.round(v * 100) / 100 });
+    }
+  }
+  const closes = rawCloses.filter((x) => typeof x === 'number' && Number.isFinite(x));
   const price = meta.regularMarketPrice ?? closes[closes.length - 1] ?? null;
   if (price == null) throw new Error('thiếu giá');
   const prev1 = meta.regularMarketPreviousClose
@@ -207,6 +216,7 @@ async function yahooChart(symbol) {
     high_52w: meta.fiftyTwoWeekHigh ?? null,
     low_52w: meta.fiftyTwoWeekLow ?? null,
     spark: closes.slice(-14).map((x) => Math.round(x * 100) / 100),
+    points,
   };
 }
 
@@ -414,6 +424,7 @@ async function collectEvAi(cfgStocks, usdVnd, btc, prevEvAi, errors) {
         high_52w: q.high_52w != null ? round2(q.currency === 'HKD' ? q.high_52w * hkdUsd : q.high_52w) : null,
         low_52w: q.low_52w != null ? round2(q.currency === 'HKD' ? q.low_52w * hkdUsd : q.low_52w) : null,
         spark: q.spark,
+        _pts: cfg.symbol === 'TSLA' ? q.points : undefined,
         url: `https://finance.yahoo.com/quote/${encodeURIComponent(cfg.symbol)}`,
       });
     } catch (e) {
@@ -465,7 +476,14 @@ async function vndirectHistory(symbol, isIndex = false) {
   }
   if (j?.s !== 'ok' || !Array.isArray(j.c) || !j.c.length) throw new Error('không có dữ liệu');
   const mult = isIndex ? 1 : 1000;
-  const closes = j.c.map((x) => Number(x) * mult).filter((x) => Number.isFinite(x) && x > 0);
+  const closes = [];
+  const points = [];
+  for (let i = 0; i < j.c.length; i++) {
+    const v = Number(j.c[i]) * mult;
+    if (!Number.isFinite(v) || v <= 0) continue;
+    closes.push(v);
+    if (j.t?.[i]) points.push({ d: vnDate(new Date(j.t[i] * 1000)), v: isIndex ? round2(v) : Math.round(v) });
+  }
   if (!closes.length) throw new Error('thiếu giá đóng cửa');
   const n = closes.length;
   const price = closes[n - 1];
@@ -484,6 +502,7 @@ async function vndirectHistory(symbol, isIndex = false) {
     volume: Math.round(volume),
     session_date: lastTs ? vnDate(new Date(lastTs * 1000)) : today,
     spark: closes.slice(-14).map((x) => (isIndex ? round2(x) : Math.round(x))),
+    points,
   };
 }
 
@@ -511,6 +530,7 @@ async function collectVnStocks(cfgStocks, usdVnd, btc, prevVn, errors) {
         vs_btc_7d: relVsBtc(q.change_7d, btc?.change_7d),
         session_date: q.session_date,
         spark: q.spark,
+        _pts: idx.symbol === 'VNINDEX' ? q.points : undefined,
       });
     } catch (e) {
       errors.push(`Chỉ số ${idx.name}: ${e.message}`);
@@ -630,6 +650,7 @@ async function collectCommodities(usdVnd, btc, prevCom, errors) {
       oz_per_btc: (spot > 0 && btcPrice > 0) ? round2(btcPrice / spot) : null,
       luong_per_btc: (vndLuong > 0 && btcVnd > 0) ? round2(btcVnd / vndLuong) : null,
       spark: g.spark,
+      _pts: g.points,
       url: 'https://www.tradingview.com/symbols/XAUUSD/',
     };
   } catch (e) { errors.push('Vàng thế giới: ' + e.message); }
@@ -694,6 +715,7 @@ async function collectCommodities(usdVnd, btc, prevCom, errors) {
         vs_btc_7d: relVsBtc(c7, btc?.change_7d),
         luong_per_btc: (sellVnd > 0 && btcVnd > 0) ? round2(btcVnd / sellVnd) : null,
         spark: hist.slice(0, 14).reverse().map((x) => Math.round((normGoldVndLuong(x.sellPrice) || 0) / 1e5) / 10),
+        _pts: hist.map((x) => ({ d: String(x.createdAt || '').slice(0, 10), v: normGoldVndLuong(x.sellPrice) })).filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p.d) && p.v > 0).reverse(),
         updated_at: latest.createdAt || '',
       };
     }
@@ -781,6 +803,7 @@ async function collectCommodities(usdVnd, btc, prevCom, errors) {
         vs_btc_7d: relVsBtc(q.change_7d, btc?.change_7d),
         barrels_per_btc: (q.price > 0 && btcPrice > 0) ? Math.round(btcPrice / q.price) : null,
         spark: q.spark,
+        _pts: sym === 'BZ=F' ? q.points : undefined,
         url: `https://www.tradingview.com/symbols/${tv.replace(':', '-')}/`,
       });
     } catch (e) {
@@ -819,6 +842,132 @@ async function collectCommodities(usdVnd, btc, prevCom, errors) {
   const wti = oil.find((x) => x.symbol === 'WTI'), brent = oil.find((x) => x.symbol === 'BRENT');
   console.log(`✓ Vàng & Dầu: XAU $${worldGold?.price_usd ?? '?'}, SJC ${sjc?.sell_vnd ? (sjc.sell_vnd / 1e6).toFixed(1) + 'tr' : '?'}, WTI $${wti?.price_usd ?? '?'}, Brent $${brent?.price_usd ?? '?'}, ${vnFuel?.items?.length || 0} loại xăng dầu VN`);
   return { world_gold: worldGold, world_silver: worldSilver, vn_gold: { sjc, ring, brands }, oil, vn_fuel: vnFuel, news };
+}
+
+// ---------- Tỷ giá tự động (USD Vietcombank, USDT/VNĐ, CNY/VNĐ) & Chỉ số Vĩ mô Mỹ ----------
+async function collectMacroFx(prevMacro, fallbackUsdVnd, errors) {
+  const fx = { ...(prevMacro?.fx || {}) };
+  const parseVcb = (s) => { const n = Number(String(s || '').replace(/,/g, '').trim()); return Number.isFinite(n) && n > 0 ? n : null; };
+
+  // 1) Tỷ giá chính thức Vietcombank XML (USD, CNY, EUR, JPY)
+  try {
+    const r = await fetch('https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx', {
+      headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const xml = await r.text();
+    const dt = (xml.match(/<DateTime>([^<]+)<\/DateTime>/) || [])[1]?.trim() || '';
+    const getCur = (code) => {
+      const m = xml.match(new RegExp(`<Exrate[^>]*CurrencyCode="${code}"[^>]*>`, 'i'));
+      if (!m) return null;
+      const attr = (a) => parseVcb((m[0].match(new RegExp(`${a}="([^"]*)"`, 'i')) || [])[1]);
+      return { buy: attr('Buy'), transfer: attr('Transfer'), sell: attr('Sell') };
+    };
+    const usd = getCur('USD'), cny = getCur('CNY'), eur = getCur('EUR');
+    if (usd?.sell) {
+      fx.usd_vcb_buy = usd.buy;
+      fx.usd_vcb_transfer = usd.transfer;
+      fx.usd_vcb_sell = usd.sell;
+      fx.vcb_updated = dt;
+    }
+    if (cny?.sell) {
+      fx.cny_vcb_buy = cny.buy;
+      fx.cny_vcb_sell = cny.sell;
+      fx.cny_vnd = cny.sell;
+    }
+    if (eur?.sell) fx.eur_vnd = eur.sell;
+  } catch (e) { errors.push('Tỷ giá VCB: ' + e.message); }
+
+  // 2) Dự phòng / bổ sung tỷ giá thị trường (open.er-api.com)
+  try {
+    const er = await getJSON('https://open.er-api.com/v6/latest/USD');
+    if (er?.rates?.VND > 0) {
+      fx.usd_mid = Math.round(er.rates.VND);
+      if (!fx.cny_vnd && er.rates.CNY > 0) fx.cny_vnd = Math.round(er.rates.VND / er.rates.CNY);
+    }
+  } catch {}
+
+  // 3) Tỷ giá USDT/VNĐ thực tế trên thị trường Crypto (CoinGecko)
+  try {
+    const cg = await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=vnd&include_24hr_change=true');
+    if (cg?.tether?.vnd > 0) {
+      fx.usdt_vnd = Math.round(cg.tether.vnd);
+      fx.usdt_change_24h = round2(cg.tether.vnd_24h_change);
+    }
+  } catch (e) { errors.push('Tỷ giá USDT/VNĐ: ' + e.message); }
+
+  const bankRef = fx.usd_vcb_sell || fx.usd_mid || fallbackUsdVnd;
+  if (fx.usdt_vnd && bankRef > 0) {
+    fx.usdt_vs_bank_vnd = fx.usdt_vnd - bankRef;
+    fx.usdt_vs_bank_pct = round2(((fx.usdt_vnd - bankRef) / bankRef) * 100);
+  }
+  fx.usd_vnd = Math.round(bankRef);
+
+  // 4) Chỉ số Vĩ mô Mỹ (S&P 500, Nasdaq, DXY, US 10Y Yield)
+  const MACRO_DEFS = [
+    { symbol: 'SPX', yahoo: '^GSPC', cnbc: '.SPX', tv: 'SP:SPX', name: 'S&P 500', note: '500 DN lớn nhất Mỹ' },
+    { symbol: 'IXIC', yahoo: '^IXIC', cnbc: '.IXIC', tv: 'NASDAQ:IXIC', name: 'Nasdaq', note: 'Cổ phiếu công nghệ & AI' },
+    { symbol: 'DXY', yahoo: 'DX-Y.NYB', cnbc: '.DXY', tv: 'TVC:DXY', name: 'Chỉ số USD (DXY)', note: 'Sức mạnh đồng USD toàn cầu' },
+    { symbol: 'US10Y', yahoo: '^TNX', cnbc: 'US10Y', tv: 'TVC:US10Y', name: 'Lợi suất TP Mỹ 10Y', note: 'Lãi suất chuẩn toàn cầu (%)', unit: '%' },
+  ];
+  const indices = [];
+  let spxPoints = [];
+  for (const def of MACRO_DEFS) {
+    try {
+      const q = await yahooChart(def.yahoo);
+      if (def.symbol === 'SPX') spxPoints = q.points || [];
+      indices.push({
+        symbol: def.symbol,
+        cnbc: def.cnbc,
+        tv: def.tv,
+        name: def.name,
+        note: def.note,
+        unit: def.unit || '',
+        value: round2(q.price),
+        change_24h: q.change_24h,
+        change_7d: q.change_7d,
+        change_30d: q.change_30d,
+        spark: q.spark,
+        url: `https://www.tradingview.com/symbols/${def.tv.replace(':', '-')}/`,
+      });
+    } catch (e) {
+      errors.push(`Vĩ mô ${def.name}: ${e.message}`);
+      const old = prevMacro?.indices?.find((x) => x.symbol === def.symbol);
+      if (old) indices.push(old);
+    }
+    await sleep(200);
+  }
+
+  console.log(`✓ Tỷ giá & Vĩ mô: USD VCB ${fx.usd_vcb_sell ?? fx.usd_vnd}₫, USDT ${fx.usdt_vnd ?? '?'}₫, CNY ${fx.cny_vnd ?? '?'}₫, ${indices.length} chỉ số Mỹ`);
+  return { fx, indices, spxPoints };
+}
+
+// ---------- Chuỗi so sánh 30 ngày chuẩn hóa (%) giữa các tài sản lớn ----------
+function buildCompare30d(seriesDefs) {
+  const dateSet = new Set();
+  for (const s of seriesDefs) for (const p of s.points || []) if (p?.d && p.v > 0) dateSet.add(p.d);
+  const dates = [...dateSet].sort().slice(-22);
+  if (dates.length < 3) return null;
+
+  const series = [];
+  for (const s of seriesDefs) {
+    const pts = (s.points || []).filter((p) => p?.d && p.v > 0).sort((a, b) => a.d.localeCompare(b.d));
+    if (pts.length < 3) continue;
+    const byDate = new Map(pts.map((p) => [p.d, p.v]));
+    const vals = [];
+    let last = pts[0].v;
+    // Tìm giá gần nhất trước hoặc tại ngày đầu tiên trong `dates`
+    for (const p of pts) { if (p.d <= dates[0]) last = p.v; else break; }
+    for (const d of dates) {
+      if (byDate.has(d)) last = byDate.get(d);
+      vals.push(last);
+    }
+    const base = vals[0];
+    if (!(base > 0)) continue;
+    const pcts = vals.map((v) => round2(((v - base) / base) * 100));
+    series.push({ id: s.id, label: s.label, color: s.color, pcts, end_pct: pcts[pcts.length - 1] });
+  }
+  return series.length ? { dates, series } : null;
 }
 
 // ---------- Dữ liệu nhập tay (Shopee, TikTok, Lazada, Facebook...) ----------
@@ -1030,19 +1179,50 @@ async function main() {
   let trends = [];
   try { trends = await googleTrends(); } catch (e) { errors.push('Google Trends: ' + e.message); trends = prev?.trends || []; }
 
-  const usdVnd = config.ty_gia_usd_vnd || 26000;
+  const macroRes = await collectMacroFx(prev?.macro_fx, config.ty_gia_usd_vnd || 26000, errors);
+  const usdVnd = macroRes.fx?.usd_vnd || config.ty_gia_usd_vnd || 26000;
   const crypto = await collectCrypto(config.thi_truong_crypto, usdVnd, prev?.crypto, errors);
   const ev_ai = await collectEvAi(config.thi_truong_xe_dien_ai, usdVnd, crypto?.btc, prev?.ev_ai, errors);
   const vn_stocks = await collectVnStocks(config.thi_truong_chung_khoan_vn, usdVnd, crypto?.btc, prev?.vn_stocks, errors);
   const commodities = await collectCommodities(usdVnd, crypto?.btc, prev?.commodities, errors);
 
+  // Gắn so sánh BTC cho chỉ số vĩ mô Mỹ
+  const macro_fx = {
+    fx: macroRes.fx,
+    indices: (macroRes.indices || []).map((idx) => ({
+      ...idx,
+      vs_btc_24h: relVsBtc(idx.change_24h, crypto?.btc?.change_24h),
+      vs_btc_7d: relVsBtc(idx.change_7d, crypto?.btc?.change_7d),
+    })),
+  };
+
+  // Lấy chuỗi 30 ngày BTC-USD để dựng biểu đồ so sánh đa tài sản (chuẩn hóa 0%)
+  let btcPoints = [];
+  try { btcPoints = (await yahooChart('BTC-USD')).points || []; } catch {}
+  const tslaObj = (ev_ai?.stocks || []).find((s) => s.symbol === 'TSLA');
+  const vniObj = (vn_stocks?.indices || []).find((x) => x.symbol === 'VNINDEX');
+  const brentObj = (commodities?.oil || []).find((o) => o.symbol === 'BRENT');
+  const compare_30d = buildCompare30d([
+    { id: 'BTC', label: 'Bitcoin (BTC)', color: '#f59e0b', points: btcPoints },
+    { id: 'XAU', label: 'Vàng Thế giới', color: '#eab308', points: commodities?.world_gold?._pts },
+    { id: 'SJC', label: 'Vàng miếng SJC', color: '#ea580c', points: commodities?.vn_gold?.sjc?._pts },
+    { id: 'VNINDEX', label: 'VN-Index', color: '#ef4444', points: vniObj?._pts },
+    { id: 'BRENT', label: 'Dầu Brent', color: '#06b6d4', points: brentObj?._pts },
+    { id: 'TSLA', label: 'Tesla (EV/AI)', color: '#8b5cf6', points: tslaObj?._pts },
+    { id: 'SPX', label: 'S&P 500', color: '#2563eb', points: macroRes.spxPoints },
+  ]) || prev?.compare_30d || null;
+
+  // Xóa trường tạm _pts để giữ data.json gọn nhẹ
+  for (const o of [tslaObj, vniObj, brentObj, commodities?.world_gold, commodities?.vn_gold?.sjc]) if (o) delete o._pts;
+
   const marketSnap = {
     btc_usd: crypto?.btc?.price_usd ?? null,
-    vnindex: vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX')?.value ?? null,
+    usd_vnd: usdVnd,
+    vnindex: vniObj?.value ?? null,
     gold_usd: commodities?.world_gold?.price_usd ?? null,
     sjc_sell: commodities?.vn_gold?.sjc?.sell_vnd ?? null,
     wti_usd: commodities?.oil?.find((x) => x.symbol === 'WTI')?.price_usd ?? null,
-    brent_usd: commodities?.oil?.find((x) => x.symbol === 'BRENT')?.price_usd ?? null,
+    brent_usd: brentObj?.price_usd ?? null,
     stocks: Object.fromEntries((ev_ai?.stocks || []).map((s) => [s.symbol, s.price_usd])),
     vn_stocks: Object.fromEntries((vn_stocks?.stocks || []).map((s) => [s.symbol, s.price_vnd])),
     coins: Object.fromEntries((crypto?.coins || []).map((c) => [c.symbol, c.price_usd])),
@@ -1066,6 +1246,8 @@ async function main() {
     ev_ai,
     vn_stocks,
     commodities,
+    macro_fx,
+    compare_30d,
     errors,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
