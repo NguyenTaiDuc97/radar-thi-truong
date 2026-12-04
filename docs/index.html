@@ -141,7 +141,7 @@
   <header>
     <div>
       <h1>📈 Radar Thị Trường</h1>
-      <div class="sub">Chứng khoán VN · Xe điện &amp; AI · Crypto đối chiếu BTC · Sản phẩm bán chạy</div>
+      <div class="sub">Vàng &amp; Dầu (VN vs TG) · Chứng khoán VN · Xe điện &amp; AI · Crypto đối chiếu BTC · TMĐT</div>
     </div>
     <div class="sub" id="updated">Đang tải…</div>
   </header>
@@ -149,12 +149,41 @@
   <div id="msg"></div>
   <div class="tabs" id="navTabs">
     <button class="tab on" data-tab="all">🏠 Tổng quan</button>
+    <button class="tab" data-tab="com">🥇 Vàng &amp; Dầu</button>
     <button class="tab" data-tab="vn">🇻🇳 Chứng khoán VN</button>
     <button class="tab" data-tab="ev">⚡ Xe điện &amp; AI</button>
     <button class="tab" data-tab="crypto">₿ Crypto &amp; So sánh BTC</button>
     <button class="tab" data-tab="ecom">🛒 TMĐT &amp; Nguồn TQ</button>
   </div>
   <div class="tiles" id="tiles"></div>
+
+  <!-- ========== GIÁ VÀNG (VN vs THẾ GIỚI) & GIÁ DẦU (WTI / BRENT / XĂNG DẦU VN) ========== -->
+  <div class="sec" id="secCom">
+    <div class="panel">
+      <h2>🥇 So sánh Giá Vàng: Việt Nam vs Thế giới (LIVE) <span class="sub">– quy đổi 1 lượng = 1,20565 oz (chưa gồm thuế/phí gia công) &amp; chênh lệch thực tế</span></h2>
+      <div class="cmp" id="goldCompare"></div>
+      <div class="scroll" style="max-height:420px"><table id="goldTable"></table></div>
+    </div>
+    <div class="panel">
+      <h2>🛢️ Giá Dầu Thế giới (WTI / Brent) &amp; Xăng Dầu Việt Nam (LIVE) <span class="sub">– 1 thùng ≈ 159 lít dầu thô, đối chiếu trực tiếp với xăng bán lẻ VN &amp; BTC</span></h2>
+      <div class="cmp" id="oilCompare"></div>
+      <div class="scroll" style="max-height:360px"><table id="fuelTable"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <h2>📰 Tin nóng Giá Vàng &amp; Giá Dầu (7 ngày qua)</h2>
+        <div id="comNews"></div>
+      </div>
+      <div class="panel tools">
+        <h2>📊 Biểu đồ Vàng &amp; Dầu trực tuyến (mở nhanh)</h2>
+        <a href="https://www.tradingview.com/symbols/XAUUSD/" target="_blank" rel="noopener">TradingView – Vàng Thế giới (XAU/USD)<span>Đồ thị Spot Gold trực tuyến</span></a>
+        <a href="https://cafef.vn/du-lieu/gia-vang-hom-nay/trong-nuoc.chn" target="_blank" rel="noopener">CafeF – Bảng giá Vàng Việt Nam<span>SJC, PNJ, DOJI, Bảo Tín Minh Châu, Phú Quý</span></a>
+        <a href="https://www.tradingview.com/symbols/TVC-USOIL/" target="_blank" rel="noopener">TradingView – Dầu thô WTI (USOIL)<span>Đồ thị giá dầu thô Mỹ realtime</span></a>
+        <a href="https://www.tradingview.com/symbols/TVC-UKOIL/" target="_blank" rel="noopener">TradingView – Dầu thô Brent (UKOIL)<span>Đồ thị giá dầu thô toàn cầu realtime</span></a>
+        <a href="https://www.petrolimex.com.vn/" target="_blank" rel="noopener">Petrolimex – Bảng giá Xăng Dầu VN<span>Giá bán lẻ Vùng 1 / Vùng 2 mới nhất</span></a>
+      </div>
+    </div>
+  </div>
 
   <!-- ========== THỊ TRƯỜNG CHỨNG KHOÁN VIỆT NAM ========== -->
   <div class="sec" id="secVnStocks">
@@ -288,9 +317,9 @@ let state = {
 const live = {
   on: localStorage.getItem('radar_live') !== '0',
   ws: null, wsRetry: 0, wsTimer: null,
-  cgTimer: null, vnTimer: null, flushTimer: null,
-  dirtyCrypto: false, dirtyVn: false,
-  cryptoAt: null, vnAt: null, wsConnected: false,
+  cgTimer: null, vnTimer: null, comTimer: null, flushTimer: null,
+  dirtyCrypto: false, dirtyVn: false, dirtyCom: false,
+  cryptoAt: null, vnAt: null, comAt: null, wsConnected: false,
   flash: new Map(), bound: false,
 };
 
@@ -500,7 +529,7 @@ function init() {
   $('#refreshBtn').onclick = async () => {
     const b = $('#refreshBtn');
     b.disabled = true; b.textContent = 'Đang cập nhật…';
-    const [updated] = await Promise.all([refreshData(true), pollCoinGecko(true), pollVnStocksLive(true)]);
+    const [updated] = await Promise.all([refreshData(true), pollCoinGecko(true), pollVnStocksLive(true), pollCommoditiesLive(true)]);
     if (!updated) { b.textContent = 'Đã mới nhất'; setTimeout(() => { b.disabled = false; b.textContent = '↻ Làm mới'; }, 1500); }
   };
   $('#logout').onclick = async () => { stopLiveFeeds(); await forget(); location.reload(); };
@@ -528,6 +557,7 @@ function init() {
     applyTab();
   };
   applyTab();
+  renderCommodities();
   renderVnStocks();
   renderEvAi();
   renderCrypto();
@@ -563,20 +593,28 @@ function renderTopTiles() {
   const btc = D.crypto?.btc;
   const fng = D.crypto?.fng;
   const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX');
+  const wg = D.commodities?.world_gold;
+  const sjc = D.commodities?.vn_gold?.sjc;
+  const wti = D.commodities?.oil?.find((x) => x.symbol === 'WTI');
+  const brent = D.commodities?.oil?.find((x) => x.symbol === 'BRENT');
   const topEv = [...(D.ev_ai?.stocks || [])].filter((s) => s.vs_btc_7d != null).sort((a, b) => b.vs_btc_7d - a.vs_btc_7d)[0];
   const topAiCoin = [...(D.crypto?.coins || [])]
     .filter((c) => c.id !== 'bitcoin' && /AI|Xe điện|DePIN|EV/i.test(c.group) && c.vs_btc_7d != null)
     .sort((a, b) => b.vs_btc_7d - a.vs_btc_7d)[0];
 
   const tileList = [];
+  if (wg?.price_usd || sjc?.sell_vnd) {
+    const diffStr = sjc?.diff_world_vnd != null ? ` · Chênh ${sjc.diff_world_vnd >= 0 ? '+' : ''}${(sjc.diff_world_vnd / 1e6).toFixed(1)}tr` : '';
+    tileList.push(['🥇 Vàng TG / SJC VN', `${wg?.price_usd ? usd(wg.price_usd) : '–'} <span style="font-size:13px">${pctTag(wg?.change_24h)}</span>`, flashCls('com:XAU'), `SJC: ${sjc?.sell_vnd ? (sjc.sell_vnd / 1e6).toFixed(1) + ' tr' : '–'} · TG: ${wg?.price_vnd_luong ? (wg.price_vnd_luong / 1e6).toFixed(1) + ' tr' : '–'}${diffStr}`]);
+  }
+  if (wti?.price_usd || brent?.price_usd) {
+    tileList.push(['🛢️ Dầu WTI / Brent', `${wti?.price_usd ? usd(wti.price_usd) : '–'} <span style="font-size:13px">${pctTag(wti?.change_24h)}</span>`, flashCls('com:WTI'), `Brent: ${brent?.price_usd ? usd(brent.price_usd) : '–'} (${brent?.change_24h != null ? (brent.change_24h >= 0 ? '+' : '') + brent.change_24h + '%' : '–'}) · ~${brent?.price_vnd_liter ? fmt(brent.price_vnd_liter) + 'đ/l' : '–'}`]);
+  }
   if (vni?.value != null) {
     tileList.push(['🇻🇳 VN-Index', `${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} <span style="font-size:13px">${pctTag(vni.change_24h)}</span>`, flashCls('vn:VNINDEX'), `${vni.diff_1d != null ? (vni.diff_1d >= 0 ? '+' : '') + vni.diff_1d.toFixed(2) + ' đ' : ''} · 7d ${vni.change_7d != null ? (vni.change_7d >= 0 ? '+' : '') + vni.change_7d + '%' : '–'}${vni.vs_btc_7d != null ? ' · vs BTC ' + (vni.vs_btc_7d >= 0 ? '+' : '') + vni.vs_btc_7d + '%' : ''}`]);
   }
   if (btc?.price_usd) {
-    tileList.push(['₿ Giá Bitcoin (BTC)', `${usd(btc.price_usd)} <span style="font-size:13px">${pctTag(btc.change_24h)}</span>`, flashCls('c:BTC'), `${vndBig(btc.price_vnd)} · 7d ${btc.change_7d != null ? (btc.change_7d > 0 ? '+' : '') + btc.change_7d + '%' : '–'}`]);
-  }
-  if (fng) {
-    tileList.push(['Tâm lý Crypto (F&G)', `${fng.value}/100`, '', fngVi(fng.label)]);
+    tileList.push(['₿ Giá Bitcoin (BTC)', `${usd(btc.price_usd)} <span style="font-size:13px">${pctTag(btc.change_24h)}</span>`, flashCls('c:BTC'), `${vndBig(btc.price_vnd)} · 7d ${btc.change_7d != null ? (btc.change_7d > 0 ? '+' : '') + btc.change_7d + '%' : '–'}${fng ? ' · F&G ' + fng.value : ''}`]);
   }
   if (topEv) {
     tileList.push(['⚡ Xe điện/AI mạnh nhất vs BTC (7d)', `${esc(topEv.symbol)} · ${esc(topEv.name)}`, 'small', `${usd(topEv.price_usd)} · so BTC: ${topEv.vs_btc_7d >= 0 ? '+' : ''}${topEv.vs_btc_7d}%`]);
@@ -594,13 +632,162 @@ function renderTopTiles() {
 function applyTab() {
   const t = state.tab;
   $('#navTabs').querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  const hasCom = !!(D.commodities?.world_gold || D.commodities?.oil?.length);
   const hasVn = !!(D.vn_stocks?.indices?.length || D.vn_stocks?.stocks?.length);
   const hasEv = !!(D.ev_ai?.stocks?.length || D.ev_ai?.news_vn?.length || D.ev_ai?.news_ai?.length);
   const hasCr = !!(D.crypto?.coins?.length || D.crypto?.btc);
+  $('#secCom').hidden = !hasCom || (t !== 'all' && t !== 'com');
   $('#secVnStocks').hidden = !hasVn || (t !== 'all' && t !== 'vn');
   $('#secEvAi').hidden = !hasEv || (t !== 'all' && t !== 'ev');
   $('#secCrypto').hidden = !hasCr || (t !== 'all' && t !== 'crypto');
   $('#secEcom').hidden = (t !== 'all' && t !== 'ecom');
+}
+
+// ---------- Vàng (VN vs Thế giới) & Dầu (WTI / Brent / Xăng dầu VN) ----------
+const trLuong = (v) => v == null ? '–' : (v / 1e6).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' tr ₫';
+function diffWorldBadge(diffVnd, diffPct) {
+  if (diffVnd == null) return '<span class="meta">–</span>';
+  const sign = diffVnd >= 0 ? '+' : '';
+  const cls = diffVnd > 5e6 ? 'tag hot' : diffVnd >= 0 ? 'tag btc' : 'tag up';
+  return `<span class="${cls}">${sign}${(diffVnd / 1e6).toFixed(2)} tr${diffPct != null ? ` (${sign}${diffPct.toFixed(1)}%)` : ''}</span>`;
+}
+
+function renderCommoditiesLive() {
+  const cm = D.commodities;
+  if (!cm) return;
+  const wg = cm.world_gold, ws = cm.world_silver, sjc = cm.vn_gold?.sjc, ring = cm.vn_gold?.ring;
+  const btcVnd = D.crypto?.btc?.price_vnd || ((D.crypto?.btc?.price_usd || 0) * (D.usd_vnd || 26000));
+  const ratioGS = (wg?.price_usd > 0 && ws?.price_usd > 0) ? (wg.price_usd / ws.price_usd).toFixed(1) : null;
+
+  const goldCards = [];
+  if (wg) {
+    goldCards.push(`<div class="tile ${flashCls('com:XAU')}">
+      <div class="k">🌍 Vàng Thế giới (Spot XAU/USD)</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+        <div class="v">${usd(wg.price_usd)}<span class="meta">/oz</span></div>
+        ${sparkSvg(wg.spark)}
+      </div>
+      <div class="meta">Quy đổi: <b>${trLuong(wg.price_vnd_luong)}/lượng</b> · 24h ${pctTag(wg.change_24h)} · 7d ${pctTag(wg.change_7d)}</div>
+      <div class="meta">So BTC (7d): ${vsBtcBadge(wg.vs_btc_7d)} ${wg.luong_per_btc ? `· 1 BTC ≈ ${wg.luong_per_btc} lượng` : ''}</div>
+    </div>`);
+  }
+  if (sjc) {
+    goldCards.push(`<div class="tile ${flashCls('com:SJC')}">
+      <div class="k">🇻🇳 Vàng miếng SJC (Bán ra / Mua vào)</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+        <div class="v">${trLuong(sjc.sell_vnd)}</div>
+        ${sparkSvg(sjc.spark)}
+      </div>
+      <div class="meta">Mua: <b>${trLuong(sjc.buy_vnd)}</b> · Chênh M-B: ${sjc.spread_buy_sell != null ? (sjc.spread_buy_sell / 1e6).toFixed(1) + ' tr' : '–'} · 7d ${pctTag(sjc.change_7d)}</div>
+      <div class="meta">So Vàng TG: ${diffWorldBadge(sjc.diff_world_vnd, sjc.diff_world_pct)}</div>
+    </div>`);
+  }
+  if (ring) {
+    goldCards.push(`<div class="tile">
+      <div class="k">💍 ${esc(ring.name || 'Vàng nhẫn 9999')}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+        <div class="v">${trLuong(ring.sell_vnd)}</div>
+        ${sparkSvg(ring.spark)}
+      </div>
+      <div class="meta">Mua: <b>${trLuong(ring.buy_vnd)}</b> · Chênh M-B: ${ring.spread_buy_sell != null ? (ring.spread_buy_sell / 1e6).toFixed(1) + ' tr' : '–'} · 7d ${pctTag(ring.change_7d)}</div>
+      <div class="meta">So Vàng TG: ${diffWorldBadge(ring.diff_world_vnd, ring.diff_world_pct)}</div>
+    </div>`);
+  }
+  if (ws) {
+    goldCards.push(`<div class="tile ${flashCls('com:XAG')}">
+      <div class="k">🥈 Bạc Thế giới (Spot XAG/USD)</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+        <div class="v">${usd(ws.price_usd)}<span class="meta">/oz</span></div>
+        ${sparkSvg(ws.spark)}
+      </div>
+      <div class="meta">24h ${pctTag(ws.change_24h)} · 7d ${pctTag(ws.change_7d)} · 30d ${pctTag(ws.change_30d)}</div>
+      <div class="meta">Tỷ lệ Vàng/Bạc: <b>${ratioGS ? ratioGS + 'x' : '–'}</b> · So BTC: ${vsBtcBadge(ws.vs_btc_7d)}</div>
+    </div>`);
+  }
+  $('#goldCompare').innerHTML = goldCards.join('');
+
+  // Bảng so sánh chi tiết Vàng VN vs Vàng Thế giới quy đổi
+  const gRows = [];
+  if (wg?.price_vnd_luong) {
+    gRows.push({ name: '🌍 Vàng Thế giới quy đổi (1,20565 oz)', buy: wg.price_vnd_luong, sell: wg.price_vnd_luong, spread: 0, diffVnd: 0, diffPct: 0, isWorld: true });
+  }
+  if (sjc?.sell_vnd) {
+    gRows.push({ name: '🇻🇳 Vàng miếng SJC (chuẩn CafeF)', buy: sjc.buy_vnd, sell: sjc.sell_vnd, spread: sjc.spread_buy_sell, diffVnd: sjc.diff_world_vnd, diffPct: sjc.diff_world_pct });
+  }
+  for (const b of cm.vn_gold?.brands || []) {
+    if (/vàng miếng sjc$/i.test(b.name.trim())) continue;
+    gRows.push({ name: b.name, buy: b.buy_vnd, sell: b.sell_vnd, spread: b.spread_buy_sell, diffVnd: b.diff_world_vnd, diffPct: b.diff_world_pct });
+  }
+  keepScroll('#goldTable', () => {
+    $('#goldTable').innerHTML = `<thead><tr><th>Loại vàng (Đơn vị: lượng = 10 chỉ)</th><th class="num">Mua vào</th><th class="num">Bán ra</th><th class="num hide-m">Chênh Mua–Bán</th><th class="num">Chênh vs Vàng TG</th><th class="num hide-m">Quy đổi BTC</th></tr></thead><tbody>` +
+      (gRows.length ? gRows.map((r) => `<tr>
+        <td><b>${esc(r.name)}</b></td>
+        <td class="num">${trLuong(r.buy)}</td>
+        <td class="num"><b>${trLuong(r.sell)}</b></td>
+        <td class="num hide-m">${r.isWorld ? '<span class="meta">–</span>' : (r.spread != null ? (r.spread / 1e6).toFixed(2) + ' tr' : '–')}</td>
+        <td class="num">${r.isWorld ? '<span class="tag ai">Mốc Thế giới</span>' : diffWorldBadge(r.diffVnd, r.diffPct)}</td>
+        <td class="num hide-m">${r.sell > 0 && btcVnd > 0 ? '1 BTC ≈ ' + (btcVnd / r.sell).toFixed(2) + ' lượng' : '–'}</td>
+      </tr>`).join('') : '<tr><td colspan="6" class="empty">Chưa có dữ liệu vàng</td></tr>') + '</tbody>';
+  });
+
+  // Thẻ Dầu WTI / Brent & so sánh với Xăng dầu VN
+  const wti = (cm.oil || []).find((x) => x.symbol === 'WTI');
+  const brent = (cm.oil || []).find((x) => x.symbol === 'BRENT');
+  const ron95 = (cm.vn_fuel?.items || []).find((x) => /95/.test(x.name));
+  const oilCards = [];
+  for (const o of cm.oil || []) {
+    oilCards.push(`<div class="tile ${flashCls('com:' + o.symbol)}">
+      <div class="k">🛢️ ${esc(o.name)} (${esc(o.symbol)})</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+        <div class="v"><a href="${esc(o.url)}" target="_blank" rel="noopener" style="color:inherit">${usd(o.price_usd)}</a><span class="meta">/thùng</span></div>
+        ${sparkSvg(o.spark)}
+      </div>
+      <div class="meta">≈ <b>${o.price_vnd_liter ? fmt(o.price_vnd_liter) + ' đ/lít' : '–'}</b> · 24h ${pctTag(o.change_24h)} · 7d ${pctTag(o.change_7d)} · 30d ${pctTag(o.change_30d)}</div>
+      <div class="meta">So BTC (7d): ${vsBtcBadge(o.vs_btc_7d)} ${o.barrels_per_btc ? `· 1 BTC ≈ ${fmt(o.barrels_per_btc)} thùng` : ''}</div>
+    </div>`);
+  }
+  if (wti?.price_usd && brent?.price_usd) {
+    const sp = round2(brent.price_usd - wti.price_usd);
+    oilCards.push(`<div class="tile">
+      <div class="k">⚖️ Chênh lệch Brent – WTI</div>
+      <div class="v">${sp >= 0 ? '+' : ''}${usd(sp)}<span class="meta">/thùng</span></div>
+      <div class="meta">Brent cao hơn WTI ${wti.price_usd > 0 ? ((sp / wti.price_usd) * 100).toFixed(1) + '%' : '–'}</div>
+      <div class="meta">1 thùng = 158,99 lít · USD = ${fmt(D.usd_vnd)}₫</div>
+    </div>`);
+  }
+  if (ron95 && brent?.price_vnd_liter) {
+    const mult = (ron95.price_vnd / brent.price_vnd_liter).toFixed(2);
+    oilCards.push(`<div class="tile">
+      <div class="k">⛽ Xăng RON 95 VN vs Dầu thô Brent</div>
+      <div class="v">${fmt(ron95.price_vnd)} đ<span class="meta">/lít</span></div>
+      <div class="meta">Dầu thô Brent: ~${fmt(brent.price_vnd_liter)} đ/lít (Xăng VN gấp <b>${mult}x</b>)</div>
+      <div class="meta">Kỳ điều hành: ${esc(cm.vn_fuel?.updated_date || 'mới nhất')}</div>
+    </div>`);
+  }
+  $('#oilCompare').innerHTML = oilCards.join('');
+
+  // Bảng Xăng Dầu bán lẻ VN
+  const fuels = cm.vn_fuel?.items || [];
+  keepScroll('#fuelTable', () => {
+    $('#fuelTable').innerHTML = `<thead><tr><th>Mặt hàng xăng dầu VN ${cm.vn_fuel?.updated_date ? `<span class="meta">(điều chỉnh ${esc(cm.vn_fuel.updated_date)})</span>` : ''}</th><th class="num">Giá bán lẻ</th><th class="num">Kỳ gần nhất</th><th class="num hide-m">So với Dầu thô Brent (~${brent?.price_vnd_liter ? fmt(brent.price_vnd_liter) : '–'}đ/l)</th></tr></thead><tbody>` +
+      (fuels.length ? fuels.map((f) => `<tr>
+        <td><b>${esc(f.name)}</b></td>
+        <td class="num"><b>${fmt(f.price_vnd)} đ/lít</b></td>
+        <td class="num"><span class="${f.change_vnd > 0 ? 'neg' : f.change_vnd < 0 ? 'pos' : 'meta'}">${f.change_vnd > 0 ? '+' : ''}${fmt(f.change_vnd)} đ</span></td>
+        <td class="num hide-m">${brent?.price_vnd_liter ? 'Gấp ' + (f.price_vnd / brent.price_vnd_liter).toFixed(2) + ' lần dầu thô' : '–'}</td>
+      </tr>`).join('') : '<tr><td colspan="4" class="empty">Chưa có bảng giá xăng dầu VN</td></tr>') + '</tbody>';
+  });
+}
+
+function renderCommodities() {
+  const cm = D.commodities;
+  if (!cm) return;
+  renderCommoditiesLive();
+  const news = cm.news || [];
+  $('#comNews').innerHTML = news.length ? news.map((n) => `<div class="news-it">
+    <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+    <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+  </div>`).join('') : '<div class="empty">Chưa có tin mới</div>';
 }
 
 // ---------- Thị trường Chứng khoán Việt Nam ----------
@@ -764,8 +951,13 @@ function renderCryptoSummary() {
     `<div class="tile"><div class="k">Chỉ số Tham lam &amp; Sợ hãi</div><div class="v">${fng ? fng.value + '/100' : '–'}</div><div class="meta">${fng ? fngVi(fng.label) : '–'}</div>${fng ? `<div class="fng-bar"><i class="fng-dot" style="left:${Math.min(100, Math.max(0, fng.value))}%"></i></div>` : ''}</div>`,
   ].join('');
 
-  // Bảng xếp hạng tổng hợp: Cổ phiếu EV/AI + Chứng khoán VN + Crypto cùng đối chiếu trực tiếp với BTC (7 ngày)
+  // Bảng xếp hạng tổng hợp: Vàng & Dầu + Cổ phiếu EV/AI + Chứng khoán VN + Crypto cùng đối chiếu trực tiếp với BTC (7 ngày)
+  const comItems = [];
+  if (D.commodities?.world_gold?.vs_btc_7d != null) comItems.push({ sym: 'XAU', name: 'Vàng Thế giới', kind: '🥇 Kim loại', vs: D.commodities.world_gold.vs_btc_7d, ch7: D.commodities.world_gold.change_7d, url: D.commodities.world_gold.url });
+  if (D.commodities?.vn_gold?.sjc?.vs_btc_7d != null) comItems.push({ sym: 'SJC', name: 'Vàng miếng SJC', kind: '🥇 Vàng VN', vs: D.commodities.vn_gold.sjc.vs_btc_7d, ch7: D.commodities.vn_gold.sjc.change_7d, url: 'https://cafef.vn/du-lieu/gia-vang-hom-nay/trong-nuoc.chn' });
+  for (const o of D.commodities?.oil || []) if (o.vs_btc_7d != null) comItems.push({ sym: o.symbol, name: o.name, kind: '🛢️ Dầu thô', vs: o.vs_btc_7d, ch7: o.change_7d, url: o.url });
   const mixed = [
+    ...comItems,
     ...(D.ev_ai?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({
       sym: s.symbol, name: s.name, kind: '⚡ ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url,
     })),
@@ -783,8 +975,8 @@ function renderCryptoSummary() {
     <div style="text-align:right;white-space:nowrap">${vsBtcBadge(x.vs)} <span class="meta">(7d ${x.ch7 != null ? (x.ch7 >= 0 ? '+' : '') + x.ch7 + '%' : '–'})</span></div>
   </div>`;
   $('#btcArena').innerHTML = mixed.length ? `
-    <div class="topic"><h3>🏆 Mạnh hơn BTC nhất 7 ngày qua (CKVN + EV/AI + Crypto)</h3>${winners.map(mkRow).join('')}</div>
-    <div class="topic"><h3>📉 Yếu hơn BTC nhất 7 ngày qua (CKVN + EV/AI + Crypto)</h3>${laggards.map(mkRow).join('')}</div>
+    <div class="topic"><h3>🏆 Mạnh hơn BTC nhất 7 ngày qua (Toàn thị trường)</h3>${winners.map(mkRow).join('')}</div>
+    <div class="topic"><h3>📉 Yếu hơn BTC nhất 7 ngày qua (Toàn thị trường)</h3>${laggards.map(mkRow).join('')}</div>
   ` : '';
 }
 
@@ -1014,6 +1206,7 @@ function updateLiveBadge() {
   const parts = [];
   if (live.cryptoAt) parts.push('₿ ' + hms(live.cryptoAt));
   if (live.vnAt) parts.push('VN ' + hms(live.vnAt));
+  if (live.comAt) parts.push('🥇 ' + hms(live.comAt));
   txt.textContent = parts.length ? `LIVE · ${parts.join(' · ')}` : (live.wsConnected ? 'LIVE' : 'Đang kết nối LIVE…');
 }
 
@@ -1028,13 +1221,20 @@ function prepareLiveBases() {
   if (btc?.price_usd > 0 && btc.change_7d != null && (100 + btc.change_7d) > 0) {
     btc._base7 = btc.price_usd / (1 + btc.change_7d / 100);
   }
+  for (const x of [D?.commodities?.world_gold, D?.commodities?.world_silver, ...(D?.commodities?.oil || [])]) {
+    if (x?.price_usd > 0 && x.change_7d != null && (100 + x.change_7d) > 0) x._base7 = x.price_usd / (1 + x.change_7d / 100);
+  }
 }
+
+const OZ_PER_LUONG = 37.5 / 31.1034768;
+const LITERS_PER_BBL = 158.9873;
 
 function recalcAllVsBtc() {
   const usdVnd = D?.usd_vnd || 26000;
   const btc = D?.crypto?.btc;
   const btcPrice = btc?.price_usd || 0;
   if (btc && btcPrice > 0) btc.price_vnd = Math.round(btcPrice * usdVnd);
+  const btcVnd = btc?.price_vnd || (btcPrice * usdVnd);
 
   for (const c of D?.crypto?.coins || []) {
     if (c.price_usd != null) c.price_vnd = Math.round(c.price_usd * usdVnd);
@@ -1063,6 +1263,42 @@ function recalcAllVsBtc() {
     s.vs_btc_24h = relVsBtc(s.change_24h, btc?.change_24h);
     s.vs_btc_7d = relVsBtc(s.change_7d, btc?.change_7d);
   }
+  const cm = D?.commodities;
+  if (cm) {
+    const wg = cm.world_gold;
+    if (wg?.price_usd > 0) {
+      wg.price_vnd_luong = Math.round(wg.price_usd * OZ_PER_LUONG * usdVnd);
+      wg.vs_btc_24h = relVsBtc(wg.change_24h, btc?.change_24h);
+      wg.vs_btc_7d = relVsBtc(wg.change_7d, btc?.change_7d);
+      wg.oz_per_btc = btcPrice > 0 ? round2(btcPrice / wg.price_usd) : null;
+      wg.luong_per_btc = btcVnd > 0 ? round2(btcVnd / wg.price_vnd_luong) : null;
+    }
+    const refWorld = wg?.price_vnd_luong || 0;
+    const updVnGold = (g) => {
+      if (!g?.sell_vnd) return;
+      g.spread_buy_sell = g.buy_vnd ? g.sell_vnd - g.buy_vnd : null;
+      g.diff_world_vnd = refWorld ? g.sell_vnd - refWorld : null;
+      g.diff_world_pct = refWorld ? round2(((g.sell_vnd - refWorld) / refWorld) * 100) : null;
+      g.vs_btc_24h = relVsBtc(g.change_24h, btc?.change_24h);
+      g.vs_btc_7d = relVsBtc(g.change_7d, btc?.change_7d);
+      g.luong_per_btc = btcVnd > 0 ? round2(btcVnd / g.sell_vnd) : null;
+    };
+    updVnGold(cm.vn_gold?.sjc);
+    updVnGold(cm.vn_gold?.ring);
+    for (const b of cm.vn_gold?.brands || []) updVnGold(b);
+    if (cm.world_silver) {
+      cm.world_silver.vs_btc_24h = relVsBtc(cm.world_silver.change_24h, btc?.change_24h);
+      cm.world_silver.vs_btc_7d = relVsBtc(cm.world_silver.change_7d, btc?.change_7d);
+    }
+    for (const o of cm.oil || []) {
+      if (o.price_usd > 0) {
+        o.price_vnd_liter = Math.round((o.price_usd * usdVnd) / LITERS_PER_BBL);
+        o.barrels_per_btc = btcPrice > 0 ? Math.round(btcPrice / o.price_usd) : null;
+      }
+      o.vs_btc_24h = relVsBtc(o.change_24h, btc?.change_24h);
+      o.vs_btc_7d = relVsBtc(o.change_7d, btc?.change_7d);
+    }
+  }
 }
 
 function scheduleLiveFlush() {
@@ -1072,17 +1308,20 @@ function scheduleLiveFlush() {
     if (!D || document.visibilityState === 'hidden') return;
     const doCrypto = live.dirtyCrypto;
     const doVn = live.dirtyVn;
+    const doCom = live.dirtyCom;
     live.dirtyCrypto = false;
     live.dirtyVn = false;
-    if (!doCrypto && !doVn) return;
+    live.dirtyCom = false;
+    if (!doCrypto && !doVn && !doCom) return;
     recalcAllVsBtc();
     renderTopTiles();
+    if (doCom || doCrypto) renderCommoditiesLive();
     if (doVn || doCrypto) {
       renderVnIndices();
       renderVnTable();
     }
+    if (doCrypto || doCom || doVn) renderCryptoSummary();
     if (doCrypto) {
-      renderCryptoSummary();
       renderCryptoTable();
       renderEvTable();
     }
@@ -1254,6 +1493,101 @@ async function pollVnStocksLive(force = false) {
   }
 }
 
+// 4) Vàng (VN SJC + Spot TG) & Dầu (WTI / Brent) LIVE mỗi 30 giây trực tiếp trên trình duyệt
+let comPolling = false;
+async function pollCommoditiesLive(force = false) {
+  if ((!live.on && !force) || !D?.commodities || comPolling) return;
+  if (!force && document.visibilityState === 'hidden') return;
+  comPolling = true;
+  let updated = 0;
+  try {
+    const cm = D.commodities;
+    // a) CNBC (ACAO=*): WTI (@CL.1), Brent (@LCO.1), Gold (@GC.1), Silver (@SI.1)
+    const cnbcP = fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=@CL.1|@LCO.1|@GC.1|@SI.1&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // b) gold-api.com (ACAO=*): Spot Gold XAU & Spot Silver XAG
+    const xauP = fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const xagP = fetch('https://api.gold-api.com/price/XAG', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    // c) CafeF SJC (ACAO=*): Vàng miếng SJC Việt Nam + quy đổi
+    const sjcP = fetch('https://cafef.vn/du-lieu/Ajax/ajaxgoldpricehistory.ashx?index=1w', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+    const [cnbc, xau, xag, cafef] = await Promise.all([cnbcP, xauP, xagP, sjcP]);
+
+    const parseNum = (v) => { const n = Number(String(v ?? '').replace(/[,%+\s]/g, '')); return Number.isFinite(n) ? n : null; };
+    const quotes = cnbc?.FormattedQuoteResult?.FormattedQuote || [];
+    const bySym = new Map((Array.isArray(quotes) ? quotes : [quotes]).filter(Boolean).map((q) => [q.symbol, q]));
+
+    const applyCnbcOil = (sym, cnbcSym) => {
+      const q = bySym.get(cnbcSym);
+      const o = (cm.oil || []).find((x) => x.symbol === sym);
+      if (!q || !o) return;
+      const p = parseNum(q.last);
+      const ch = parseNum(q.change_pct);
+      if (p > 0) {
+        setFlash('com:' + sym, o.price_usd, p);
+        o.price_usd = round2(p);
+        if (ch != null) o.change_24h = round2(ch);
+        if (o._base7 > 0) o.change_7d = pctChg(p, o._base7);
+        if (Array.isArray(o.spark) && o.spark.length) o.spark[o.spark.length - 1] = round2(p);
+        updated++;
+      }
+    };
+    applyCnbcOil('WTI', '@CL.1');
+    applyCnbcOil('BRENT', '@LCO.1');
+
+    if (cm.world_gold) {
+      const qg = bySym.get('@GC.1');
+      const spot = (xau?.price > 0 ? xau.price : null) ?? parseNum(qg?.last);
+      if (spot > 0) {
+        setFlash('com:XAU', cm.world_gold.price_usd, spot);
+        cm.world_gold.price_usd = round2(spot);
+        const ch = parseNum(qg?.change_pct) ?? (cafef?.Data?.goldPriceWorlds?.changePricePercent ?? null);
+        if (ch != null) cm.world_gold.change_24h = round2(ch);
+        if (cm.world_gold._base7 > 0) cm.world_gold.change_7d = pctChg(spot, cm.world_gold._base7);
+        if (Array.isArray(cm.world_gold.spark) && cm.world_gold.spark.length) cm.world_gold.spark[cm.world_gold.spark.length - 1] = round2(spot);
+        updated++;
+      }
+    }
+    if (cm.world_silver) {
+      const qs = bySym.get('@SI.1');
+      const spot = (xag?.price > 0 ? xag.price : null) ?? parseNum(qs?.last);
+      if (spot > 0) {
+        setFlash('com:XAG', cm.world_silver.price_usd, spot);
+        cm.world_silver.price_usd = round2(spot);
+        const ch = parseNum(qs?.change_pct);
+        if (ch != null) cm.world_silver.change_24h = round2(ch);
+        if (cm.world_silver._base7 > 0) cm.world_silver.change_7d = pctChg(spot, cm.world_silver._base7);
+        updated++;
+      }
+    }
+    const sjcHist = cafef?.Data?.goldPriceWorldHistories;
+    if (Array.isArray(sjcHist) && sjcHist.length && cm.vn_gold?.sjc) {
+      const latest = sjcHist[0];
+      const norm = (v) => (v >= 50 && v < 500 ? Math.round(v * 1e6) : v >= 1e7 ? Math.round(v) : null);
+      const sell = norm(latest.sellPrice), buy = norm(latest.buyPrice);
+      if (sell) {
+        setFlash('com:SJC', cm.vn_gold.sjc.sell_vnd, sell);
+        cm.vn_gold.sjc.sell_vnd = sell;
+        if (buy) cm.vn_gold.sjc.buy_vnd = buy;
+        if (Array.isArray(cm.vn_gold.sjc.spark) && cm.vn_gold.sjc.spark.length) cm.vn_gold.sjc.spark[cm.vn_gold.sjc.spark.length - 1] = Math.round(sell / 1e5) / 10;
+        updated++;
+      }
+    }
+    if (updated > 0) {
+      live.comAt = new Date();
+      live.dirtyCom = true;
+      scheduleLiveFlush();
+    }
+  } catch {} finally {
+    comPolling = false;
+    if (live.on) {
+      clearTimeout(live.comTimer);
+      live.comTimer = setTimeout(() => pollCommoditiesLive(false), 30000);
+    }
+  }
+}
+
 function startLiveFeeds(immediate = false) {
   if (!live.on || !D) return;
   startCryptoWS();
@@ -1262,6 +1596,8 @@ function startLiveFeeds(immediate = false) {
   if (immediate || !live.cryptoAt) pollCoinGecko(immediate);
   clearTimeout(live.vnTimer);
   pollVnStocksLive(immediate);
+  clearTimeout(live.comTimer);
+  pollCommoditiesLive(immediate);
   updateLiveBadge();
 }
 
@@ -1269,6 +1605,7 @@ function stopLiveFeeds() {
   clearTimeout(live.wsTimer);
   clearInterval(live.cgTimer);
   clearTimeout(live.vnTimer);
+  clearTimeout(live.comTimer);
   clearTimeout(live.flushTimer);
   live.flushTimer = null;
   if (live.ws) { try { live.ws.onclose = null; live.ws.close(); } catch {} live.ws = null; }
