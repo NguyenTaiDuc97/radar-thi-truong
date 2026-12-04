@@ -3,6 +3,7 @@
   "so_san_pham_moi_tu_khoa": 30,
   "ty_gia_usd_vnd": 26300,
   "nganh_hang": {
+    "Xe điện & pin": ["xe máy điện", "xe đạp điện", "pin lithium xe điện"],
     "Phụ kiện xe điện": ["sạc xe máy điện", "mũ bảo hiểm", "áo mưa xe máy", "khóa chống trộm xe máy"],
     "Gia dụng": ["nồi chiên không dầu", "máy lọc không khí", "robot hút bụi", "quạt tích điện"],
     "Điện thoại & phụ kiện": ["tai nghe bluetooth", "sạc dự phòng", "ốp lưng iphone"],
@@ -10,6 +11,9 @@
     "Mẹ & bé": ["bỉm", "sữa bột"]
   },
   "tu_khoa_nguon_hang": {
+    "xe máy điện": { "en": "electric motorcycle", "zh": "电动摩托车" },
+    "xe đạp điện": { "en": "electric bicycle", "zh": "电动自行车" },
+    "pin lithium xe điện": { "en": "electric bike lithium battery", "zh": "电动车锂电池" },
     "sạc xe máy điện": { "en": "electric scooter charger", "zh": "电动车充电器" },
     "mũ bảo hiểm": { "en": "motorcycle helmet", "zh": "摩托车头盔" },
     "áo mưa xe máy": { "en": "motorcycle raincoat", "zh": "电动车雨衣" },
@@ -26,5 +30,32 @@
     "serum vitamin c": { "en": "vitamin c serum", "zh": "维C精华" },
     "bỉm": { "en": "baby diapers", "zh": "纸尿裤" },
     "sữa bột": { "en": "milk powder", "zh": "奶粉" }
-  }
+  },
+  "thi_truong_xe_dien_ai": [
+    { "symbol": "TSLA", "name": "Tesla", "group": "EV + AI", "note": "Xe điện, FSD tự lái, Robotaxi" },
+    { "symbol": "VFS", "name": "VinFast", "group": "EV Việt Nam", "note": "Ô tô điện & xe máy điện VN" },
+    { "symbol": "BYDDY", "name": "BYD", "group": "EV Toàn cầu", "note": "Hãng xe điện & pin lớn nhất TG" },
+    { "symbol": "XPEV", "name": "XPeng", "group": "EV + AI", "note": "Xe điện AI, lái tự động XNGP" },
+    { "symbol": "LI", "name": "Li Auto", "group": "EV + AI", "note": "Xe điện thông minh Trung Quốc" },
+    { "symbol": "NIO", "name": "NIO", "group": "EV + Pin", "note": "Xe điện & hệ sinh thái đổi pin" },
+    { "symbol": "RIVN", "name": "Rivian", "group": "EV Toàn cầu", "note": "Xe SUV & bán tải điện Mỹ" },
+    { "symbol": "NVDA", "name": "NVIDIA", "group": "AI Xe tự lái", "note": "Chip AI DRIVE cho xe điện tự lái" },
+    { "symbol": "MBLY", "name": "Mobileye", "group": "AI Xe tự lái", "note": "Hệ thống lái tự động ADAS/AI" },
+    { "symbol": "QS", "name": "QuantumScape", "group": "Pin EV", "note": "Công nghệ pin thể rắn (Solid-State)" }
+  ],
+  "thi_truong_crypto": [
+    { "id": "bitcoin", "symbol": "BTC", "name": "Bitcoin", "group": "Chuẩn BTC" },
+    { "id": "ethereum", "symbol": "ETH", "name": "Ethereum", "group": "Top Coin" },
+    { "id": "solana", "symbol": "SOL", "name": "Solana", "group": "Top Coin" },
+    { "id": "binancecoin", "symbol": "BNB", "name": "BNB", "group": "Top Coin" },
+    { "id": "ripple", "symbol": "XRP", "name": "XRP", "group": "Top Coin" },
+    { "id": "bittensor", "symbol": "TAO", "name": "Bittensor", "group": "AI Hot" },
+    { "id": "fetch-ai", "symbol": "FET", "name": "Artificial Superintelligence", "group": "AI Hot" },
+    { "id": "render-token", "symbol": "RENDER", "name": "Render", "group": "AI Hot" },
+    { "id": "near", "symbol": "NEAR", "name": "NEAR Protocol", "group": "AI Hot" },
+    { "id": "iotex", "symbol": "IOTX", "name": "IoTeX", "group": "Xe điện & DePIN" },
+    { "id": "dimo", "symbol": "DIMO", "name": "DIMO", "group": "Xe điện & DePIN" },
+    { "id": "peaq-2", "symbol": "PEAQ", "name": "peaq", "group": "Xe điện & DePIN" },
+    { "id": "vechain", "symbol": "VET", "name": "VeChain", "group": "Chuỗi cung ứng EV" }
+  ]
 }

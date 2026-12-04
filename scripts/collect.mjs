@@ -154,23 +154,295 @@ async function madeInChina(en) {
   return out;
 }
 
+// ---------- Bộ giải mã XML dùng chung (Google Trends & Google News RSS) ----------
+const xmlTag = (s, t) => (s.match(new RegExp(`<${t}(?:\\s[^>]*)?>([\\s\\S]*?)</${t}>`)) || [])[1]?.trim() || '';
+const xmlDec1 = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&apos;/gi, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const xmlDec = (s) => xmlDec1(xmlDec1(s));
+
 // ---------- Google Trends: tìm kiếm đang nổi ở VN ----------
 async function googleTrends() {
   const r = await fetch('https://trends.google.com/trending/rss?geo=VN', { headers: { 'User-Agent': UA } });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const xml = await r.text();
-  const tag = (s, t) => (s.match(new RegExp(`<${t}>([\\s\\S]*?)</${t}>`)) || [])[1]?.trim() || '';
-  const dec1 = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&quot;/g, '"').replace(/&apos;/gi, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  const dec = (s) => dec1(dec1(s)); // RSS của Google đôi khi mã hóa 2 lần
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => ({
-    term: dec(tag(m[1], 'title')),
-    traffic: tag(m[1], 'ht:approx_traffic'),
-    news: dec(tag(m[1], 'ht:news_item_title')),
-    news_url: dec(tag(m[1], 'ht:news_item_url')),
-    date: tag(m[1], 'pubDate'),
+    term: xmlDec(xmlTag(m[1], 'title')),
+    traffic: xmlTag(m[1], 'ht:approx_traffic'),
+    news: xmlDec(xmlTag(m[1], 'ht:news_item_title')),
+    news_url: xmlDec(xmlTag(m[1], 'ht:news_item_url')),
+    date: xmlTag(m[1], 'pubDate'),
   }));
+}
+
+// ---------- So sánh hiệu suất tương đối với BTC ----------
+// Tính % thay đổi của tỷ giá Tài_sản / BTC: nếu > 0 nghĩa là tăng mạnh hơn (hoặc giảm ít hơn) BTC
+const round2 = (n) => (n == null || !Number.isFinite(n) ? null : Math.round(n * 100) / 100);
+const relVsBtc = (assetPct, btcPct) => (assetPct != null && btcPct != null && (100 + btcPct) > 0)
+  ? round2((((100 + assetPct) / (100 + btcPct)) - 1) * 100)
+  : null;
+const pctChange = (cur, base) => (cur != null && base > 0) ? round2(((cur - base) / base) * 100) : null;
+
+// ---------- Yahoo Finance: dữ liệu cổ phiếu Xe điện, AI (và dự phòng BTC-USD) ----------
+async function yahooChart(symbol) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1mo&interval=1d`;
+  const j = await getJSON(url);
+  const res = j?.chart?.result?.[0];
+  if (!res) throw new Error('không có dữ liệu');
+  const meta = res.meta || {};
+  const closes = (res.indicators?.quote?.[0]?.close || []).filter((x) => typeof x === 'number' && Number.isFinite(x));
+  const price = meta.regularMarketPrice ?? closes[closes.length - 1] ?? null;
+  if (price == null) throw new Error('thiếu giá');
+  const prev1 = meta.regularMarketPreviousClose
+    ?? (closes.length >= 2 ? closes[closes.length - 2] : meta.chartPreviousClose);
+  const base7 = closes.length >= 6 ? closes[closes.length - 6] : (closes[0] ?? meta.chartPreviousClose);
+  const base30 = meta.chartPreviousClose ?? closes[0];
+  return {
+    symbol: meta.symbol || symbol,
+    currency: meta.currency || 'USD',
+    price,
+    change_24h: pctChange(price, prev1),
+    change_7d: pctChange(price, base7),
+    change_30d: pctChange(price, base30),
+    high_52w: meta.fiftyTwoWeekHigh ?? null,
+    low_52w: meta.fiftyTwoWeekLow ?? null,
+    spark: closes.slice(-14).map((x) => Math.round(x * 100) / 100),
+  };
+}
+
+// ---------- Thị trường Crypto (CoinGecko + Fear & Greed + so sánh BTC) ----------
+async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
+  const list = Array.isArray(cfgCoins) && cfgCoins.length ? cfgCoins : [
+    { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', group: 'Chuẩn BTC' },
+  ];
+  const ids = [...new Set(['bitcoin', ...list.map((c) => c.id)])].join(',');
+  let marketRows = [];
+  try {
+    marketRows = await getJSON(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=24h,7d`);
+  } catch (e) {
+    errors.push('Crypto CoinGecko: ' + e.message);
+  }
+  const byId = new Map(marketRows.map((x) => [x.id, x]));
+
+  let globalData = prevCrypto?.global || null;
+  try {
+    await sleep(400);
+    const g = (await getJSON('https://api.coingecko.com/api/v3/global'))?.data;
+    if (g) {
+      globalData = {
+        total_mcap_usd: g.total_market_cap?.usd ?? null,
+        total_vol_usd: g.total_volume?.usd ?? null,
+        mcap_change_24h: round2(g.market_cap_change_percentage_24h_usd),
+        btc_dominance: round2(g.market_cap_percentage?.btc),
+        eth_dominance: round2(g.market_cap_percentage?.eth),
+      };
+    }
+  } catch (e) {
+    errors.push('Crypto Global: ' + e.message);
+  }
+
+  let fng = prevCrypto?.fng || null;
+  try {
+    const f = await getJSON('https://api.alternative.me/fng/?limit=7');
+    if (f?.data?.length) {
+      fng = {
+        value: Number(f.data[0].value),
+        label: f.data[0].value_classification,
+        history: f.data.map((x) => Number(x.value)).reverse(),
+      };
+    }
+  } catch (e) {
+    errors.push('Fear & Greed: ' + e.message);
+  }
+
+  // Chuẩn BTC để đối chiếu toàn thị trường (ưu tiên CoinGecko, dự phòng Yahoo BTC-USD)
+  let btc = null;
+  const cgBtc = byId.get('bitcoin');
+  if (cgBtc?.current_price) {
+    btc = {
+      price_usd: cgBtc.current_price,
+      price_vnd: Math.round(cgBtc.current_price * usdVnd),
+      change_24h: round2(cgBtc.price_change_percentage_24h_in_currency ?? cgBtc.price_change_percentage_24h),
+      change_7d: round2(cgBtc.price_change_percentage_7d_in_currency),
+      market_cap: cgBtc.market_cap ?? null,
+      volume_24h: cgBtc.total_volume ?? null,
+      dominance: globalData?.btc_dominance ?? null,
+      image: cgBtc.image || '',
+    };
+  } else {
+    try {
+      const yBtc = await yahooChart('BTC-USD');
+      btc = {
+        price_usd: yBtc.price,
+        price_vnd: Math.round(yBtc.price * usdVnd),
+        change_24h: yBtc.change_24h,
+        change_7d: yBtc.change_7d,
+        market_cap: prevCrypto?.btc?.market_cap ?? null,
+        volume_24h: prevCrypto?.btc?.volume_24h ?? null,
+        dominance: globalData?.btc_dominance ?? null,
+        image: prevCrypto?.btc?.image || '',
+      };
+    } catch {
+      btc = prevCrypto?.btc || null;
+    }
+  }
+
+  const btcPrice = btc?.price_usd || 0;
+  const coins = list.map((cfg) => {
+    const m = byId.get(cfg.id);
+    if (!m) return prevCrypto?.coins?.find((x) => x.id === cfg.id) || null;
+    const p = m.current_price;
+    const c24 = round2(m.price_change_percentage_24h_in_currency ?? m.price_change_percentage_24h);
+    const c7 = round2(m.price_change_percentage_7d_in_currency);
+    return {
+      id: cfg.id,
+      symbol: (cfg.symbol || m.symbol || '').toUpperCase(),
+      name: cfg.name || m.name,
+      group: cfg.group || 'Crypto',
+      image: m.image || '',
+      price_usd: p,
+      price_vnd: p != null ? Math.round(p * usdVnd) : null,
+      price_btc: (p != null && btcPrice > 0) ? p / btcPrice : null,
+      units_per_btc: (p > 0 && btcPrice > 0) ? btcPrice / p : null,
+      change_24h: c24,
+      change_7d: c7,
+      vs_btc_24h: cfg.id === 'bitcoin' ? 0 : relVsBtc(c24, btc?.change_24h),
+      vs_btc_7d: cfg.id === 'bitcoin' ? 0 : relVsBtc(c7, btc?.change_7d),
+      market_cap: m.market_cap ?? null,
+      volume_24h: m.total_volume ?? null,
+      rank: m.market_cap_rank ?? null,
+      url: `https://www.coingecko.com/en/coins/${encodeURIComponent(cfg.id)}`,
+    };
+  }).filter(Boolean);
+
+  let trending = prevCrypto?.trending || [];
+  try {
+    await sleep(400);
+    const tr = await getJSON('https://api.coingecko.com/api/v3/search/trending');
+    const aiRe = /\b(ai|gpt|bot|neural|agent|gpu|compute|depin|iot|auto|ev|mob|robot|render|tao|fet|near|dimo|peaq)\b/i;
+    if (tr?.coins?.length) {
+      trending = tr.coins.slice(0, 10).map(({ item }) => {
+        const pUsd = typeof item.data?.price === 'number' ? item.data.price : null;
+        const c24 = round2(item.data?.price_change_percentage_24h?.usd);
+        return {
+          id: item.id,
+          symbol: (item.symbol || '').toUpperCase(),
+          name: item.name,
+          rank: item.market_cap_rank ?? null,
+          image: item.thumb || item.small || '',
+          price_usd: pUsd,
+          price_btc: (pUsd != null && btcPrice > 0) ? pUsd / btcPrice : (item.price_btc ?? null),
+          change_24h: c24,
+          vs_btc_24h: relVsBtc(c24, btc?.change_24h),
+          is_ai_ev: aiRe.test(`${item.name} ${item.symbol} ${item.data?.content?.title || ''}`),
+          url: `https://www.coingecko.com/en/coins/${encodeURIComponent(item.id)}`,
+        };
+      });
+    }
+  } catch (e) {
+    errors.push('Crypto Trending: ' + e.message);
+  }
+
+  console.log(`✓ Crypto: BTC $${btc?.price_usd?.toLocaleString('en-US') ?? '?'} (${btc?.change_24h ?? '?'}%), ${coins.length} coin theo dõi, ${trending.length} coin trending` + (fng ? `, F&G ${fng.value} (${fng.label})` : ''));
+  return { btc, global: globalData, fng, coins, trending };
+}
+
+// ---------- Google News RSS: tin tức nóng thị trường Xe điện & AI ----------
+async function googleNews(query, hl, gl, ceid, limit = 10) {
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=${gl}&ceid=${encodeURIComponent(ceid)}`;
+  const r = await fetch(url, { headers: { 'User-Agent': UA } });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const xml = await r.text();
+  const seen = new Set();
+  const out = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const rawTitle = xmlDec(xmlTag(m[1], 'title'));
+    const source = xmlDec(xmlTag(m[1], 'source'));
+    // Google News thường ghép "Tiêu đề - Tên báo" -> tách gọn tên báo
+    const title = source && rawTitle.endsWith(' - ' + source) ? rawTitle.slice(0, -(' - ' + source).length) : rawTitle;
+    const key = fold(title).slice(0, 60);
+    if (!title || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      title,
+      source,
+      url: xmlDec(xmlTag(m[1], 'link')),
+      date: xmlTag(m[1], 'pubDate'),
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+const EV_AI_THEMES = [
+  { id: 'robotaxi', label: 'Robotaxi & Xe tự lái (FSD / ADAS)', re: /robotaxi|self[- ]driving|autonomous|fsd|adas|tự lái|waymo|cybercab|mobileye/i },
+  { id: 'vinfast', label: 'VinFast & Xe điện Việt Nam', re: /vinfast|vfs|xe máy điện|xe điện việt|trạm sạc|v-green|dat bike|yadea|selex/i },
+  { id: 'byd_cn', label: 'BYD & Xe điện Trung Quốc', re: /\bbyd\b|xpeng|li auto|\bnio\b|xiaomi.*(ev|su7|xe điện)|trung quốc.*xe điện|chinese ev/i },
+  { id: 'ai_chip', label: 'AI Chip & Xe thông minh (Smart EV)', re: /\bai\b|nvidia|smart ev|cockpit|trí tuệ nhân tạo|xe thông minh|llm|agent/i },
+  { id: 'battery', label: 'Pin thể rắn & Sạc siêu nhanh', re: /solid[- ]state|pin thể rắn|lithium|battery|sạc nhanh|đổi pin|catl|quantumscape/i },
+  { id: 'tesla', label: 'Tesla & Hệ sinh thái AI', re: /tesla|tsla|elon musk|optimus|megapack/i },
+];
+
+async function collectEvAi(cfgStocks, usdVnd, btc, prevEvAi, errors) {
+  const list = Array.isArray(cfgStocks) ? cfgStocks : [];
+  const btcPrice = btc?.price_usd || 0;
+  let hkdUsd = 0.1285;
+  if (list.some((s) => /\.HK$/i.test(s.symbol))) {
+    try { hkdUsd = (await yahooChart('HKDUSD=X')).price || 0.1285; } catch {}
+  }
+
+  const stocks = [];
+  for (const cfg of list) {
+    try {
+      const q = await yahooChart(cfg.symbol);
+      const priceUsd = q.currency === 'HKD' ? q.price * hkdUsd : q.price;
+      stocks.push({
+        symbol: cfg.symbol,
+        name: cfg.name || cfg.symbol,
+        group: cfg.group || 'EV',
+        note: cfg.note || '',
+        currency: 'USD',
+        price_usd: round2(priceUsd),
+        price_vnd: Math.round(priceUsd * usdVnd),
+        price_btc: btcPrice > 0 ? priceUsd / btcPrice : null,
+        shares_per_btc: (priceUsd > 0 && btcPrice > 0) ? round2(btcPrice / priceUsd) : null,
+        change_24h: q.change_24h,
+        change_7d: q.change_7d,
+        change_30d: q.change_30d,
+        vs_btc_24h: relVsBtc(q.change_24h, btc?.change_24h),
+        vs_btc_7d: relVsBtc(q.change_7d, btc?.change_7d),
+        high_52w: q.high_52w != null ? round2(q.currency === 'HKD' ? q.high_52w * hkdUsd : q.high_52w) : null,
+        low_52w: q.low_52w != null ? round2(q.currency === 'HKD' ? q.low_52w * hkdUsd : q.low_52w) : null,
+        spark: q.spark,
+        url: `https://finance.yahoo.com/quote/${encodeURIComponent(cfg.symbol)}`,
+      });
+    } catch (e) {
+      errors.push(`Cổ phiếu ${cfg.symbol}: ${e.message}`);
+      const old = prevEvAi?.stocks?.find((x) => x.symbol === cfg.symbol);
+      if (old) stocks.push(old);
+    }
+    await sleep(250);
+  }
+
+  let newsVn = prevEvAi?.news_vn || [];
+  try {
+    newsVn = await googleNews('("xe điện" OR VinFast OR BYD OR "xe máy điện" OR "trạm sạc") when:7d', 'vi', 'VN', 'VN:vi', 10);
+  } catch (e) { errors.push('Tin Xe điện VN: ' + e.message); }
+
+  let newsAi = prevEvAi?.news_ai || [];
+  try {
+    newsAi = await googleNews('("electric vehicle" AI OR robotaxi OR "autonomous EV" OR "Tesla FSD" OR "smart EV" OR "solid state battery") when:7d', 'en-US', 'US', 'US:en', 10);
+  } catch (e) { errors.push('Tin Xe điện AI: ' + e.message); }
+
+  // Xếp hạng chủ đề đang hot nhất trong lĩnh vực Xe điện & AI dựa trên tần suất tin tức 7 ngày qua
+  const allNews = [...newsVn, ...newsAi];
+  const hotTopics = EV_AI_THEMES.map((t) => {
+    const matched = allNews.filter((n) => t.re.test(n.title));
+    return { id: t.id, label: t.label, count: matched.length, sample: matched[0]?.title || '', sample_url: matched[0]?.url || '' };
+  }).filter((t) => t.count > 0).sort((a, b) => b.count - a.count);
+
+  console.log(`✓ Thị trường Xe điện & AI: ${stocks.length} mã cổ phiếu, ${newsVn.length} tin EV VN, ${newsAi.length} tin EV AI`);
+  return { stocks, news_vn: newsVn, news_ai: newsAi, hot_topics: hotTopics };
 }
 
 // ---------- Dữ liệu nhập tay (Shopee, TikTok, Lazada, Facebook...) ----------
@@ -382,8 +654,18 @@ async function main() {
   let trends = [];
   try { trends = await googleTrends(); } catch (e) { errors.push('Google Trends: ' + e.message); trends = prev?.trends || []; }
 
+  const usdVnd = config.ty_gia_usd_vnd || 26000;
+  const crypto = await collectCrypto(config.thi_truong_crypto, usdVnd, prev?.crypto, errors);
+  const ev_ai = await collectEvAi(config.thi_truong_xe_dien_ai, usdVnd, crypto?.btc, prev?.ev_ai, errors);
+
+  const marketSnap = {
+    btc_usd: crypto?.btc?.price_usd ?? null,
+    stocks: Object.fromEntries((ev_ai?.stocks || []).map((s) => [s.symbol, s.price_usd])),
+    coins: Object.fromEntries((crypto?.coins || []).map((c) => [c.symbol, c.price_usd])),
+  };
+
   fs.mkdirSync(HIST_DIR, { recursive: true });
-  fs.writeFileSync(path.join(HIST_DIR, today + '.json'), JSON.stringify({ date: today, sold: snapshot }));
+  fs.writeFileSync(path.join(HIST_DIR, today + '.json'), JSON.stringify({ date: today, sold: snapshot, market: marketSnap }));
 
   // Xóa lịch sử cũ hơn 60 ngày cho repo gọn
   for (const f of fs.readdirSync(HIST_DIR)) if (daysBetween(f.slice(0, 10), today) > 60) fs.unlinkSync(path.join(HIST_DIR, f));
@@ -393,15 +675,17 @@ async function main() {
     date: today,
     history_days: history.length,
     mic_blocked: micBlocked,   // Made-in-China chặn máy chủ GitHub: không phải lỗi, chỉ ghi chú trên dashboard
-    usd_vnd: config.ty_gia_usd_vnd || 26000,
+    usd_vnd: usdVnd,
     keywords,
     trends,
+    crypto,
+    ev_ai,
     errors,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(USER && PASS ? await encrypt(out) : out));
   if (!(USER && PASS)) console.log('⚠️  Chưa đặt DASHBOARD_USER/DASHBOARD_PASSWORD: data.json KHÔNG mã hóa (chỉ dùng trên máy).');
-  console.log(`\nXong: ${keywords.length} từ khóa, ${trends.length} xu hướng Google. Lỗi: ${errors.length}`);
+  console.log(`\nXong: ${keywords.length} từ khóa, ${trends.length} xu hướng Google, ${ev_ai.stocks.length} mã Xe điện/AI, ${crypto.coins.length} coin Crypto. Lỗi: ${errors.length}`);
   if (errors.length) console.log(errors.join('\n'));
 }
 

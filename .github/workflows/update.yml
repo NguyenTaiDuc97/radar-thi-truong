@@ -2,10 +2,15 @@ name: Cập nhật dữ liệu thị trường
 
 on:
   schedule:
-    # GitHub Actions miễn phí thường trễ 2-7 giờ hoặc bỏ qua mốc lịch.
-    # Đặt 12 mốc/ngày ở phút 37 (ít nghẽn) suốt 24h; script tự bỏ qua nếu hôm nay
-    # vừa cập nhật trong vòng 3.5 giờ gần đây -> luôn có dữ liệu mới mỗi ngày, không bị sót ngày.
-    - cron: "37 */2 * * *"
+    # 6 mốc độc lập trong ngày (phút lẻ tránh nghẽn trên GitHub Actions):
+    # 05:23, 09:41, 13:19, 17:47, 21:13, 01:51 giờ Việt Nam.
+    # Script tự bỏ qua nếu hôm nay vừa cập nhật trong vòng 3.5 giờ gần đây.
+    - cron: "23 22 * * *"
+    - cron: "41 2 * * *"
+    - cron: "19 6 * * *"
+    - cron: "47 10 * * *"
+    - cron: "13 14 * * *"
+    - cron: "51 18 * * *"
   workflow_dispatch:        # cho phép bấm chạy tay trong tab Actions
   push:
     paths:
