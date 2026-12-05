@@ -443,7 +443,6 @@ const LINKS = (kw) => [
   ['Shopee', `https://shopee.vn/search?keyword=${enc(kw)}&sortBy=sales`],
   ['TikTok', `https://www.tiktok.com/search?q=${enc(kw)}`],
   ['Lazada', `https://www.lazada.vn/catalog/?q=${enc(kw)}&sortBy=order`],
-  ['Tiki', `https://tiki.vn/search?q=${enc(kw)}&sort=top_seller`],
   ['FB Ads', `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=VN&q=${enc(kw)}&search_type=keyword_unordered`],
   ['Trends', `https://trends.google.com/trends/explore?geo=VN&date=today%203-m&q=${enc(kw)}`],
 ];
@@ -1211,16 +1210,21 @@ function fillKw() {
 }
 
 function renderKw(hasVel) {
-  const rows = [...D.keywords].sort((a, b) => hasVel ? (b.total_per_day || 0) - (a.total_per_day || 0) : b.total_sold - a.total_sold);
-  $('#kwTable').innerHTML = `<thead><tr><th>Từ khóa</th><th class="hide-m">Ngành hàng</th><th class="num">Đã bán (top SP)</th><th class="num">Bán/ngày</th><th class="hide-m">Sản phẩm dẫn đầu</th><th>Xem nhanh</th></tr></thead><tbody>` +
-    rows.map((k) => `<tr>
-      <td><a href="#" data-kw="${esc(k.keyword)}"><b>${esc(k.keyword)}</b></a><div class="meta">${k.products.length} sản phẩm</div></td>
-      <td class="hide-m">${esc(k.category)}</td>
-      <td class="num">${fmt(k.total_sold)}</td>
-      <td class="num">${k.total_per_day == null ? '<span class="meta">chưa có</span>' : fmt(k.total_per_day)}</td>
-      <td class="hide-m"><div class="pname meta">${esc(k.products[0]?.name || '–')}</div></td>
-      <td class="links">${LINKS(k.keyword).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</td>
-    </tr>`).join('') + '</tbody>';
+  const rows = [...D.keywords].sort((a, b) => hasVel ? (b.total_per_day || 0) - (a.total_per_day || 0) : (b.products.length - a.products.length));
+  $('#kwTable').innerHTML = `<thead><tr><th>Từ khóa</th><th class="hide-m">Ngành hàng</th><th class="num">Giá VN (trung vị)</th><th>🔥 Khách đang tìm trên Shopee</th><th>Xem nhanh</th></tr></thead><tbody>` +
+    rows.map((k) => {
+      const medVn = median(k.products.map((p) => p.price));
+      const hints = (k.shopee_hints || []).slice(0, 4).map((h) =>
+        `<a href="https://shopee.vn/search?keyword=${enc(h)}&sortBy=sales" target="_blank" rel="noopener" style="font-size:11.5px">${esc(h)}</a>`
+      ).join('');
+      return `<tr>
+        <td><a href="#" data-kw="${esc(k.keyword)}"><b>${esc(k.keyword)}</b></a><div class="meta">${k.products.length} giá VN</div></td>
+        <td class="hide-m">${esc(k.category)}</td>
+        <td class="num"><b>${vnd(medVn)}</b></td>
+        <td class="links">${hints || '<span class="meta">–</span>'}</td>
+        <td class="links">${LINKS(k.keyword).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</td>
+      </tr>`;
+    }).join('') + '</tbody>';
   $('#kwTable').onclick = (e) => { const a = e.target.closest('a[data-kw]'); if (!a) return; e.preventDefault();
     const k = D.keywords.find((x) => x.keyword === a.dataset.kw); state.cat = k.category; state.kw = k.keyword;
     $('#fCat').value = k.category; fillKw(); renderP(); syncChina(k.keyword); $('#cnPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -1260,7 +1264,7 @@ function renderChina(kw) {
   const mic = median(c.mic.map((p) => toVND(p.price_min, 'USD')));
   const ratio = (a, b) => a && b ? `giá VN gấp ${(a / b).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần` : '';
   const cmp = `<div class="cmp">
-    <div class="tile"><div class="k">Giá bán ở VN (Tiki, trung vị)</div><div class="v">${vnd(vn)}</div></div>
+    <div class="tile"><div class="k">Giá bán ở VN (trung vị)</div><div class="v">${vnd(vn)}</div></div>
     <div class="tile"><div class="k">Giá lẻ TQ (AliExpress, trung vị)</div><div class="v">${vnd(ali)}</div><div class="meta">${ratio(vn, ali)}</div></div>
     <div class="tile"><div class="k">Giá sỉ xưởng (Made-in-China, trung vị)</div><div class="v">${vnd(mic)}</div><div class="meta">${ratio(vn, mic)}</div></div>
   </div>`;
@@ -1284,14 +1288,14 @@ function renderChina(kw) {
 }
 
 const COLS = [
-  ['#', null], ['', null], ['Sản phẩm', null], ['Giá', 'price', 'num'], ['Đã bán', 'sold', 'num'],
-  ['Bán/ngày', 'per_day', 'num'], ['Đánh giá', 'rating', 'num hide-m'], ['Điểm hot', 'score', 'num'],
+  ['#', null], ['', null], ['Sản phẩm', null], ['Giá bán VN', 'price', 'num'], ['Nơi bán / Đã bán', 'merchants', 'num'],
+  ['Mở Shopee', null, 'hide-m'], ['Điểm', 'score', 'num'],
 ];
 
 function renderP() {
   let list = D.all.filter((p) => (!state.cat || p.cat === state.cat) && (!state.kw || p.keyword === state.kw)
     && (!state.plat || p.platform === state.plat)
-    && (!state.q || (p.name + ' ' + (p.brand || '')).toLowerCase().includes(state.q)));
+    && (!state.q || (p.name + ' ' + (p.brand || '') + ' ' + (p.seller || '')).toLowerCase().includes(state.q)));
   // bỏ trùng sản phẩm xuất hiện ở nhiều từ khóa
   const seen = new Set(); list = list.filter((p) => !seen.has(p.key + p.keyword) && seen.add(p.key + p.keyword));
   const s = state.sort;
@@ -1304,18 +1308,18 @@ function renderP() {
     if (!state.kw) tags.push(`<span class="tag">${esc(p.keyword)}</span>`);
     if (p.per_day && p.per_day >= D.hotCut) tags.push('<span class="tag hot">🔥 tăng mạnh</span>');
     if (p.discount >= 30) tags.push(`<span class="tag up">-${p.discount}%</span>`);
+    const popTxt = p.sold > 0 ? `${fmt(p.sold)} đã bán` : esc(p.seller || (p.merchants > 1 ? `${p.merchants} nơi bán` : 'Shop VN'));
     return `<tr>
       <td class="meta">${i + 1}</td>
       <td>${imgTag(p.image)}</td>
       <td><a class="pname" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>
         <div>${tags.join('')}${p.brand && p.brand !== 'OEM' ? `<span class="meta">${esc(p.brand)}</span>` : ''}</div></td>
-      <td class="num">${money(p.price)}</td>
-      <td class="num">${fmt(p.sold)}</td>
-      <td class="num">${p.per_day == null ? '<span class="meta">–</span>' : fmt(p.per_day)}</td>
-      <td class="num hide-m">${p.rating ? p.rating.toFixed(1) + '★ <span class="meta">(' + fmt(p.reviews) + ')</span>' : '<span class="meta">–</span>'}</td>
+      <td class="num"><b>${money(p.price)}</b></td>
+      <td class="num"><span class="meta">${popTxt}</span></td>
+      <td class="hide-m links"><a href="https://shopee.vn/search?keyword=${enc(p.name.slice(0, 50))}&sortBy=sales" target="_blank" rel="noopener">Tìm Shopee</a></td>
       <td class="num"><div class="score"><div class="b"><i style="width:${p.score}%"></i></div>${p.score}</div></td>
     </tr>`;
-  }).join('') : `<tr><td colspan="8" class="empty">Không có sản phẩm phù hợp</td></tr>`;
+  }).join('') : `<tr><td colspan="7" class="empty">Không có sản phẩm phù hợp</td></tr>`;
   $('#pTable').innerHTML = head + '<tbody>' + body + '</tbody>';
   $('#pTable').querySelector('thead').onclick = (e) => { const th = e.target.closest('th'); const k = th?.dataset.s; if (!k) return;
     state.dir = state.sort === k ? -state.dir : -1; state.sort = k; renderP(); };

@@ -42,35 +42,69 @@ function relevant(name, keyword) {
   return n.includes(' ' + toks[0] + ' ') && hit / toks.length >= 0.75;
 }
 
-// ---------- Tiki: top bán chạy theo từ khóa ----------
-async function tiki(keyword) {
-  let raw = [];
-  const tikiHeaders = { Referer: 'https://tiki.vn/', 'Accept-Language': 'vi-VN,vi;q=0.9' };
-  for (let page = 1; page <= 2 && raw.filter((p) => relevant(p.name, keyword)).length < LIMIT; page++) {
-    const url = `https://tiki.vn/api/v2/products?limit=40&page=${page}&q=${encodeURIComponent(keyword)}&sort=top_seller`;
-    const j = await getJSON(url, 2, tikiHeaders);
-    if (!j.data?.length) break;
-    raw.push(...j.data);
-    await sleep(1800);
+// ---------- Từ khóa tìm kiếm đang hot trên Shopee (API gợi ý công khai) ----------
+async function shopeeHints(keyword) {
+  const url = `https://shopee.vn/api/v4/search/search_hint?keyword=${encodeURIComponent(keyword)}&search_type=0&version=1`;
+  const j = await getJSON(url, 2, { Referer: 'https://shopee.vn/' });
+  const seen = new Set([fold(keyword)]);
+  const out = [];
+  for (const k of j?.keywords || []) {
+    const t = String(k?.keyword || '').trim();
+    const f = fold(t);
+    if (!t || seen.has(f)) continue;
+    seen.add(f);
+    out.push(t);
+    if (out.length >= 8) break;
   }
+  return out;
+}
+
+// ---------- Websosanh: giá bán lẻ thị trường VN theo từ khóa (thay Tiki) ----------
+async function websosanh(keyword) {
+  const q = encodeURIComponent(keyword.trim()).replace(/%20/g, '+');
+  const html = await getHTML(`https://websosanh.vn/s/${q}.htm`);
+  const parts = html.split('class="product-single-name"');
   const seen = new Set();
-  raw = raw.filter((p) => relevant(p.name, keyword) && !seen.has(p.id) && seen.add(p.id)).slice(0, LIMIT);
-  return raw.map((p) => ({
-    key: 'tiki:' + p.id,
-    platform: 'Tiki',
-    name: p.name,
-    price: p.price,
-    original_price: p.original_price,
-    discount: p.discount_rate || 0,
-    sold: p.quantity_sold?.value ?? 0,
-    rating: p.rating_average || 0,
-    reviews: p.review_count || 0,
-    brand: p.brand_name || '',
-    seller: p.seller_name || '',
-    category: p.primary_category_name || '',
-    image: p.thumbnail_url,
-    url: 'https://tiki.vn/' + p.url_path,
-  }));
+  const out = [];
+  for (let i = 1; i < parts.length && out.length < LIMIT; i++) {
+    const before = parts[i - 1].slice(-1200);
+    const b = parts[i].slice(0, 2200);
+    const a = b.match(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+    if (!a) continue;
+    const name = xmlDec(a[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    if (!name || !relevant(name, keyword)) continue;
+    const pm = b.match(/class="product-single-price"[^>]*>[^<\d]*([\d.,]+)/i);
+    const price = pm ? Number(pm[1].replace(/[^\d]/g, '')) : null;
+    if (!(price > 0)) continue;
+    const key = 'vn:' + fold(name).slice(0, 50) + ':' + price;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const imgs = [...before.matchAll(/<img[^>]+(?:data-src|src)="([^"]+)"/gi)];
+    const imgUrl = imgs.length ? imgs[imgs.length - 1][1] : null;
+    const mn = b.match(/class="merchant-name"[^>]*>([\s\S]*?)<\/div>/i);
+    const mc = b.match(/class="merchant-number"[^>]*>(\d+)/i);
+    const merchants = mc ? Number(mc[1]) : 1;
+    const seller = mn ? xmlDec(mn[1].replace(/<[^>]+>/g, '').trim()) : (merchants > 1 ? `${merchants} nơi bán` : 'Shop VN');
+    const href = a[1].startsWith('http') ? a[1] : 'https://websosanh.vn' + a[1];
+    out.push({
+      key,
+      platform: 'VN (Websosanh)',
+      name,
+      price,
+      original_price: null,
+      discount: 0,
+      sold: 0,
+      merchants,
+      rating: 0,
+      reviews: 0,
+      brand: '',
+      seller,
+      category: '',
+      image: imgUrl ? fixUrl(imgUrl.replace(/&amp;/g, '&')) : null,
+      url: href,
+    });
+  }
+  return out;
 }
 
 // ---------- Nguồn hàng Trung Quốc ----------
@@ -1043,14 +1077,17 @@ const norm = (vals) => {
 };
 
 function score(list) {
-  // Điểm hot 0-100: ưu tiên tốc độ bán (bán/ngày), sau đó tổng đã bán và đánh giá
+  // Điểm hot 0-100: ưu tiên bán/ngày & đã bán (nếu có nhập tay Shopee/TikTok), hoặc độ phổ biến theo số shop VN đang bán
   const hasVel = list.some((p) => p.per_day != null);
+  const hasSold = list.some((p) => (p.sold || 0) > 0);
   const nv = norm(list.map((p) => Math.log1p(p.per_day || 0)));
   const ns = norm(list.map((p) => Math.log1p(p.sold || 0)));
+  const nm = norm(list.map((p) => Math.log1p(p.merchants || 1)));
   for (const p of list) {
     const r = (p.rating || 0) / 5;
     const s = hasVel ? 0.6 * nv(Math.log1p(p.per_day || 0)) + 0.3 * ns(Math.log1p(p.sold)) + 0.1 * r
-                     : 0.85 * ns(Math.log1p(p.sold)) + 0.15 * r;
+      : hasSold ? 0.85 * ns(Math.log1p(p.sold)) + 0.15 * r
+      : 0.75 * nm(Math.log1p(p.merchants || 1)) + 0.25;
     p.score = Math.round(s * 100);
   }
 }
@@ -1122,40 +1159,34 @@ async function main() {
   const keywords = [];
   const snapshot = {};
   let micBlocked = false;
-  let tikiBlocked = false;
 
   for (const [category, kws] of Object.entries(config.nganh_hang)) {
     for (const kw of kws) {
-      const prevProducts = prev?.keywords.find((k) => k.keyword === kw)?.products.filter((p) => !p.manual) || [];
+      const prevKw = prev?.keywords.find((k) => k.keyword === kw);
+      const prevProducts = prevKw?.products.filter((p) => !p.manual && p.platform !== 'Tiki') || [];
       let products = prevProducts;
-      if (!tikiBlocked) {
-        try {
-          products = await tiki(kw);
-        } catch (e) {
-          if (/WAF|403|429|HTML|Unexpected token/i.test(e.message)) {
-            // Tiki giới hạn tần suất: chờ 15 giây thử lại 1 lần, vẫn bị thì giữ dữ liệu cũ cho các từ khóa sau
-            console.log(`  … Tiki giới hạn tạm ở "${kw}", chờ 15s thử lại…`);
-            await sleep(15000);
-            try {
-              products = await tiki(kw);
-            } catch {
-              tikiBlocked = true;
-              console.log('  … Tiki vẫn đang giới hạn IP máy chủ, giữ nguyên dữ liệu cũ cho các từ khóa còn lại');
-            }
-          } else {
-            errors.push(`Tiki "${kw}": ${e.message}`);
-          }
-        }
+      try {
+        products = await websosanh(kw);
+      } catch (e) {
+        console.log(`  … Websosanh "${kw}": ${e.message}`);
       }
+      let hints = prevKw?.shopee_hints || [];
+      try {
+        const h = await shopeeHints(kw);
+        if (h.length) hints = h;
+      } catch {}
+
       for (const p of products) {
-        snapshot[p.key] = p.sold;
-        const b = baseline(history, p.key);
-        p.per_day = b ? Math.max(0, Math.round(((p.sold - b.sold) / b.days) * 10) / 10) : null;
-        p.base_days = b?.days ?? null;
+        if (p.sold > 0) {
+          snapshot[p.key] = p.sold;
+          const b = baseline(history, p.key);
+          p.per_day = b ? Math.max(0, Math.round(((p.sold - b.sold) / b.days) * 10) / 10) : null;
+          p.base_days = b?.days ?? null;
+        }
       }
       // Nguồn hàng Trung Quốc (cần từ khóa tiếng Anh/Trung trong config.json → tu_khoa_nguon_hang)
       const tr = config.tu_khoa_nguon_hang?.[kw];
-      const prevChina = prev?.keywords.find((k) => k.keyword === kw)?.china;
+      const prevChina = prevKw?.china;
       let china = null;
       if (tr?.en) {
         china = { en: tr.en, zh: tr.zh || '', aliexpress: [], mic: [] };
@@ -1172,9 +1203,9 @@ async function main() {
           }
         }
       }
-      keywords.push({ category, keyword: kw, products, china });
-      console.log(`✓ ${category} / ${kw}: ${products.length} SP Tiki` + (china ? `, ${china.aliexpress.length} AliExpress, ${china.mic.length} Made-in-China` : ''));
-      await sleep(1800);
+      keywords.push({ category, keyword: kw, shopee_hints: hints, products, china });
+      console.log(`✓ ${category} / ${kw}: ${products.length} giá VN, ${hints.length} từ khóa hot Shopee` + (china ? `, ${china.aliexpress.length} AliExpress` : ''));
+      await sleep(700);
     }
   }
 
