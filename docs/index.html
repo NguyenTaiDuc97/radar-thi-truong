@@ -271,12 +271,19 @@
     </div>
   </div>
 
-  <!-- ========== BIỂU ĐỒ SO SÁNH ĐA TÀI SẢN 30 NGÀY (CHUẨN HÓA 0%) ========== -->
+  <!-- ========== BIỂU ĐỒ SO SÁNH ĐA TÀI SẢN NHIỀU THÁNG / NHIỀU NĂM (CHUẨN HÓA 0%) ========== -->
   <div class="sec" id="secCompare">
     <div class="panel">
-      <h2>📈 So sánh hiệu suất 30 ngày: BTC vs Vàng vs VN-Index vs Dầu vs TSLA vs S&amp;P 500 <span class="sub">– chạm/di chuột để đối chiếu từng ngày</span></h2>
+      <h2>
+        <span>📈 So sánh hiệu suất qua các tháng &amp; năm cũ <span class="sub" id="cmpSub">– chạm/di chuột xem chi tiết</span></span>
+        <span class="filters" id="cmpRanges" style="margin:0;gap:5px"></span>
+      </h2>
       <div class="filters" id="cmpFilters"></div>
       <div class="cmp-chart-box" id="cmpChartBox"></div>
+      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+        <div class="filters" id="cmpModeTabs" style="margin-bottom:8px"></div>
+        <div class="scroll" style="max-height:320px"><table id="cmpHistTable"></table></div>
+      </div>
     </div>
   </div>
 
@@ -784,7 +791,7 @@ function applyTab() {
   $('#mobileNav').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   const hasCom = !!(D.commodities?.world_gold || D.commodities?.oil?.length);
   const hasMacro = !!(D.macro_fx?.fx || D.macro_fx?.indices?.length);
-  const hasCmp = !!(D.compare_30d?.series?.length);
+  const hasCmp = !!(D.compare_multi?.frames && Object.keys(D.compare_multi.frames).length) || !!(D.compare_30d?.series?.length);
   const hasVn = !!(D.vn_stocks?.indices?.length || D.vn_stocks?.stocks?.length);
   const hasEv = !!(D.ev_ai?.stocks?.length || D.ev_ai?.news_vn?.length || D.ev_ai?.news_ai?.length);
   const hasCr = !!(D.crypto?.coins?.length || D.crypto?.btc);
@@ -1866,13 +1873,35 @@ function bindChartModal() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#chartModal').hidden) closeChartModal(); });
 }
 
-// ========== 3) BIỂU ĐỒ SO SÁNH ĐA TÀI SẢN 30 NGÀY (CHUẨN HÓA 0%) ==========
+// ========== 3) BIỂU ĐỒ SO SÁNH ĐA TÀI SẢN NHIỀU THÁNG / NĂM (1M · 3M · 6M · 1Y · 3Y · 5Y) ==========
 const cmpHidden = new Set();
-function renderCompareChart() {
-  const c30 = D.compare_30d;
-  if (!c30?.series?.length || !c30.dates?.length) return;
+let cmpRange = '1Y';
+let cmpTableMode = 'years'; // 'years' (2022..2026) | 'periods' (1M..5Y)
+const RANGE_LABELS = { '1M': '1 tháng', '3M': '3 tháng', '6M': '6 tháng', '1Y': '1 năm', '3Y': '3 năm', '5Y': '5 năm' };
+const RANGE_ORDER = ['1M', '3M', '6M', '1Y', '3Y', '5Y'];
 
-  $('#cmpFilters').innerHTML = c30.series.map((s) => {
+function renderCompareChart() {
+  const cm = D.compare_multi;
+  const frames = cm?.frames || (D.compare_30d ? { '1M': D.compare_30d } : {});
+  const avail = RANGE_ORDER.filter((k) => frames[k]?.series?.length && frames[k]?.dates?.length);
+  if (!avail.length) return;
+  if (!avail.includes(cmpRange)) cmpRange = avail.includes('1Y') ? '1Y' : avail[0];
+
+  $('#cmpRanges').innerHTML = avail.map((k) =>
+    `<button class="chip ${k === cmpRange ? 'on' : ''}" data-r="${k}" style="padding:4px 9px;font-size:12px">${RANGE_LABELS[k] || k}</button>`
+  ).join('');
+  $('#cmpRanges').onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    cmpRange = b.dataset.r;
+    renderCompareChart();
+  };
+
+  const cur = frames[cmpRange];
+  const dates = cur.dates, n = dates.length;
+  const fmtD = (d) => d.split('-').reverse().join('/');
+  $('#cmpSub').textContent = `– ${fmtD(dates[0])} → ${fmtD(dates[n - 1])} (mốc đầu = 0%)`;
+
+  $('#cmpFilters').innerHTML = cur.series.map((s) => {
     const on = !cmpHidden.has(s.id);
     const ep = s.end_pct != null ? `${s.end_pct >= 0 ? '+' : ''}${s.end_pct.toFixed(1)}%` : '';
     return `<button class="chip ${on ? 'on' : ''}" data-id="${esc(s.id)}" style="${on ? `border-color:${s.color}` : 'opacity:.5'}"><i class="dot" style="background:${s.color}"></i>${esc(s.label)} <b>${ep}</b></button>`;
@@ -1881,21 +1910,21 @@ function renderCompareChart() {
     const b = e.target.closest('.chip'); if (!b) return;
     const id = b.dataset.id;
     if (cmpHidden.has(id)) cmpHidden.delete(id);
-    else if (c30.series.length - cmpHidden.size > 1) cmpHidden.add(id);
+    else if (cur.series.filter((x) => !cmpHidden.has(x.id)).length > 1) cmpHidden.add(id);
     renderCompareChart();
   };
 
-  const active = c30.series.filter((s) => !cmpHidden.has(s.id));
-  const dates = c30.dates, n = dates.length;
+  let active = cur.series.filter((s) => !cmpHidden.has(s.id));
+  if (!active.length) active = cur.series;
   const vals = active.flatMap((s) => s.pcts);
   let min = Math.min(0, ...vals), max = Math.max(0, ...vals);
   const pad = Math.max(2, (max - min) * 0.12);
   min -= pad; max += pad;
-  const W = 800, H = 220, L = 44, R = 14, T = 14, B = 24;
+  const W = 800, H = 225, L = 48, R = 14, T = 14, B = 24;
   const xAt = (i) => L + (i / Math.max(1, n - 1)) * (W - L - R);
   const yAt = (v) => T + ((max - v) / (max - min || 1)) * (H - T - B);
 
-  const ticks = [max, (max + min) / 2, 0, min].filter((v, i, a) => a.findIndex((x) => Math.abs(x - v) < (max - min) * 0.08) === i);
+  const ticks = [max, (max + min) / 2, 0, min].filter((v, i, a) => a.findIndex((x) => Math.abs(x - v) < (max - min) * 0.09) === i);
   const grid = ticks.map((v) => {
     const y = yAt(v).toFixed(1);
     const zero = Math.abs(v) < 0.01;
@@ -1903,8 +1932,16 @@ function renderCompareChart() {
       + `<text x="${L - 6}" y="${+y + 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${v > 0 ? '+' : ''}${Math.round(v)}%</text>`;
   }).join('');
 
-  const xLabels = [0, Math.floor((n - 1) / 2), n - 1].map((i) =>
-    `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="10.5" fill="var(--muted)">${dates[i].slice(5).replace('-', '/')}</text>`
+  const fmtAxis = (d) => {
+    const [y, m, day] = d.split('-');
+    if (cmpRange === '3Y' || cmpRange === '5Y') return `${m}/${y}`;
+    if (cmpRange === '1Y') return `${m}/${y.slice(2)}`;
+    return `${day}/${m}`;
+  };
+  const labelIdxs = [0, Math.floor((n - 1) * 0.25), Math.floor((n - 1) * 0.5), Math.floor((n - 1) * 0.75), n - 1]
+    .filter((v, i, a) => a.indexOf(v) === i);
+  const xLabels = labelIdxs.map((i) =>
+    `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="10.5" fill="var(--muted)">${fmtAxis(dates[i])}</text>`
   ).join('');
 
   const lines = active.map((s) => {
@@ -1924,15 +1961,56 @@ function renderCompareChart() {
     const cx = xAt(idx).toFixed(1);
     cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
     const sorted = [...active].sort((a, b) => (b.pcts[idx] ?? -999) - (a.pcts[idx] ?? -999));
-    tip.innerHTML = `<b>Ngày ${dates[idx].split('-').reverse().join('/')}</b>` + sorted.map((s) => {
+    tip.innerHTML = `<b>Mốc ${fmtD(dates[idx])}</b>` + sorted.map((s) => {
       const p = s.pcts[idx];
-      return `<div class="tr"><span><i class="dot" style="background:${s.color}"></i>${esc(s.label)}</span><b class="${p >= 0 ? 'pos' : 'neg'}">${p >= 0 ? '+' : ''}${p.toFixed(2)}%</b></div>`;
+      return `<div class="tr"><span><i class="dot" style="background:${s.color}"></i>${esc(s.label)}</span><b class="${p >= 0 ? 'pos' : 'neg'}">${p >= 0 ? '+' : ''}${p.toFixed(1)}%</b></div>`;
     }).join('');
     tip.hidden = false;
   };
   svg.onpointermove = (e) => showAt(e.clientX);
   svg.ontouchmove = (e) => { if (e.touches[0]) showAt(e.touches[0].clientX); };
   svg.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+
+  // Bảng đối chiếu hiệu suất theo từng năm cũ (2022..2026) & theo các chu kỳ (1T..5N)
+  renderCompareTable(cm, frames, avail);
+}
+
+function renderCompareTable(cm, frames, avail) {
+  const years = cm?.years || [];
+  const yearly = cm?.yearly || [];
+  $('#cmpModeTabs').innerHTML = [
+    ['years', `📆 So sánh theo từng năm (${years.length ? years[0] + '–' + years[years.length - 1] : 'các năm cũ'})`],
+    ['periods', '📅 So sánh theo chu kỳ (1T · 3T · 6T · 1N · 3N · 5N)'],
+  ].map(([m, lbl]) => `<button class="chip ${cmpTableMode === m ? 'on' : ''}" data-m="${m}" style="font-size:12px">${lbl}</button>`).join('');
+  $('#cmpModeTabs').onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    cmpTableMode = b.dataset.m;
+    renderCompareTable(cm, frames, avail);
+  };
+
+  const cellPct = (p) => {
+    if (p == null || !Number.isFinite(p)) return '<td class="num"><span class="meta">–</span></td>';
+    const cls = p > 0 ? 'pos' : p < 0 ? 'neg' : 'meta';
+    return `<td class="num"><span class="${cls}">${p > 0 ? '+' : ''}${Math.abs(p) >= 100 ? Math.round(p) : p.toFixed(1)}%</span></td>`;
+  };
+
+  if (cmpTableMode === 'years' && yearly.length && years.length) {
+    const curY = years[years.length - 1];
+    const head = '<thead><tr><th>Tài sản</th>' + years.map((y) => `<th class="num">${y === curY ? y + ' (YTD)' : y}</th>`).join('') + '</tr></thead>';
+    const body = yearly.map((row) => `<tr>
+      <td><i class="dot" style="background:${row.color}"></i><b>${esc(row.label)}</b></td>
+      ${years.map((y) => cellPct(row.years?.[String(y)])).join('')}
+    </tr>`).join('');
+    $('#cmpHistTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+  } else {
+    const assetIds = yearly.length ? yearly : (frames[avail[0]]?.series || []);
+    const head = '<thead><tr><th>Tài sản</th>' + avail.map((k) => `<th class="num">${RANGE_LABELS[k] || k}</th>`).join('') + '</tr></thead>';
+    const body = assetIds.map((a) => `<tr>
+      <td><i class="dot" style="background:${a.color}"></i><b>${esc(a.label)}</b></td>
+      ${avail.map((k) => cellPct(frames[k]?.series?.find((s) => s.id === a.id)?.end_pct)).join('')}
+    </tr>`).join('');
+    $('#cmpHistTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
 }
 
 // ========== 4) TỶ GIÁ TỰ ĐỘNG (USD VCB / USDT / CNY) & VĨ MÔ MỸ ==========

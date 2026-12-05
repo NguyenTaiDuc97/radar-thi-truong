@@ -1002,9 +1002,155 @@ function buildCompare30d(seriesDefs) {
     const base = vals[0];
     if (!(base > 0)) continue;
     const pcts = vals.map((v) => round2(((v - base) / base) * 100));
-    series.push({ id: s.id, label: s.label, color: s.color, pcts, end_pct: pcts[pcts.length - 1] });
+    series.push({ id: s.id, label: s.label, color: s.color, pcts, end_pct: pcts[pcts.length - 1], start_val: round2(base), end_val: round2(vals[vals.length - 1]) });
   }
   return series.length ? { dates, series } : null;
+}
+
+// ---------- So sánh đa khung thời gian (1M, 3M, 6M, 1Y, 3Y, 5Y) & theo từng năm dương lịch ----------
+async function yahooPoints(symbol, range = '5y', interval = '1wk') {
+  const j = await getJSON(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`);
+  const res = j?.chart?.result?.[0];
+  const rawC = res?.indicators?.quote?.[0]?.close || [], rawT = res?.timestamp || [];
+  const pts = [];
+  for (let i = 0; i < rawC.length; i++) {
+    if (typeof rawC[i] === 'number' && Number.isFinite(rawC[i]) && rawC[i] > 0 && rawT[i]) {
+      pts.push({ d: vnDate(new Date(rawT[i] * 1000)), v: Math.round(rawC[i] * 100) / 100 });
+    }
+  }
+  return pts;
+}
+
+async function vndirectPoints5y(symbol) {
+  const now = Math.floor(Date.now() / 1000);
+  const from = now - 5 * 365 * 86400 - 15 * 86400;
+  const r = await fetch(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${encodeURIComponent(symbol)}&from=${from}&to=${now}`, {
+    headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(10000),
+  });
+  if (!r.ok) return [];
+  const j = await r.json();
+  if (j?.s !== 'ok' || !Array.isArray(j.c)) return [];
+  const pts = [];
+  for (let i = 0; i < j.c.length; i++) {
+    const v = Number(j.c[i]);
+    if (Number.isFinite(v) && v > 0 && j.t?.[i]) pts.push({ d: vnDate(new Date(j.t[i] * 1000)), v: round2(v) });
+  }
+  return pts;
+}
+
+async function cafefSjcPointsAll() {
+  const r = await fetch('https://cafef.vn/du-lieu/Ajax/ajaxgoldpricehistory.ashx?index=all', {
+    headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(10000),
+  });
+  if (!r.ok) return [];
+  const j = await r.json();
+  const byDate = new Map();
+  for (const x of j?.Data?.goldPriceWorldHistories || []) {
+    const d = String(x.createdAt || '').slice(0, 10);
+    const v = normGoldVndLuong(x.sellPrice);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && v > 0 && !byDate.has(d)) byDate.set(d, Math.round(v / 1e5) / 10); // triệu đ/lượng
+  }
+  return [...byDate.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([d, v]) => ({ d, v }));
+}
+
+function downsampleDates(allDates, maxPts) {
+  if (allDates.length <= maxPts) return allDates;
+  const out = [];
+  for (let i = 0; i < maxPts; i++) {
+    const idx = Math.round((i / (maxPts - 1)) * (allDates.length - 1));
+    if (!out.length || out[out.length - 1] !== allDates[idx]) out.push(allDates[idx]);
+  }
+  return out;
+}
+
+function buildFrame(seriesDefs, daysBack, maxPts) {
+  const cutoff = vnDate(new Date(Date.now() - daysBack * 86400e3));
+  const dateSet = new Set();
+  for (const s of seriesDefs) for (const p of s.points || []) if (p.d >= cutoff) dateSet.add(p.d);
+  const allDates = [...dateSet].sort();
+  if (allDates.length < 3) return null;
+  const dates = downsampleDates(allDates, maxPts);
+  const firstDate = dates[0];
+
+  const series = [];
+  for (const s of seriesDefs) {
+    const pts = (s.points || []).filter((p) => p?.d && p.v > 0).sort((a, b) => a.d.localeCompare(b.d));
+    if (pts.length < 3) continue;
+    // Chỉ đưa tài sản vào khung thời gian này nếu lịch sử của nó thực sự phủ gần mốc bắt đầu (sai số <= 35 ngày)
+    if (daysBetween(firstDate, pts[0].d) > 35) continue;
+    let pIdx = 0, last = pts[0].v;
+    const vals = [];
+    for (const d of dates) {
+      while (pIdx < pts.length && pts[pIdx].d <= d) { last = pts[pIdx].v; pIdx++; }
+      vals.push(last);
+    }
+    const base = vals[0];
+    if (!(base > 0)) continue;
+    const pcts = vals.map((v) => round2(((v - base) / base) * 100));
+    series.push({
+      id: s.id, label: s.label, color: s.color, unit: s.unit || '',
+      pcts, end_pct: pcts[pcts.length - 1],
+      start_val: round2(base), end_val: round2(vals[vals.length - 1]),
+    });
+  }
+  return series.length ? { dates, series } : null;
+}
+
+function computeYearlyReturns(seriesDefs, years) {
+  return seriesDefs.map((s) => {
+    const pts = (s.points || []).filter((p) => p?.d && p.v > 0).sort((a, b) => a.d.localeCompare(b.d));
+    const byYear = {};
+    for (const y of years) {
+      const yStr = String(y), prevStr = String(y - 1);
+      const inY = pts.filter((p) => p.d.startsWith(yStr + '-'));
+      if (inY.length < 2) { byYear[yStr] = null; continue; }
+      const inPrev = pts.filter((p) => p.d.startsWith(prevStr + '-'));
+      // Lấy giá đóng cửa cuối năm trước; nếu năm đầu tiên chưa có năm trước thì chỉ tính nếu có dữ liệu từ tháng 1
+      const base = inPrev.length ? inPrev[inPrev.length - 1].v : (inY[0].d <= `${yStr}-01-20` ? inY[0].v : null);
+      const end = inY[inY.length - 1].v;
+      byYear[yStr] = (base > 0 && end > 0) ? round2(((end - base) / base) * 100) : null;
+    }
+    return { id: s.id, label: s.label, color: s.color, unit: s.unit || '', years: byYear };
+  });
+}
+
+async function collectCompareMulti(frame1m, prevMulti) {
+  try {
+    const [btc5, xau5, brent5, tsla5, spx5, vni5, sjcAll] = await Promise.all([
+      yahooPoints('BTC-USD').catch(() => []),
+      yahooPoints('GC=F').catch(() => []),
+      yahooPoints('BZ=F').catch(() => []),
+      yahooPoints('TSLA').catch(() => []),
+      yahooPoints('^GSPC').catch(() => []),
+      vndirectPoints5y('VNINDEX').catch(() => []),
+      cafefSjcPointsAll().catch(() => []),
+    ]);
+    const defs = [
+      { id: 'BTC', label: 'Bitcoin (BTC)', color: '#f59e0b', unit: '$', points: btc5 },
+      { id: 'XAU', label: 'Vàng Thế giới', color: '#eab308', unit: '$', points: xau5 },
+      { id: 'SJC', label: 'Vàng miếng SJC', color: '#ea580c', unit: 'tr', points: sjcAll },
+      { id: 'VNINDEX', label: 'VN-Index', color: '#ef4444', unit: 'đ', points: vni5 },
+      { id: 'BRENT', label: 'Dầu Brent', color: '#06b6d4', unit: '$', points: brent5 },
+      { id: 'TSLA', label: 'Tesla (EV/AI)', color: '#8b5cf6', unit: '$', points: tsla5 },
+      { id: 'SPX', label: 'S&P 500', color: '#2563eb', unit: '', points: spx5 },
+    ];
+    const frames = {};
+    if (frame1m) frames['1M'] = frame1m;
+    const f3m = buildFrame(defs, 92, 28); if (f3m) frames['3M'] = f3m;
+    const f6m = buildFrame(defs, 184, 30); if (f6m) frames['6M'] = f6m;
+    const f1y = buildFrame(defs, 366, 34); if (f1y) frames['1Y'] = f1y;
+    const f3y = buildFrame(defs, 3 * 365 + 1, 36); if (f3y) frames['3Y'] = f3y;
+    const f5y = buildFrame(defs, 5 * 365 + 1, 40); if (f5y) frames['5Y'] = f5y;
+
+    const curYear = Number(today.slice(0, 4));
+    const years = [curYear - 4, curYear - 3, curYear - 2, curYear - 1, curYear];
+    const yearly = computeYearlyReturns(defs, years);
+    console.log(`✓ Lịch sử so sánh đa khung: ${Object.keys(frames).join(', ')} · Các năm: ${years.join(', ')}`);
+    return { frames, years, yearly };
+  } catch (e) {
+    console.log('… Lịch sử đa khung lỗi:', e.message);
+    return prevMulti || null;
+  }
 }
 
 // ---------- Dữ liệu nhập tay (Shopee, TikTok, Lazada, Facebook...) ----------
@@ -1263,6 +1409,9 @@ async function main() {
   // Xóa trường tạm _pts để giữ data.json gọn nhẹ
   for (const o of [tslaObj, vniObj, brentObj, commodities?.world_gold, commodities?.vn_gold?.sjc]) if (o) delete o._pts;
 
+  // Chuỗi lịch sử nhiều tháng / nhiều năm (1M, 3M, 6M, 1Y, 3Y, 5Y) & hiệu suất từng năm dương lịch
+  const compare_multi = await collectCompareMulti(compare_30d, prev?.compare_multi);
+
   const marketSnap = {
     btc_usd: crypto?.btc?.price_usd ?? null,
     usd_vnd: usdVnd,
@@ -1296,6 +1445,7 @@ async function main() {
     commodities,
     macro_fx,
     compare_30d,
+    compare_multi,
     errors,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
