@@ -18,15 +18,17 @@ const today = vnDate();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400e3);
 
-async function getJSON(url, tries = 3) {
+async function getJSON(url, tries = 3, extraHeaders = {}) {
   for (let i = 1; i <= tries; i++) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+      const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', ...extraHeaders } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      return await r.json();
+      const txt = await r.text();
+      if (txt.trim().startsWith('<')) throw new Error('WAF chặn tạm (HTML)');
+      return JSON.parse(txt);
     } catch (e) {
       if (i === tries) throw e;
-      await sleep(1500 * i);
+      await sleep((/WAF|429/.test(e.message) ? 4000 : 1500) * i);
     }
   }
 }
@@ -43,12 +45,13 @@ function relevant(name, keyword) {
 // ---------- Tiki: top bán chạy theo từ khóa ----------
 async function tiki(keyword) {
   let raw = [];
-  for (let page = 1; page <= 3 && raw.filter((p) => relevant(p.name, keyword)).length < LIMIT; page++) {
+  const tikiHeaders = { Referer: 'https://tiki.vn/', 'Accept-Language': 'vi-VN,vi;q=0.9' };
+  for (let page = 1; page <= 2 && raw.filter((p) => relevant(p.name, keyword)).length < LIMIT; page++) {
     const url = `https://tiki.vn/api/v2/products?limit=40&page=${page}&q=${encodeURIComponent(keyword)}&sort=top_seller`;
-    const j = await getJSON(url);
+    const j = await getJSON(url, 2, tikiHeaders);
     if (!j.data?.length) break;
     raw.push(...j.data);
-    await sleep(500);
+    await sleep(1800);
   }
   const seen = new Set();
   raw = raw.filter((p) => relevant(p.name, keyword) && !seen.has(p.id) && seen.add(p.id)).slice(0, LIMIT);
@@ -1119,16 +1122,30 @@ async function main() {
   const keywords = [];
   const snapshot = {};
   let micBlocked = false;
+  let tikiBlocked = false;
 
   for (const [category, kws] of Object.entries(config.nganh_hang)) {
     for (const kw of kws) {
-      let products = [];
-      try {
-        products = await tiki(kw);
-      } catch (e) {
-        errors.push(`Tiki "${kw}": ${e.message}`);
-        // giữ dữ liệu cũ nếu hôm nay lỗi
-        products = prev?.keywords.find((k) => k.keyword === kw)?.products.filter((p) => !p.manual) || [];
+      const prevProducts = prev?.keywords.find((k) => k.keyword === kw)?.products.filter((p) => !p.manual) || [];
+      let products = prevProducts;
+      if (!tikiBlocked) {
+        try {
+          products = await tiki(kw);
+        } catch (e) {
+          if (/WAF|403|429|HTML|Unexpected token/i.test(e.message)) {
+            // Tiki giới hạn tần suất: chờ 15 giây thử lại 1 lần, vẫn bị thì giữ dữ liệu cũ cho các từ khóa sau
+            console.log(`  … Tiki giới hạn tạm ở "${kw}", chờ 15s thử lại…`);
+            await sleep(15000);
+            try {
+              products = await tiki(kw);
+            } catch {
+              tikiBlocked = true;
+              console.log('  … Tiki vẫn đang giới hạn IP máy chủ, giữ nguyên dữ liệu cũ cho các từ khóa còn lại');
+            }
+          } else {
+            errors.push(`Tiki "${kw}": ${e.message}`);
+          }
+        }
       }
       for (const p of products) {
         snapshot[p.key] = p.sold;
@@ -1157,7 +1174,7 @@ async function main() {
       }
       keywords.push({ category, keyword: kw, products, china });
       console.log(`✓ ${category} / ${kw}: ${products.length} SP Tiki` + (china ? `, ${china.aliexpress.length} AliExpress, ${china.mic.length} Made-in-China` : ''));
-      await sleep(800);
+      await sleep(1800);
     }
   }
 
