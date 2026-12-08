@@ -285,19 +285,24 @@
   @keyframes flashUp{0%{background:var(--flash-up);color:var(--up)}100%{background:transparent}}
   @keyframes flashDown{0%{background:var(--flash-down);color:var(--hot)}100%{background:transparent}}
   .live-ticker{
-    display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    display:flex;flex-wrap:wrap;gap:7px;
     margin:-4px 0 14px;padding:2px 0;
   }
   .live-ticker::-webkit-scrollbar{display:none}
   .lt-pill{
-    display:inline-flex;align-items:center;gap:7px;flex:none;
-    padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+    display:inline-flex;align-items:center;gap:6px;flex:none;
+    padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
     font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:var(--shadow);
     transition:border-color .15s;
   }
   .lt-pill:hover{border-color:var(--accent)}
   .lt-pill b{font-weight:700;color:var(--ink)}
   .lt-pill .lt-p{font-weight:600;padding:1px 4px;border-radius:5px}
+  .lnews-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px 18px}
+  .lnews-it{padding:8px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+  .lnews-it a{font-weight:500;line-height:1.4;color:var(--ink)}
+  .lnews-it a:hover{color:var(--accent)}
+  @media (max-width:760px){.live-ticker{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}}
 
   .sec[hidden]{display:none}
   .cicon{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}
@@ -741,8 +746,16 @@
     </div>
   </div>
 
-  <!-- ========== TỔNG QUAN ARENA & LỐI TẮT THỊ TRƯỜNG ========== -->
+  <!-- ========== TỔNG QUAN: TIN NÓNG LIVE, ARENA & LỐI TẮT ========== -->
   <div class="sec" id="secOverviewExtra" hidden>
+    <div class="panel" id="secLiveNews">
+      <h2>
+        <span class="h2-title">📰 Tin nóng Thị trường (LIVE) <span class="sub" id="liveNewsStamp">– tự cập nhật mỗi 3 phút</span></span>
+        <button type="button" class="btn-sm" id="liveNewsRefreshBtn" title="Cập nhật tin tức ngay">↻ Tin mới</button>
+      </h2>
+      <div class="filters" id="liveNewsFilters"></div>
+      <div class="lnews-grid" id="liveNewsList"></div>
+    </div>
     <div class="panel" id="overviewArenaPanel">
       <h2>
         <span class="h2-title">🏆 Bảng xếp hạng toàn thị trường so với BTC (7 ngày)</span>
@@ -977,9 +990,10 @@ function starBtn(id, label) {
 const live = {
   on: localStorage.getItem('radar_live') !== '0',
   ws: null, wsRetry: 0, wsTimer: null,
-  cgTimer: null, vnTimer: null, comTimer: null, flushTimer: null,
-  dirtyCrypto: false, dirtyVn: false, dirtyCom: false,
-  cryptoAt: null, vnAt: null, comAt: null, wsConnected: false,
+  cgTimer: null, vnTimer: null, comTimer: null, newsTimer: null, flushTimer: null,
+  dirtyCrypto: false, dirtyVn: false, dirtyCom: false, dirtyEv: false,
+  cryptoAt: null, vnAt: null, comAt: null, newsAt: null, wsConnected: false,
+  liveNews: [], newsCat: 'all',
   flash: new Map(), bound: false,
 };
 
@@ -1043,10 +1057,12 @@ const sparkSvg = (arr) => {
 };
 const relDate = (s) => {
   if (!s) return '';
-  const d = new Date(s);
+  const d = typeof s === 'number' ? new Date(s) : new Date(s);
   if (Number.isNaN(d.getTime())) return '';
-  const h = Math.max(0, Math.round((Date.now() - d.getTime()) / 3600e3));
-  if (h < 1) return 'vừa xong';
+  const mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60e3));
+  if (mins < 2) return 'vừa xong';
+  if (mins < 60) return `${mins} phút trước`;
+  const h = Math.round(mins / 60);
   if (h < 24) return `${h} giờ trước`;
   return `${Math.round(h / 24)} ngày trước`;
 };
@@ -1228,9 +1244,9 @@ function init() {
   $('#refreshBtn').onclick = async () => {
     const b = $('#refreshBtn');
     b.disabled = true;
-    const [updated] = await Promise.all([refreshData(true), pollCoinGecko(true), pollVnStocksLive(true), pollCommoditiesLive(true)]);
+    const [updated] = await Promise.all([refreshData(true), pollCoinGecko(true), pollVnStocksLive(true), pollCommoditiesLive(true), pollLiveNews(true)]);
     b.disabled = false;
-    showToast(updated ? 'Đã tải bản dữ liệu mới nhất!' : 'Giá LIVE đã được làm mới');
+    showToast(updated ? 'Đã tải bản dữ liệu mới nhất!' : 'Giá LIVE & tin tức đã được làm mới');
   };
   $('#logout').onclick = async () => { stopLiveFeeds(); await forget(); location.reload(); };
 
@@ -1486,16 +1502,80 @@ function renderLiveTicker() {
   const wg = D.commodities?.world_gold;
   const wti = D.commodities?.oil?.find((x) => x.symbol === 'WTI');
   const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX');
-  for (const c of (D.crypto?.coins || []).slice(0, 7)) {
-    pills.push({ tab: 'crypto', key: 'c:' + c.symbol, sym: c.symbol, price: usdLive(c.price_usd), ch: c.change_24h, tv: 'BINANCE:' + c.symbol + 'USDT' });
+  const fpt = (D.vn_stocks?.stocks || []).find((s) => s.symbol === 'FPT') || (D.vn_stocks?.stocks || [])[0];
+  const tsla = (D.ev_ai?.stocks || []).find((s) => s.symbol === 'TSLA');
+  const nvda = (D.ev_ai?.stocks || []).find((s) => s.symbol === 'NVDA');
+  for (const c of (D.crypto?.coins || []).slice(0, 6)) {
+    pills.push({ tab: 'crypto', key: 'c:' + c.symbol, sym: c.symbol, price: usdLive(c.price_usd), ch: c.change_24h });
   }
-  if (wg?.price_usd) pills.push({ tab: 'com', key: 'com:XAU', sym: 'XAU', price: usdLive(wg.price_usd), ch: wg.change_24h, tv: 'OANDA:XAUUSD' });
-  if (wti?.price_usd) pills.push({ tab: 'com', key: 'com:WTI', sym: 'WTI', price: usdLive(wti.price_usd), ch: wti.change_24h, tv: 'TVC:USOIL' });
-  if (vni?.value != null) pills.push({ tab: 'vn', key: 'vn:VNINDEX', sym: 'VN-Index', price: vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), ch: vni.change_24h, tv: 'HOSE:VNINDEX' });
+  if (vni?.value != null) pills.push({ tab: 'vn', key: 'vn:VNINDEX', sym: 'VN-Index', price: vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), ch: vni.change_24h });
+  if (fpt?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + fpt.symbol, sym: fpt.symbol, price: fmt(fpt.price_vnd) + '₫', ch: fpt.change_24h });
+  if (tsla?.price_usd) pills.push({ tab: 'ev', key: 'ev:TSLA', sym: 'TSLA', price: usdLive(tsla.price_usd), ch: tsla.change_24h });
+  if (nvda?.price_usd) pills.push({ tab: 'ev', key: 'ev:NVDA', sym: 'NVDA', price: usdLive(nvda.price_usd), ch: nvda.change_24h });
+  if (wg?.price_usd) pills.push({ tab: 'com', key: 'com:XAU', sym: 'XAU', price: usdLive(wg.price_usd), ch: wg.change_24h });
+  if (wti?.price_usd) pills.push({ tab: 'com', key: 'com:WTI', sym: 'WTI', price: usdLive(wti.price_usd), ch: wti.change_24h });
   el.innerHTML = pills.map((p) => {
     const fc = flashCls(p.key);
     return `<div class="lt-pill" data-jump="${p.tab}" title="Bấm để mở tab ${esc(p.sym)}"><b>${esc(p.sym)}</b><span class="lt-p ${fc}">${p.price}</span>${pctTag(p.ch)}</div>`;
   }).join('');
+}
+
+function renderLiveNews() {
+  if (!D) return;
+  const listEl = $('#liveNewsList'), filtEl = $('#liveNewsFilters'), stampEl = $('#liveNewsStamp');
+  if (!listEl || !filtEl) return;
+  const cats = [
+    ['all', 'Tất cả'],
+    ['crypto', '₿ Crypto'],
+    ['vn', '🇻🇳 Chứng khoán'],
+    ['com', '🥇 Vàng & Dầu'],
+    ['ev', '⚡ Xe điện & AI'],
+  ];
+  filtEl.innerHTML = cats.map(([k, lbl]) => `<button type="button" class="chip ${live.newsCat === k ? 'on' : ''}" data-nc="${k}">${lbl}</button>`).join('');
+  filtEl.onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    live.newsCat = b.dataset.nc;
+    renderLiveNews();
+  };
+  const rBtn = $('#liveNewsRefreshBtn');
+  if (rBtn && !rBtn._bound) {
+    rBtn._bound = true;
+    rBtn.onclick = async () => {
+      rBtn.disabled = true; rBtn.textContent = '…';
+      await pollLiveNews(true);
+      rBtn.disabled = false; rBtn.textContent = '↻ Tin mới';
+      showToast('Đã cập nhật tin nóng mới nhất');
+    };
+  }
+  const merged = [
+    ...live.liveNews,
+    ...(D.vn_stocks?.news || []).map((n) => ({ ...n, cat: 'vn', catLabel: '🇻🇳 CKVN' })),
+    ...(D.commodities?.news || []).map((n) => ({ ...n, cat: 'com', catLabel: '🥇 Vàng/Dầu' })),
+    ...(D.ev_ai?.news_vn || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
+    ...(D.ev_ai?.news_ai || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
+  ];
+  const seen = new Set();
+  const dedup = [];
+  for (const n of merged) {
+    const key = (n.title || '').trim().toLowerCase().slice(0, 70);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0) });
+  }
+  dedup.sort((a, b) => b.ts - a.ts);
+  const shown = (live.newsCat === 'all' ? dedup : dedup.filter((x) => x.cat === live.newsCat)).slice(0, 10);
+  if (stampEl) stampEl.textContent = live.newsAt ? `– cập nhật LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật mỗi 3 phút';
+  listEl.innerHTML = shown.length ? shown.map((n) => {
+    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 2 * 3600e3;
+    return `<div class="lnews-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="meta">
+        <span class="tag ${n.cat === 'crypto' ? 'btc' : n.cat === 'ev' ? 'ai' : ''}">${esc(n.catLabel || '')}</span>
+        ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
+        ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">Đang tải tin nóng thị trường…</div>';
 }
 
 function getAllTrackableItems() {
@@ -1555,6 +1635,7 @@ function renderWatchlist() {
 
 function renderOverviewExtra() {
   if (!D) return;
+  renderLiveNews();
   // Đồng bộ BTC Arena lên Tổng quan
   const arenaHtml = $('#btcArena')?.innerHTML || '';
   $('#overviewArenaPanel').hidden = !arenaHtml;
@@ -1904,7 +1985,7 @@ function renderEvTable() {
       </div></div>
     </td>
     <td class="hide-m">${sparkSvg(s.spark)}</td>
-    <td class="num"><b>${usd(s.price_usd)}</b><div class="meta">${vndBig(s.price_vnd)}</div></td>
+    <td class="num ${flashCls('ev:' + s.symbol)}"><b>${usd(s.price_usd)}</b><div class="meta">${vndBig(s.price_vnd)}</div></td>
     <td class="num">${pctTag(s.change_24h)}</td>
     <td class="num">${pctTag(s.change_7d)}</td>
     <td class="num hide-m">${pctTag(s.change_30d)}</td>
@@ -2214,7 +2295,7 @@ function prepareLiveBases() {
   }
   const btc = D?.crypto?.btc;
   if (btc?.price_usd > 0 && btc.change_7d != null && (100 + btc.change_7d) > 0) btc._base7 = btc.price_usd / (1 + btc.change_7d / 100);
-  for (const x of [D?.commodities?.world_gold, D?.commodities?.world_silver, ...(D?.commodities?.oil || [])]) {
+  for (const x of [D?.commodities?.world_gold, D?.commodities?.world_silver, ...(D?.commodities?.oil || []), ...(D?.ev_ai?.stocks || [])]) {
     if (x?.price_usd > 0 && x.change_7d != null && (100 + x.change_7d) > 0) x._base7 = x.price_usd / (1 + x.change_7d / 100);
   }
 }
@@ -2299,19 +2380,18 @@ function scheduleLiveFlush() {
   live.flushTimer = setTimeout(() => {
     live.flushTimer = null;
     if (!D || document.visibilityState === 'hidden') return;
-    const doCrypto = live.dirtyCrypto, doVn = live.dirtyVn, doCom = live.dirtyCom;
-    live.dirtyCrypto = live.dirtyVn = live.dirtyCom = false;
-    if (!doCrypto && !doVn && !doCom) return;
+    const doCrypto = live.dirtyCrypto, doVn = live.dirtyVn, doCom = live.dirtyCom, doEv = live.dirtyEv;
+    live.dirtyCrypto = live.dirtyVn = live.dirtyCom = live.dirtyEv = false;
+    if (!doCrypto && !doVn && !doCom && !doEv) return;
 
     recalcAllVsBtc();
-    // Đánh dấu các tab bị ảnh hưởng là stale, nhưng chỉ render DOM của tab đang mở!
     const t = state.tab;
     staleTabs.add('all');
-    if (doCrypto || doCom || doVn) staleTabs.add('pf');
+    if (doCrypto || doCom || doVn || doEv) staleTabs.add('pf');
     if (doCom || doCrypto) staleTabs.add('com');
     if (doVn || doCrypto) staleTabs.add('vn');
-    if (doCrypto) { staleTabs.add('ev'); staleTabs.add('crypto'); }
-    if (doCom || doVn) staleTabs.add('crypto');
+    if (doCrypto || doEv) staleTabs.add('ev');
+    if (doCrypto || doCom || doVn || doEv) staleTabs.add('crypto');
 
     staleTabs.delete(t);
     if (t === 'all') {
@@ -2329,7 +2409,7 @@ function scheduleLiveFlush() {
     } else if (t === 'vn' && (doVn || doCrypto)) {
       renderVnIndices();
       renderVnTable();
-    } else if (t === 'ev' && doCrypto) {
+    } else if (t === 'ev' && (doCrypto || doEv)) {
       renderEvTable();
     } else if (t === 'crypto') {
       renderCryptoSummary();
@@ -2485,20 +2565,22 @@ async function pollVnStocksLive(force = false) {
     if (updated > 0) { live.vnAt = new Date(); live.dirtyVn = true; scheduleLiveFlush(); }
   } catch {} finally {
     vnPolling = false;
-    if (live.on) { clearTimeout(live.vnTimer); live.vnTimer = setTimeout(() => pollVnStocksLive(false), isVnMarketOpen() ? 30000 : 300000); }
+    if (live.on) { clearTimeout(live.vnTimer); live.vnTimer = setTimeout(() => pollVnStocksLive(false), isVnMarketOpen() ? 15000 : 120000); }
   }
 }
 
-// 4) Vàng, Dầu, Vĩ mô Mỹ, USDT (30s/lần)
+// 4) Vàng, Dầu, Vĩ mô Mỹ, Cổ phiếu Mỹ EV/AI & USDT LIVE (20s/lần)
 let comPolling = false;
 async function pollCommoditiesLive(force = false) {
   if ((!live.on && !force) || !D?.commodities || comPolling) return;
   if (!force && document.visibilityState === 'hidden') return;
   comPolling = true;
-  let updated = 0;
+  let updated = 0, evUpdated = 0;
   try {
     const cm = D.commodities;
-    const cnbcP = fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=@CL.1|@LCO.1|@GC.1|@SI.1|.SPX|.IXIC|.DXY|US10Y&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const evSyms = (D.ev_ai?.stocks || []).map((s) => s.symbol).filter(Boolean);
+    const cnbcSyms = ['@CL.1', '@LCO.1', '@GC.1', '@SI.1', '.SPX', '.IXIC', '.DXY', 'US10Y', ...evSyms].join('|');
+    const cnbcP = fetch(`https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=${encodeURIComponent(cnbcSyms)}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const xauP = fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const xagP = fetch('https://api.gold-api.com/price/XAG', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const sjcP = fetch('https://cafef.vn/du-lieu/Ajax/ajaxgoldpricehistory.ashx?index=1w', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -2575,6 +2657,22 @@ async function pollCommoditiesLive(force = false) {
         updated++;
       }
     }
+    // Cổ phiếu Mỹ EV/AI (TSLA, NVDA, VFS, BYD...) nhảy LIVE trực tiếp từ CNBC
+    const usdVnd = D.usd_vnd || 26000;
+    for (const s of D.ev_ai?.stocks || []) {
+      const q = bySym.get(s.symbol);
+      if (!q) continue;
+      const p = parseNum(q.last), ch = parseNum(q.change_pct);
+      if (p > 0) {
+        setFlash('ev:' + s.symbol, s.price_usd, p);
+        s.price_usd = round2(p);
+        s.price_vnd = Math.round(p * usdVnd);
+        if (ch != null) s.change_24h = round2(ch);
+        if (s._base7 > 0) s.change_7d = pctChg(p, s._base7);
+        if (Array.isArray(s.spark) && s.spark.length) s.spark[s.spark.length - 1] = round2(p);
+        evUpdated++;
+      }
+    }
     if (usdtJ?.tether?.vnd > 0 && D.macro_fx?.fx) {
       const fx = D.macro_fx.fx, nv = Math.round(usdtJ.tether.vnd);
       setFlash('fx:USDT', fx.usdt_vnd, nv);
@@ -2584,10 +2682,63 @@ async function pollCommoditiesLive(force = false) {
       if (bankRef > 0) { fx.usdt_vs_bank_vnd = nv - bankRef; fx.usdt_vs_bank_pct = round2(((nv - bankRef) / bankRef) * 100); }
       updated++;
     }
-    if (updated > 0) { live.comAt = new Date(); live.dirtyCom = true; scheduleLiveFlush(); }
+    if (updated > 0 || evUpdated > 0) {
+      live.comAt = new Date();
+      if (updated > 0) live.dirtyCom = true;
+      if (evUpdated > 0) live.dirtyEv = true;
+      scheduleLiveFlush();
+    }
   } catch {} finally {
     comPolling = false;
-    if (live.on) { clearTimeout(live.comTimer); live.comTimer = setTimeout(() => pollCommoditiesLive(false), 30000); }
+    if (live.on) { clearTimeout(live.comTimer); live.comTimer = setTimeout(() => pollCommoditiesLive(false), 20000); }
+  }
+}
+
+// 5) Tin nóng LIVE trực tiếp trên trình duyệt (Crypto + Chứng khoán VN + Vàng/Dầu) mỗi 3 phút
+let newsPolling = false;
+async function pollLiveNews(force = false) {
+  if ((!live.on && !force) || !D || newsPolling) return;
+  if (!force && document.visibilityState === 'hidden') return;
+  newsPolling = true;
+  try {
+    const fetchRss = (query, cat, catLabel) => {
+      const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=vi&gl=VN&ceid=VN:vi`;
+      return fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => (j?.status === 'ok' && Array.isArray(j.items) ? j.items.slice(0, 6).map((it) => ({
+          title: (it.title || '').replace(/\s+-\s+[^-]+$/, '').trim(),
+          source: it.author || (it.title?.match(/\s+-\s+([^-]+)$/)?.[1] || 'Google News'),
+          date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
+          url: it.link || '',
+          cat, catLabel,
+        })) : []))
+        .catch(() => []);
+    };
+    const cryptoNewsP = fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN&sortOrder=latest', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (Array.isArray(j?.Data) ? j.Data.slice(0, 8).map((it) => ({
+        title: it.title || '',
+        source: it.source_info?.name || it.source || 'Crypto News',
+        date: it.published_on ? new Date(it.published_on * 1000).toISOString() : '',
+        url: it.url || '',
+        cat: 'crypto', catLabel: '₿ Crypto',
+      })) : []))
+      .catch(() => []);
+
+    const [crNews, vnNews, comNews] = await Promise.all([
+      cryptoNewsP,
+      fetchRss('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu") when:2d', 'vn', '🇻🇳 CKVN'),
+      fetchRss('("giá vàng" OR "vàng SJC" OR "giá dầu") when:2d', 'com', '🥇 Vàng/Dầu'),
+    ]);
+    const fresh = [...crNews, ...vnNews, ...comNews].filter((x) => x.title && x.url);
+    if (fresh.length) {
+      live.liveNews = fresh;
+      live.newsAt = new Date();
+      if (state.tab === 'all') renderLiveNews();
+    }
+  } catch {} finally {
+    newsPolling = false;
+    if (live.on) { clearTimeout(live.newsTimer); live.newsTimer = setTimeout(() => pollLiveNews(false), 180000); }
   }
 }
 
@@ -2601,10 +2752,12 @@ function startLiveFeeds(immediate = false) {
   pollVnStocksLive(immediate);
   clearTimeout(live.comTimer);
   pollCommoditiesLive(immediate);
+  clearTimeout(live.newsTimer);
+  pollLiveNews(immediate);
   updateLiveBadge();
 }
 function stopLiveFeeds() {
-  clearTimeout(live.wsTimer); clearInterval(live.cgTimer); clearTimeout(live.vnTimer); clearTimeout(live.comTimer);
+  clearTimeout(live.wsTimer); clearInterval(live.cgTimer); clearTimeout(live.vnTimer); clearTimeout(live.comTimer); clearTimeout(live.newsTimer);
   clearTimeout(live.flushTimer); live.flushTimer = null;
   if (live.ws) { try { live.ws.onclose = null; live.ws.close(); } catch {} live.ws = null; }
   live.wsConnected = false;
