@@ -29,8 +29,8 @@
     --bg:#f4f6fa;--panel:#ffffff;--panel-2:#f8fafc;--ink:#0f172a;--ink-2:#334155;--muted:#64748b;
     --line:rgba(15,23,42,.09);--line-strong:rgba(15,23,42,.16);--soft:#eef2f7;--soft-hover:#e2e8f0;
     --accent:#2563eb;--accent-hover:#1d4ed8;--accent-soft:rgba(37,99,235,.09);
-    --hot:#dc2626;--hot-soft:rgba(220,38,38,.10);
-    --up:#059669;--up-soft:rgba(5,150,105,.10);
+    --hot:#dc2626;--hot-soft:rgba(220,38,38,.10);--flash-down:rgba(220,38,38,.32);
+    --up:#059669;--up-soft:rgba(5,150,105,.10);--flash-up:rgba(5,150,105,.32);
     --warn:#d97706;--warn-soft:rgba(217,119,6,.12);
     --bar:#2563eb;
     --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.03);
@@ -43,8 +43,8 @@
       --bg:#0b0f17;--panel:#111827;--panel-2:#161f30;--ink:#f1f5f9;--ink-2:#cbd5e1;--muted:#94a3b8;
       --line:rgba(148,163,184,.14);--line-strong:rgba(148,163,184,.26);--soft:#1a2436;--soft-hover:#233049;
       --accent:#3b82f6;--accent-hover:#60a5fa;--accent-soft:rgba(59,130,246,.16);
-      --hot:#fb7185;--hot-soft:rgba(251,113,133,.14);
-      --up:#34d399;--up-soft:rgba(52,211,153,.14);
+      --hot:#fb7185;--hot-soft:rgba(251,113,133,.14);--flash-down:rgba(251,113,133,.36);
+      --up:#34d399;--up-soft:rgba(52,211,153,.14);--flash-up:rgba(52,211,153,.36);
       --warn:#fbbf24;--warn-soft:rgba(251,191,36,.15);
       --bar:#38bdf8;
       --shadow:0 1px 2px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.22);
@@ -56,8 +56,8 @@
     --bg:#0b0f17;--panel:#111827;--panel-2:#161f30;--ink:#f1f5f9;--ink-2:#cbd5e1;--muted:#94a3b8;
     --line:rgba(148,163,184,.14);--line-strong:rgba(148,163,184,.26);--soft:#1a2436;--soft-hover:#233049;
     --accent:#3b82f6;--accent-hover:#60a5fa;--accent-soft:rgba(59,130,246,.16);
-    --hot:#fb7185;--hot-soft:rgba(251,113,133,.14);
-    --up:#34d399;--up-soft:rgba(52,211,153,.14);
+    --hot:#fb7185;--hot-soft:rgba(251,113,133,.14);--flash-down:rgba(251,113,133,.36);
+    --up:#34d399;--up-soft:rgba(52,211,153,.14);--flash-up:rgba(52,211,153,.36);
     --warn:#fbbf24;--warn-soft:rgba(251,191,36,.15);
     --bar:#38bdf8;
     --shadow:0 1px 2px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.22);
@@ -280,10 +280,24 @@
   .btn-star.on{opacity:1;color:var(--warn)}
   .btn-star.on svg{fill:currentColor}
 
-  .flash-up{animation:flashUp .85s ease-out}
-  .flash-down{animation:flashDown .85s ease-out}
-  @keyframes flashUp{0%{background:var(--up-soft)}100%{background:transparent}}
-  @keyframes flashDown{0%{background:var(--hot-soft)}100%{background:transparent}}
+  .flash-up{animation:flashUp .9s ease-out;border-radius:6px}
+  .flash-down{animation:flashDown .9s ease-out;border-radius:6px}
+  @keyframes flashUp{0%{background:var(--flash-up);color:var(--up)}100%{background:transparent}}
+  @keyframes flashDown{0%{background:var(--flash-down);color:var(--hot)}100%{background:transparent}}
+  .live-ticker{
+    display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    margin:-4px 0 14px;padding:2px 0;
+  }
+  .live-ticker::-webkit-scrollbar{display:none}
+  .lt-pill{
+    display:inline-flex;align-items:center;gap:7px;flex:none;
+    padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);
+    font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:var(--shadow);
+    transition:border-color .15s;
+  }
+  .lt-pill:hover{border-color:var(--accent)}
+  .lt-pill b{font-weight:700;color:var(--ink)}
+  .lt-pill .lt-p{font-weight:600;padding:1px 4px;border-radius:5px}
 
   .sec[hidden]{display:none}
   .cicon{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}
@@ -651,6 +665,9 @@
 
   <!-- Top Interactive KPI Strip (chỉ hiển thị trên Tổng quan) -->
   <div class="tiles" id="tiles" hidden></div>
+
+  <!-- Thanh giá nhảy LIVE trực tiếp từng giây trên Tổng quan -->
+  <div class="live-ticker" id="liveTicker" hidden></div>
 
   <!-- Tóm tắt Danh mục mini trên Tổng quan (chỉ hiện khi có tài sản) -->
   <div id="overviewPf" hidden></div>
@@ -1448,6 +1465,37 @@ function renderTopTiles() {
   $('#tiles').innerHTML = tileList.map(([tab, k, v, c, sub]) =>
     `<div class="tile clickable" data-jump="${tab}" role="button" tabindex="0"><div class="k"><span>${k}</span>${SVG_CHEVRON}</div><div class="v ${c || ''}">${v ?? '–'}</div>${sub ? `<div class="meta">${sub}</div>` : ''}</div>`
   ).join('');
+  renderLiveTicker();
+}
+
+const usdLive = (n) => {
+  if (n == null || !Number.isFinite(n)) return '–';
+  const sign = n < 0 ? '-' : '', abs = Math.abs(n);
+  if (abs >= 1) return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (abs >= 0.01) return sign + '$' + abs.toFixed(4);
+  return sign + '$' + abs.toPrecision(3);
+};
+
+function renderLiveTicker() {
+  const el = $('#liveTicker');
+  if (!el || !D) return;
+  const show = state.tab === 'all';
+  el.hidden = !show;
+  if (!show) return;
+  const pills = [];
+  const wg = D.commodities?.world_gold;
+  const wti = D.commodities?.oil?.find((x) => x.symbol === 'WTI');
+  const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX');
+  for (const c of (D.crypto?.coins || []).slice(0, 7)) {
+    pills.push({ tab: 'crypto', key: 'c:' + c.symbol, sym: c.symbol, price: usdLive(c.price_usd), ch: c.change_24h, tv: 'BINANCE:' + c.symbol + 'USDT' });
+  }
+  if (wg?.price_usd) pills.push({ tab: 'com', key: 'com:XAU', sym: 'XAU', price: usdLive(wg.price_usd), ch: wg.change_24h, tv: 'OANDA:XAUUSD' });
+  if (wti?.price_usd) pills.push({ tab: 'com', key: 'com:WTI', sym: 'WTI', price: usdLive(wti.price_usd), ch: wti.change_24h, tv: 'TVC:USOIL' });
+  if (vni?.value != null) pills.push({ tab: 'vn', key: 'vn:VNINDEX', sym: 'VN-Index', price: vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), ch: vni.change_24h, tv: 'HOSE:VNINDEX' });
+  el.innerHTML = pills.map((p) => {
+    const fc = flashCls(p.key);
+    return `<div class="lt-pill" data-jump="${p.tab}" title="Bấm để mở tab ${esc(p.sym)}"><b>${esc(p.sym)}</b><span class="lt-p ${fc}">${p.price}</span>${pctTag(p.ch)}</div>`;
+  }).join('');
 }
 
 function getAllTrackableItems() {
@@ -1455,23 +1503,23 @@ function getAllTrackableItems() {
   const wg = D?.commodities?.world_gold;
   const sjc = D?.commodities?.vn_gold?.sjc;
   const ws = D?.commodities?.world_silver;
-  if (wg?.price_usd) items.push({ id: 'com:XAU', sym: 'XAU', name: 'Vàng Thế giới (Spot)', tab: 'com', kind: 'Vàng TG', priceTxt: usd(wg.price_usd) + '/oz', subTxt: trLuong(wg.price_vnd_luong) + '/lượng', ch24: wg.change_24h, ch7: wg.change_7d, spark: wg.spark, tv: 'OANDA:XAUUSD' });
-  if (sjc?.sell_vnd) items.push({ id: 'com:SJC', sym: 'SJC', name: 'Vàng miếng SJC VN', tab: 'com', kind: 'Vàng VN', priceTxt: trLuong(sjc.sell_vnd), subTxt: 'Mua ' + trLuong(sjc.buy_vnd), ch24: sjc.change_24h, ch7: sjc.change_7d, spark: sjc.spark, tv: null });
-  if (ws?.price_usd) items.push({ id: 'com:XAG', sym: 'XAG', name: 'Bạc Thế giới (Spot)', tab: 'com', kind: 'Kim loại', priceTxt: usd(ws.price_usd) + '/oz', subTxt: '', ch24: ws.change_24h, ch7: ws.change_7d, spark: ws.spark, tv: 'OANDA:XAGUSD' });
+  if (wg?.price_usd) items.push({ id: 'com:XAU', fkey: 'com:XAU', sym: 'XAU', name: 'Vàng Thế giới (Spot)', tab: 'com', kind: 'Vàng TG', priceTxt: usdLive(wg.price_usd) + '/oz', subTxt: trLuong(wg.price_vnd_luong) + '/lượng', ch24: wg.change_24h, ch7: wg.change_7d, spark: wg.spark, tv: 'OANDA:XAUUSD' });
+  if (sjc?.sell_vnd) items.push({ id: 'com:SJC', fkey: 'com:SJC', sym: 'SJC', name: 'Vàng miếng SJC VN', tab: 'com', kind: 'Vàng VN', priceTxt: trLuong(sjc.sell_vnd), subTxt: 'Mua ' + trLuong(sjc.buy_vnd), ch24: sjc.change_24h, ch7: sjc.change_7d, spark: sjc.spark, tv: null });
+  if (ws?.price_usd) items.push({ id: 'com:XAG', fkey: 'com:XAG', sym: 'XAG', name: 'Bạc Thế giới (Spot)', tab: 'com', kind: 'Kim loại', priceTxt: usdLive(ws.price_usd) + '/oz', subTxt: '', ch24: ws.change_24h, ch7: ws.change_7d, spark: ws.spark, tv: 'OANDA:XAGUSD' });
   for (const o of D?.commodities?.oil || []) {
-    items.push({ id: 'com:' + o.symbol, sym: o.symbol, name: o.name, tab: 'com', kind: 'Dầu thô', priceTxt: usd(o.price_usd) + '/bbl', subTxt: o.price_vnd_liter ? fmt(o.price_vnd_liter) + 'đ/l' : '', ch24: o.change_24h, ch7: o.change_7d, spark: o.spark, tv: o.symbol === 'WTI' ? 'TVC:USOIL' : 'TVC:UKOIL' });
+    items.push({ id: 'com:' + o.symbol, fkey: 'com:' + o.symbol, sym: o.symbol, name: o.name, tab: 'com', kind: 'Dầu thô', priceTxt: usdLive(o.price_usd) + '/bbl', subTxt: o.price_vnd_liter ? fmt(o.price_vnd_liter) + 'đ/l' : '', ch24: o.change_24h, ch7: o.change_7d, spark: o.spark, tv: o.symbol === 'WTI' ? 'TVC:USOIL' : 'TVC:UKOIL' });
   }
   for (const idx of D?.vn_stocks?.indices || []) {
-    items.push({ id: 'vn:' + idx.symbol, sym: idx.symbol, name: idx.name, tab: 'vn', kind: 'Chỉ số VN', priceTxt: idx.value != null ? idx.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '–', subTxt: idx.exchange, ch24: idx.change_24h, ch7: idx.change_7d, spark: idx.spark, tv: idx.symbol === 'VNINDEX' ? 'HOSE:VNINDEX' : idx.symbol === 'VN30' ? 'HOSE:VN30' : null });
+    items.push({ id: 'vn:' + idx.symbol, fkey: 'vn:' + idx.symbol, sym: idx.symbol, name: idx.name, tab: 'vn', kind: 'Chỉ số VN', priceTxt: idx.value != null ? idx.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '–', subTxt: idx.exchange, ch24: idx.change_24h, ch7: idx.change_7d, spark: idx.spark, tv: idx.symbol === 'VNINDEX' ? 'HOSE:VNINDEX' : idx.symbol === 'VN30' ? 'HOSE:VN30' : null });
   }
   for (const s of D?.vn_stocks?.stocks || []) {
-    items.push({ id: 'vn:' + s.symbol, sym: s.symbol, name: s.name, tab: 'vn', kind: 'CKVN · ' + s.group, priceTxt: money(s.price_vnd), subTxt: usd(s.price_usd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: 'HOSE:' + s.symbol });
+    items.push({ id: 'vn:' + s.symbol, fkey: 'vn:' + s.symbol, sym: s.symbol, name: s.name, tab: 'vn', kind: 'CKVN · ' + s.group, priceTxt: money(s.price_vnd), subTxt: usd(s.price_usd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: 'HOSE:' + s.symbol });
   }
   for (const s of D?.ev_ai?.stocks || []) {
-    items.push({ id: 'ev:' + s.symbol, sym: s.symbol, name: s.name, tab: 'ev', kind: 'EV/AI · ' + s.group, priceTxt: usd(s.price_usd), subTxt: vndBig(s.price_vnd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: s.symbol });
+    items.push({ id: 'ev:' + s.symbol, fkey: 'ev:' + s.symbol, sym: s.symbol, name: s.name, tab: 'ev', kind: 'EV/AI · ' + s.group, priceTxt: usd(s.price_usd), subTxt: vndBig(s.price_vnd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: s.symbol });
   }
   for (const c of D?.crypto?.coins || []) {
-    items.push({ id: 'cr:' + c.symbol, sym: c.symbol, name: c.name, tab: 'crypto', kind: 'Crypto · ' + c.group, priceTxt: usd(c.price_usd), subTxt: vndBig(c.price_vnd), ch24: c.change_24h, ch7: c.change_7d, spark: null, tv: 'BINANCE:' + c.symbol + 'USDT' });
+    items.push({ id: 'cr:' + c.symbol, fkey: 'c:' + c.symbol, sym: c.symbol, name: c.name, tab: 'crypto', kind: 'Crypto · ' + c.group, priceTxt: usdLive(c.price_usd), subTxt: vndBig(c.price_vnd), ch24: c.change_24h, ch7: c.change_7d, spark: null, tv: 'BINANCE:' + c.symbol + 'USDT' });
   }
   return items;
 }
@@ -1498,7 +1546,7 @@ function renderWatchlist() {
         </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <div style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums">${x.priceTxt}</div>
+        <div class="${flashCls(x.fkey)}" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;padding:0 3px">${x.priceTxt}</div>
         ${x.spark ? sparkSvg(x.spark) : ''}
       </div>
       <div class="meta">24h ${pctTag(x.ch24)} · 7d ${pctTag(x.ch7)}${x.subTxt ? ' · ' + esc(x.subTxt) : ''}</div>
@@ -1550,6 +1598,7 @@ function applyTab(renderStale = true) {
 
   // Tab Tổng quan gọn gàng (Executive Summary) thay vì đổ toàn bộ 6 tab vào 1 trang
   $('#tiles').hidden = (t !== 'all');
+  $('#liveTicker').hidden = (t !== 'all');
   $('#overviewPf').hidden = (t !== 'all') || !pfItems.length;
   $('#secWatchlist').hidden = (t !== 'all') || !watchSet.size;
   $('#secCompare').hidden = !hasCmp || (t !== 'all');
@@ -2124,12 +2173,11 @@ const relVsBtc = (a, b) => (a != null && b != null && (100 + b) > 0) ? round2(((
 
 function setFlash(key, prevVal, nextVal) {
   if (prevVal == null || nextVal == null || prevVal === nextVal) return;
-  live.flash.set(key, { dir: nextVal > prevVal ? 'up' : 'down', until: Date.now() + 900 });
+  live.flash.set(key, { dir: nextVal > prevVal ? 'up' : 'down', pending: true });
 }
 function flashCls(key) {
   const f = live.flash.get(key);
-  if (!f) return '';
-  if (Date.now() > f.until) { live.flash.delete(key); return ''; }
+  if (!f || !f.pending) return '';
   return f.dir === 'up' ? 'flash-up' : 'flash-down';
 }
 function keepScroll(sel, fn) {
@@ -2139,7 +2187,6 @@ function keepScroll(sel, fn) {
   if (box) { box.scrollTop = top; box.scrollLeft = left; }
 }
 const hms = (d) => d ? d.toLocaleTimeString('vi-VN', { hour12: false }) : '';
-const hm = (d) => d ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 
 function updateLiveBadge() {
   const btn = $('#liveBtn'), txt = $('#liveTxt'), tm = $('#liveTime');
@@ -2153,7 +2200,7 @@ function updateLiveBadge() {
   }
   const latest = [live.cryptoAt, live.vnAt, live.comAt].filter(Boolean).sort((a, b) => b - a)[0];
   txt.textContent = 'LIVE';
-  if (tm) tm.textContent = latest ? '· ' + hm(latest) : '';
+  if (tm) tm.textContent = latest ? '· ' + hms(latest) : '';
   const details = [];
   if (live.cryptoAt) details.push('Crypto: ' + hms(live.cryptoAt));
   if (live.vnAt) details.push('CKVN: ' + hms(live.vnAt));
@@ -2288,8 +2335,9 @@ function scheduleLiveFlush() {
       renderCryptoSummary();
       if (doCrypto) renderCryptoTable();
     }
+    live.flash.clear();
     updateLiveBadge();
-  }, 1500);
+  }, 700);
 }
 
 // 1) Binance WebSocket
