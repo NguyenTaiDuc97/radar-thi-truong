@@ -1378,6 +1378,11 @@ async function main() {
   let trends = [];
   try { trends = await googleTrends(); } catch (e) { errors.push('Google Trends: ' + e.message); trends = prev?.trends || []; }
 
+  let ecom_news = prev?.ecom_news || [];
+  try {
+    ecom_news = await googleNews('("thương mại điện tử" OR "TikTok Shop" OR "Shopee" OR "livestream bán hàng" OR "hành vi mua sắm") when:7d', 'vi', 'VN', 'VN:vi', 10);
+  } catch (e) { errors.push('Tin TMĐT VN: ' + e.message); }
+
   const macroRes = await collectMacroFx(prev?.macro_fx, config.ty_gia_usd_vnd || 26000, errors);
   const usdVnd = macroRes.fx?.usd_vnd || config.ty_gia_usd_vnd || 26000;
   const crypto = await collectCrypto(config.thi_truong_crypto, usdVnd, prev?.crypto, errors);
@@ -1444,6 +1449,7 @@ async function main() {
     usd_vnd: usdVnd,
     keywords,
     trends,
+    ecom_news,
     crypto,
     ev_ai,
     vn_stocks,

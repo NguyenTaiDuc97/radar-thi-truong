@@ -307,6 +307,55 @@
   .lnews-it a:hover{color:var(--accent)}
   @media (max-width:760px){.live-ticker{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}}
 
+  /* TMĐT Deep-Dive Market Intelligence */
+  .ecom-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:12px 0 14px}
+  .ecom-kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-width:0}
+  .ecom-kpi .k{font-size:11.5px;color:var(--muted);font-weight:600}
+  .ecom-kpi .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.015em;color:var(--ink)}
+  .ecom-kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  @media (max-width:560px){.ecom-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ecom-kpi{padding:9px 10px}.ecom-kpi .v{font-size:16px}}
+  .ecom-split{display:grid;grid-template-columns:1.12fr 1fr;gap:14px;align-items:start}
+  .ecom-split>*{min-width:0}
+  @media (max-width:860px){.ecom-split{grid-template-columns:1fr}}
+  .ecom-box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0;max-width:100%}
+  .ecom-box h3{font-size:13.5px;font-weight:700;margin:0 0 8px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .ratio-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-size:12.5px;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}
+  .ratio-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--soft);gap:2px}
+  .ratio-bar .seg{height:100%;transition:width .35s ease}
+  .ratio-bar .seg-on{background:var(--accent)}
+  .ratio-bar .seg-off{background:#64748b}
+  .share-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 10px;background:var(--soft)}
+  .share-bar i{display:block;height:100%}
+  .share-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:12.5px}
+  @media (max-width:560px){.share-legend{grid-template-columns:1fr}}
+  .share-item{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+  .share-item .dot{width:9px;height:9px;border-radius:3px;flex:none;display:inline-block;margin-right:6px}
+  .ecom-note{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+  .ecom-note b{color:var(--ink)}
+  .ecom-bullets{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:12.5px;line-height:1.45}
+  .ecom-bullets li{display:flex;gap:8px;align-items:flex-start;min-width:0}
+  .ecom-bullets li>div{min-width:0;flex:1}
+  .ecom-bullets .tag{white-space:normal;line-height:1.35;margin-right:0}
+  .ecom-bullets .bi{flex:none;width:18px;text-align:center}
+  .ecom-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:640px){.ecom-cards{grid-template-columns:1fr}}
+  .ecom-card{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:5px}
+  .ecom-card .ec-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .ecom-card .ec-title{font-size:13px;font-weight:700;color:var(--ink)}
+  .ecom-card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.45}
+  .beh-list{display:flex;flex-direction:column}
+  .beh-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45}
+  .beh-item:first-child{padding-top:2px}
+  .beh-item:last-child{border-bottom:0;padding-bottom:2px}
+  .beh-ic{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px;margin-top:1px}
+  .beh-body b{color:var(--ink);font-size:13px}
+  .beh-body p{margin:2px 0 0;color:var(--muted)}
+  .tier-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .tier-row{display:grid;grid-template-columns:88px 1fr 56px;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+  .tier-track{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}
+  .tier-track i{display:block;height:100%;background:var(--accent);border-radius:999px}
+  .ecom-cat-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
   .sec[hidden]{display:none}
   .cicon{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}
   .asset{display:flex;align-items:center;gap:8px;min-width:0}
@@ -874,6 +923,39 @@
 
   <!-- ========== SÀN TMĐT VN & NGUỒN HÀNG TRUNG QUỐC ========== -->
   <div class="sec" id="secEcom" hidden>
+    <!-- 1) Bức tranh Bán lẻ VN: Online vs Offline & Thị phần Sàn -->
+    <div class="panel" id="ecomOverviewPanel">
+      <h2>
+        <span class="h2-title">📊 Toàn cảnh Bán lẻ VN: Tỷ lệ Online vs Offline & Thị phần Sàn (2026) <span class="sub">– chọn ngành hàng để xem tỷ lệ & cách bán</span></span>
+      </h2>
+      <div class="ecom-cat-bar" id="ecomCatChips"></div>
+      <div class="ecom-kpis" id="ecomMacroKpis"></div>
+      <div class="ecom-split">
+        <div class="ecom-box" id="ecomRatioBox"></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="ecom-box" id="ecomShareBox"></div>
+          <div class="ecom-box" id="ecomPriceAnalysis"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2) Cách thị trường đang bán & Hành vi mua sắm khách hàng VN -->
+    <div class="panel" id="ecomBehaviorPanel">
+      <h2>
+        <span class="h2-title">🎯 Cách thị trường đang bán & Xu hướng hành vi khách hàng VN (2026) <span class="sub">– tổng hợp từ Bộ Công Thương, Metric, YouNet ECI</span></span>
+      </h2>
+      <div class="ecom-split">
+        <div>
+          <div class="meta" style="font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em">4 Mô hình bán hàng đang thắng thế</div>
+          <div class="ecom-cards" id="ecomModels"></div>
+        </div>
+        <div class="ecom-box">
+          <h3>🧠 5 Xu hướng hành vi mua sắm khách hàng VN</h3>
+          <div class="beh-list" id="ecomBehaviors"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="panel">
       <h2><span class="h2-title">🔍 Từ khóa theo dõi <span class="sub">– bấm tên để lọc, bấm nút để mở trang bán chạy</span></span></h2>
       <div class="scroll sticky-col" style="max-height:420px"><table id="kwTable"></table></div>
@@ -895,6 +977,13 @@
         <div class="scroll"><table id="pTable"></table></div>
       </div>
       <div>
+        <div class="panel" id="ecomNewsPanel">
+          <h2>
+            <span class="h2-title">📰 Tin nóng & Xu hướng TMĐT VN <span class="sub" id="ecomNewsStamp">– LIVE</span></span>
+            <button type="button" class="btn-sm" id="ecomNewsRefreshBtn" title="Cập nhật tin TMĐT mới nhất">↻ Tin mới</button>
+          </h2>
+          <div id="ecomNews"></div>
+        </div>
         <div class="panel">
           <h2>🔎 Google: tìm kiếm đang nổi ở VN</h2>
           <div id="trends"></div>
@@ -1294,6 +1383,8 @@ function init() {
   renderOverviewExtra();
   renderKw(hasVel);
   renderTrends();
+  renderEcomInsights();
+  renderEcomNews();
 
   const cats = [...new Set((D.keywords || []).map((k) => k.category))];
   if (state.cat && !cats.includes(state.cat)) state.cat = '';
@@ -1566,6 +1657,7 @@ function renderLiveNews() {
     ['crypto', '₿ Crypto'],
     ['com', '🥇 Vàng & Dầu'],
     ['ev', '⚡ Xe điện & AI'],
+    ['ecom', '🛒 TMĐT VN'],
   ];
   filtEl.innerHTML = cats.map(([k, lbl]) => `<button type="button" class="chip ${live.newsCat === k ? 'on' : ''}" data-nc="${k}">${lbl}</button>`).join('');
   filtEl.onclick = (e) => {
@@ -1590,6 +1682,7 @@ function renderLiveNews() {
     ...(D.commodities?.news || []).map((n) => ({ ...n, cat: 'com', catLabel: '🥇 Vàng/Dầu' })),
     ...(D.ev_ai?.news_vn || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
     ...(D.ev_ai?.news_ai || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
+    ...(D.ecom_news || []).map((n) => ({ ...n, cat: 'ecom', catLabel: '🛒 TMĐT' })),
   ];
   const seen = new Set();
   const dedup = [];
@@ -2303,6 +2396,331 @@ function renderTrends() {
     </div></div>`).join('') : '<div class="empty">Chưa có dữ liệu</div>';
 }
 
+// ========== PHÂN TÍCH CHUYÊN SÂU TMĐT VN: ONLINE VS OFFLINE, CÁCH BÁN & HÀNH VI KHÁCH HÀNG ==========
+let ecomFocusCat = 'all';
+
+const ECOM_PROFILES = {
+  all: {
+    label: 'Toàn thị trường bán lẻ VN',
+    online: 12,
+    offline: 88,
+    cityNote: 'Tại Hà Nội & TP.HCM tỷ trọng Online đạt ~17–18%, tăng trưởng ~20–22%/năm (nhanh gấp 2,5 lần bán lẻ truyền thống).',
+    ropo: 'Khách hàng đa kênh (Omnichannel): tìm thông tin, so giá trên sàn/TikTok trước, mua Online với hàng < 1tr ₫ và thiên về ra cửa hàng (ROPO) với hàng > 3tr ₫.',
+    howSelling: 'Shopee dẫn đầu tìm kiếm & Shop Mall (54,5%), TikTok Shop bứt phá nhờ Video ngắn & Livestream (43,4%, có lúc vượt 51% dịp Tết). Phí sàn tăng từ 8/2026 khiến nhà bán đẩy mạnh Affiliate + kéo khách giữ lại qua Zalo OA / Showroom.',
+    customerTip: 'Ưu tiên mô hình kết hợp: Video ngắn/KOC kéo nhu cầu + Shop Mall tạo niềm tin + giữ khách quay lại ngoài sàn để giảm lệ thuộc phí sàn.',
+    dominantChannel: 'Shopee (tìm mua) + TikTok Shop (khơi gợi) + Cửa hàng vật lý',
+  },
+  'Xe điện & pin': {
+    label: 'Xe điện & pin',
+    online: 15,
+    offline: 85,
+    cityNote: 'Tỷ lệ chốt cọc/mua trực tuyến mới ~15%, nhưng có tới ~75–80% khách tìm mẫu, so giá và xem review trên mạng trước khi ra showroom (ROPO).',
+    ropo: 'Hàng giá trị cao (8–45 triệu ₫) nên khách bắt buộc muốn ngồi thử xe, kiểm tra quãng đường thực tế, hỏi trả góp 0% và xem trạm bảo hành/đổi pin gần nhà.',
+    howSelling: 'Các hãng lớn (VinFast, Yadea, Dat Bike, Pega) chạy TikTok/YouTube/Facebook tạo lead & đặt cọc online (tặng voucher phụ kiện), rồi chuyển về đại lý/showroom địa phương chốt đơn & giao xe tận nhà.',
+    customerTip: 'Đừng cố bán đứt 100% trên sàn. Hãy dùng TikTok/Facebook quay video test quãng đường thật, chi phí sạc vs xăng, độ bền pin Lithium để kéo khách nhắn Zalo/ghé cửa hàng lái thử.',
+    dominantChannel: 'Showroom / Đại lý (chốt) + TikTok/YouTube/Zalo (kéo khách)',
+  },
+  'Phụ kiện xe điện': {
+    label: 'Phụ kiện xe điện',
+    online: 54,
+    offline: 46,
+    cityNote: 'Phụ kiện (sạc, mũ bảo hiểm, áo mưa, khóa chống trộm) bán Online rất mạnh (~54%) nhờ tầm giá dễ mua 100k–600k ₫, gọn nhẹ dễ giao hỏa tốc.',
+    ropo: 'Khách mua offline khi hư đột xuất (cháy sạc, thủng lốp, mưa bất chợt), còn mua mới hoặc nâng cấp đồ đẹp/chống trộm chủ yếu đặt Shopee & TikTok Shop.',
+    howSelling: 'Video ngắn 15–30s demo thực tế (test cắt khóa, test chống thấm áo mưa, test sạc tự ngắt chống cháy) + gắn giỏ hàng TikTok Shop & chạy Affiliate KOC review xe.',
+    customerTip: 'Bán theo combo theo dòng xe (VD: "Combo phụ kiện VinFast Evo/Klara"), tập trung chứng minh độ an toàn (sạc chuẩn dòng, mũ đạt chuẩn CR) để bán giá cao hơn hàng trôi nổi.',
+    dominantChannel: 'TikTok Shop (demo video) + Shopee (tìm theo mã xe)',
+  },
+  'Gia dụng': {
+    label: 'Gia dụng',
+    online: 36,
+    offline: 64,
+    cityNote: 'Phân hóa rõ theo tầm giá: gia dụng nhỏ < 1tr ₫ (quạt tích điện, nồi chiên phổ thông) bán Online ~50–55%; hàng > 3tr ₫ (robot hút bụi, máy lọc cao cấp) vẫn ~70% ROPO/Điện máy.',
+    ropo: 'Khách hay ra Điện Máy Xanh/siêu thị xem kích thước thật, sau đó mở Shopee Mall/TikTok Mall canh ngày đôi (9.9, 11.11, 12.12) săn voucher rẻ hơn 15–25%.',
+    howSelling: 'Livestream nấu thử/hút bụi thử trực tiếp ngay tại phòng + KOC gia đình/nghiện nhà làm video giải quyết nỗi đau (lọc bụi mịn PM2.5, cúp điện mùa nóng) + cam kết bảo hành 1 đổi 1.',
+    customerTip: 'Nhấn mạnh bảo hành điện tử rõ ràng, phụ kiện thay thế sẵn (màng lọc HEPA, chổi robot) và làm video so sánh trước/sau trực quan để đánh vào tâm lý Trading Up.',
+    dominantChannel: 'Shopee Mall (so giá/bảo hành) + TikTok Shop (Live demo) + Chuỗi điện máy',
+  },
+  'Điện thoại & phụ kiện': {
+    label: 'Điện thoại & phụ kiện',
+    online: 48,
+    offline: 52,
+    cityNote: 'Phụ kiện (tai nghe Bluetooth, sạc dự phòng, ốp lưng) bán Online áp đảo (~65–70%); còn điện thoại nguyên chiếc > 5tr ₫ vẫn ~65% mua tại chuỗi bán lẻ (TGDĐ, CellphoneS, FPT).',
+    ropo: 'Khách tìm review kỹ thuật trên YouTube/TikTok công nghệ rất kỹ (test mic, test công suất sạc nhanh PD, độ chai pin) trước khi chọn mua.',
+    howSelling: 'KOC công nghệ + Affiliate chiếm tỷ trọng cực lớn; nhà bán thành công xây thương hiệu phụ kiện tầm trung (Baseus, Anker, Ugreen…) trên Mall với bao bì đẹp & bảo hành 12–18 tháng.',
+    customerTip: 'Tránh đua giá rẻ ở ốp lưng/tai nghe phổ thông vì phí sàn ăn mòn biên lãi. Đánh vào ngách giải quyết vấn đề cụ thể (sạc dự phòng có cáp sẵn, tai nghe chống ồn họp/chạy bộ, ốp MagSafe chuẩn).',
+    dominantChannel: 'Shopee Mall + TikTok Shop (KOC công nghệ) + Chuỗi bán lẻ',
+  },
+  'Làm đẹp': {
+    label: 'Làm đẹp',
+    online: 58,
+    offline: 42,
+    cityNote: 'Ngành hàng có tỷ lệ mua Online cao nhất VN (~58%, tại đô thị > 65%) và là động lực tăng trưởng số 1 của TikTok Shop.',
+    ropo: 'Khách cực kỳ sợ hàng giả/kích ứng nên ưu tiên tuyệt đối gian hàng Mall chính hãng, hoặc mua qua chuỗi uy tín (Hasaki, Guardian, Watson) kết hợp đặt app giao 2 giờ.',
+    howSelling: 'Livestream phiên Mega Live của KOC/bác sĩ da liễu + Affiliate tràn ngập review thật (test chất kem chống nắng dưới camera UV, so da sau 14 ngày) + tặng quà mini size kèm đơn.',
+    customerTip: 'Bắt buộc có tem phụ/giấy công bố mỹ phẩm (Luật TMĐT 2026 siết rất chặt ngành này). Tỷ lệ khách quay lại cao nếu bán theo chu trình (sữa rửa mặt → serum → chống nắng).',
+    dominantChannel: 'TikTok Shop (Mega Live/KOC) + Shopee Mall + Chuỗi Hasaki/Guardian',
+  },
+  'Mẹ & bé': {
+    label: 'Mẹ & bé',
+    online: 42,
+    offline: 58,
+    cityNote: 'Online chiếm ~42% và tăng nhanh ở nhóm bỉm, sữa bột, đồ dùng tiêu hao nhờ tiện lợi đặt theo thùng giao tận cửa, không phải chở nặng.',
+    ropo: 'Lần đầu mua mẹ bỉm hay hỏi cộng đồng/ra chuỗi (Con Cưng, KidsPlaza, Bibo Mart) kiểm tra date & nguồn gốc; từ lần 2 trở đi đặt Online săn combo thùng + Freeship định kỳ mỗi tháng.',
+    howSelling: 'Shop Mall hãng lớn + các đại lý mẹ bé chạy Livestream giờ vàng (20h–23h khi bé ngủ) tung combo mua 3 tặng quà đồ chơi/xe chòi chân + tích điểm khách thân thiết.',
+    customerTip: 'Ngành này biên lãi đơn lẻ mỏng nhưng vòng đời khách (LTV) rất dài (2–3 năm). Hãy gom khách từ sàn vào nhóm Zalo tư vấn/ưu đãi tái mua hàng tháng để giữ biên lợi nhuận.',
+    dominantChannel: 'Shopee Mall (săn combo thùng) + Chuỗi Mẹ & Bé + TikTok Live tối',
+  },
+};
+
+const ECOM_MODELS = [
+  {
+    title: '1. Shop Mall & Hàng chính hãng',
+    badge: '3,54% shop = 36,8% GMV',
+    cls: 'up',
+    desc: 'Luật TMĐT mới (hiệu lực 1/7/2026) & liên thông thuế siết chặt shop trôi nổi. Gian hàng chính hãng, hóa đơn & bảo hành rõ đang hút trọn niềm tin và đơn giá cao.',
+  },
+  {
+    title: '2. Video ngắn & Livestream',
+    badge: '~25% GMV ĐNÁ · tăng 5x',
+    cls: 'btc',
+    desc: 'Bán theo mô hình Shoppertainment: mở đầu 3 giây đánh đúng nỗi đau, demo thực tế trên sóng Live + tung voucher chớp nhoáng thay vì chỉ đăng ảnh chờ khách tìm.',
+  },
+  {
+    title: '3. Mạng lưới Affiliate & KOC',
+    badge: '30–35% GMV · 45% ngày sale',
+    cls: 'ai',
+    desc: 'Hơn 1,1 tỷ đơn Affiliate/năm tại VN. Nhà bán thuê hàng trăm KOC/Creator làm video & trả hoa hồng theo đơn chốt thật — an toàn hơn đốt quảng cáo mù.',
+  },
+  {
+    title: '4. Đa kênh O2O & Giữ khách ngoài sàn',
+    badge: 'Phí sàn tăng từ 8/2026',
+    cls: 'hot',
+    desc: 'Phí sàn Shopee/TikTok ngày càng dày. Nhà bán bền vững dùng sàn để lấy khách mới, sau đó chăm sóc & bán tái mua qua Zalo OA, Website hoặc Showroom.',
+  },
+];
+
+const ECOM_BEHAVIORS = [
+  {
+    ic: '⬆️',
+    title: 'Trading Up – Mua ít món hơn, chi tiền cao hơn',
+    tag: 'Tết 2027: +26% doanh thu',
+    desc: 'Sản lượng đơn tăng chậm nhưng giá trị mỗi đơn tăng rõ rệt. Khách chán hàng siêu rẻ nhanh hỏng, sẵn sàng trả cao hơn để lấy hàng bền, có thương hiệu.',
+  },
+  {
+    ic: '⚡',
+    title: '73% quyết định mua ngẫu hứng qua Video & FOMO',
+    tag: 'Khởi phát trên TikTok',
+    desc: 'Khách không có ý định mua trước nhưng lướt thấy video giải quyết đúng vấn đề + deal giới hạn giờ + Freeship là bấm chốt ngay trên điện thoại.',
+  },
+  {
+    ic: '🛡️',
+    title: 'Trust-first – Soi review ảnh/video thật cực kỹ',
+    tag: 'Kiểm chứng chéo',
+    desc: 'Thói quen phổ biến: xem giới thiệu trên TikTok → nhảy sang Shopee soi đánh giá 1–3 sao, ảnh khách chụp thật và chính sách đồng kiểm / trả hàng 15 ngày.',
+  },
+  {
+    ic: '🏪',
+    title: 'ROPO áp đảo với hàng > 3 triệu ₫',
+    tag: '~75%+ ở xe điện/điện máy',
+    desc: 'Research Online, Purchase Offline: tra cứu giá, cấu hình, review kỹ trên mạng rồi mới đến cửa hàng sờ tận tay, chạy thử và lấy bảo hành chính hãng.',
+  },
+  {
+    ic: '🚀',
+    title: 'Giao hỏa tốc 2–4h, Freeship & Thanh toán QR',
+    tag: 'COD giảm dần',
+    desc: 'Freeship vẫn là lý do chốt đơn số 1. Tại HN & TP.HCM, nhu cầu giao trong ngày tăng mạnh và khách dần chuyển sang QR/ví điện tử thay vì tiền mặt.',
+  },
+];
+
+function renderEcomInsights() {
+  if (!D) return;
+  const chipsEl = $('#ecomCatChips'), kpisEl = $('#ecomMacroKpis');
+  const ratioEl = $('#ecomRatioBox'), shareEl = $('#ecomShareBox'), tierEl = $('#ecomPriceAnalysis');
+  const modelsEl = $('#ecomModels'), behEl = $('#ecomBehaviors');
+  if (!chipsEl || !ratioEl) return;
+
+  const cats = [...new Set((D.keywords || []).map((k) => k.category))];
+  if (ecomFocusCat !== 'all' && !cats.includes(ecomFocusCat)) ecomFocusCat = 'all';
+
+  chipsEl.innerHTML = [
+    ['all', '🇻🇳 Toàn thị trường VN'],
+    ...cats.map((c) => [c, c]),
+  ].map(([k, lbl]) => `<button type="button" class="chip ${ecomFocusCat === k ? 'on' : ''}" data-ecat="${esc(k)}">${esc(lbl)}</button>`).join('');
+
+  chipsEl.onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    ecomFocusCat = b.dataset.ecat;
+    renderEcomInsights();
+  };
+
+  // 4 chỉ số vĩ mô thị trường TMĐT VN 2026
+  kpisEl.innerHTML = [
+    { k: 'Quy mô TMĐT B2C VN (2026)', v: '~37,5 tỷ USD', s: 'Tăng +20–22% YoY (Bộ Công Thương)' },
+    { k: 'Tỷ trọng Online / Tổng bán lẻ', v: '11% – 12%', s: 'Đô thị HN & TP.HCM đạt ~17–18%' },
+    { k: 'Doanh số 4 sàn (9T/2026)', v: '442 nghìn tỷ ₫', s: 'Tăng +44% so với cùng kỳ 2025' },
+    { k: 'Dự báo mùa Tết 2027', v: '148 nghìn tỷ ₫', s: '+26% doanh thu dù số món đi ngang (Trading Up)' },
+  ].map((x) => `<div class="ecom-kpi"><div class="k">${x.k}</div><div class="v">${x.v}</div><div class="s">${x.s}</div></div>`).join('');
+
+  const prof = ECOM_PROFILES[ecomFocusCat] || {
+    label: ecomFocusCat,
+    online: 35,
+    offline: 65,
+    cityNote: 'Tỷ lệ ước tính trung bình nhóm hàng bán lẻ đa kênh tại Việt Nam (cao hơn ở HN & TP.HCM).',
+    ropo: 'Khách thường tra giá & review trên Shopee/TikTok trước khi quyết định đặt giao hay mua tại cửa hàng.',
+    howSelling: 'Kết hợp gian hàng chuẩn trên Shopee/TikTok Shop + video ngắn demo sản phẩm + Affiliate KOC.',
+    customerTip: 'Kiểm tra phân khúc giá bên phải và bảng nguồn hàng TQ bên dưới để chọn tầm giá có biên lãi tốt.',
+    dominantChannel: 'Shopee + TikTok Shop + Cửa hàng vật lý',
+  };
+
+  ratioEl.innerHTML = `
+    <h3>
+      <span>⚖️ Tỷ lệ mua Online vs Offline: ${esc(prof.label)}</span>
+      ${ecomFocusCat !== 'all' ? `<button type="button" class="btn-sm" id="ecomJumpCatBtn">Lọc sản phẩm ngành này ↓</button>` : '<span class="tag up">Dữ liệu 2026</span>'}
+    </h3>
+    <div class="ratio-head">
+      <span style="color:var(--accent)">🛒 Online: ${prof.online}%</span>
+      <span style="color:var(--muted)">🏪 Offline (cửa hàng/chợ/đại lý): ${prof.offline}%</span>
+    </div>
+    <div class="ratio-bar" aria-label="Online ${prof.online}%, Offline ${prof.offline}%">
+      <div class="seg seg-on" style="width:${prof.online}%"></div>
+      <div class="seg seg-off" style="width:${prof.offline}%"></div>
+    </div>
+    <ul class="ecom-bullets">
+      <li><span class="bi">🏙️</span><div><b>Bức tranh thực tế:</b> ${esc(prof.cityNote)}</div></li>
+      <li><span class="bi">🧭</span><div><b>Hành vi khách mua:</b> ${esc(prof.ropo)}</div></li>
+      <li><span class="bi">📢</span><div><b>Thị trường đang bán kiểu gì:</b> ${esc(prof.howSelling)}</div></li>
+      <li><span class="bi">🎯</span><div><b>Kênh chốt đơn chính:</b> <span class="tag">${esc(prof.dominantChannel)}</span></div></li>
+    </ul>
+    <div class="ecom-note">💡 <b>Gợi ý chiến lược:</b> ${esc(prof.customerTip)}</div>`;
+
+  const jumpBtn = $('#ecomJumpCatBtn');
+  if (jumpBtn) {
+    jumpBtn.onclick = () => {
+      state.cat = ecomFocusCat;
+      state.kw = '';
+      if ($('#fCat')) $('#fCat').value = ecomFocusCat;
+      fillKw();
+      renderP();
+      const firstKw = (D.keywords || []).find((k) => k.category === ecomFocusCat && k.china);
+      if (firstKw) syncChina(firstKw.keyword);
+      $('#pTable')?.closest('.panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+
+  // Thị phần 4 sàn TMĐT VN (YouNet ECI / Metric 2026)
+  const platforms = [
+    { name: 'Shopee', share: 54.5, yoy: '+15%', color: '#ee4d2d', note: 'Tìm kiếm & Mall' },
+    { name: 'TikTok Shop', share: 43.4, yoy: '+27%', color: '#0d9488', note: 'Video & Live' },
+    { name: 'Lazada', share: 1.7, yoy: '-23%', color: '#2563eb', note: 'Thu hẹp' },
+    { name: 'Tiki', share: 0.4, yoy: '+33%', color: '#0284c7', note: 'Sách/Ngách' },
+  ];
+  shareEl.innerHTML = `
+    <h3><span>🏆 Thị phần 4 sàn TMĐT VN (2026)</span><span class="meta">YouNet ECI / Metric</span></h3>
+    <div class="share-bar">
+      ${platforms.map((p) => `<i style="width:${Math.max(p.share, 1.2)}%;background:${p.color}" title="${p.name}: ${p.share}%"></i>`).join('')}
+    </div>
+    <div class="share-legend">
+      ${platforms.map((p) => `<div class="share-item">
+        <span><i class="dot" style="background:${p.color}"></i><b>${p.name}</b> <span class="meta">(${p.note})</span></span>
+        <span style="font-variant-numeric:tabular-nums"><b>${p.share}%</b> <span class="${p.yoy.startsWith('+') ? 'pos' : 'neg'}" style="font-size:11.5px">${p.yoy}</span></span>
+      </div>`).join('')}
+    </div>
+    <div class="ecom-note">🔥 <b>Thế song mã:</b> Shopee + TikTok Shop chiếm tới <b>97,9%</b> thị phần. Riêng mùa Tết, <b>TikTok Shop từng vượt 51%</b> nhờ bùng nổ Livestream & giỏ hàng Video ngắn.</div>`;
+
+  // Phân tích dữ liệu quét thực tế từ D.all & D.keywords theo ngành đang chọn
+  const scopeItems = (D.all || []).filter((p) => p.price > 0 && (ecomFocusCat === 'all' || p.cat === ecomFocusCat));
+  const scopeKws = (D.keywords || []).filter((k) => ecomFocusCat === 'all' || k.category === ecomFocusCat);
+  const prices = scopeItems.map((p) => p.price);
+  const medPrice = median(prices);
+  const tiers = [
+    { lbl: '< 200k ₫', n: prices.filter((v) => v < 2e5).length },
+    { lbl: '200k – 1tr', n: prices.filter((v) => v >= 2e5 && v < 1e6).length },
+    { lbl: '1tr – 5tr', n: prices.filter((v) => v >= 1e6 && v < 5e6).length },
+    { lbl: '> 5tr ₫', n: prices.filter((v) => v >= 5e6).length },
+  ];
+  const totalP = prices.length || 1;
+  // Tính hệ số chênh giá VN vs AliExpress từ dữ liệu quét thực tế
+  const ratios = [];
+  for (const k of scopeKws) {
+    const vnM = median((k.products || []).filter((p) => !p.manual).map((p) => p.price));
+    const aliM = median((k.china?.aliexpress || []).map((p) => toVND(p.price, p.currency)));
+    if (vnM > 0 && aliM > 0) ratios.push(vnM / aliM);
+  }
+  const medRatio = median(ratios);
+
+  tierEl.innerHTML = `
+    <h3>
+      <span>📐 Dữ liệu giá quét thực tế (${esc(ecomFocusCat === 'all' ? 'Tất cả ngành' : ecomFocusCat)})</span>
+      <span class="meta">${fmt(scopeItems.length)} mẫu VN</span>
+    </h3>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12.5px;margin-bottom:4px">
+      <div>Giá trung vị VN: <b>${vnd(medPrice)}</b></div>
+      ${medRatio ? `<div>Chênh VN / lẻ TQ: <b class="pos">×${medRatio.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần</b></div>` : ''}
+      <div>Từ khóa theo dõi: <b>${scopeKws.length}</b></div>
+    </div>
+    <div class="tier-list">
+      ${tiers.map((t) => {
+        const pct = Math.round((t.n / totalP) * 100);
+        return `<div class="tier-row">
+          <span class="meta">${t.lbl}</span>
+          <div class="tier-track"><i style="width:${pct}%"></i></div>
+          <span style="text-align:right"><b>${pct}%</b> <span class="meta">(${t.n})</span></span>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  // Render 4 mô hình bán hàng + 5 hành vi mua sắm
+  if (modelsEl) {
+    modelsEl.innerHTML = ECOM_MODELS.map((m) => `
+      <div class="ecom-card">
+        <div class="ec-top"><span class="ec-title">${m.title}</span><span class="tag ${m.cls}">${m.badge}</span></div>
+        <p>${m.desc}</p>
+      </div>`).join('');
+  }
+  if (behEl) {
+    behEl.innerHTML = ECOM_BEHAVIORS.map((b) => `
+      <div class="beh-item">
+        <div class="beh-ic">${b.ic}</div>
+        <div class="beh-body">
+          <b>${b.title}</b> <span class="tag">${b.tag}</span>
+          <p>${b.desc}</p>
+        </div>
+      </div>`).join('');
+  }
+}
+
+function renderEcomNews() {
+  const el = $('#ecomNews'), stampEl = $('#ecomNewsStamp');
+  if (!el || !D) return;
+  const rBtn = $('#ecomNewsRefreshBtn');
+  if (rBtn && !rBtn._bound) {
+    rBtn._bound = true;
+    rBtn.onclick = async () => {
+      rBtn.disabled = true; rBtn.textContent = '…';
+      await pollLiveNews(true);
+      rBtn.disabled = false; rBtn.textContent = '↻ Tin mới';
+      showToast('Đã cập nhật tin xu hướng TMĐT mới nhất');
+    };
+  }
+  const liveEcom = (live.liveNews || []).filter((x) => x.cat === 'ecom');
+  const merged = [...liveEcom, ...(D.ecom_news || [])];
+  const seen = new Set();
+  const dedup = [];
+  for (const n of merged) {
+    const key = (n.title || '').trim().toLowerCase().slice(0, 70);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0) });
+  }
+  dedup.sort((a, b) => b.ts - a.ts);
+  if (stampEl) stampEl.textContent = live.newsAt ? `– cập nhật LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật LIVE';
+  el.innerHTML = dedup.length ? dedup.slice(0, 8).map((n) => `
+    <div class="news-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+    </div>`).join('') : '<div class="empty">Đang tải tin nóng TMĐT Việt Nam…</div>';
+}
+
 // ========== CHẾ ĐỘ LIVE TỐI ƯU HIỆU NĂNG (CHỈ RENDER TAB ĐANG MỞ) ==========
 const round2 = (n) => (n == null || !Number.isFinite(n) ? null : Math.round(n * 100) / 100);
 const pctChg = (cur, base) => (cur != null && base > 0) ? round2(((cur - base) / base) * 100) : null;
@@ -2818,18 +3236,20 @@ async function pollLiveNews(force = false) {
       })) : []))
       .catch(() => []);
 
-    const [crNews, vnNews, reNews, comNews] = await Promise.all([
+    const [crNews, vnNews, reNews, comNews, ecomNews] = await Promise.all([
       cryptoNewsP,
       fetchRss('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu") when:2d', 'vn', '🇻🇳 CKVN'),
       fetchRss('("bất động sản" OR "nhà đất" OR "chung cư" OR "luật đất đai" OR "nhà ở xã hội" OR "Vinhomes") when:3d', 're', '🏠 BĐS VN'),
       fetchRss('("giá vàng" OR "vàng SJC" OR "giá dầu") when:2d', 'com', '🥇 Vàng/Dầu'),
+      fetchRss('("thương mại điện tử" OR "TikTok Shop" OR "Shopee" OR "livestream bán hàng" OR "xu hướng mua sắm") when:7d', 'ecom', '🛒 TMĐT'),
     ]);
-    const fresh = [...crNews, ...vnNews, ...reNews, ...comNews].filter((x) => x.title && x.url);
+    const fresh = [...crNews, ...vnNews, ...reNews, ...comNews, ...ecomNews].filter((x) => x.title && x.url);
     if (fresh.length) {
       live.liveNews = fresh;
       live.newsAt = new Date();
       if (state.tab === 'all') renderLiveNews();
       renderVnReNews();
+      renderEcomNews();
     }
   } catch {} finally {
     newsPolling = false;
