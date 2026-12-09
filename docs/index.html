@@ -411,8 +411,10 @@
   }
   .modal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border-bottom:1px solid var(--line)}
   .modal-hd b{font-size:14.5px;display:inline-flex;align-items:center;gap:7px}
-  .modal-body{flex:1;min-height:0;background:var(--bg)}
-  .modal-body iframe{width:100%;height:100%;border:0;display:block}
+  .modal-body{flex:1;min-height:0;background:var(--bg);position:relative}
+  .modal-body .tv-fill{position:absolute;inset:0;width:100%;height:100%}
+  .modal-body iframe{width:100% !important;height:100% !important;border:0;display:block}
+  .tv-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;pointer-events:none}
 
   /* Command Palette / Global Search */
   .cmd-card{
@@ -2893,15 +2895,201 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 function chartBtn(tvSym, title) {
   return `<button type="button" class="btn-chart" data-tv="${esc(tvSym)}" data-title="${esc(title)}" title="Mở biểu đồ nến trực tuyến" aria-label="Biểu đồ ${esc(title)}">${SVG_CHART}</button>`;
 }
+const TV_EMBED_MAP = {
+  'NASDAQ:IXIC': 'FOREXCOM:NSXUSD',
+  'SP:SPX': 'FOREXCOM:SPXUSD',
+  'TVC:DXY': 'CAPITALCOM:DXY',
+};
+const VN_CHART_RANGES = [
+  ['1M', '1 tháng', 35],
+  ['3M', '3 tháng', 95],
+  ['6M', '6 tháng', 190],
+  ['1Y', '1 năm', 370],
+  ['3Y', '3 năm', 1100],
+];
+
+async function renderVnCandleModal(rawSym, title, rangeKey = '6M') {
+  const body = $('#chartBody');
+  const sym = rawSym.replace(/^(HOSE|HNX|UPCOM):/i, '');
+  const isIndex = /^(VNINDEX|VN30|HNX|UPCOM)$/i.test(sym);
+  const mult = isIndex ? 1 : 1000;
+  const days = (VN_CHART_RANGES.find((r) => r[0] === rangeKey) || VN_CHART_RANGES[2])[2];
+
+  body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;padding:10px 12px;gap:8px;overflow:hidden">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
+      <div class="filters" id="vnChartRanges" style="margin:0;gap:5px">${VN_CHART_RANGES.map(([k, lbl]) => `<button type="button" class="chip ${k === rangeKey ? 'on' : ''}" data-vr="${k}" style="padding:4px 9px;font-size:12px">${lbl}</button>`).join('')}</div>
+      <div class="meta" id="vnOhlcInfo" style="font-variant-numeric:tabular-nums">Đang tải dữ liệu nến từ VNDirect…</div>
+    </div>
+    <div id="vnCandleBox" style="flex:1;min-height:0;position:relative;touch-action:pan-y;user-select:none"><div class="tv-loading">Đang tải biểu đồ nến ${esc(sym)}…</div></div>
+  </div>`;
+
+  $('#vnChartRanges').onclick = (e) => {
+    const b = e.target.closest('.chip');
+    if (b) renderVnCandleModal(rawSym, title, b.dataset.vr);
+  };
+
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const from = now - days * 86400;
+    const r = await fetch(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${encodeURIComponent(sym)}&from=${from}&to=${now}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (j?.s !== 'ok' || !Array.isArray(j.c) || !j.c.length) throw new Error('Không có dữ liệu nến');
+
+    const bars = [];
+    for (let i = 0; i < j.c.length; i++) {
+      const c = Number(j.c[i]) * mult;
+      if (!Number.isFinite(c) || c <= 0) continue;
+      const o = Number(j.o?.[i]) * mult || c;
+      const h = Math.max(o, c, Number(j.h?.[i]) * mult || c);
+      const l = Math.min(o, c, Number(j.l?.[i]) * mult || c);
+      const v = Number(j.v?.[i]) || 0;
+      const t = Number(j.t?.[i]) * 1000;
+      bars.push({ t, o, h, l, c, v });
+    }
+    if (!bars.length) throw new Error('Không có nến hợp lệ');
+
+    const box = $('#vnCandleBox');
+    if (!box) return;
+    const W = Math.max(300, Math.round(box.clientWidth || 760));
+    const H = Math.max(260, Math.round(box.clientHeight || 420));
+    const L = 10, R = W < 480 ? 58 : 72, T = 14, B = 24;
+    const chartH = Math.round((H - T - B) * 0.76);
+    const volTop = T + chartH + 10;
+    const volH = Math.max(26, H - B - volTop);
+    const plotW = W - L - R;
+    const n = bars.length;
+
+    const lo = Math.min(...bars.map((b) => b.l));
+    const hi = Math.max(...bars.map((b) => b.h));
+    const pad = Math.max((hi - lo) * 0.08, hi * 0.01);
+    const minP = lo - pad, maxP = hi + pad;
+    const maxV = Math.max(1, ...bars.map((b) => b.v));
+
+    const step = plotW / Math.max(1, n);
+    const cw = Math.max(1.5, Math.min(11, step * 0.68));
+    const xAt = (i) => L + step * (i + 0.5);
+    const yAt = (p) => T + ((maxP - p) / (maxP - minP || 1)) * chartH;
+    const fmtP = (p) => isIndex ? p.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : Math.round(p).toLocaleString('vi-VN');
+    const fmtDt = (ts) => new Date(ts).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' });
+
+    // Grid & trục giá bên phải
+    const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => minP + (maxP - minP) * f);
+    const gridSvg = gridTicks.map((p) => {
+      const y = yAt(p).toFixed(1);
+      return `<line x1="${L}" y1="${y}" x2="${W - R}" y2="${y}" stroke="var(--line)" stroke-width="1"/>`
+        + `<text x="${W - R + 6}" y="${+y + 3.5}" font-size="10.5" fill="var(--muted)">${fmtP(p)}</text>`;
+    }).join('');
+
+    // Nhãn ngày trục X
+    const xSteps = W < 480 ? 3 : 5;
+    const xIdxs = Array.from({ length: xSteps + 1 }, (_, k) => Math.floor(((n - 1) * k) / xSteps)).filter((v, i, a) => a.indexOf(v) === i);
+    const xSvg = xIdxs.map((i) => `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="10.5" fill="var(--muted)">${fmtDt(bars[i].t)}</text>`).join('');
+
+    // MA20
+    const maPts = [];
+    for (let i = 0; i < n; i++) {
+      if (i < 19) continue;
+      let sum = 0;
+      for (let k = i - 19; k <= i; k++) sum += bars[k].c;
+      maPts.push(`${xAt(i).toFixed(1)},${yAt(sum / 20).toFixed(1)}`);
+    }
+    const maSvg = maPts.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-opacity=".85" points="${maPts.join(' ')}"/>` : '';
+
+    // Nến & Volume
+    const candlesSvg = bars.map((b, i) => {
+      const x = xAt(i);
+      const up = b.c >= b.o;
+      const col = up ? 'var(--up)' : 'var(--hot)';
+      const yO = yAt(b.o), yC = yAt(b.c), yH = yAt(b.h), yL = yAt(b.l);
+      const top = Math.min(yO, yC), bh = Math.max(1.5, Math.abs(yC - yO));
+      const vh = (b.v / maxV) * volH;
+      return `<line x1="${x.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`
+        + `<rect x="${(x - cw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${cw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${col}"/>`
+        + `<rect x="${(x - cw / 2).toFixed(1)}" y="${(volTop + volH - vh).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1, vh).toFixed(1)}" fill="${col}" fill-opacity=".35"/>`;
+    }).join('');
+
+    box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block" id="vnCandleSvg">
+      ${gridSvg}${xSvg}${candlesSvg}${maSvg}
+      <line id="vnCrossX" x1="0" y1="${T}" x2="0" y2="${H - B}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+      <line id="vnCrossY" x1="${L}" y1="0" x2="${W - R}" y2="0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+    </svg>`;
+
+    const infoEl = $('#vnOhlcInfo');
+    const showBar = (i) => {
+      const b = bars[i], prev = bars[Math.max(0, i - 1)]?.c || b.o;
+      const ch = prev > 0 ? ((b.c - prev) / prev) * 100 : 0;
+      const cls = ch >= 0 ? 'pos' : 'neg';
+      const volTxt = b.v >= 1e6 ? (b.v / 1e6).toFixed(2) + ' tr' : fmt(Math.round(b.v));
+      infoEl.innerHTML = `<b>${fmtDt(b.t)}</b> · O:${fmtP(b.o)} H:${fmtP(b.h)} L:${fmtP(b.l)} C:<b>${fmtP(b.c)}</b> <span class="${cls}">(${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%)</span> · KL:${volTxt} · <span style="color:var(--accent)">MA20</span>`;
+    };
+    showBar(n - 1);
+
+    const svg = $('#vnCandleSvg'), cx = $('#vnCrossX'), cy = $('#vnCrossY');
+    const onMove = (clientX) => {
+      const rect = svg.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, ((clientX - rect.left) / rect.width * W - L) / plotW));
+      const idx = Math.min(n - 1, Math.max(0, Math.floor(rel * n)));
+      const x = xAt(idx).toFixed(1), y = yAt(bars[idx].c).toFixed(1);
+      cx.setAttribute('x1', x); cx.setAttribute('x2', x); cx.setAttribute('visibility', 'visible');
+      cy.setAttribute('y1', y); cy.setAttribute('y2', y); cy.setAttribute('visibility', 'visible');
+      showBar(idx);
+    };
+    svg.onpointermove = (e) => onMove(e.clientX);
+    svg.ontouchmove = (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); };
+    svg.onpointerleave = () => { cx.setAttribute('visibility', 'hidden'); cy.setAttribute('visibility', 'hidden'); showBar(n - 1); };
+  } catch (err) {
+    body.innerHTML = `<div class="empty" style="padding:48px 16px">Không tải được dữ liệu nến ${esc(sym)}.<br><br><a class="btn-sm btn-primary" href="https://fireant.vn/ma-chung-khoan/${enc(sym)}" target="_blank" rel="noopener">Xem trực tiếp trên FireAnt ↗</a></div>`;
+  }
+}
+
 function openChartModal(tvSym, title) {
   const modal = $('#chartModal'), body = $('#chartBody');
   const theme = isDark() ? 'dark' : 'light';
   $('#chartTitle').textContent = '📈 ' + (title || tvSym);
+  const isVn = /^(HOSE|HNX|UPCOM):/i.test(tvSym);
+  if (isVn) {
+    const sym = tvSym.replace(/^(HOSE|HNX|UPCOM):/i, '');
+    $('#chartExt').textContent = 'Mở FireAnt ↗';
+    $('#chartExt').href = /^(VNINDEX|VN30)$/i.test(sym) ? 'https://fireant.vn/dashboard' : 'https://fireant.vn/ma-chung-khoan/' + enc(sym);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderVnCandleModal(tvSym, title, '6M');
+    return;
+  }
+
+  const embedSym = TV_EMBED_MAP[tvSym] || tvSym;
+  $('#chartExt').textContent = 'Mở TradingView ↗';
   $('#chartExt').href = 'https://www.tradingview.com/chart/?symbol=' + enc(tvSym);
-  const src = `https://s.tradingview.com/widgetembed/?symbol=${enc(tvSym)}&interval=D&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=${theme === 'dark' ? '111827' : 'f4f6fa'}&studies=%5B%5D&theme=${theme}&style=1&timezone=Asia%2FHo_Chi_Minh&locale=vi_VN`;
-  body.innerHTML = `<iframe src="${src}" allowtransparency="true" allowfullscreen></iframe>`;
+  body.innerHTML = '<div class="tv-loading">Đang tải biểu đồ nến trực tuyến…</div>';
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'tradingview-widget-container tv-fill';
+  const inner = document.createElement('div');
+  inner.className = 'tradingview-widget-container__widget';
+  inner.style.cssText = 'width:100%;height:100%';
+  const sc = document.createElement('script');
+  sc.type = 'text/javascript';
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.async = true;
+  sc.textContent = JSON.stringify({
+    autosize: true,
+    symbol: embedSym,
+    interval: 'D',
+    timezone: 'Asia/Ho_Chi_Minh',
+    theme,
+    style: '1',
+    locale: 'vi_VN',
+    allow_symbol_change: true,
+    hide_side_toolbar: true,
+    calendar: false,
+    support_host: 'https://www.tradingview.com',
+  });
+  wrap.appendChild(inner);
+  wrap.appendChild(sc);
+  body.appendChild(wrap);
 }
 function closeChartModal() {
   $('#chartModal').hidden = true;
