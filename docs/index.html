@@ -997,12 +997,12 @@ function starBtn(id, label) {
 
 const live = {
   on: localStorage.getItem('radar_live') !== '0',
-  ws: null, wsRetry: 0, wsTimer: null,
-  cgTimer: null, vnTimer: null, comTimer: null, newsTimer: null, flushTimer: null,
+  ws: null, wsRetry: 0, wsHostIdx: 0, wsTimer: null,
+  restTimer: null, cgTimer: null, vnTimer: null, comTimer: null, newsTimer: null, flushTimer: null,
   dirtyCrypto: false, dirtyVn: false, dirtyCom: false, dirtyEv: false,
   cryptoAt: null, vnAt: null, comAt: null, newsAt: null, wsConnected: false,
   liveNews: [], newsCat: 'all',
-  flash: new Map(), bound: false,
+  flash: new Map(), flashSeq: 0, bound: false,
 };
 
 // Sửa định dạng số âm cho cả USD và VNĐ lớn
@@ -1524,10 +1524,28 @@ function renderLiveTicker() {
   if (nvda?.price_usd) pills.push({ tab: 'ev', key: 'ev:NVDA', sym: 'NVDA', price: usdLive(nvda.price_usd), ch: nvda.change_24h });
   if (wg?.price_usd) pills.push({ tab: 'com', key: 'com:XAU', sym: 'XAU', price: usdLive(wg.price_usd), ch: wg.change_24h });
   if (wti?.price_usd) pills.push({ tab: 'com', key: 'com:WTI', sym: 'WTI', price: usdLive(wti.price_usd), ch: wti.change_24h });
-  el.innerHTML = pills.map((p) => {
-    const fc = flashCls(p.key);
-    return `<div class="lt-pill" data-jump="${p.tab}" title="Bấm để mở tab ${esc(p.sym)}"><b>${esc(p.sym)}</b><span class="lt-p ${fc}">${p.price}</span>${pctTag(p.ch)}</div>`;
-  }).join('');
+  const curKeys = pills.map((p) => p.key).join(',');
+  if (el.dataset.keys !== curKeys) {
+    el.dataset.keys = curKeys;
+    el.innerHTML = pills.map((p) =>
+      `<div class="lt-pill" data-jump="${p.tab}" data-lkey="${esc(p.key)}" title="Bấm để mở tab ${esc(p.sym)}"><b>${esc(p.sym)}</b><span class="lt-p">${p.price}</span><span class="lt-ch">${pctTag(p.ch)}</span></div>`
+    ).join('');
+  }
+  for (const p of pills) {
+    const pill = el.querySelector(`.lt-pill[data-lkey="${CSS.escape(p.key)}"]`);
+    if (!pill) continue;
+    const pEl = pill.querySelector('.lt-p');
+    const cEl = pill.querySelector('.lt-ch');
+    if (pEl && pEl.textContent !== p.price) pEl.textContent = p.price;
+    if (cEl) cEl.innerHTML = pctTag(p.ch);
+    const f = live.flash.get(p.key);
+    if (pEl && f && Date.now() <= f.until && pEl._fseq !== f.seq) {
+      pEl._fseq = f.seq;
+      pEl.classList.remove('flash-up', 'flash-down');
+      void pEl.offsetWidth;
+      pEl.classList.add(f.dir === 'up' ? 'flash-up' : 'flash-down');
+    }
+  }
 }
 
 const vnTvSym = (sym) => (sym === 'IDC' ? 'HNX:' : 'HOSE:') + sym;
@@ -2287,11 +2305,12 @@ const relVsBtc = (a, b) => (a != null && b != null && (100 + b) > 0) ? round2(((
 
 function setFlash(key, prevVal, nextVal) {
   if (prevVal == null || nextVal == null || prevVal === nextVal) return;
-  live.flash.set(key, { dir: nextVal > prevVal ? 'up' : 'down', pending: true });
+  live.flash.set(key, { dir: nextVal > prevVal ? 'up' : 'down', until: Date.now() + 1400, seq: ++live.flashSeq });
 }
 function flashCls(key) {
   const f = live.flash.get(key);
-  if (!f || !f.pending) return '';
+  if (!f) return '';
+  if (Date.now() > f.until) { live.flash.delete(key); return ''; }
   return f.dir === 'up' ? 'flash-up' : 'flash-down';
 }
 function keepScroll(sel, fn) {
@@ -2448,51 +2467,60 @@ function scheduleLiveFlush() {
       renderCryptoSummary();
       if (doCrypto) renderCryptoTable();
     }
-    live.flash.clear();
     updateLiveBadge();
   }, 700);
 }
 
-// 1) Binance WebSocket
+// 1) Binance WebSocket (ưu tiên data-stream.binance.vision cổng 443, tự xoay dự phòng + tra cứu D động)
+const WS_HOSTS = [
+  'wss://data-stream.binance.vision/stream?streams=',
+  'wss://stream.binance.com:443/stream?streams=',
+  'wss://stream.binance.com:9443/stream?streams=',
+];
+const BINANCE_SKIP = new Set(['DIMO', 'PEAQ']);
+
+function applyBinanceTick(pair, price, open, vol) {
+  if (!D?.crypto?.coins?.length || !Number.isFinite(price) || price <= 0) return false;
+  const c = D.crypto.coins.find((x) => (x.symbol || '').toUpperCase() + 'USDT' === pair);
+  if (!c) return false;
+  setFlash('c:' + c.symbol, c.price_usd, price);
+  c.price_usd = price;
+  if (Number.isFinite(open) && open > 0) c.change_24h = pctChg(price, open);
+  if (c._base7 > 0) c.change_7d = pctChg(price, c._base7);
+  if (Number.isFinite(vol) && vol > 0) c.volume_24h = vol;
+  if (c.id === 'bitcoin' && D.crypto.btc) {
+    D.crypto.btc.price_usd = price;
+    D.crypto.btc.change_24h = c.change_24h;
+    D.crypto.btc.change_7d = c.change_7d;
+    if (Number.isFinite(vol) && vol > 0) D.crypto.btc.volume_24h = vol;
+  }
+  return true;
+}
+
 function startCryptoWS() {
   if (!live.on || !D?.crypto?.coins?.length || document.visibilityState === 'hidden') return;
   if (live.ws && (live.ws.readyState === WebSocket.OPEN || live.ws.readyState === WebSocket.CONNECTING)) return;
-  const skip = new Set(['DIMO', 'PEAQ']);
-  const coinByPair = new Map(), streams = [];
+  const streams = [];
   for (const c of D.crypto.coins) {
     const sym = (c.symbol || '').toUpperCase();
-    if (!sym || skip.has(sym)) continue;
-    const pair = sym + 'USDT';
-    coinByPair.set(pair, c);
-    streams.push(pair.toLowerCase() + '@miniTicker');
+    if (!sym || BINANCE_SKIP.has(sym)) continue;
+    streams.push((sym + 'USDT').toLowerCase() + '@miniTicker');
   }
   if (!streams.length) return;
+  const host = WS_HOSTS[live.wsHostIdx % WS_HOSTS.length];
   try {
-    const ws = new WebSocket('wss://stream.binance.com:9443/stream?streams=' + streams.join('/'));
+    const ws = new WebSocket(host + streams.join('/'));
     live.ws = ws;
     ws.onopen = () => { live.wsConnected = true; live.wsRetry = 0; updateLiveBadge(); };
     ws.onmessage = (ev) => {
       try {
         const d = JSON.parse(ev.data)?.data;
         if (!d?.s) return;
-        const c = coinByPair.get(d.s);
-        if (!c) return;
-        const price = parseFloat(d.c), open = parseFloat(d.o), vol = parseFloat(d.q);
-        if (!Number.isFinite(price) || price <= 0) return;
-        setFlash('c:' + c.symbol, c.price_usd, price);
-        c.price_usd = price;
-        if (Number.isFinite(open) && open > 0) c.change_24h = pctChg(price, open);
-        if (c._base7 > 0) c.change_7d = pctChg(price, c._base7);
-        if (Number.isFinite(vol) && vol > 0) c.volume_24h = vol;
-        if (c.id === 'bitcoin' && D.crypto.btc) {
-          D.crypto.btc.price_usd = price;
-          D.crypto.btc.change_24h = c.change_24h;
-          D.crypto.btc.change_7d = c.change_7d;
-          if (Number.isFinite(vol) && vol > 0) D.crypto.btc.volume_24h = vol;
+        if (applyBinanceTick(d.s, parseFloat(d.c), parseFloat(d.o), parseFloat(d.q))) {
+          live.cryptoAt = new Date();
+          live.dirtyCrypto = true;
+          scheduleLiveFlush();
         }
-        live.cryptoAt = new Date();
-        live.dirtyCrypto = true;
-        scheduleLiveFlush();
       } catch {}
     };
     ws.onclose = () => {
@@ -2500,12 +2528,39 @@ function startCryptoWS() {
       if (live.ws === ws) live.ws = null;
       updateLiveBadge();
       if (live.on && document.visibilityState === 'visible') {
-        const wait = Math.min(30000, 2000 * Math.pow(2, live.wsRetry++));
+        live.wsHostIdx = (live.wsHostIdx + 1) % WS_HOSTS.length;
+        const wait = Math.min(20000, 1500 * Math.pow(1.6, live.wsRetry++));
         clearTimeout(live.wsTimer);
         live.wsTimer = setTimeout(startCryptoWS, wait);
       }
     };
     ws.onerror = () => { try { ws.close(); } catch {} };
+  } catch {}
+}
+
+// 1b) Dự phòng HTTP REST siêu nhẹ từ data-api.binance.vision (3s/lần) nếu WebSocket bị mạng chặn hoặc mất nhịp > 6s
+async function pollBinanceRest(force = false) {
+  if ((!live.on && !force) || !D?.crypto?.coins?.length) return;
+  if (!force && document.visibilityState === 'hidden') return;
+  if (!force && live.wsConnected && live.cryptoAt && (Date.now() - live.cryptoAt.getTime()) < 6000) return;
+  try {
+    const syms = D.crypto.coins
+      .map((c) => (c.symbol || '').toUpperCase())
+      .filter((s) => s && !BINANCE_SKIP.has(s))
+      .map((s) => s + 'USDT');
+    if (!syms.length) return;
+    const r = await fetch('https://data-api.binance.vision/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(syms)), { cache: 'no-store' });
+    if (!r.ok) return;
+    const rows = await r.json();
+    let any = false;
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (applyBinanceTick(row.symbol, parseFloat(row.lastPrice), parseFloat(row.openPrice), parseFloat(row.quoteVolume))) any = true;
+    }
+    if (any) {
+      live.cryptoAt = new Date();
+      live.dirtyCrypto = true;
+      scheduleLiveFlush();
+    }
   } catch {}
 }
 
@@ -2780,6 +2835,9 @@ async function pollLiveNews(force = false) {
 function startLiveFeeds(immediate = false) {
   if (!live.on || !D) return;
   startCryptoWS();
+  clearInterval(live.restTimer);
+  live.restTimer = setInterval(() => pollBinanceRest(false), 3000);
+  if (immediate || !live.cryptoAt) pollBinanceRest(true);
   clearInterval(live.cgTimer);
   live.cgTimer = setInterval(() => pollCoinGecko(false), 60000);
   if (immediate || !live.cryptoAt) pollCoinGecko(immediate);
@@ -2792,7 +2850,7 @@ function startLiveFeeds(immediate = false) {
   updateLiveBadge();
 }
 function stopLiveFeeds() {
-  clearTimeout(live.wsTimer); clearInterval(live.cgTimer); clearTimeout(live.vnTimer); clearTimeout(live.comTimer); clearTimeout(live.newsTimer);
+  clearTimeout(live.wsTimer); clearInterval(live.restTimer); clearInterval(live.cgTimer); clearTimeout(live.vnTimer); clearTimeout(live.comTimer); clearTimeout(live.newsTimer);
   clearTimeout(live.flushTimer); live.flushTimer = null;
   if (live.ws) { try { live.ws.onclose = null; live.ws.close(); } catch {} live.ws = null; }
   live.wsConnected = false;
