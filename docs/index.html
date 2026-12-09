@@ -14,6 +14,9 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://data-api.binance.vision">
+<link rel="preconnect" href="https://ts-api.cnbc.com">
+<link rel="preconnect" href="https://dchart-api.vndirect.com.vn">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
   (function(){
@@ -2900,80 +2903,183 @@ const TV_EMBED_MAP = {
   'SP:SPX': 'FOREXCOM:SPXUSD',
   'TVC:DXY': 'CAPITALCOM:DXY',
 };
-const VN_CHART_RANGES = [
-  ['1M', '1 tháng', 35],
-  ['3M', '3 tháng', 95],
-  ['6M', '6 tháng', 190],
-  ['1Y', '1 năm', 370],
-  ['3Y', '3 năm', 1100],
+const CNBC_BAR_MAP = {
+  'TVC:US10Y': { sym: 'US10Y', dec: 3, suf: '%' },
+  'NASDAQ:IXIC': { sym: '.IXIC', dec: 2, suf: '' },
+  'SP:SPX': { sym: '.SPX', dec: 2, suf: '' },
+  'TVC:DXY': { sym: '.DXY', dec: 3, suf: '' },
+  'OANDA:XAUUSD': { sym: '@GC.1', dec: 2, suf: '' },
+  'OANDA:XAGUSD': { sym: '@SI.1', dec: 2, suf: '' },
+  'TVC:USOIL': { sym: '@CL.1', dec: 2, suf: '' },
+  'TVC:UKOIL': { sym: '@LCO.1', dec: 2, suf: '' },
+};
+const DAY_RANGES = [
+  ['1M', '1T', 35],
+  ['3M', '3T', 95],
+  ['6M', '6T', 190],
+  ['1Y', '1N', 370],
+  ['3Y', '3N', 1100],
 ];
+const CRYPTO_RANGES = [
+  ['15m', '15p', '15m', 120],
+  ['1h', '1H', '1h', 120],
+  ['4h', '4H', '4h', 120],
+  ['1d', '1D', '1d', 150],
+  ['1w', '1W', '1w', 104],
+];
+const chartCache = new Map();
 
-async function renderVnCandleModal(rawSym, title, rangeKey = '6M') {
-  const body = $('#chartBody');
-  const sym = rawSym.replace(/^(HOSE|HNX|UPCOM):/i, '');
-  const isIndex = /^(VNINDEX|VN30|HNX|UPCOM)$/i.test(sym);
-  const mult = isIndex ? 1 : 1000;
-  const days = (VN_CHART_RANGES.find((r) => r[0] === rangeKey) || VN_CHART_RANGES[2])[2];
+function fmtCnbcDate(d) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}000000`;
+}
 
-  body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;padding:10px 12px;gap:8px;overflow:hidden">
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
-      <div class="filters" id="vnChartRanges" style="margin:0;gap:5px">${VN_CHART_RANGES.map(([k, lbl]) => `<button type="button" class="chip ${k === rangeKey ? 'on' : ''}" data-vr="${k}" style="padding:4px 9px;font-size:12px">${lbl}</button>`).join('')}</div>
-      <div class="meta" id="vnOhlcInfo" style="font-variant-numeric:tabular-nums">Đang tải dữ liệu nến từ VNDirect…</div>
-    </div>
-    <div id="vnCandleBox" style="flex:1;min-height:0;position:relative;touch-action:pan-y;user-select:none"><div class="tv-loading">Đang tải biểu đồ nến ${esc(sym)}…</div></div>
-  </div>`;
+async function fetchFastBars(tvSym, rangeKey) {
+  const cacheKey = tvSym + '|' + rangeKey;
+  const cached = chartCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < 60000) return cached.data;
 
-  $('#vnChartRanges').onclick = (e) => {
-    const b = e.target.closest('.chip');
-    if (b) renderVnCandleModal(rawSym, title, b.dataset.vr);
-  };
-
-  try {
-    const now = Math.floor(Date.now() / 1000);
-    const from = now - days * 86400;
+  let data = null;
+  if (/^(HOSE|HNX|UPCOM):/i.test(tvSym)) {
+    const sym = tvSym.replace(/^(HOSE|HNX|UPCOM):/i, '');
+    const isIndex = /^(VNINDEX|VN30|HNX|UPCOM)$/i.test(sym);
+    const mult = isIndex ? 1 : 1000;
+    const days = (DAY_RANGES.find((r) => r[0] === rangeKey) || DAY_RANGES[2])[2];
+    const now = Math.floor(Date.now() / 1000), from = now - days * 86400;
     const r = await fetch(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${encodeURIComponent(sym)}&from=${from}&to=${now}`, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
-    if (j?.s !== 'ok' || !Array.isArray(j.c) || !j.c.length) throw new Error('Không có dữ liệu nến');
-
+    if (j?.s !== 'ok' || !Array.isArray(j.c) || !j.c.length) throw new Error('Không có dữ liệu');
     const bars = [];
     for (let i = 0; i < j.c.length; i++) {
       const c = Number(j.c[i]) * mult;
       if (!Number.isFinite(c) || c <= 0) continue;
       const o = Number(j.o?.[i]) * mult || c;
-      const h = Math.max(o, c, Number(j.h?.[i]) * mult || c);
-      const l = Math.min(o, c, Number(j.l?.[i]) * mult || c);
-      const v = Number(j.v?.[i]) || 0;
-      const t = Number(j.t?.[i]) * 1000;
-      bars.push({ t, o, h, l, c, v });
+      bars.push({ t: Number(j.t?.[i]) * 1000, o, h: Math.max(o, c, Number(j.h?.[i]) * mult || c), l: Math.min(o, c, Number(j.l?.[i]) * mult || c), c, v: Number(j.v?.[i]) || 0 });
     }
-    if (!bars.length) throw new Error('Không có nến hợp lệ');
+    data = { bars, src: 'VNDirect', isIntraday: false, fmtP: (p) => isIndex ? p.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : Math.round(p).toLocaleString('vi-VN') };
+  } else if (/^BINANCE:/i.test(tvSym)) {
+    const pair = tvSym.replace(/^BINANCE:/i, '');
+    const cfg = CRYPTO_RANGES.find((r) => r[0] === rangeKey) || CRYPTO_RANGES[3];
+    const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${encodeURIComponent(pair)}&interval=${cfg[2]}&limit=${cfg[3]}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const arr = await r.json();
+    if (!Array.isArray(arr) || !arr.length) throw new Error('Không có dữ liệu');
+    const bars = arr.map((k) => ({ t: Number(k[0]), o: parseFloat(k[1]), h: parseFloat(k[2]), l: parseFloat(k[3]), c: parseFloat(k[4]), v: parseFloat(k[5]) })).filter((b) => Number.isFinite(b.c) && b.c > 0);
+    data = { bars, src: 'Binance', isIntraday: cfg[0] === '15m' || cfg[0] === '1h' || cfg[0] === '4h', fmtP: (p) => usdLive(p) };
+  } else {
+    const mapped = CNBC_BAR_MAP[tvSym] || { sym: tvSym.replace(/^[A-Z]+:/, ''), dec: 2, suf: '' };
+    const days = (DAY_RANGES.find((r) => r[0] === rangeKey) || DAY_RANGES[2])[2];
+    const endD = new Date(Date.now() + 86400e3);
+    const startD = new Date(Date.now() - days * 86400e3);
+    const url = `https://ts-api.cnbc.com/harmony/app/bars/${encodeURIComponent(mapped.sym)}/1D/${fmtCnbcDate(startD)}/${fmtCnbcDate(endD)}/adjusted/EST5EDT.json`;
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const rawBars = j?.barData?.priceBars || [];
+    const bars = rawBars.map((b) => {
+      const c = parseFloat(b.close), o = parseFloat(b.open) || c;
+      return { t: Number(b.tradeTimeinMills) || Date.now(), o, h: Math.max(o, c, parseFloat(b.high) || c), l: Math.min(o, c, parseFloat(b.low) || c), c, v: Number(b.volume) || 0 };
+    }).filter((b) => Number.isFinite(b.c) && b.c > 0);
+    if (!bars.length) throw new Error('Không có dữ liệu');
+    data = {
+      bars, src: 'CNBC', isIntraday: false,
+      fmtP: (p) => p.toLocaleString('en-US', { minimumFractionDigits: mapped.dec, maximumFractionDigits: mapped.dec }) + mapped.suf,
+    };
+  }
 
-    const box = $('#vnCandleBox');
+  chartCache.set(cacheKey, { at: Date.now(), data });
+  return data;
+}
+
+function renderTradingViewEmbed(tvSym) {
+  const box = $('#fastCandleBox');
+  if (!box) return;
+  const theme = isDark() ? 'dark' : 'light';
+  const embedSym = TV_EMBED_MAP[tvSym] || tvSym;
+  box.innerHTML = '<div class="tv-loading">Đang tải TradingView nâng cao…</div>';
+  const wrap = document.createElement('div');
+  wrap.className = 'tradingview-widget-container tv-fill';
+  const inner = document.createElement('div');
+  inner.className = 'tradingview-widget-container__widget';
+  inner.style.cssText = 'width:100%;height:100%';
+  const sc = document.createElement('script');
+  sc.type = 'text/javascript';
+  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  sc.async = true;
+  sc.textContent = JSON.stringify({
+    autosize: true, symbol: embedSym, interval: 'D', timezone: 'Asia/Ho_Chi_Minh',
+    theme, style: '1', locale: 'vi_VN', allow_symbol_change: true, hide_side_toolbar: true,
+    calendar: false, support_host: 'https://www.tradingview.com',
+  });
+  wrap.appendChild(inner);
+  wrap.appendChild(sc);
+  box.appendChild(wrap);
+}
+
+async function renderFastCandleModal(tvSym, title, rangeKey, mode = 'fast') {
+  const body = $('#chartBody');
+  const isVn = /^(HOSE|HNX|UPCOM):/i.test(tvSym);
+  const isCrypto = /^BINANCE:/i.test(tvSym);
+  const ranges = isCrypto ? CRYPTO_RANGES : DAY_RANGES;
+  if (!rangeKey) rangeKey = isCrypto ? '1d' : '6M';
+
+  body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;padding:10px 12px;gap:8px;overflow:hidden">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
+      <div class="filters" id="fastChartRanges" style="margin:0;gap:5px">
+        ${mode === 'fast' ? ranges.map(([k, lbl]) => `<button type="button" class="chip ${k === rangeKey ? 'on' : ''}" data-fr="${k}" style="padding:4px 9px;font-size:12px">${lbl}</button>`).join('') : ''}
+      </div>
+      ${!isVn ? `<div class="filters" id="chartModeSw" style="margin:0;gap:4px">
+        <button type="button" class="chip ${mode === 'fast' ? 'on' : ''}" data-cm="fast" style="padding:4px 9px;font-size:11.5px">⚡ Nến nhanh</button>
+        <button type="button" class="chip ${mode === 'tv' ? 'on' : ''}" data-cm="tv" style="padding:4px 9px;font-size:11.5px">📊 TradingView</button>
+      </div>` : ''}
+    </div>
+    ${mode === 'fast' ? '<div class="meta" id="fastOhlcInfo" style="font-variant-numeric:tabular-nums;min-height:17px">Đang tải dữ liệu nến…</div>' : ''}
+    <div id="fastCandleBox" style="flex:1;min-height:0;position:relative;touch-action:pan-y;user-select:none"><div class="tv-loading">Đang tải biểu đồ…</div></div>
+  </div>`;
+
+  const sw = $('#chartModeSw');
+  if (sw) sw.onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    renderFastCandleModal(tvSym, title, rangeKey, b.dataset.cm);
+  };
+  if (mode === 'tv') { renderTradingViewEmbed(tvSym); return; }
+
+  $('#fastChartRanges').onclick = (e) => {
+    const b = e.target.closest('.chip');
+    if (b) renderFastCandleModal(tvSym, title, b.dataset.fr, 'fast');
+  };
+
+  try {
+    const { bars, src, isIntraday, fmtP } = await fetchFastBars(tvSym, rangeKey);
+    const box = $('#fastCandleBox');
     if (!box) return;
     const W = Math.max(300, Math.round(box.clientWidth || 760));
     const H = Math.max(260, Math.round(box.clientHeight || 420));
-    const L = 10, R = W < 480 ? 58 : 72, T = 14, B = 24;
-    const chartH = Math.round((H - T - B) * 0.76);
+    const L = 8, R = W < 480 ? 64 : 76, T = 12, B = 24;
+    const hasVol = bars.some((b) => b.v > 0);
+    const chartH = Math.round((H - T - B) * (hasVol ? 0.76 : 0.96));
     const volTop = T + chartH + 10;
-    const volH = Math.max(26, H - B - volTop);
+    const volH = hasVol ? Math.max(26, H - B - volTop) : 0;
     const plotW = W - L - R;
     const n = bars.length;
 
-    const lo = Math.min(...bars.map((b) => b.l));
-    const hi = Math.max(...bars.map((b) => b.h));
-    const pad = Math.max((hi - lo) * 0.08, hi * 0.01);
+    const lo = Math.min(...bars.map((b) => b.l)), hi = Math.max(...bars.map((b) => b.h));
+    const pad = Math.max((hi - lo) * 0.08, hi * 0.005);
     const minP = lo - pad, maxP = hi + pad;
-    const maxV = Math.max(1, ...bars.map((b) => b.v));
+    const maxV = hasVol ? Math.max(1, ...bars.map((b) => b.v)) : 1;
 
     const step = plotW / Math.max(1, n);
     const cw = Math.max(1.5, Math.min(11, step * 0.68));
     const xAt = (i) => L + step * (i + 0.5);
     const yAt = (p) => T + ((maxP - p) / (maxP - minP || 1)) * chartH;
-    const fmtP = (p) => isIndex ? p.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : Math.round(p).toLocaleString('vi-VN');
-    const fmtDt = (ts) => new Date(ts).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    const fmtDt = (ts) => {
+      const d = new Date(ts);
+      return isIntraday
+        ? d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+        : d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    };
 
-    // Grid & trục giá bên phải
     const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => minP + (maxP - minP) * f);
     const gridSvg = gridTicks.map((p) => {
       const y = yAt(p).toFixed(1);
@@ -2981,51 +3087,44 @@ async function renderVnCandleModal(rawSym, title, rangeKey = '6M') {
         + `<text x="${W - R + 6}" y="${+y + 3.5}" font-size="10.5" fill="var(--muted)">${fmtP(p)}</text>`;
     }).join('');
 
-    // Nhãn ngày trục X
     const xSteps = W < 480 ? 3 : 5;
     const xIdxs = Array.from({ length: xSteps + 1 }, (_, k) => Math.floor(((n - 1) * k) / xSteps)).filter((v, i, a) => a.indexOf(v) === i);
     const xSvg = xIdxs.map((i) => `<text x="${xAt(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="10.5" fill="var(--muted)">${fmtDt(bars[i].t)}</text>`).join('');
 
-    // MA20
     const maPts = [];
     for (let i = 0; i < n; i++) {
       if (i < 19) continue;
-      let sum = 0;
-      for (let k = i - 19; k <= i; k++) sum += bars[k].c;
+      let sum = 0; for (let k = i - 19; k <= i; k++) sum += bars[k].c;
       maPts.push(`${xAt(i).toFixed(1)},${yAt(sum / 20).toFixed(1)}`);
     }
     const maSvg = maPts.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-opacity=".85" points="${maPts.join(' ')}"/>` : '';
 
-    // Nến & Volume
     const candlesSvg = bars.map((b, i) => {
-      const x = xAt(i);
-      const up = b.c >= b.o;
-      const col = up ? 'var(--up)' : 'var(--hot)';
+      const x = xAt(i), up = b.c >= b.o, col = up ? 'var(--up)' : 'var(--hot)';
       const yO = yAt(b.o), yC = yAt(b.c), yH = yAt(b.h), yL = yAt(b.l);
       const top = Math.min(yO, yC), bh = Math.max(1.5, Math.abs(yC - yO));
-      const vh = (b.v / maxV) * volH;
+      const volBar = hasVol ? `<rect x="${(x - cw / 2).toFixed(1)}" y="${(volTop + volH - (b.v / maxV) * volH).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1, (b.v / maxV) * volH).toFixed(1)}" fill="${col}" fill-opacity=".35"/>` : '';
       return `<line x1="${x.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="${col}" stroke-width="1.2"/>`
-        + `<rect x="${(x - cw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${cw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${col}"/>`
-        + `<rect x="${(x - cw / 2).toFixed(1)}" y="${(volTop + volH - vh).toFixed(1)}" width="${cw.toFixed(1)}" height="${Math.max(1, vh).toFixed(1)}" fill="${col}" fill-opacity=".35"/>`;
+        + `<rect x="${(x - cw / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${cw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${col}"/>` + volBar;
     }).join('');
 
-    box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block" id="vnCandleSvg">
+    box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block" id="fastCandleSvg">
       ${gridSvg}${xSvg}${candlesSvg}${maSvg}
-      <line id="vnCrossX" x1="0" y1="${T}" x2="0" y2="${H - B}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
-      <line id="vnCrossY" x1="${L}" y1="0" x2="${W - R}" y2="0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+      <line id="fCrossX" x1="0" y1="${T}" x2="0" y2="${H - B}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
+      <line id="fCrossY" x1="${L}" y1="0" x2="${W - R}" y2="0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
     </svg>`;
 
-    const infoEl = $('#vnOhlcInfo');
+    const infoEl = $('#fastOhlcInfo');
     const showBar = (i) => {
       const b = bars[i], prev = bars[Math.max(0, i - 1)]?.c || b.o;
       const ch = prev > 0 ? ((b.c - prev) / prev) * 100 : 0;
       const cls = ch >= 0 ? 'pos' : 'neg';
-      const volTxt = b.v >= 1e6 ? (b.v / 1e6).toFixed(2) + ' tr' : fmt(Math.round(b.v));
-      infoEl.innerHTML = `<b>${fmtDt(b.t)}</b> · O:${fmtP(b.o)} H:${fmtP(b.h)} L:${fmtP(b.l)} C:<b>${fmtP(b.c)}</b> <span class="${cls}">(${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%)</span> · KL:${volTxt} · <span style="color:var(--accent)">MA20</span>`;
+      const volTxt = hasVol ? ` · KL:${b.v >= 1e6 ? (b.v / 1e6).toFixed(2) + 'M' : b.v >= 1e3 ? (b.v / 1e3).toFixed(1) + 'K' : fmt(Math.round(b.v))}` : '';
+      infoEl.innerHTML = `<b>${fmtDt(b.t)}</b> · O:${fmtP(b.o)} H:${fmtP(b.h)} L:${fmtP(b.l)} C:<b>${fmtP(b.c)}</b> <span class="${cls}">(${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%)</span>${volTxt} · <span style="color:var(--accent)">MA20</span> · ${src}`;
     };
     showBar(n - 1);
 
-    const svg = $('#vnCandleSvg'), cx = $('#vnCrossX'), cy = $('#vnCrossY');
+    const svg = $('#fastCandleSvg'), cx = $('#fCrossX'), cy = $('#fCrossY');
     const onMove = (clientX) => {
       const rect = svg.getBoundingClientRect();
       const rel = Math.max(0, Math.min(1, ((clientX - rect.left) / rect.width * W - L) / plotW));
@@ -3038,58 +3137,28 @@ async function renderVnCandleModal(rawSym, title, rangeKey = '6M') {
     svg.onpointermove = (e) => onMove(e.clientX);
     svg.ontouchmove = (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); };
     svg.onpointerleave = () => { cx.setAttribute('visibility', 'hidden'); cy.setAttribute('visibility', 'hidden'); showBar(n - 1); };
-  } catch (err) {
+  } catch {
+    if (!isVn) { renderFastCandleModal(tvSym, title, rangeKey, 'tv'); return; }
+    const sym = tvSym.replace(/^(HOSE|HNX|UPCOM):/i, '');
     body.innerHTML = `<div class="empty" style="padding:48px 16px">Không tải được dữ liệu nến ${esc(sym)}.<br><br><a class="btn-sm btn-primary" href="https://fireant.vn/ma-chung-khoan/${enc(sym)}" target="_blank" rel="noopener">Xem trực tiếp trên FireAnt ↗</a></div>`;
   }
 }
 
 function openChartModal(tvSym, title) {
-  const modal = $('#chartModal'), body = $('#chartBody');
-  const theme = isDark() ? 'dark' : 'light';
+  const modal = $('#chartModal');
   $('#chartTitle').textContent = '📈 ' + (title || tvSym);
   const isVn = /^(HOSE|HNX|UPCOM):/i.test(tvSym);
   if (isVn) {
     const sym = tvSym.replace(/^(HOSE|HNX|UPCOM):/i, '');
     $('#chartExt').textContent = 'Mở FireAnt ↗';
     $('#chartExt').href = /^(VNINDEX|VN30)$/i.test(sym) ? 'https://fireant.vn/dashboard' : 'https://fireant.vn/ma-chung-khoan/' + enc(sym);
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    renderVnCandleModal(tvSym, title, '6M');
-    return;
+  } else {
+    $('#chartExt').textContent = 'Mở TradingView ↗';
+    $('#chartExt').href = 'https://www.tradingview.com/chart/?symbol=' + enc(tvSym);
   }
-
-  const embedSym = TV_EMBED_MAP[tvSym] || tvSym;
-  $('#chartExt').textContent = 'Mở TradingView ↗';
-  $('#chartExt').href = 'https://www.tradingview.com/chart/?symbol=' + enc(tvSym);
-  body.innerHTML = '<div class="tv-loading">Đang tải biểu đồ nến trực tuyến…</div>';
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
-
-  const wrap = document.createElement('div');
-  wrap.className = 'tradingview-widget-container tv-fill';
-  const inner = document.createElement('div');
-  inner.className = 'tradingview-widget-container__widget';
-  inner.style.cssText = 'width:100%;height:100%';
-  const sc = document.createElement('script');
-  sc.type = 'text/javascript';
-  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  sc.async = true;
-  sc.textContent = JSON.stringify({
-    autosize: true,
-    symbol: embedSym,
-    interval: 'D',
-    timezone: 'Asia/Ho_Chi_Minh',
-    theme,
-    style: '1',
-    locale: 'vi_VN',
-    allow_symbol_change: true,
-    hide_side_toolbar: true,
-    calendar: false,
-    support_host: 'https://www.tradingview.com',
-  });
-  wrap.appendChild(inner);
-  wrap.appendChild(sc);
-  body.appendChild(wrap);
+  renderFastCandleModal(tvSym, title, null, 'fast');
 }
 function closeChartModal() {
   $('#chartModal').hidden = true;
