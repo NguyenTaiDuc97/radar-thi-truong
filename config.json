@@ -75,7 +75,18 @@
     { "symbol": "MWG", "name": "Thế Giới Di Động", "group": "Sản xuất & Bán lẻ", "note": "Bán lẻ điện máy & Bách Hóa Xanh" },
     { "symbol": "VNM", "name": "Vinamilk", "group": "Sản xuất & Bán lẻ", "note": "Sữa & hàng tiêu dùng" },
     { "symbol": "MSN", "name": "Masan Group", "group": "Sản xuất & Bán lẻ", "note": "Tiêu dùng & WinCommerce" },
-    { "symbol": "VHM", "name": "Vinhomes", "group": "BĐS & Năng lượng", "note": "Bất động sản số 1 VN" },
-    { "symbol": "GAS", "name": "PV Gas", "group": "BĐS & Năng lượng", "note": "Khí & hạ tầng năng lượng" }
+    { "symbol": "VHM", "name": "Vinhomes", "group": "Bất động sản", "note": "Bất động sản nhà ở số 1 VN" },
+    { "symbol": "VRE", "name": "Vincom Retail", "group": "Bất động sản", "note": "BĐS bán lẻ & TTTM số 1 VN" },
+    { "symbol": "NVL", "name": "Novaland", "group": "Bất động sản", "note": "BĐS đô thị & nghỉ dưỡng lớn phía Nam" },
+    { "symbol": "KDH", "name": "Khang Điền", "group": "Bất động sản", "note": "BĐS nhà ở TP.HCM, tài chính lành mạnh" },
+    { "symbol": "NLG", "name": "Nam Long", "group": "Bất động sản", "note": "Đô thị tích hợp & nhà ở vừa túi tiền" },
+    { "symbol": "PDR", "name": "Phát Đạt", "group": "Bất động sản", "note": "BĐS dân cư & đô thị ven biển" },
+    { "symbol": "DIG", "name": "DIC Corp", "group": "Bất động sản", "note": "Quỹ đất lớn Đồng Nai, Vũng Tàu" },
+    { "symbol": "DXG", "name": "Đất Xanh Group", "group": "Bất động sản", "note": "Môi giới & phát triển dự án BĐS" },
+    { "symbol": "KBC", "name": "Kinh Bắc (KBC)", "group": "BĐS Khu công nghiệp", "note": "KCN phía Bắc đón dòng vốn FDI" },
+    { "symbol": "BCM", "name": "Becamex IDC", "group": "BĐS Khu công nghiệp", "note": "Đầu tàu KCN & đô thị Bình Dương" },
+    { "symbol": "IDC", "name": "IDICO", "group": "BĐS Khu công nghiệp", "note": "KCN & hạ tầng điện – giao thông" },
+    { "symbol": "SZC", "name": "Sonadezi Châu Đức", "group": "BĐS Khu công nghiệp", "note": "KCN & đô thị Châu Đức (BR-VT)" },
+    { "symbol": "GAS", "name": "PV Gas", "group": "Năng lượng", "note": "Khí & hạ tầng năng lượng" }
   ]
 }

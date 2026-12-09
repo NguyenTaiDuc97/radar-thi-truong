@@ -797,30 +797,38 @@
     </div>
   </div>
 
-  <!-- ========== THỊ TRƯỜNG CHỨNG KHOÁN VIỆT NAM ========== -->
+  <!-- ========== THỊ TRƯỜNG CHỨNG KHOÁN & BẤT ĐỘNG SẢN VIỆT NAM ========== -->
   <div class="sec" id="secVnStocks" hidden>
     <div class="panel">
-      <h2><span class="h2-title">🇻🇳 Thị trường Chứng khoán Việt Nam <span class="sub">– VN-Index / VN30 / HNX / UPCoM &amp; cổ phiếu đầu ngành</span></span></h2>
+      <h2><span class="h2-title">🇻🇳 Chứng khoán &amp; Cổ phiếu Bất động sản VN <span class="sub">– VN-Index / VN30 &amp; cổ phiếu Ngân hàng, Công nghệ, BĐS, KCN</span></span></h2>
       <div class="cmp" id="vnIndices"></div>
       <div class="filters">
         <div class="filters" id="vnFilters" style="margin:0"></div>
-        <input type="search" id="vnQ" placeholder="Tìm mã CP (VD: FPT, VIC, VCB, HPG)…">
+        <input type="search" id="vnQ" placeholder="Tìm mã CP (VD: VHM, NVL, KDH, KBC, FPT, VCB)…">
       </div>
       <div class="scroll sticky-col" style="max-height:560px"><table id="vnTable"></table></div>
     </div>
-    <div class="grid2">
-      <div class="panel">
-        <h2>📰 Tin nóng Chứng khoán Việt Nam (7 ngày qua)</h2>
-        <div id="vnNews"></div>
+    <div class="panel">
+      <h2>📰 Tin nóng Chứng khoán &amp; Bất động sản Việt Nam (7 ngày qua)</h2>
+      <div class="news-grid">
+        <div>
+          <h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">🏠 Tin nóng Bất động sản Việt Nam</h3>
+          <div id="vnReNews"></div>
+        </div>
+        <div>
+          <h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">📈 Tin nóng Chứng khoán Việt Nam</h3>
+          <div id="vnNews"></div>
+        </div>
       </div>
-      <div class="panel tools">
-        <h2>📊 Bảng giá &amp; Biểu đồ CKVN</h2>
-        <a href="https://fireant.vn/dashboard" target="_blank" rel="noopener">FireAnt – Biểu đồ &amp; Dòng tiền<span>Xem đồ thị kỹ thuật, thanh khoản, khối ngoại realtime</span></a>
-        <a href="https://iboard.ssi.com.vn/" target="_blank" rel="noopener">SSI iBoard – Bảng giá trực tuyến<span>Bảng giá HOSE / HNX / UPCoM / Phái sinh</span></a>
-        <a href="https://cafef.vn/thi-truong-chung-khoan.chn" target="_blank" rel="noopener">CafeF – Thị trường chứng khoán<span>Tin doanh nghiệp, BCTC, lịch cổ tức</span></a>
-        <a href="https://finance.vietstock.vn/" target="_blank" rel="noopener">Vietstock Finance<span>Tra cứu chỉ số tài chính P/E, ROE, EPS</span></a>
-        <a href="https://www.tradingview.com/symbols/HOSE-VNINDEX/" target="_blank" rel="noopener">TradingView – VN-Index<span>Đồ thị VN-Index so sánh trực tiếp với BTCUSD</span></a>
-      </div>
+    </div>
+    <div class="panel tools">
+      <h2>📊 Bảng giá CKVN &amp; Kênh Bất động sản (mở nhanh)</h2>
+      <a href="https://fireant.vn/dashboard" target="_blank" rel="noopener">FireAnt – Biểu đồ &amp; Dòng tiền<span>Xem đồ thị kỹ thuật, thanh khoản, khối ngoại realtime</span></a>
+      <a href="https://iboard.ssi.com.vn/" target="_blank" rel="noopener">SSI iBoard – Bảng giá trực tuyến<span>Bảng giá HOSE / HNX / UPCoM / Phái sinh</span></a>
+      <a href="https://cafef.vn/bat-dong-san.chn" target="_blank" rel="noopener">CafeF – Thị trường Bất động sản<span>Tin dự án, pháp lý đất đai, quy hoạch &amp; doanh nghiệp BĐS</span></a>
+      <a href="https://batdongsan.com.vn/tin-tuc" target="_blank" rel="noopener">Batdongsan.com.vn – Tin thị trường &amp; giá nhà đất<span>Báo cáo biến động giá chung cư, đất nền toàn quốc</span></a>
+      <a href="https://cafef.vn/thi-truong-chung-khoan.chn" target="_blank" rel="noopener">CafeF – Thị trường chứng khoán<span>Tin doanh nghiệp, BCTC, lịch cổ tức</span></a>
+      <a href="https://www.tradingview.com/symbols/HOSE-VNINDEX/" target="_blank" rel="noopener">TradingView – VN-Index<span>Đồ thị VN-Index so sánh trực tiếp với BTCUSD</span></a>
     </div>
   </div>
 
@@ -1503,6 +1511,7 @@ function renderLiveTicker() {
   const wti = D.commodities?.oil?.find((x) => x.symbol === 'WTI');
   const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX');
   const fpt = (D.vn_stocks?.stocks || []).find((s) => s.symbol === 'FPT') || (D.vn_stocks?.stocks || [])[0];
+  const vhm = (D.vn_stocks?.stocks || []).find((s) => s.symbol === 'VHM');
   const tsla = (D.ev_ai?.stocks || []).find((s) => s.symbol === 'TSLA');
   const nvda = (D.ev_ai?.stocks || []).find((s) => s.symbol === 'NVDA');
   for (const c of (D.crypto?.coins || []).slice(0, 6)) {
@@ -1510,6 +1519,7 @@ function renderLiveTicker() {
   }
   if (vni?.value != null) pills.push({ tab: 'vn', key: 'vn:VNINDEX', sym: 'VN-Index', price: vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), ch: vni.change_24h });
   if (fpt?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + fpt.symbol, sym: fpt.symbol, price: fmt(fpt.price_vnd) + '₫', ch: fpt.change_24h });
+  if (vhm?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + vhm.symbol, sym: vhm.symbol, price: fmt(vhm.price_vnd) + '₫', ch: vhm.change_24h });
   if (tsla?.price_usd) pills.push({ tab: 'ev', key: 'ev:TSLA', sym: 'TSLA', price: usdLive(tsla.price_usd), ch: tsla.change_24h });
   if (nvda?.price_usd) pills.push({ tab: 'ev', key: 'ev:NVDA', sym: 'NVDA', price: usdLive(nvda.price_usd), ch: nvda.change_24h });
   if (wg?.price_usd) pills.push({ tab: 'com', key: 'com:XAU', sym: 'XAU', price: usdLive(wg.price_usd), ch: wg.change_24h });
@@ -1520,14 +1530,17 @@ function renderLiveTicker() {
   }).join('');
 }
 
+const vnTvSym = (sym) => (sym === 'IDC' ? 'HNX:' : 'HOSE:') + sym;
+
 function renderLiveNews() {
   if (!D) return;
   const listEl = $('#liveNewsList'), filtEl = $('#liveNewsFilters'), stampEl = $('#liveNewsStamp');
   if (!listEl || !filtEl) return;
   const cats = [
     ['all', 'Tất cả'],
-    ['crypto', '₿ Crypto'],
+    ['re', '🏠 BĐS VN'],
     ['vn', '🇻🇳 Chứng khoán'],
+    ['crypto', '₿ Crypto'],
     ['com', '🥇 Vàng & Dầu'],
     ['ev', '⚡ Xe điện & AI'],
   ];
@@ -1549,6 +1562,7 @@ function renderLiveNews() {
   }
   const merged = [
     ...live.liveNews,
+    ...(D.vn_stocks?.news_re || []).map((n) => ({ ...n, cat: 're', catLabel: '🏠 BĐS VN' })),
     ...(D.vn_stocks?.news || []).map((n) => ({ ...n, cat: 'vn', catLabel: '🇻🇳 CKVN' })),
     ...(D.commodities?.news || []).map((n) => ({ ...n, cat: 'com', catLabel: '🥇 Vàng/Dầu' })),
     ...(D.ev_ai?.news_vn || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
@@ -1570,7 +1584,7 @@ function renderLiveNews() {
     return `<div class="lnews-it">
       <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
       <div class="meta">
-        <span class="tag ${n.cat === 'crypto' ? 'btc' : n.cat === 'ev' ? 'ai' : ''}">${esc(n.catLabel || '')}</span>
+        <span class="tag ${n.cat === 'crypto' || n.cat === 're' ? 'btc' : n.cat === 'ev' ? 'ai' : ''}">${esc(n.catLabel || '')}</span>
         ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
         ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}
       </div>
@@ -1593,7 +1607,7 @@ function getAllTrackableItems() {
     items.push({ id: 'vn:' + idx.symbol, fkey: 'vn:' + idx.symbol, sym: idx.symbol, name: idx.name, tab: 'vn', kind: 'Chỉ số VN', priceTxt: idx.value != null ? idx.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '–', subTxt: idx.exchange, ch24: idx.change_24h, ch7: idx.change_7d, spark: idx.spark, tv: idx.symbol === 'VNINDEX' ? 'HOSE:VNINDEX' : idx.symbol === 'VN30' ? 'HOSE:VN30' : null });
   }
   for (const s of D?.vn_stocks?.stocks || []) {
-    items.push({ id: 'vn:' + s.symbol, fkey: 'vn:' + s.symbol, sym: s.symbol, name: s.name, tab: 'vn', kind: 'CKVN · ' + s.group, priceTxt: money(s.price_vnd), subTxt: usd(s.price_usd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: 'HOSE:' + s.symbol });
+    items.push({ id: 'vn:' + s.symbol, fkey: 'vn:' + s.symbol, sym: s.symbol, name: s.name, tab: 'vn', kind: 'CKVN · ' + s.group, priceTxt: money(s.price_vnd), subTxt: usd(s.price_usd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: vnTvSym(s.symbol) });
   }
   for (const s of D?.ev_ai?.stocks || []) {
     items.push({ id: 'ev:' + s.symbol, fkey: 'ev:' + s.symbol, sym: s.symbol, name: s.name, tab: 'ev', kind: 'EV/AI · ' + s.group, priceTxt: usd(s.price_usd), subTxt: vndBig(s.price_vnd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: s.symbol });
@@ -1892,6 +1906,25 @@ function renderVnStocks() {
     <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
     <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
   </div>`).join('') : '<div class="empty">Chưa có tin mới</div>';
+  renderVnReNews();
+}
+
+function renderVnReNews() {
+  const el = $('#vnReNews');
+  if (!el || !D) return;
+  const raw = [...live.liveNews.filter((x) => x.cat === 're'), ...(D.vn_stocks?.news_re || [])];
+  const seen = new Set(), list = [];
+  for (const n of raw) {
+    const k = (n.title || '').trim().toLowerCase().slice(0, 70);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    list.push({ ...n, ts: Date.parse(n.date || '') || 0 });
+  }
+  list.sort((a, b) => b.ts - a.ts);
+  el.innerHTML = list.length ? list.slice(0, 10).map((n) => `<div class="news-it">
+    <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+    <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+  </div>`).join('') : '<div class="empty">Đang tải tin Bất động sản Việt Nam…</div>';
 }
 
 function renderVnTable() {
@@ -1900,7 +1933,7 @@ function renderVnTable() {
   else if (state.vnGroup === '__up7__') list = list.filter((s) => (s.change_7d ?? -999) > 0);
   else if (state.vnGroup === '__beat__') list = list.filter((s) => (s.vs_btc_7d ?? -999) > 0);
   else if (state.vnGroup) list = list.filter((s) => s.group === state.vnGroup);
-  if (state.vnQ) list = list.filter((s) => (s.symbol + ' ' + s.name + ' ' + (s.note || '')).toLowerCase().includes(state.vnQ));
+  if (state.vnQ) list = list.filter((s) => (s.symbol + ' ' + s.name + ' ' + (s.note || '') + ' ' + (s.group || '')).toLowerCase().includes(state.vnQ));
   const k = state.vnSort;
   list.sort((a, b) => ((a[k] ?? -1e12) - (b[k] ?? -1e12)) * state.vnDir);
 
@@ -1908,8 +1941,8 @@ function renderVnTable() {
   const body = list.length ? list.map((s) => `<tr>
     <td>
       <div class="asset-row">${starBtn('vn:' + s.symbol, s.symbol)}<div style="min-width:0">
-        <a href="${esc(s.url)}" target="_blank" rel="noopener"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>${chartBtn('HOSE:' + s.symbol, s.symbol + ' – ' + s.name)}
-        <div><span class="tag ${/Xe điện|Công nghệ/.test(s.group) ? 'ai' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}</span></div>
+        <a href="${esc(s.url)}" target="_blank" rel="noopener"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>${chartBtn(vnTvSym(s.symbol), s.symbol + ' – ' + s.name)}
+        <div><span class="tag ${/Xe điện|Công nghệ/.test(s.group) ? 'ai' : /Bất động sản|BĐS/.test(s.group) ? 'btc' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}</span></div>
       </div></div>
     </td>
     <td class="hide-m">${sparkSvg(s.spark)}</td>
@@ -2725,16 +2758,18 @@ async function pollLiveNews(force = false) {
       })) : []))
       .catch(() => []);
 
-    const [crNews, vnNews, comNews] = await Promise.all([
+    const [crNews, vnNews, reNews, comNews] = await Promise.all([
       cryptoNewsP,
       fetchRss('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu") when:2d', 'vn', '🇻🇳 CKVN'),
+      fetchRss('("bất động sản" OR "nhà đất" OR "chung cư" OR "luật đất đai" OR "nhà ở xã hội" OR "Vinhomes") when:3d', 're', '🏠 BĐS VN'),
       fetchRss('("giá vàng" OR "vàng SJC" OR "giá dầu") when:2d', 'com', '🥇 Vàng/Dầu'),
     ]);
-    const fresh = [...crNews, ...vnNews, ...comNews].filter((x) => x.title && x.url);
+    const fresh = [...crNews, ...vnNews, ...reNews, ...comNews].filter((x) => x.title && x.url);
     if (fresh.length) {
       live.liveNews = fresh;
       live.newsAt = new Date();
       if (state.tab === 'all') renderLiveNews();
+      renderVnReNews();
     }
   } catch {} finally {
     newsPolling = false;

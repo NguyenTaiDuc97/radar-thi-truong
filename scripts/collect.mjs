@@ -632,9 +632,14 @@ async function collectVnStocks(cfgStocks, usdVnd, btc, prevVn, errors) {
     news = await googleNews('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu" HOSE) when:7d', 'vi', 'VN', 'VN:vi', 10);
   } catch (e) { errors.push('Tin CKVN: ' + e.message); }
 
+  let newsRe = prevVn?.news_re || [];
+  try {
+    newsRe = await googleNews('("bất động sản" OR "nhà đất" OR "chung cư" OR "luật đất đai" OR "nhà ở xã hội" OR "Vinhomes") when:7d', 'vi', 'VN', 'VN:vi', 10);
+  } catch (e) { errors.push('Tin BĐS VN: ' + e.message); }
+
   const vni = indices.find((x) => x.symbol === 'VNINDEX');
-  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN`);
-  return { indices, stocks, news };
+  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN, ${newsRe.length} tin BĐS VN`);
+  return { indices, stocks, news, news_re: newsRe };
 }
 
 // ---------- Vàng (Việt Nam vs Thế giới) & Dầu (WTI / Brent & Xăng dầu VN) ----------
