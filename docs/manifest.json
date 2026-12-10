@@ -1,13 +1,13 @@
 {
-  "name": "Radar Thị Trường – Live",
+  "name": "Radar Thị Trường – Private Terminal",
   "short_name": "Radar TT",
   "description": "Theo dõi LIVE Vàng VN/TG, Dầu, Chứng khoán VN, Xe điện AI, Crypto đối chiếu BTC & TMĐT",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f1115",
-  "theme_color": "#2563eb",
+  "background_color": "#0c0b09",
+  "theme_color": "#0c0b09",
   "icons": [
     {
       "src": "icon.svg",
