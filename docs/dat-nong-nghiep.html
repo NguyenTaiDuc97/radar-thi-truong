@@ -375,10 +375,11 @@
         <button type="button" class="qf-btn" data-fly="vc_trian">⛰️ Hồ Trị An</button>
       </div>
 
-      <!-- 4 lớp bản đồ -->
+      <!-- 5 lớp bản đồ -->
       <div class="map-tools" id="layerBtns" style="margin-bottom:9px">
         <button type="button" class="btn-sm on" data-layer="hybrid">🛰️ Vệ tinh + Tên đường</button>
         <button type="button" class="btn-sm" data-layer="sat">🌍 Ảnh vệ tinh sạch</button>
+        <button type="button" class="btn-sm" data-layer="esri">📡 Vệ tinh Esri</button>
         <button type="button" class="btn-sm" data-layer="osm">🛣️ Đường phố</button>
         <button type="button" class="btn-sm" data-layer="topo">⛰️ Địa hình độ cao</button>
       </div>
@@ -750,28 +751,85 @@ function initMap() {
     $('#landMap').innerHTML = '<div style="padding:32px;text-align:center;color:var(--muted)">Không tải được thư viện bản đồ Leaflet. Vui lòng kiểm tra kết nối mạng và tải lại trang.</div>';
     return;
   }
-  map = L.map('landMap', { center: DNB_CENTER, zoom: DNB_ZOOM, zoomControl: true });
+  map = L.map('landMap', { center: DNB_CENTER, zoom: DNB_ZOOM, minZoom: 6, maxZoom: 21, zoomControl: true });
+
+  const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&x={x}&y={y}&z={z}', {
+    subdomains: ['0', '1', '2', '3'],
+    maxNativeZoom: 19,
+    maxZoom: 21,
+    keepBuffer: 4,
+    attribution: '© Google Hybrid',
+  });
+  const googleSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    subdomains: ['0', '1', '2', '3'],
+    maxNativeZoom: 19,
+    maxZoom: 21,
+    keepBuffer: 4,
+    attribution: '© Google Satellite',
+  });
+  const esriGroup = L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 17,
+      maxZoom: 21,
+      keepBuffer: 4,
+      attribution: 'Esri Imagery',
+    }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 17,
+      maxZoom: 21,
+      opacity: 0.92,
+    }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
+      maxNativeZoom: 17,
+      maxZoom: 21,
+      opacity: 0.78,
+    }),
+  ]);
 
   const layers = {
-    hybrid: L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri Imagery' }),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.92 }),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.78 }),
-    ]),
-    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri Satellite' }),
-    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }),
-    topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap' }),
+    hybrid: googleHybrid,
+    sat: googleSat,
+    esri: esriGroup,
+    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxNativeZoom: 19,
+      maxZoom: 21,
+      keepBuffer: 4,
+      attribution: '© OpenStreetMap',
+    }),
+    topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxNativeZoom: 16,
+      maxZoom: 21,
+      keepBuffer: 4,
+      attribution: '© OpenTopoMap',
+    }),
   };
 
-  activeLayerGroup = layers.hybrid.addTo(map);
+  function switchLayer(key) {
+    if (!layers[key]) return;
+    if (activeLayerGroup) map.removeLayer(activeLayerGroup);
+    activeLayerGroup = layers[key].addTo(map);
+    $$('#layerBtns button').forEach((x) => x.classList.toggle('on', x.dataset.layer === key));
+  }
+
+  // Tự động dự phòng sang Esri (đã khóa maxNativeZoom: 17) nếu mạng chặn tile Google
+  for (const gLayer of [googleHybrid, googleSat]) {
+    let loaded = 0, errs = 0, fellBack = false;
+    gLayer.on('tileload', () => { loaded++; });
+    gLayer.on('tileerror', () => {
+      errs++;
+      if (!fellBack && loaded === 0 && errs >= 6 && activeLayerGroup === gLayer) {
+        fellBack = true;
+        switchLayer('esri');
+        showToast('Đã tự chuyển sang vệ tinh Esri dự phòng');
+      }
+    });
+  }
+
+  switchLayer('hybrid');
   $('#layerBtns').onclick = (e) => {
     const b = e.target.closest('button[data-layer]');
     if (!b) return;
-    const key = b.dataset.layer;
-    if (!layers[key]) return;
-    map.removeLayer(activeLayerGroup);
-    activeLayerGroup = layers[key].addTo(map);
-    $$('#layerBtns button').forEach((x) => x.classList.toggle('on', x === b));
+    switchLayer(b.dataset.layer);
   };
 
   // Gắn 36 cụm huyện/xã lên bản đồ
