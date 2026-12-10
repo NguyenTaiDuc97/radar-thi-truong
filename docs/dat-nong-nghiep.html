@@ -279,6 +279,84 @@
     border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);
   }
 
+  /* Bộ công cụ Quy hoạch · VN-2000 · Chồng lớp ảnh/PDF/KML */
+  .qh-drawer{
+    background:var(--panel-2);border:1px solid var(--line-strong);border-left:3px solid var(--accent);
+    border-radius:var(--radius);padding:12px 13px;margin-bottom:10px;font-size:12.5px;
+  }
+  .qh-drawer[hidden]{display:none}
+  .qh-drawer-head{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--line);
+  }
+  .qh-drawer-head b{font-family:var(--font-serif);font-size:15px;color:var(--ink)}
+  .vn-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0}
+  @media (max-width:640px){.vn-grid{grid-template-columns:1fr}}
+  textarea.coord-area{
+    width:100%;min-height:92px;resize:vertical;font:500 11.5px/1.45 var(--font-mono);
+    color:inherit;background:var(--panel);border:1px solid var(--line-strong);
+    border-radius:var(--radius-sm);padding:7px 9px;
+  }
+  textarea.coord-area:focus{border-color:var(--accent);outline:none}
+  .vn-diff-box{
+    background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+    padding:9px 11px;margin-top:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  }
+  @media (max-width:600px){.vn-diff-box{grid-template-columns:1fr}}
+  .vn-diff-box[hidden]{display:none}
+  .vn-stat .k{font:600 10px/1.2 var(--font-mono);text-transform:uppercase;color:var(--muted)}
+  .vn-stat .v{font:700 13px/1.35 var(--font-mono);color:var(--ink);margin-top:2px}
+  .vn-stat .s{font-size:11px;color:var(--muted)}
+
+  .ov-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+  .ov-range-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:190px}
+  .ov-range-wrap input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
+  .ov-file-label{
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+    padding:7px 12px;border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-ink);
+    font:600 12px/1 var(--font-sans);
+  }
+  .ov-file-label:hover{background:var(--accent-hover)}
+  .ov-subbox{
+    margin-top:10px;padding-top:9px;border-top:1px dashed var(--line-strong);
+  }
+
+  .qh-swatch-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;margin-top:6px;
+  }
+  .qh-swatch{
+    display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:var(--radius-sm);
+    background:var(--panel);border:1px solid var(--line);cursor:pointer;text-align:left;
+    font:600 11.5px/1.2 var(--font-mono);color:var(--ink);transition:.13s;
+  }
+  .qh-swatch:hover,.qh-swatch.on{border-color:var(--accent);background:var(--accent-soft)}
+  .qh-color-box{
+    width:16px;height:16px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.35);
+  }
+  .qh-legend-detail{
+    margin-top:8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--panel);
+    border:1px solid var(--line);font-size:12px;line-height:1.45;
+  }
+
+  /* Nhãn CAD & mốc kéo chồng ảnh trên Leaflet */
+  .parcel-label-icon{
+    background:rgba(12,11,9,.86);color:#f2d694;border:1px solid rgba(212,168,83,.8);
+    padding:3px 7px;border-radius:3px;font:700 11px/1.3 var(--font-mono);
+    white-space:nowrap;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.5);
+    pointer-events:none;transform:translate(-50%,-50%);
+  }
+  .edge-len-icon{
+    background:rgba(12,11,9,.82);color:#fff;border:1px solid rgba(255,255,255,.35);
+    padding:1px 4px;border-radius:2px;font:600 10px/1.15 var(--font-mono);
+    white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);
+  }
+  .ov-handle{
+    width:28px;height:28px;border-radius:50%;background:var(--accent);color:#120f0a;
+    border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;
+    font:700 14px/1 sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:grab;
+  }
+  .ov-handle.center{background:#e35d5b;color:#fff}
+
   @media (max-width:760px){
     .topbar-in{padding:8px 12px}
     .brand-sub,.hide-m{display:none !important}
@@ -354,7 +432,7 @@
 
       <div class="map-tools">
         <form class="search-box" id="geoForm">
-          <input type="search" id="geoInput" placeholder="Tìm xã/huyện (VD: Suối Nghệ, Bàu Cạn, Lâm San, Hồ Tràm, 10.66, 107.25)…">
+          <input type="search" id="geoInput" placeholder="Tìm xã/huyện, GPS hoặc VN-2000 (VD: Hòa Hội, 10.63, 107.41 hoặc 463086, 1176024)…">
           <button type="submit" class="btn-sm btn-primary" id="geoBtn">🔍 Tìm</button>
         </form>
         <button type="button" class="btn-sm" id="btnMyLoc" title="Định vị GPS chỗ anh đang đứng">📍 Vị trí tôi</button>
@@ -375,13 +453,148 @@
         <button type="button" class="qf-btn" data-fly="vc_trian">⛰️ Hồ Trị An</button>
       </div>
 
-      <!-- 5 lớp bản đồ -->
-      <div class="map-tools" id="layerBtns" style="margin-bottom:9px">
+      <!-- 5 lớp bản đồ nền -->
+      <div class="map-tools" id="layerBtns" style="margin-bottom:7px">
         <button type="button" class="btn-sm on" data-layer="hybrid">🛰️ Vệ tinh + Tên đường</button>
         <button type="button" class="btn-sm" data-layer="sat">🌍 Ảnh vệ tinh sạch</button>
         <button type="button" class="btn-sm" data-layer="esri">📡 Vệ tinh Esri</button>
         <button type="button" class="btn-sm" data-layer="osm">🛣️ Đường phố</button>
         <button type="button" class="btn-sm" data-layer="topo">⛰️ Địa hình độ cao</button>
+      </div>
+
+      <!-- Thanh công cụ Soi Quy Hoạch & Địa chính VN-2000 -->
+      <div class="map-tools" id="qhToolBtns" style="margin-bottom:9px">
+        <button type="button" class="btn-sm" data-drawer="vn2000Panel" title="Nhập tọa độ góc ranh VN-2000 từ Sổ đỏ hoặc MicroStation để vẽ ranh lên vệ tinh & so sánh địa chính vs hiện trạng">📌 Vẽ ranh VN-2000</button>
+        <button type="button" class="btn-sm" data-drawer="overlayPanel" title="Chồng file bản đồ quy hoạch PDF, ảnh chụp, KML/KMZ, GeoJSON hoặc link tile lên bản đồ vệ tinh">🗂️ Chồng QH (PDF / Ảnh / KML)</button>
+        <button type="button" class="btn-sm" data-drawer="qhLegendPanel" title="Tra cứu nhanh bảng mã màu quy hoạch sử dụng đất chuẩn Thông tư 08/2024">🎨 Bảng màu QH</button>
+      </div>
+
+      <!-- 1. CÔNG CỤ VẼ RANH VN-2000 (SỔ ĐỎ / MICROSTATION) & SO SÁNH ĐỊA CHÍNH VS HIỆN TRẠNG -->
+      <div class="qh-drawer" id="vn2000Panel" hidden>
+        <div class="qh-drawer-head">
+          <b>📌 Nhập tọa độ VN-2000 (Sổ đỏ / MicroStation / gCadas) → Vẽ ranh lên vệ tinh</b>
+          <button type="button" class="btn-sm" data-close-drawer="vn2000Panel">✕ Đóng</button>
+        </div>
+        <div class="form-grid" style="margin-bottom:8px">
+          <div class="field">
+            <label for="vnMeridian">Kinh tuyến trục (Múi chiếu chuẩn tỉnh)</label>
+            <select id="vnMeridian">
+              <option value="107.75|0.9999" selected>Đồng Nai · BR-VT cũ · Lâm Đồng (107°45' · 3°)</option>
+              <option value="105.75|0.9999">TP.HCM · Bình Dương cũ · Long An (105°45' · 3°)</option>
+              <option value="106.25|0.9999">Bình Phước cũ (106°15' · 3°)</option>
+              <option value="105.50|0.9999">Tây Ninh (105°30' · 3°)</option>
+              <option value="108.50|0.9999">Bình Thuận (108°30' · 3°)</option>
+              <option value="105.00|0.9996">VN-2000 Múi 6° Zone 48N (105°00')</option>
+              <option value="111.00|0.9996">VN-2000 Múi 6° Zone 49N (111°00')</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vnDatumMode">Hệ quy chiếu &amp; Nhãn thửa</label>
+            <div style="display:flex;gap:6px">
+              <select id="vnDatumMode" style="flex:1">
+                <option value="1" selected>Hội nhập chuẩn (7 tham số QĐ 05)</option>
+                <option value="0">Nội bộ (file CAD đã dịch sẵn)</option>
+              </select>
+              <input type="text" id="vnParcelLabel" placeholder="VD: Thửa 16 · Tờ 18 · CLN" style="flex:1">
+            </div>
+          </div>
+        </div>
+        <div class="meta">Dán mỗi dòng 1 đỉnh (tự nhận diện thứ tự <b>X Bắc · Y Đông</b> trên Sổ đỏ hoặc <b>X Đông · Y Bắc</b> trong MicroStation/CAD, có thể dính số thứ tự đầu dòng).</div>
+        <div class="vn-grid">
+          <div class="field">
+            <label for="vnCadCoords">Ranh Bản đồ Địa chính / Sổ đỏ (nét đứt vàng)</label>
+            <textarea class="coord-area" id="vnCadCoords" placeholder="1  1176062.0  463042.0&#10;2  1176030.0  463135.0&#10;3  1175955.0  463038.0"></textarea>
+          </div>
+          <div class="field">
+            <label for="vnActCoords">Ranh Hiện trạng thực tế – tùy chọn (nét liền đỏ)</label>
+            <textarea class="coord-area" id="vnActCoords" placeholder="Dán thêm ranh đo thực tế để so sánh chênh lệch m² với ranh địa chính…"></textarea>
+          </div>
+        </div>
+        <div class="ov-row">
+          <button type="button" class="btn-sm btn-primary" id="btnVnDraw">🗺️ Vẽ ranh lên bản đồ</button>
+          <button type="button" class="btn-sm" id="btnVnSample" title="Nạp ví dụ tọa độ vùng Xã Hòa Hội / Cao su Hòa Bình (Xuyên Mộc) để thử ngay">🧪 Nạp mẫu Hòa Hội</button>
+          <button type="button" class="btn-sm on" id="btnVnEdgeToggle">📏 Kích thước cạnh</button>
+          <button type="button" class="btn-sm" id="btnVnExportKml">📥 Xuất KML</button>
+          <button type="button" class="btn-sm btn-danger" id="btnVnClear">✕ Xóa ranh</button>
+        </div>
+        <div class="vn-diff-box" id="vnDiffBox" hidden>
+          <div class="vn-stat">
+            <div class="k">Ranh địa chính (nét đứt)</div>
+            <div class="v" id="vnCadStat">—</div>
+            <div class="s" id="vnCadSub"></div>
+          </div>
+          <div class="vn-stat">
+            <div class="k">Ranh hiện trạng (nét liền)</div>
+            <div class="v" id="vnActStat">—</div>
+            <div class="s" id="vnActSub"></div>
+          </div>
+          <div class="vn-stat">
+            <div class="k">Chênh lệch thực tế vs sổ</div>
+            <div class="v" id="vnDeltaStat">—</div>
+            <div class="s" id="vnDeltaSub"></div>
+          </div>
+          <div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px dashed var(--line)">
+            <button type="button" class="btn-sm btn-primary" id="btnVnToCalc">→ Nạp diện tích vào máy tính giá</button>
+            <button type="button" class="btn-sm" id="btnVnInspect">🧭 Soi quy hoạch tại tâm thửa</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CÔNG CỤ CHỒNG LỚP BẢN ĐỒ QUY HOẠCH (PDF / ẢNH / KML / KMZ / GEOJSON / LINK TILE) -->
+      <div class="qh-drawer" id="overlayPanel" hidden>
+        <div class="qh-drawer-head">
+          <b>🗂️ Chồng lớp Bản đồ Quy hoạch lên ảnh vệ tinh (PDF · Ảnh · KML · GeoJSON)</b>
+          <button type="button" class="btn-sm" data-close-drawer="overlayPanel">✕ Đóng</button>
+        </div>
+        <div class="meta">Tất cả file được xử lý <b>100% trực tiếp trên máy của anh</b> (không tải lên máy chủ). Chọn file PDF quy hoạch (VD: <code>DXQH_XaHoaHoi.pdf</code>), ảnh chụp bản đồ/sổ đỏ, hoặc file KML/KMZ/GeoJSON xuất từ MicroStation/QGIS.</div>
+        <div class="ov-row">
+          <label class="ov-file-label">
+            📂 Chọn file PDF / Ảnh / KML / GeoJSON
+            <input type="file" id="ovFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.kml,.kmz,.geojson,.json" hidden>
+          </label>
+          <span class="meta" id="ovFileName">Chưa nạp file nào</span>
+        </div>
+        <div id="ovControls" hidden>
+          <div class="ov-row">
+            <div class="ov-range-wrap">
+              <span class="meta" style="white-space:nowrap">Độ mờ lớp QH:</span>
+              <input type="range" id="ovOpacity" min="0" max="100" value="68">
+              <b id="ovOpacityVal" style="font-family:var(--font-mono);min-width:36px;text-align:right">68%</b>
+            </div>
+            <button type="button" class="btn-sm" id="btnOvToggleVis">👁️ Ẩn/Hiện nhanh</button>
+            <button type="button" class="btn-sm on" id="btnOvLock">🔓 Đang chỉnh 3 mốc kéo</button>
+            <button type="button" class="btn-sm" id="btnOvRecenter">🎯 Đưa vào tâm map</button>
+            <button type="button" class="btn-sm btn-danger" id="btnOvRemove">✕ Gỡ lớp</button>
+          </div>
+          <div class="meta" id="ovHint" style="margin-top:6px">Kéo mốc <b>✥ đỏ</b> ở giữa để dịch chuyển, kéo 2 mốc <b>↖ / ↘ vàng</b> ở góc để co giãn bản đồ quy hoạch khớp với đường/suối ngoài vệ tinh, sau đó bấm <b>🔒 Khóa khung</b> để chạm chấm điểm.</div>
+        </div>
+        <div class="ov-subbox">
+          <div class="meta" style="margin-bottom:6px"><b>Hoặc gắn nguồn lớp Tile Quy hoạch trực tuyến (XYZ / WMS):</b></div>
+          <div class="ov-row" style="margin-top:0">
+            <input type="text" id="ovTileUrl" placeholder="https://.../{z}/{x}/{y}.png hoặc URL WMS" style="flex:2;min-width:200px">
+            <input type="text" id="ovWmsLayers" placeholder="Tên layer WMS (bỏ trống nếu là XYZ)" style="flex:1;min-width:150px">
+            <button type="button" class="btn-sm btn-primary" id="btnOvAddTile">➕ Phủ Tile</button>
+            <button type="button" class="btn-sm btn-danger" id="btnOvClearTile" hidden>✕ Gỡ Tile</button>
+          </div>
+          <div class="ov-row" id="ovTileOpRow" hidden>
+            <div class="ov-range-wrap">
+              <span class="meta" style="white-space:nowrap">Độ mờ lớp Tile QH:</span>
+              <input type="range" id="ovTileOpacity" min="0" max="100" value="65">
+              <b id="ovTileOpacityVal" style="font-family:var(--font-mono);min-width:36px;text-align:right">65%</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. BẢNG MÃ MÀU QUY HOẠCH SỬ DỤNG ĐẤT CHUẨN THÔNG TƯ 08/2024/TT-BTNMT -->
+      <div class="qh-drawer" id="qhLegendPanel" hidden>
+        <div class="qh-drawer-head">
+          <b>🎨 Bảng mã màu Quy hoạch sử dụng đất (chuẩn Thông tư 08/2024/TT-BTNMT)</b>
+          <button type="button" class="btn-sm" data-close-drawer="qhLegendPanel">✕ Đóng</button>
+        </div>
+        <div class="meta">Chạm từng ô màu để xem ý nghĩa &amp; lưu ý pháp lý khi đối chiếu bản đồ quy hoạch (PDF/Guland/Cổng Sở Xây dựng):</div>
+        <div class="qh-swatch-grid" id="qhSwatchGrid"></div>
+        <div class="qh-legend-detail" id="qhLegendDetail"></div>
       </div>
 
       <!-- Thanh đo diện tích trực tiếp trên bản đồ -->
@@ -888,20 +1101,36 @@ function dropInspectPin(lat, lng, title) {
 
   selectZone(zone.id, false);
   const qhSlug = zone.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : zone.reg === 'Đồng Nai' ? 'dong-nai' : 'tp-ho-chi-minh';
+  const vp = getSelectedVnParams();
+  const vn = wgs84ToVn2000(lat, lng, vp.lon0, vp.k0, vp.use7);
+  const vnText = `${vn.northing.toFixed(2)}, ${vn.easting.toFixed(2)}`;
+  const isHcmMerged = zone.reg === 'BR-VT cũ' || zone.reg === 'Lân cận ĐNB';
   const card = $('#pinCard');
   card.hidden = false;
   $('#pinTitle').textContent = title;
-  $('#pinCoords').textContent = `GPS: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  $('#pinCoords').innerHTML = `GPS: ${lat.toFixed(6)}, ${lng.toFixed(6)} &nbsp;·&nbsp; VN-2000 (${vp.lon0}°): X ${vn.northing.toFixed(2)} · Y ${vn.easting.toFixed(2)}`;
   $('#pinNearest').textContent = `Gần ${zone.name} (~${km.toFixed(1)} km)`;
-  $('#pinNote').innerHTML = `<b>Xã lân cận:</b> ${esc(zone.xa)}. Đã nạp mặt bằng giá sang máy tính bên phải. Mở nhanh quy hoạch &amp; thửa đất tại đúng tọa độ này:`;
+  $('#pinNote').innerHTML = `<b>Xã lân cận:</b> ${esc(zone.xa)}. Đã nạp mặt bằng giá sang máy tính bên phải. ${zone.reg === 'Đồng Nai' ? 'Tra quy hoạch chính thống Đồng Nai qua app <b>DNAI.LIS</b> hoặc Guland:' : 'Khu vực BR-VT / Bình Dương (TP.HCM mới) tra trực tiếp trên cổng <b>gisxaydung.tphcm.gov.vn</b> hoặc Guland:'}`;
   $('#pinLinks').innerHTML = `
-    <a class="btn-sm btn-primary" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Vệ tinh Google Maps ↗</a>
-    <a class="btn-sm" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi quy hoạch 2030 (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : 'ĐNB'}) ↗</a>
+    <a class="btn-sm btn-primary" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Vệ tinh Google ↗</a>
+    ${isHcmMerged ? `<a class="btn-sm" id="btnOpenHcmPortal" href="https://gisxaydung.tphcm.gov.vn/" target="_blank" rel="noopener" title="Cổng tra cứu quy hoạch TP.HCM mới (gồm BR-VT & Bình Dương cũ)">🏛️ Cổng QH TP.HCM mới ↗</a>` : ''}
+    <a class="btn-sm" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi QH Guland (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : 'ĐNB'}) ↗</a>
     <a class="btn-sm" href="https://guland.vn/ban-do-gia/${qhSlug}" target="_blank" rel="noopener">📋 Bảng giá đất 2026 ↗</a>
-    <button type="button" class="btn-sm" id="btnCopyCoord">📋 Copy GPS</button>`;
+    <button type="button" class="btn-sm" id="btnCopyCoord">📋 Copy GPS</button>
+    <button type="button" class="btn-sm" id="btnCopyVn2000">📐 Copy VN-2000</button>`;
   $('#btnCopyCoord').onclick = () => {
     navigator.clipboard?.writeText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`).then(() => showToast('Đã copy tọa độ GPS'));
   };
+  $('#btnCopyVn2000').onclick = () => {
+    navigator.clipboard?.writeText(vnText).then(() => showToast(`Đã copy VN-2000: ${vnText}`));
+  };
+  const hcmBtn = $('#btnOpenHcmPortal');
+  if (hcmBtn) {
+    hcmBtn.onclick = () => {
+      navigator.clipboard?.writeText(vnText).catch(() => {});
+      showToast('Đã copy sẵn tọa độ VN-2000 để anh dán vào Cổng QH TP.HCM mới');
+    };
+  }
 }
 
 // Phím tắt bay nhanh tới các cụm nóng Đồng Nai & BR-VT
@@ -981,7 +1210,7 @@ $('#btnMyLoc').onclick = () => {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const { latitude: lat, longitude: lng } = pos.coords;
-      map?.flyTo([lat, lng], 15, { duration: 1.0 });
+      map?.flyTo([lat, lng], 16, { duration: 1.0 });
       dropInspectPin(lat, lng, '📍 Vị trí GPS hiện tại của anh');
     },
     () => showToast('Không lấy được GPS — hãy bật quyền vị trí cho trình duyệt'),
@@ -989,18 +1218,30 @@ $('#btnMyLoc').onclick = () => {
   );
 };
 
-// Tìm kiếm địa điểm (xã/huyện/đường ở Đồng Nai, BR-VT, ĐNB) hoặc dán GPS
+// Tìm kiếm địa điểm (xã/huyện/đường ở Đồng Nai, BR-VT, ĐNB) hoặc dán GPS / VN-2000
 $('#geoForm').onsubmit = async (e) => {
   e.preventDefault();
   const q = $('#geoInput').value.trim();
   if (!q) return;
   const coordM = q.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
   if (coordM) {
-    const lat = parseFloat(coordM[1]), lng = parseFloat(coordM[2]);
-    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-      map?.flyTo([lat, lng], 15, { duration: 1.0 });
-      dropInspectPin(lat, lng, `Tọa độ tìm kiếm (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+    const n1 = parseFloat(coordM[1]), n2 = parseFloat(coordM[2]);
+    if (n1 >= -90 && n1 <= 90 && n2 >= -180 && n2 <= 180) {
+      map?.flyTo([n1, n2], 16, { duration: 1.0 });
+      dropInspectPin(n1, n2, `Tọa độ GPS (${n1.toFixed(5)}, ${n2.toFixed(5)})`);
       return;
+    }
+    // Nhận diện tọa độ VN-2000 (Easting ~200k-800k, Northing ~900k-2.6M)
+    if (n1 >= 100000 && n2 >= 100000) {
+      const northing = Math.max(n1, n2), easting = Math.min(n1, n2);
+      const vp = getSelectedVnParams();
+      const g = vn2000ToWgs84(easting, northing, vp.lon0, vp.k0, vp.use7);
+      if (g.lat >= 7 && g.lat <= 24 && g.lng >= 101 && g.lng <= 111) {
+        map?.flyTo([g.lat, g.lng], 17, { duration: 1.0 });
+        dropInspectPin(g.lat, g.lng, `Tọa độ VN-2000 (X ${northing.toFixed(2)} · Y ${easting.toFixed(2)})`);
+        showToast(`Đã đổi VN-2000 (${vp.lon0}°) → GPS ${g.lat.toFixed(5)}, ${g.lng.toFixed(5)}`);
+        return;
+      }
     }
   }
   const norm = q.toLowerCase();
@@ -1015,12 +1256,12 @@ $('#geoForm').onsubmit = async (e) => {
     if (arr.length) {
       const lat = parseFloat(arr[0].lat), lng = parseFloat(arr[0].lon);
       const label = (arr[0].display_name || q).split(',').slice(0, 3).join(', ');
-      map?.flyTo([lat, lng], 14, { duration: 1.0 });
+      map?.flyTo([lat, lng], 15, { duration: 1.0 });
       dropInspectPin(lat, lng, label);
     } else if (localMatch) {
       selectZone(localMatch.id, true);
     } else {
-      showToast('Không tìm thấy — thử gõ tên xã/huyện rõ hơn (VD: Suối Nghệ, Bàu Cạn, Lâm San)');
+      showToast('Không tìm thấy — thử gõ tên xã/huyện rõ hơn (VD: Hòa Hội, Suối Nghệ, Bàu Cạn, Lâm San)');
     }
   } catch {
     if (localMatch) selectZone(localMatch.id, true);
@@ -1029,6 +1270,762 @@ $('#geoForm').onsubmit = async (e) => {
     btn.disabled = false; btn.textContent = '🔍 Tìm';
   }
 };
+
+// ========== CHUYỂN ĐỔI VN-2000 ↔ WGS84 CHUẨN QĐ 05/2007/QĐ-BTNMT (7 THAM SỐ) ==========
+function getSelectedVnParams() {
+  const raw = ($('#vnMeridian')?.value || '107.75|0.9999').split('|');
+  return {
+    lon0: parseFloat(raw[0]) || 107.75,
+    k0: parseFloat(raw[1]) || 0.9999,
+    use7: ($('#vnDatumMode')?.value ?? '1') === '1',
+  };
+}
+
+function vn2000ToWgs84(easting, northing, lon0Deg, k0 = 0.9999, use7Param = true) {
+  const a = 6378137.0, f = 1 / 298.257223563, e2 = 2 * f - f * f, ep2 = e2 / (1 - e2), FE = 500000.0;
+  const x = easting - FE, y = northing;
+  const M = y / k0;
+  const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * Math.pow(e2, 3) / 256));
+  const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const phi1 = mu
+    + (3 * e1 / 2 - 27 * Math.pow(e1, 3) / 32) * Math.sin(2 * mu)
+    + (21 * e1 * e1 / 16 - 55 * Math.pow(e1, 4) / 32) * Math.sin(4 * mu)
+    + (151 * Math.pow(e1, 3) / 96) * Math.sin(6 * mu)
+    + (1097 * Math.pow(e1, 4) / 512) * Math.sin(8 * mu);
+  const sinP = Math.sin(phi1), cosP = Math.cos(phi1), tanP = Math.tan(phi1);
+  const N1 = a / Math.sqrt(1 - e2 * sinP * sinP);
+  const R1 = a * (1 - e2) / Math.pow(1 - e2 * sinP * sinP, 1.5);
+  const T1 = tanP * tanP, C1 = ep2 * cosP * cosP, D = x / (N1 * k0);
+  const lat = phi1 - (N1 * tanP / R1) * (
+    D * D / 2
+    - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * Math.pow(D, 4) / 24
+    + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * Math.pow(D, 6) / 720
+  );
+  const lon = (lon0Deg * Math.PI / 180) + (
+    D
+    - (1 + 2 * T1 + C1) * Math.pow(D, 3) / 6
+    + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * Math.pow(D, 5) / 120
+  ) / cosP;
+  if (!use7Param) return { lat: lat * 180 / Math.PI, lng: lon * 180 / Math.PI };
+  const sinL = Math.sin(lat), cosL = Math.cos(lat), sinO = Math.sin(lon), cosO = Math.cos(lon);
+  const N = a / Math.sqrt(1 - e2 * sinL * sinL);
+  const X = N * cosL * cosO, Y = N * cosL * sinO, Z = N * (1 - e2) * sinL;
+  const dx = -191.90441429, dy = -39.30318279, dz = -111.45032835;
+  const as2rad = Math.PI / (180 * 3600);
+  const rx = -0.00928836 * as2rad, ry = 0.01975479 * as2rad, rz = -0.00427372 * as2rad;
+  const s = 1 + 0.252906278e-6;
+  const X2 = dx + s * (X - rz * Y + ry * Z);
+  const Y2 = dy + s * (rz * X + Y - rx * Z);
+  const Z2 = dz + s * (-ry * X + rx * Y + Z);
+  const p = Math.hypot(X2, Y2);
+  let lat2 = Math.atan2(Z2, p * (1 - e2));
+  for (let i = 0; i < 6; i++) {
+    const s2 = Math.sin(lat2), N2 = a / Math.sqrt(1 - e2 * s2 * s2);
+    lat2 = Math.atan2(Z2 + e2 * N2 * s2, p);
+  }
+  return { lat: lat2 * 180 / Math.PI, lng: Math.atan2(Y2, X2) * 180 / Math.PI };
+}
+
+function wgs84ToVn2000(latDeg, lngDeg, lon0Deg, k0 = 0.9999, use7Param = true) {
+  const a = 6378137.0, f = 1 / 298.257223563, e2 = 2 * f - f * f, ep2 = e2 / (1 - e2), FE = 500000.0;
+  let lat = latDeg * Math.PI / 180, lon = lngDeg * Math.PI / 180;
+  if (use7Param) {
+    const sinL = Math.sin(lat), cosL = Math.cos(lat), sinO = Math.sin(lon), cosO = Math.cos(lon);
+    const N = a / Math.sqrt(1 - e2 * sinL * sinL);
+    const X = N * cosL * cosO, Y = N * cosL * sinO, Z = N * (1 - e2) * sinL;
+    const dx = 191.90441429, dy = 39.30318279, dz = 111.45032835;
+    const as2rad = Math.PI / (180 * 3600);
+    const rx = 0.00928836 * as2rad, ry = -0.01975479 * as2rad, rz = 0.00427372 * as2rad;
+    const s = 1 - 0.252906278e-6;
+    const X2 = dx + s * (X - rz * Y + ry * Z);
+    const Y2 = dy + s * (rz * X + Y - rx * Z);
+    const Z2 = dz + s * (-ry * X + rx * Y + Z);
+    const p = Math.hypot(X2, Y2);
+    lat = Math.atan2(Z2, p * (1 - e2));
+    for (let i = 0; i < 6; i++) {
+      const s2 = Math.sin(lat), N2 = a / Math.sqrt(1 - e2 * s2 * s2);
+      lat = Math.atan2(Z2 + e2 * N2 * s2, p);
+    }
+    lon = Math.atan2(Y2, X2);
+  }
+  const sinL = Math.sin(lat), cosL = Math.cos(lat), tanL = Math.tan(lat);
+  const N = a / Math.sqrt(1 - e2 * sinL * sinL);
+  const T = tanL * tanL, C = ep2 * cosL * cosL;
+  const A = cosL * (lon - lon0Deg * Math.PI / 180);
+  const M = a * (
+    (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * Math.pow(e2, 3) / 256) * lat
+    - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * Math.pow(e2, 3) / 1024) * Math.sin(2 * lat)
+    + (15 * e2 * e2 / 256 + 45 * Math.pow(e2, 3) / 1024) * Math.sin(4 * lat)
+    - (35 * Math.pow(e2, 3) / 3072) * Math.sin(6 * lat)
+  );
+  const easting = FE + k0 * N * (
+    A + (1 - T + C) * Math.pow(A, 3) / 6
+    + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120
+  );
+  const northing = k0 * (M + N * tanL * (
+    A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24
+    + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720
+  ));
+  return { easting, northing };
+}
+
+// ========== ĐIỀU KHIỂN 3 NGĂN CÔNG CỤ QUY HOẠCH ==========
+const QH_DRAWERS = ['vn2000Panel', 'overlayPanel', 'qhLegendPanel'];
+function toggleQhDrawer(id, forceOpen) {
+  QH_DRAWERS.forEach((d) => {
+    const el = document.getElementById(d);
+    if (!el) return;
+    const shouldOpen = d === id ? (typeof forceOpen === 'boolean' ? forceOpen : el.hidden) : false;
+    el.hidden = !shouldOpen;
+    const btn = $(`#qhToolBtns button[data-drawer="${d}"]`);
+    if (btn) btn.classList.toggle('on', shouldOpen);
+  });
+  setTimeout(() => map?.invalidateSize(), 60);
+}
+$('#qhToolBtns').onclick = (e) => {
+  const b = e.target.closest('button[data-drawer]');
+  if (!b) return;
+  toggleQhDrawer(b.dataset.drawer);
+};
+document.addEventListener('click', (e) => {
+  const closeBtn = e.target.closest('button[data-close-drawer]');
+  if (closeBtn) toggleQhDrawer(closeBtn.dataset.closeDrawer, false);
+});
+
+// ========== 1. VẼ RANH VN-2000 & ĐỐI CHIẾU ĐỊA CHÍNH VS HIỆN TRẠNG ==========
+let vnParcelLayer = null;
+let vnShowEdges = true;
+let vnLastState = { cad: [], act: [], cadArea: 0, actArea: 0, center: null, label: '' };
+
+function parseVn2000Text(text, lon0, k0, use7) {
+  const pts = [];
+  const lines = String(text || '').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || /^#/.test(line)) continue;
+    // Chuẩn hóa số kiểu Việt Nam (VD 1.176.024,44 -> 1176024.44) nhưng giữ dấu phẩy ngăn cách 2 số
+    const normalized = line
+      .replace(/(\d)\.(\d{3})\.(\d{3})/g, '$1$2$3')
+      .replace(/(\d)\.(\d{3}),(\d+)/g, '$1$2.$3')
+      .replace(/(\d{6,7}),(\d{1,4})(?!\d)/g, '$1.$2');
+    const nums = (normalized.match(/\d+(?:\.\d+)?/g) || [])
+      .map(Number)
+      .filter((v) => Number.isFinite(v) && v >= 100000 && v <= 3000000);
+    if (nums.length < 2) continue;
+    const northing = Math.max(nums[0], nums[1]);
+    const easting = Math.min(nums[0], nums[1]);
+    const g = vn2000ToWgs84(easting, northing, lon0, k0, use7);
+    if (g.lat >= 7 && g.lat <= 24 && g.lng >= 101 && g.lng <= 111) {
+      pts.push({ lat: g.lat, lng: g.lng, easting, northing });
+    }
+  }
+  // Bỏ đỉnh khép trùng đỉnh đầu nếu người dùng dán vòng khép kín
+  if (pts.length >= 4) {
+    const first = pts[0], last = pts[pts.length - 1];
+    if (Math.hypot(first.easting - last.easting, first.northing - last.northing) < 0.05) pts.pop();
+  }
+  return pts;
+}
+
+function planarAreaM2(pts) {
+  if (pts.length < 3) return 0;
+  let sum = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    sum += a.easting * b.northing - b.easting * a.northing;
+  }
+  return Math.abs(sum) / 2;
+}
+function planarPerimM(pts) {
+  if (pts.length < 2) return 0;
+  let d = 0;
+  for (let i = 0; i < pts.length; i++) {
+    if (pts.length === 2 && i === 1) break;
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    d += Math.hypot(a.easting - b.easting, a.northing - b.northing);
+  }
+  return d;
+}
+function polygonCentroid(pts) {
+  if (!pts.length) return null;
+  let lat = 0, lng = 0;
+  for (const p of pts) { lat += p.lat; lng += p.lng; }
+  return { lat: lat / pts.length, lng: lng / pts.length };
+}
+
+function drawVn2000Parcels() {
+  if (!map) return;
+  const vp = getSelectedVnParams();
+  const cad = parseVn2000Text($('#vnCadCoords').value, vp.lon0, vp.k0, vp.use7);
+  const act = parseVn2000Text($('#vnActCoords').value, vp.lon0, vp.k0, vp.use7);
+  if (!cad.length && !act.length) {
+    showToast('Chưa đọc được tọa độ VN-2000 hợp lệ — mỗi dòng cần 1 cặp X, Y (6–7 chữ số)');
+    return;
+  }
+  if (vnParcelLayer) map.removeLayer(vnParcelLayer);
+  vnParcelLayer = L.layerGroup().addTo(map);
+
+  const labelTxt = ($('#vnParcelLabel').value || '').trim();
+  const boundsPts = [];
+
+  const renderShape = (pts, opts, showEdgesForThis) => {
+    const ll = pts.map((p) => [p.lat, p.lng]);
+    ll.forEach((x) => boundsPts.push(x));
+    if (pts.length >= 3) {
+      L.polygon(ll, opts).addTo(vnParcelLayer);
+    } else if (pts.length === 2) {
+      L.polyline(ll, opts).addTo(vnParcelLayer);
+    }
+    pts.forEach((p, idx) => {
+      L.circleMarker([p.lat, p.lng], {
+        radius: 4, fillColor: opts.color, color: '#0c0b09', weight: 1.5, fillOpacity: 1,
+      }).bindTooltip(`Đỉnh ${idx + 1}: X ${p.northing.toFixed(2)} · Y ${p.easting.toFixed(2)}`, { direction: 'top' }).addTo(vnParcelLayer);
+    });
+    if (showEdgesForThis && vnShowEdges && pts.length >= 2) {
+      const count = pts.length === 2 ? 1 : pts.length;
+      for (let i = 0; i < count; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        const edgeM = Math.hypot(a.easting - b.easting, a.northing - b.northing);
+        if (edgeM < 1) continue;
+        L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], {
+          interactive: false,
+          icon: L.divIcon({ className: '', html: `<div class="edge-len-icon">${edgeM.toFixed(1)}m</div>`, iconSize: [0, 0] }),
+        }).addTo(vnParcelLayer);
+      }
+    }
+  };
+
+  if (cad.length) {
+    renderShape(cad, { color: '#f2d694', weight: 2.6, dashArray: '7 6', fillColor: '#f2d694', fillOpacity: 0.16 }, !act.length);
+  }
+  if (act.length) {
+    renderShape(act, { color: '#ef4444', weight: 3, fillColor: '#ef4444', fillOpacity: 0.20 }, true);
+  }
+
+  const cadArea = planarAreaM2(cad);
+  const actArea = planarAreaM2(act);
+  const cadPerim = planarPerimM(cad);
+  const actPerim = planarPerimM(act);
+  const primaryPts = act.length >= 3 ? act : cad.length >= 3 ? cad : (act.length ? act : cad);
+  const center = polygonCentroid(primaryPts);
+  const primaryArea = actArea || cadArea;
+
+  if (center && (labelTxt || primaryArea > 0)) {
+    const badgeLines = [];
+    if (labelTxt) badgeLines.push(esc(labelTxt));
+    if (primaryArea > 0) {
+      badgeLines.push(`${primaryArea.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} m² (${(primaryArea / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} sào)`);
+    }
+    L.marker([center.lat, center.lng], {
+      interactive: false,
+      icon: L.divIcon({ className: '', html: `<div class="parcel-label-icon">${badgeLines.join('<br>')}</div>`, iconSize: [0, 0] }),
+    }).addTo(vnParcelLayer);
+  }
+
+  if (boundsPts.length >= 2) {
+    map.fitBounds(L.latLngBounds(boundsPts), { padding: [46, 46], maxZoom: 19 });
+  } else if (boundsPts.length === 1) {
+    map.flyTo(boundsPts[0], 18, { duration: 0.8 });
+  }
+
+  vnLastState = { cad, act, cadArea, actArea, center, label: labelTxt };
+
+  // Hiển thị bảng đối chiếu diện tích Địa chính vs Hiện trạng
+  const diffBox = $('#vnDiffBox');
+  diffBox.hidden = false;
+  const fmtA = (m2) => m2 > 0 ? `${m2.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} m²` : '—';
+  const fmtSub = (m2, p) => m2 > 0 ? `${(m2 / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} sào · ${(m2 / 10000).toLocaleString('vi-VN', { maximumFractionDigits: 3 })} ha · Chu vi ${Math.round(p)}m` : 'Chưa nhập';
+  $('#vnCadStat').textContent = fmtA(cadArea);
+  $('#vnCadSub').textContent = fmtSub(cadArea, cadPerim);
+  $('#vnActStat').textContent = fmtA(actArea);
+  $('#vnActSub').textContent = fmtSub(actArea, actPerim);
+  if (cadArea > 0 && actArea > 0) {
+    const diff = actArea - cadArea;
+    const pct = (diff / cadArea) * 100;
+    const sign = diff >= 0 ? '+' : '';
+    $('#vnDeltaStat').innerHTML = `<span class="${diff >= 0 ? 'pos' : 'neg'}">${sign}${diff.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} m² (${sign}${pct.toFixed(1)}%)</span>`;
+    $('#vnDeltaSub').textContent = diff >= 0 ? 'Thực tế rộng hơn ranh địa chính — cần kiểm tra ranh lấn / đất cao su / hành lang' : 'Thực tế hẹp hơn ranh sổ đỏ — cần đo đạc cắm mốc lại';
+  } else {
+    $('#vnDeltaStat').textContent = 'Nhập đủ 2 ranh để so';
+    $('#vnDeltaSub').textContent = 'Ranh địa chính (nét đứt) vs Thực tế (nét liền)';
+  }
+  showToast('Đã vẽ ranh thửa VN-2000 lên bản đồ vệ tinh');
+}
+
+$('#btnVnDraw').onclick = () => drawVn2000Parcels();
+$('#btnVnEdgeToggle').onclick = () => {
+  vnShowEdges = !vnShowEdges;
+  $('#btnVnEdgeToggle').classList.toggle('on', vnShowEdges);
+  if (vnLastState.cad.length || vnLastState.act.length) drawVn2000Parcels();
+};
+$('#btnVnClear').onclick = () => {
+  if (vnParcelLayer) { map?.removeLayer(vnParcelLayer); vnParcelLayer = null; }
+  vnLastState = { cad: [], act: [], cadArea: 0, actArea: 0, center: null, label: '' };
+  $('#vnDiffBox').hidden = true;
+  showToast('Đã xóa ranh thửa VN-2000');
+};
+$('#btnVnSample').onclick = () => {
+  $('#vnMeridian').value = '107.75|0.9999';
+  $('#vnDatumMode').value = '1';
+  $('#vnParcelLabel').value = 'Thửa 16 · Tờ 18 · CLN (Hòa Hội)';
+  // Mẫu mô phỏng quanh tọa độ 463086.149, 1176024.436 (Xã Hòa Hội / Cao su Hòa Bình, Xuyên Mộc, BR-VT)
+  $('#vnCadCoords').value = [
+    '1  1176092.00  463038.00',
+    '2  1176054.00  463148.00',
+    '3  1176018.00  463098.00',
+    '4  1175976.00  463032.00',
+  ].join('\n');
+  $('#vnActCoords').value = [
+    '1  1176108.00  463056.00',
+    '2  1176105.00  463106.00',
+    '3  1176088.00  463126.00',
+    '4  1176060.00  463156.00',
+    '5  1176036.00  463144.00',
+    '6  1176010.00  463108.00',
+    '7  1175966.00  463104.00',
+    '8  1175962.00  463042.00',
+    '9  1176084.00  463036.00',
+  ].join('\n');
+  drawVn2000Parcels();
+};
+$('#btnVnToCalc').onclick = () => {
+  const area = Math.round(vnLastState.actArea || vnLastState.cadArea);
+  if (area < 10) { showToast('Cần vẽ ranh khép kín (≥ 3 đỉnh) trước'); return; }
+  $('#calcUnit').value = '1';
+  $('#calcArea').value = area;
+  if (vnLastState.center) {
+    const { zone } = findNearestZone(vnLastState.center.lat, vnLastState.center.lng);
+    selectZone(zone.id, false);
+  }
+  renderValuation();
+  showToast(`Đã nạp ${area.toLocaleString('vi-VN')} m² từ ranh VN-2000 sang máy tính giá`);
+};
+$('#btnVnInspect').onclick = () => {
+  if (!vnLastState.center) return;
+  dropInspectPin(vnLastState.center.lat, vnLastState.center.lng, vnLastState.label || 'Tâm thửa đất VN-2000');
+};
+$('#btnVnExportKml').onclick = () => {
+  if (!vnLastState.cad.length && !vnLastState.act.length) {
+    showToast('Vẽ ranh thửa VN-2000 trước rồi xuất file KML anh nhé');
+    return;
+  }
+  const xmlEsc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const ringStr = (pts) => [...pts, pts[0]].map((p) => `${p.lng.toFixed(7)},${p.lat.toFixed(7)},0`).join(' ');
+  const docName = vnLastState.label || 'Ranh thua VN-2000';
+  const placemarks = [];
+  if (vnLastState.cad.length >= 3) {
+    placemarks.push(`<Placemark><name>${xmlEsc(docName)} - Địa chính (${Math.round(vnLastState.cadArea)} m²)</name><styleUrl>#cadStyle</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${ringStr(vnLastState.cad)}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`);
+  }
+  if (vnLastState.act.length >= 3) {
+    placemarks.push(`<Placemark><name>${xmlEsc(docName)} - Hiện trạng (${Math.round(vnLastState.actArea)} m²)</name><styleUrl>#actStyle</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${ringStr(vnLastState.act)}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`);
+  }
+  if (vnLastState.center) {
+    placemarks.push(`<Placemark><name>${xmlEsc(docName)}</name><Point><coordinates>${vnLastState.center.lng.toFixed(7)},${vnLastState.center.lat.toFixed(7)},0</coordinates></Point></Placemark>`);
+  }
+  const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>${xmlEsc(docName)}</name>
+<Style id="cadStyle"><LineStyle><color>ff94d6f2</color><width>2.5</width></LineStyle><PolyStyle><color>3394d6f2</color></PolyStyle></Style>
+<Style id="actStyle"><LineStyle><color>ff4444ef</color><width>3</width></LineStyle><PolyStyle><color>404444ef</color></PolyStyle></Style>
+${placemarks.join('\n')}
+</Document></kml>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' }));
+  a.download = 'ranh-thua-vn2000.kml';
+  a.click();
+  showToast('Đã xuất file ranh-thua-vn2000.kml (mở được trên Google Earth / Guland)');
+};
+
+// ========== 2. CHỒNG LỚP BẢN ĐỒ QUY HOẠCH (PDF / ẢNH / KML / KMZ / GEOJSON / TILE) ==========
+let ovImageLayer = null;
+let ovObjectUrl = null;
+let ovHandles = [];
+let ovBounds = null;
+let ovVisible = true;
+let ovLocked = false;
+let ovVectorLayer = null;
+let ovCustomTileLayer = null;
+let pdfjsLoadPromise = null;
+
+function ensurePdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfjsLoadPromise) return pdfjsLoadPromise;
+  pdfjsLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      } else reject(new Error('pdfjsLib unavailable'));
+    };
+    s.onerror = () => reject(new Error('Không tải được thư viện đọc PDF'));
+    document.head.appendChild(s);
+  });
+  return pdfjsLoadPromise;
+}
+
+function clearFileOverlay() {
+  if (ovImageLayer) { map?.removeLayer(ovImageLayer); ovImageLayer = null; }
+  if (ovVectorLayer) { map?.removeLayer(ovVectorLayer); ovVectorLayer = null; }
+  ovHandles.forEach((h) => map?.removeLayer(h));
+  ovHandles = [];
+  if (ovObjectUrl) { URL.revokeObjectURL(ovObjectUrl); ovObjectUrl = null; }
+  ovBounds = null;
+  ovVisible = true;
+  ovLocked = false;
+  $('#ovControls').hidden = true;
+  $('#ovFileName').textContent = 'Chưa nạp file nào';
+  $('#ovFileInput').value = '';
+}
+
+function syncOverlayHandles() {
+  ovHandles.forEach((h) => map?.removeLayer(h));
+  ovHandles = [];
+  if (!ovImageLayer || !ovBounds || ovLocked || !ovVisible) return;
+  const nw = ovBounds.getNorthWest();
+  const se = ovBounds.getSouthEast();
+  const c = ovBounds.getCenter();
+
+  const makeHandle = (ll, cls, sym, title) => L.marker(ll, {
+    draggable: true,
+    zIndexOffset: 900,
+    icon: L.divIcon({ className: '', html: `<div class="ov-handle ${cls}" title="${title}">${sym}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] }),
+  }).addTo(map);
+
+  const mNW = makeHandle(nw, '', '↖', 'Kéo góc Tây Bắc để chỉnh khung');
+  const mSE = makeHandle(se, '', '↘', 'Kéo góc Đông Nam để chỉnh khung');
+  const mC = makeHandle(c, 'center', '✥', 'Kéo tâm để di chuyển toàn bộ bản đồ quy hoạch');
+
+  const applyBounds = (newNW, newSE) => {
+    const north = Math.max(newNW.lat, newSE.lat);
+    const south = Math.min(newNW.lat, newSE.lat);
+    const west = Math.min(newNW.lng, newSE.lng);
+    const east = Math.max(newNW.lng, newSE.lng);
+    if (north - south < 0.00005 || east - west < 0.00005) return;
+    ovBounds = L.latLngBounds([south, west], [north, east]);
+    ovImageLayer.setBounds(ovBounds);
+    mNW.setLatLng(ovBounds.getNorthWest());
+    mSE.setLatLng(ovBounds.getSouthEast());
+    mC.setLatLng(ovBounds.getCenter());
+  };
+
+  mNW.on('drag', () => applyBounds(mNW.getLatLng(), mSE.getLatLng()));
+  mSE.on('drag', () => applyBounds(mNW.getLatLng(), mSE.getLatLng()));
+  let dragStartCenter = c;
+  mC.on('dragstart', () => { dragStartCenter = ovBounds.getCenter(); });
+  mC.on('drag', () => {
+    const cur = mC.getLatLng();
+    const dLat = cur.lat - dragStartCenter.lat;
+    const dLng = cur.lng - dragStartCenter.lng;
+    const oldNW = ovBounds.getNorthWest(), oldSE = ovBounds.getSouthEast();
+    dragStartCenter = cur;
+    applyBounds(L.latLng(oldNW.lat + dLat, oldNW.lng + dLng), L.latLng(oldSE.lat + dLat, oldSE.lng + dLng));
+  });
+
+  ovHandles = [mNW, mSE, mC];
+}
+
+function mountImageOverlay(imgUrl, imgW, imgH, displayName, explicitBounds) {
+  if (ovImageLayer) map.removeLayer(ovImageLayer);
+  if (ovVectorLayer) { map.removeLayer(ovVectorLayer); ovVectorLayer = null; }
+  if (explicitBounds) {
+    ovBounds = explicitBounds;
+  } else {
+    const b = map.getBounds();
+    const c = map.getCenter();
+    const latSpan = (b.getNorth() - b.getSouth()) * 0.62;
+    const cosLat = Math.cos(c.lat * Math.PI / 180) || 1;
+    const ratio = (imgW && imgH) ? (imgW / imgH) : 1;
+    const lngSpan = (latSpan * ratio) / cosLat;
+    ovBounds = L.latLngBounds(
+      [c.lat - latSpan / 2, c.lng - lngSpan / 2],
+      [c.lat + latSpan / 2, c.lng + lngSpan / 2]
+    );
+  }
+  const op = (parseFloat($('#ovOpacity').value) || 68) / 100;
+  ovImageLayer = L.imageOverlay(imgUrl, ovBounds, { opacity: op, interactive: false }).addTo(map);
+  ovVisible = true;
+  ovLocked = false;
+  $('#ovControls').hidden = false;
+  $('#btnOvLock').hidden = false;
+  $('#btnOvRecenter').hidden = false;
+  $('#btnOvLock').textContent = '🔓 Đang chỉnh 3 mốc kéo';
+  $('#btnOvLock').classList.add('on');
+  $('#ovHint').hidden = false;
+  $('#ovFileName').textContent = `Đã nạp: ${displayName}`;
+  syncOverlayHandles();
+  showToast('Đã chồng ảnh quy hoạch — kéo 3 mốc trên bản đồ để căn khớp đường/suối');
+}
+
+function parseKmlAndRender(kmlText, fileName) {
+  const xml = new DOMParser().parseFromString(kmlText, 'text/xml');
+  if (ovImageLayer) { map.removeLayer(ovImageLayer); ovImageLayer = null; }
+  if (ovVectorLayer) { map.removeLayer(ovVectorLayer); ovVectorLayer = null; }
+  ovHandles.forEach((h) => map.removeLayer(h));
+  ovHandles = [];
+
+  const group = L.layerGroup().addTo(map);
+  const allPts = [];
+  const parseCoords = (str) => String(str || '').trim().split(/\s+/).map((tok) => {
+    const [lng, lat] = tok.split(',').map(Number);
+    return (Number.isFinite(lat) && Number.isFinite(lng)) ? [lat, lng] : null;
+  }).filter(Boolean);
+
+  xml.querySelectorAll('Placemark').forEach((pm) => {
+    const name = pm.querySelector('name')?.textContent?.trim() || '';
+    const desc = pm.querySelector('description')?.textContent?.trim() || '';
+    const pop = name ? `<b>${esc(name)}</b>${desc ? '<div class="meta" style="margin-top:4px">' + esc(desc.replace(/<[^>]+>/g, ' ').slice(0, 220)) + '</div>' : ''}` : '';
+
+    pm.querySelectorAll('Polygon outerBoundaryIs LinearRing coordinates, Polygon LinearRing coordinates').forEach((el) => {
+      const pts = parseCoords(el.textContent);
+      if (pts.length >= 3) {
+        pts.forEach((p) => allPts.push(p));
+        const poly = L.polygon(pts, { color: '#ef4444', weight: 2.5, fillColor: '#ffd093', fillOpacity: 0.35 }).addTo(group);
+        if (pop) poly.bindPopup(pop);
+      }
+    });
+    pm.querySelectorAll('LineString coordinates').forEach((el) => {
+      const pts = parseCoords(el.textContent);
+      if (pts.length >= 2) {
+        pts.forEach((p) => allPts.push(p));
+        const line = L.polyline(pts, { color: '#f97316', weight: 3 }).addTo(group);
+        if (pop) line.bindPopup(pop);
+      }
+    });
+    pm.querySelectorAll('Point coordinates').forEach((el) => {
+      const pts = parseCoords(el.textContent);
+      if (pts.length) {
+        allPts.push(pts[0]);
+        const mk = L.circleMarker(pts[0], { radius: 6, fillColor: '#d4a853', color: '#fff', weight: 2, fillOpacity: 0.95 }).addTo(group);
+        if (pop) mk.bindPopup(pop);
+      }
+    });
+  });
+
+  if (!allPts.length) {
+    map.removeLayer(group);
+    showToast('File KML không có hình học Polygon/Line/Point (hoặc là KML chứa ảnh rời)');
+    return;
+  }
+  ovVectorLayer = group;
+  ovVisible = true;
+  map.fitBounds(L.latLngBounds(allPts), { padding: [40, 40], maxZoom: 19 });
+  $('#ovControls').hidden = false;
+  $('#btnOvLock').hidden = true;
+  $('#btnOvRecenter').hidden = true;
+  $('#ovHint').hidden = true;
+  $('#ovFileName').textContent = `Đã nạp vector: ${fileName} (${allPts.length} điểm)`;
+  showToast(`Đã nạp ${fileName} lên bản đồ`);
+}
+
+async function extractKmlFromKmz(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  let off = 0;
+  while (off + 30 < bytes.length) {
+    if (view.getUint32(off, true) !== 0x04034b50) break;
+    const method = view.getUint16(off + 8, true);
+    const compSize = view.getUint32(off + 18, true);
+    const nameLen = view.getUint16(off + 26, true);
+    const extraLen = view.getUint16(off + 28, true);
+    const name = new TextDecoder().decode(bytes.subarray(off + 30, off + 30 + nameLen));
+    const dataStart = off + 30 + nameLen + extraLen;
+    const dataEnd = dataStart + compSize;
+    if (/\.kml$/i.test(name) && compSize > 0 && dataEnd <= bytes.length) {
+      const chunk = bytes.subarray(dataStart, dataEnd);
+      if (method === 0) return new TextDecoder().decode(chunk);
+      if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const out = await new Response(new Blob([chunk]).stream().pipeThrough(ds)).text();
+        return out;
+      }
+    }
+    off = dataEnd;
+  }
+  throw new Error('Không giải nén được file KMZ này — anh hãy giải nén lấy file .kml bên trong rồi nạp nhé');
+}
+
+$('#ovFileInput').onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file || !map) return;
+  const name = file.name || 'file';
+  const ext = name.split('.').pop().toLowerCase();
+  try {
+    if (ext === 'pdf') {
+      showToast('Đang đọc bản đồ PDF quy hoạch…');
+      const pdfjs = await ensurePdfJs();
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjs.getDocument({ data: buf }).promise;
+      const page = await pdf.getPage(1);
+      const baseVp = page.getViewport({ scale: 1 });
+      const maxDim = 2200;
+      const scale = Math.min(2.5, maxDim / Math.max(baseVp.width, baseVp.height));
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(vp.width);
+      canvas.height = Math.round(vp.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      const pngUrl = canvas.toDataURL('image/png');
+      if (ovObjectUrl) { URL.revokeObjectURL(ovObjectUrl); ovObjectUrl = null; }
+      mountImageOverlay(pngUrl, canvas.width, canvas.height, `${name} (Trang 1/${pdf.numPages})`);
+    } else if (['png', 'jpg', 'jpeg', 'webp'].includes(ext)) {
+      if (ovObjectUrl) URL.revokeObjectURL(ovObjectUrl);
+      ovObjectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => mountImageOverlay(ovObjectUrl, img.naturalWidth, img.naturalHeight, name);
+      img.onerror = () => showToast('Không đọc được file ảnh này');
+      img.src = ovObjectUrl;
+    } else if (ext === 'kml') {
+      parseKmlAndRender(await file.text(), name);
+    } else if (ext === 'kmz') {
+      const kmlText = await extractKmlFromKmz(await file.arrayBuffer());
+      parseKmlAndRender(kmlText, name);
+    } else if (ext === 'geojson' || ext === 'json') {
+      const gj = JSON.parse(await file.text());
+      if (ovImageLayer) { map.removeLayer(ovImageLayer); ovImageLayer = null; }
+      if (ovVectorLayer) { map.removeLayer(ovVectorLayer); ovVectorLayer = null; }
+      ovHandles.forEach((h) => map.removeLayer(h));
+      ovHandles = [];
+      ovVectorLayer = L.geoJSON(gj, {
+        style: () => ({ color: '#ef4444', weight: 2.5, fillColor: '#ffd093', fillOpacity: 0.35 }),
+        onEachFeature: (feat, lyr) => {
+          const props = feat.properties || {};
+          const rows = Object.entries(props).slice(0, 6).map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join('<br>');
+          if (rows) lyr.bindPopup(rows);
+        },
+      }).addTo(map);
+      const b = ovVectorLayer.getBounds();
+      if (b.isValid()) map.fitBounds(b, { padding: [40, 40], maxZoom: 19 });
+      $('#ovControls').hidden = false;
+      $('#btnOvLock').hidden = true;
+      $('#btnOvRecenter').hidden = true;
+      $('#ovHint').hidden = true;
+      $('#ovFileName').textContent = `Đã nạp GeoJSON: ${name}`;
+      showToast(`Đã nạp ${name} lên bản đồ`);
+    } else {
+      showToast('Định dạng chưa hỗ trợ — hãy chọn PDF, PNG/JPG, KML/KMZ hoặc GeoJSON');
+    }
+  } catch (err) {
+    showToast(err?.message || 'Lỗi khi nạp file quy hoạch');
+  }
+};
+
+$('#ovOpacity').oninput = () => {
+  const v = parseInt($('#ovOpacity').value, 10) || 0;
+  $('#ovOpacityVal').textContent = `${v}%`;
+  const op = v / 100;
+  if (ovImageLayer) ovImageLayer.setOpacity(op);
+  if (ovVectorLayer && ovVectorLayer.eachLayer) {
+    ovVectorLayer.eachLayer((l) => l.setStyle?.({ fillOpacity: op * 0.55, opacity: Math.max(0.25, op) }));
+  }
+};
+$('#btnOvToggleVis').onclick = () => {
+  ovVisible = !ovVisible;
+  if (ovImageLayer) {
+    if (ovVisible) ovImageLayer.addTo(map);
+    else map.removeLayer(ovImageLayer);
+  }
+  if (ovVectorLayer) {
+    if (ovVisible) ovVectorLayer.addTo(map);
+    else map.removeLayer(ovVectorLayer);
+  }
+  syncOverlayHandles();
+  $('#btnOvToggleVis').classList.toggle('on', !ovVisible);
+};
+$('#btnOvLock').onclick = () => {
+  ovLocked = !ovLocked;
+  $('#btnOvLock').textContent = ovLocked ? '🔒 Đã khóa khung (chạm mở lại)' : '🔓 Đang chỉnh 3 mốc kéo';
+  $('#btnOvLock').classList.toggle('on', !ovLocked);
+  syncOverlayHandles();
+};
+$('#btnOvRecenter').onclick = () => {
+  if (!ovImageLayer || !ovBounds) return;
+  const oldC = ovBounds.getCenter();
+  const newC = map.getCenter();
+  const dLat = newC.lat - oldC.lat, dLng = newC.lng - oldC.lng;
+  const nw = ovBounds.getNorthWest(), se = ovBounds.getSouthEast();
+  ovBounds = L.latLngBounds([se.lat + dLat, nw.lng + dLng], [nw.lat + dLat, se.lng + dLng]);
+  ovImageLayer.setBounds(ovBounds);
+  syncOverlayHandles();
+  showToast('Đã đưa bản đồ quy hoạch về tâm màn hình hiện tại');
+};
+$('#btnOvRemove').onclick = () => {
+  clearFileOverlay();
+  showToast('Đã gỡ lớp quy hoạch');
+};
+
+// Phủ lớp Tile quy hoạch tùy chỉnh (XYZ / WMS)
+$('#btnOvAddTile').onclick = () => {
+  const url = $('#ovTileUrl').value.trim();
+  const wmsLayers = $('#ovWmsLayers').value.trim();
+  if (!url) { showToast('Anh dán link Tile XYZ hoặc WMS vào ô trước nhé'); return; }
+  if (location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+    showToast('Lưu ý: Trình duyệt HTTPS có thể chặn nguồn http:// không bảo mật — ưu tiên dùng https://');
+  }
+  if (ovCustomTileLayer) map.removeLayer(ovCustomTileLayer);
+  const op = (parseInt($('#ovTileOpacity').value, 10) || 65) / 100;
+  ovCustomTileLayer = wmsLayers
+    ? L.tileLayer.wms(url, { layers: wmsLayers, format: 'image/png', transparent: true, opacity: op, maxZoom: 21 }).addTo(map)
+    : L.tileLayer(url, { opacity: op, maxNativeZoom: 19, maxZoom: 21 }).addTo(map);
+  $('#btnOvClearTile').hidden = false;
+  $('#ovTileOpRow').hidden = false;
+  showToast('Đã phủ lớp Tile quy hoạch lên bản đồ');
+};
+$('#ovTileOpacity').oninput = () => {
+  const v = parseInt($('#ovTileOpacity').value, 10) || 0;
+  $('#ovTileOpacityVal').textContent = `${v}%`;
+  ovCustomTileLayer?.setOpacity(v / 100);
+};
+$('#btnOvClearTile').onclick = () => {
+  if (ovCustomTileLayer) { map?.removeLayer(ovCustomTileLayer); ovCustomTileLayer = null; }
+  $('#btnOvClearTile').hidden = true;
+  $('#ovTileOpRow').hidden = true;
+  showToast('Đã gỡ lớp Tile quy hoạch');
+};
+
+// ========== 3. BẢNG MÃ MÀU QUY HOẠCH SỬ DỤNG ĐẤT (THÔNG TƯ 08/2024/TT-BTNMT) ==========
+const QH_COLORS = [
+  { code: 'CLN', hex: '#ffd093', name: 'Đất trồng cây lâu năm', risk: 'An toàn canh tác / làm vườn · muốn lên thổ cư cần kiểm tra tiếp giáp đường & phủ hồng ONT.' },
+  { code: 'ONT', hex: '#ffb4c8', name: 'Đất ở tại nông thôn (Phủ hồng)', risk: '🔥 Tốt nhất khi săn đất NN: nằm trong vùng phủ hồng cho phép xin chuyển mục đích lên thổ cư!' },
+  { code: 'ODT', hex: '#ff82aa', name: 'Đất ở tại đô thị', risk: '🔥 Giá trị cao nhất, thuộc khu vực phường/thị trấn — lưu ý kiểm tra mật độ xây dựng & lộ giới.' },
+  { code: 'LUC', hex: '#fffc8c', name: 'Đất chuyên trồng lúa nước', risk: 'Kiểm soát rất chặt (bảo vệ an ninh lương thực); cá nhân không trực tiếp sản xuất bị hạn chế nhận chuyển nhượng trên hạn mức.' },
+  { code: 'BHK', hex: '#fff2b2', name: 'Đất trồng cây hàng năm khác', risk: 'Dễ chuyển sang CLN hơn LUC; thanh khoản tốt nếu gần khu dân cư.' },
+  { code: 'RSX', hex: '#b4ffb4', name: 'Đất rừng sản xuất', risk: 'Diện tích lớn, giá rẻ (200–600 triệu/ha); hạn chế xây dựng kiên cố, kiểm tra kỹ sổ đỏ vs đất giao khoán.' },
+  { code: 'RPH', hex: '#78d878', name: 'Đất rừng phòng hộ', risk: '⚠️ Cảnh báo rủi ro cao: không được chuyển lên thổ cư, không được xây dựng trái phép — tránh mua lướt.' },
+  { code: 'NTS', hex: '#aaffff', name: 'Đất nuôi trồng thủy sản', risk: 'Thường ven sông/hồ/rạch — kiểm tra kỹ hành lang bảo vệ nguồn nước & ngập úng.' },
+  { code: 'DGT', hex: '#ffaa32', name: 'Đất giao thông (Đường quy hoạch)', risk: '⚠️ Dính quy hoạch mở đường / lộ giới: phần đất trong ranh DGT không được cấp phép xây mới và sẽ bị thu hồi khi làm đường.' },
+  { code: 'TMD', hex: '#ff9e7d', name: 'Đất thương mại, dịch vụ', risk: 'Đất có thời hạn sử dụng (thường 50 năm), không ở lâu dài như ONT/ODT nhưng kinh doanh tốt.' },
+  { code: 'SKC', hex: '#f29bff', name: 'Đất cơ sở sản xuất phi NN', risk: 'Phù hợp làm kho xưởng/bãi; không chuyển sang đất ở nếu quy hoạch vẫn giữ SKC.' },
+  { code: 'SKK', hex: '#d878ff', name: 'Đất khu công nghiệp', risk: '⚠️ Nếu thửa đất nằm gọn trong vùng SKK quy hoạch mới: thuộc diện thu hồi đền bù làm KCN!' },
+  { code: 'DTL', hex: '#80d4ff', name: 'Đất thủy lợi / mương suối', risk: '⚠️ Dính hành lang mương, suối, hồ chứa — trừ phần diện tích hành lang bảo vệ khi định giá.' },
+  { code: 'CXP', hex: '#66cc66', name: 'Đất công viên, cây xanh, TDTT', risk: '⚠️ Đất công cộng quy hoạch — không lên được thổ cư, có nguy cơ thu hồi khi triển khai dự án.' },
+  { code: 'NTD', hex: '#c8c8c8', name: 'Đất nghĩa trang, nghĩa địa', risk: '⚠️ Tránh mua gần hoặc dính ranh NTD vì ảnh hưởng thanh khoản & phong thủy.' },
+];
+let activeQhColor = 'CLN';
+function renderQhLegend() {
+  const grid = $('#qhSwatchGrid');
+  if (!grid) return;
+  grid.innerHTML = QH_COLORS.map((c) => `
+    <button type="button" class="qh-swatch ${c.code === activeQhColor ? 'on' : ''}" data-qh="${c.code}">
+      <span class="qh-color-box" style="background:${c.hex}"></span>
+      <span>${c.code}</span>
+    </button>`).join('');
+  const cur = QH_COLORS.find((c) => c.code === activeQhColor) || QH_COLORS[0];
+  $('#qhLegendDetail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span class="qh-color-box" style="background:${cur.hex}"></span>
+      <b>${cur.code} – ${esc(cur.name)}</b>
+    </div>
+    <div class="meta">${cur.risk}</div>`;
+}
+$('#qhSwatchGrid').onclick = (e) => {
+  const b = e.target.closest('button[data-qh]');
+  if (!b) return;
+  activeQhColor = b.dataset.qh;
+  renderQhLegend();
+};
+renderQhLegend();
 
 // ========== RENDER TỪ ĐIỂN MÃ ĐẤT & MÁY TÍNH ĐỊNH GIÁ ==========
 function renderCodeBar() {
