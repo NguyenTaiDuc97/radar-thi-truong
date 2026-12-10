@@ -717,6 +717,10 @@
         <svg class="ic-svg lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <div>Tìm nhanh<small>Tra mã toàn hệ thống</small></div>
       </button>
+      <a class="sheet-btn" href="./dat-nong-nghiep.html" style="grid-column:1 / -1;text-decoration:none;border-color:var(--accent);background:var(--accent-soft)">
+        <svg class="ic-svg lg" style="color:var(--accent)" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <div>Bản đồ Đất Nông Nghiệp (CLN)<small>Dò giá 33 vùng, soi vệ tinh, đo diện tích &amp; phí lên thổ cư</small></div>
+      </a>
     </div>
     <div class="sheet-actions">
       <button type="button" class="sheet-act" id="sheetPrivacyBtn"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span id="sheetPrivacyTxt">Ẩn số dư</span></button>
@@ -782,6 +786,7 @@
       <button type="button" class="tab" data-tab="ev"><svg class="ic-svg sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Xe điện &amp; AI</button>
       <button type="button" class="tab" data-tab="crypto"><svg class="ic-svg sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4zm0 4h4.5a2 2 0 0 1 0 4H9.5zM11 6v2m2-2v2m-2 8v2m2-2v2"/></svg>Crypto vs BTC</button>
       <button type="button" class="tab" data-tab="ecom"><svg class="ic-svg sm" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>TMĐT &amp; Nguồn TQ</button>
+      <a class="tab" href="./dat-nong-nghiep.html" style="text-decoration:none;color:var(--accent)"><svg class="ic-svg sm" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>Bản đồ Đất NN ↗</a>
     </nav>
     <div class="data-stamp data-stamp-desk" id="dataStamp"></div>
   </div>
@@ -915,7 +920,10 @@
   <!-- ========== THỊ TRƯỜNG CHỨNG KHOÁN & BẤT ĐỘNG SẢN VIỆT NAM ========== -->
   <div class="sec" id="secVnStocks" hidden>
     <div class="panel">
-      <h2><span class="h2-title">🇻🇳 Chứng khoán &amp; Cổ phiếu Bất động sản VN <span class="sub">– VN-Index / VN30 &amp; cổ phiếu Ngân hàng, Công nghệ, BĐS, KCN</span></span></h2>
+      <h2>
+        <span class="h2-title">🇻🇳 Chứng khoán &amp; Cổ phiếu Bất động sản VN <span class="sub">– VN-Index / VN30 &amp; cổ phiếu Ngân hàng, Công nghệ, BĐS, KCN</span></span>
+        <a class="btn-sm btn-primary" href="./dat-nong-nghiep.html">🗺️ Bản đồ giá đất NN (CLN) →</a>
+      </h2>
       <div class="cmp" id="vnIndices"></div>
       <div class="filters">
         <div class="filters" id="vnFilters" style="margin:0"></div>
@@ -1861,14 +1869,16 @@ function renderOverviewExtra() {
   const btc = D.crypto?.btc;
   const cards = [
     ['com', '🥇 Vàng & Dầu', sjc?.sell_vnd ? `SJC ${trLuong(sjc.sell_vnd)} · ${(D.commodities?.oil || []).length} loại dầu` : 'So sánh Vàng VN/TG & Xăng dầu'],
-    ['vn', '🇻🇳 Chứng khoán VN', vni?.value ? `VN-Index ${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} · ${(D.vn_stocks?.stocks || []).length} mã` : 'Bảng giá & tin nóng CKVN'],
+    ['vn', '🇻🇳 Chứng khoán & BĐS VN', vni?.value ? `VN-Index ${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} · ${(D.vn_stocks?.stocks || []).length} mã` : 'Bảng giá & tin nóng CKVN'],
+    ['./dat-nong-nghiep.html', '🗺️ Bản đồ Đất Nông Nghiệp', 'Dò giá CLN, LUC, RSX · Soi vệ tinh & phí lên thổ cư 2026'],
     ['ev', '⚡ Xe điện & AI', `${(D.ev_ai?.stocks || []).length} mã đầu ngành · ${(D.ev_ai?.hot_topics || []).length} chủ đề nóng`],
     ['crypto', '₿ Crypto vs BTC', btc?.price_usd ? `BTC ${usd(btc.price_usd)} · ${(D.crypto?.coins || []).length} coin` : 'Theo dõi coin AI/DePIN vs BTC'],
     ['ecom', '🛒 TMĐT & Nguồn TQ', `${(D.keywords || []).length} từ khóa · ${fmt((D.all || []).length)} sản phẩm VN`],
     ['pf', '💼 Danh mục cá nhân', pfItems.length ? `${pfItems.length} khoản đang theo dõi LIVE` : 'Thêm tài sản để tính lời/lỗ LIVE'],
   ];
-  $('#overviewQuick').innerHTML = cards.map(([tab, title, sub]) =>
-    `<button type="button" class="quick-card" data-jump="${tab}"><div><b>${title}</b><span>${esc(sub)}</span></div>${SVG_CHEVRON}</button>`
+  $('#overviewQuick').innerHTML = cards.map(([tab, title, sub]) => tab.startsWith('./')
+    ? `<a class="quick-card" href="${tab}" style="text-decoration:none;border-color:var(--accent)"><div><b>${title}</b><span>${esc(sub)}</span></div>${SVG_CHEVRON}</a>`
+    : `<button type="button" class="quick-card" data-jump="${tab}"><div><b>${title}</b><span>${esc(sub)}</span></div>${SVG_CHEVRON}</button>`
   ).join('');
 }
 

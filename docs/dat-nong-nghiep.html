@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Radar Đất Nông Nghiệp VN 2026 – Bản đồ vệ tinh tương tác, dò giá đất CLN, LUC, BHK, RSX, NTS theo Bảng giá đất 2026 & giá thị trường, đo diện tích trực tiếp và tính phí chuyển lên thổ cư.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0b09" id="metaTheme">
+<title>Radar Đất Nông Nghiệp (CLN · LUC · RSX) – Bản Đồ &amp; Dò Giá 2026</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script>
+  (function(){
+    const t = localStorage.getItem('radar_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    const dark = t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const m = document.getElementById('metaTheme');
+    if (m) m.content = dark ? '#0c0b09' : '#f5f0e6';
+  })();
+</script>
+<style>
+  :root{
+    --font-serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --font-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#f5f0e6;--panel:#fcf9f2;--panel-2:#f1eadc;--ink:#181410;--ink-2:#3f372d;--muted:#6e6354;
+    --line:rgba(24,20,16,.11);--line-strong:rgba(24,20,16,.24);--soft:#ebe3d3;--soft-hover:#e2d7c2;
+    --accent:#9a6d1f;--accent-hover:#7c5615;--accent-ink:#fcf9f2;--accent-soft:rgba(154,109,31,.11);
+    --hot:#b8322f;--hot-soft:rgba(184,50,47,.11);
+    --up:#157a51;--up-soft:rgba(21,122,81,.11);
+    --warn:#b4690e;--warn-soft:rgba(180,105,14,.13);
+    --shadow:0 1px 2px rgba(24,20,16,.05),0 6px 18px rgba(24,20,16,.035);
+    --shadow-lg:0 20px 50px rgba(24,20,16,.18);
+    --glass:rgba(245,240,230,.92);
+    --radius:5px;--radius-sm:3px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0c0b09;--panel:#14120f;--panel-2:#1b1814;--ink:#f3ede2;--ink-2:#cfc5b4;--muted:#938876;
+      --line:rgba(212,168,83,.14);--line-strong:rgba(212,168,83,.30);--soft:#201c16;--soft-hover:#2a241c;
+      --accent:#d4a853;--accent-hover:#e5be6d;--accent-ink:#120f0a;--accent-soft:rgba(212,168,83,.13);
+      --hot:#e35d5b;--hot-soft:rgba(227,93,91,.14);
+      --up:#34c78a;--up-soft:rgba(52,199,138,.13);
+      --warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+      --shadow-lg:0 24px 60px rgba(0,0,0,.68);
+      --glass:rgba(12,11,9,.90);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c0b09;--panel:#14120f;--panel-2:#1b1814;--ink:#f3ede2;--ink-2:#cfc5b4;--muted:#938876;
+    --line:rgba(212,168,83,.14);--line-strong:rgba(212,168,83,.30);--soft:#201c16;--soft-hover:#2a241c;
+    --accent:#d4a853;--accent-hover:#e5be6d;--accent-ink:#120f0a;--accent-soft:rgba(212,168,83,.13);
+    --hot:#e35d5b;--hot-soft:rgba(227,93,91,.14);
+    --up:#34c78a;--up-soft:rgba(52,199,138,.13);
+    --warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.68);
+    --glass:rgba(12,11,9,.90);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 420px at 50% -80px,rgba(212,168,83,.07),transparent 70%),var(--bg);
+    color:var(--ink);font:14px/1.55 var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  button,input,select{font-family:inherit}
+  .ic-svg{width:15px;height:15px;display:inline-block;vertical-align:middle;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+  /* Sticky Masthead */
+  .topbar{
+    position:sticky;top:0;z-index:450;
+    background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .topbar-in{
+    max-width:1400px;margin:0 auto;padding:10px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none;color:inherit}
+  .brand:hover{text-decoration:none}
+  .brand-mark{width:34px;height:34px;border-radius:4px;flex:none;border:1px solid var(--line-strong)}
+  .brand-text{min-width:0}
+  h1{font-family:var(--font-serif);font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-sub{color:var(--muted);font:600 9.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .hdr-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+  .btn-sm{
+    font:500 12px/1 var(--font-sans);background:var(--panel);border:1px solid var(--line-strong);color:var(--ink-2);
+    border-radius:var(--radius-sm);padding:7px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    white-space:nowrap;transition:.14s;text-decoration:none;
+  }
+  .btn-sm:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);text-decoration:none}
+  .btn-sm.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+  .btn-danger:hover{border-color:var(--hot);color:var(--hot);background:var(--hot-soft)}
+
+  .wrap{max-width:1400px;margin:0 auto;padding:16px 18px 64px}
+
+  /* Summary Strip */
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  @media (max-width:860px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--line-strong);border-radius:var(--radius);
+    padding:12px 14px;box-shadow:var(--shadow);min-width:0;
+  }
+  .kpi .k{font:600 10px/1.25 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .kpi .v{font:700 18.5px/1.2 var(--font-mono);font-variant-numeric:tabular-nums;margin-top:5px;color:var(--ink)}
+  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+  /* Panels */
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);
+  }
+  h2{
+    font-family:var(--font-serif);font-size:18px;font-weight:600;letter-spacing:-.01em;
+    margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);
+  }
+  .h2-title{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .sub{font-family:var(--font-sans);color:var(--muted);font-size:12px;font-weight:400}
+  .meta{color:var(--muted);font-size:11.5px;line-height:1.45}
+
+  /* Main GIS Split Workspace: Map (Left 1.35fr) + Inspector/Calculator (Right 1fr) */
+  .gis-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+  @media (max-width:1020px){.gis-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* Map Container & Controls */
+  .map-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+  .search-box{display:flex;gap:6px;flex:1;min-width:220px}
+  .search-box input{flex:1;min-width:0}
+  select,input[type=search],input[type=number],input[type=text]{
+    font:inherit;font-size:13px;color:inherit;background:var(--panel-2);
+    border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:8px 10px;min-width:0;
+    transition:border-color .15s,background .15s;
+  }
+  select:focus,input:focus{border-color:var(--accent);background:var(--panel);outline:none}
+
+  .map-frame{position:relative;border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;background:#111}
+  #landMap{width:100%;height:560px;z-index:1}
+  @media (max-width:760px){#landMap{height:400px}}
+
+  .map-overlay-bar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 12px;background:var(--panel-2);border-top:1px solid var(--line);font-size:12px;
+  }
+  .map-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:500 11px/1 var(--font-mono);color:var(--muted)}
+  .leg-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle;border:1px solid rgba(255,255,255,.6)}
+
+  /* Measure Bar */
+  .measure-bar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 12px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius-sm);
+    margin-bottom:10px;font-size:12.5px;
+  }
+  .measure-bar[hidden]{display:none}
+  .measure-stats{font-family:var(--font-mono);font-weight:700;color:var(--ink)}
+
+  /* Land Code Chips */
+  .code-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    font:600 11.5px/1 var(--font-mono);border:1px solid var(--line);background:var(--panel-2);color:var(--muted);
+    border-radius:var(--radius-sm);padding:7px 10px;cursor:pointer;white-space:nowrap;transition:.14s;
+  }
+  .chip:hover{border-color:var(--line-strong);color:var(--ink);background:var(--soft)}
+  .chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+  .code-info{
+    background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:var(--radius-sm);padding:10px 12px;font-size:12.5px;line-height:1.5;margin-bottom:12px;
+  }
+  .code-info b{color:var(--ink)}
+
+  /* Inspector & Calculator */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+  @media (max-width:520px){.form-grid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field.full{grid-column:1 / -1}
+  .field label{font:600 10.5px/1.2 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+
+  .val-box{
+    background:var(--panel-2);border:1px solid var(--line-strong);border-top:2px solid var(--accent);
+    border-radius:var(--radius);padding:13px 14px;margin-top:10px;
+  }
+  .val-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .val-main{font:700 22px/1.2 var(--font-mono);color:var(--accent);font-variant-numeric:tabular-nums}
+  .val-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-strong)}
+  .val-cell .k{font-size:11px;color:var(--muted)}
+  .val-cell .v{font:700 13.5px/1.3 var(--font-mono);color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums}
+
+  .conv-box{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px 14px;margin-top:10px;font-size:12.5px;line-height:1.5;
+  }
+  .conv-box h3{font-family:var(--font-serif);font-size:15px;font-weight:600;margin:0 0 7px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .conv-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .conv-row:last-child{border-bottom:0}
+  .conv-row b{font-family:var(--font-mono);white-space:nowrap}
+
+  .ext-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pin-card{
+    background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--up);
+    border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:10px;font-size:12.5px;
+  }
+  .pin-card[hidden]{display:none}
+  .pin-coords{font:600 11.5px/1.2 var(--font-mono);color:var(--accent)}
+
+  /* Tables */
+  .filters{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:11px}
+  .scroll{overflow:auto;max-height:540px;-webkit-overflow-scrolling:touch;border-radius:var(--radius-sm);border:1px solid var(--line)}
+  table{width:100%;border-collapse:separate;border-spacing:0}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{
+    font:600 10.5px/1.2 var(--font-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.055em;
+    white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--panel);z-index:3;
+    border-bottom:1px solid var(--line-strong);
+  }
+  th.num,td.num{text-align:right;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tbody tr{cursor:pointer;transition:background .1s}
+  tbody tr:hover td{background:var(--soft)}
+  tbody tr.active-row td{background:var(--accent-soft)}
+  tbody tr:last-child td{border-bottom:0}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:3px;font:600 10.5px/1.2 var(--font-mono);
+    padding:2px 7px;border-radius:2px;background:var(--soft);color:var(--muted);white-space:nowrap;
+  }
+  .tag.up{background:var(--up-soft);color:var(--up)}
+  .tag.hot{background:var(--hot-soft);color:var(--hot)}
+  .tag.gold{background:var(--accent-soft);color:var(--accent)}
+  .pos{color:var(--up);font-weight:600}
+  .neg{color:var(--hot);font-weight:600}
+
+  /* Saved Watchlist Grid + Legal/News 2-Col */
+  .two-col{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+  @media (max-width:920px){.two-col{grid-template-columns:minmax(0,1fr)}}
+  .saved-item{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 12px;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:8px;
+  }
+  .news-it{padding:9px 0;border-bottom:1px solid var(--line)}
+  .news-it:last-child{border-bottom:0}
+  .news-it a{display:block;font-family:var(--font-serif);font-size:15px;font-weight:500;line-height:1.38;color:var(--ink)}
+  .news-it a:hover{color:var(--accent)}
+
+  /* Leaflet Theme Polish */
+  .leaflet-popup-content-wrapper{
+    background:var(--panel) !important;color:var(--ink) !important;
+    border:1px solid var(--line-strong);border-top:2px solid var(--accent);border-radius:var(--radius) !important;
+    box-shadow:var(--shadow-lg) !important;font-family:var(--font-sans) !important;
+  }
+  .leaflet-popup-tip{background:var(--panel) !important}
+  .leaflet-popup-content{margin:11px 13px !important;font-size:12.5px !important;line-height:1.45 !important}
+  .pop-title{font-family:var(--font-serif);font-size:15.5px;font-weight:600;color:var(--ink);margin-bottom:4px}
+  .pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:7px 0;font-family:var(--font-mono);font-size:11.5px}
+  .pop-btn{
+    display:inline-block;margin-top:6px;padding:5px 9px;background:var(--accent);color:var(--accent-ink) !important;
+    border-radius:3px;font:600 11.5px/1 var(--font-sans);cursor:pointer;border:0;text-decoration:none !important;
+  }
+
+  .toast-wrap{position:fixed;right:16px;bottom:18px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{
+    pointer-events:auto;background:var(--ink);color:var(--bg);border-left:3px solid var(--accent);
+    border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);
+  }
+
+  @media (max-width:760px){
+    .topbar-in{padding:8px 12px}
+    .brand-sub,.hide-m{display:none !important}
+    h1{font-size:16.5px}
+    .wrap{padding:12px 10px 44px}
+    .panel{padding:13px 12px;margin-bottom:12px}
+    .kpi{padding:10px 10px}
+    .kpi .v{font-size:15.5px}
+    th,td{padding:8px 7px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./index.html">
+      <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+        <defs>
+          <linearGradient id="lbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#191612"/><stop offset="100%" stop-color="#090807"/></linearGradient>
+          <linearGradient id="lgd" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a67c2e"/><stop offset="55%" stop-color="#d4a853"/><stop offset="100%" stop-color="#f2d694"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="64" fill="url(#lbg)"/>
+        <rect x="24" y="24" width="464" height="464" rx="44" fill="none" stroke="url(#lgd)" stroke-opacity=".4" stroke-width="6"/>
+        <circle cx="256" cy="256" r="158" fill="none" stroke="#d4a853" stroke-opacity=".22" stroke-width="4"/>
+        <path d="M104 338 L184 266 L246 298 L334 186 L408 144" fill="none" stroke="url(#lgd)" stroke-width="26" stroke-linecap="square"/>
+        <polygon points="408,116 436,144 408,172 380,144" fill="#f2d694"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Radar Đất Nông Nghiệp VN</h1>
+        <div class="brand-sub">Bản Đồ Vệ Tinh · Dò Giá CLN · LUC · BHK · RSX · NTS · Bảng Giá Đất 2026</div>
+      </div>
+    </a>
+    <div class="hdr-actions">
+      <a class="btn-sm" href="./index.html">← Radar<span class="hide-m"> Thị Trường</span></a>
+      <button type="button" class="btn-sm" id="themeBtn" title="Đổi giao diện Sáng / Tối">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 4 Chỉ số tổng quan thị trường đất nông nghiệp 2026 -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="k">Khung giá thị trường CLN (2026)</div>
+      <div class="v">80k – 6,5 tr/m²</div>
+      <div class="s">Tây Nguyên ~0,8–4,5 tỷ/ha · Ven đô HCM/HN ~1,5–6,5 tr/m²</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Bảng giá đất mới (Luật ĐĐ 2024)</div>
+      <div class="v">Hiệu lực 01/01/2026</div>
+      <div class="s">Bỏ khung giá cũ, áp bảng giá sát thị trường 34 tỉnh/thành</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Lên thổ cư cùng thửa (NQ 254)</div>
+      <div class="v" style="color:var(--up)">Giảm 70% phí</div>
+      <div class="s">Chỉ nộp 30% chênh lệch ONT−NN trong hạn mức (từ 01/01/2026)</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Hạn mức gom đất NN cá nhân</div>
+      <div class="v">Tối đa ×15 lần</div>
+      <div class="s">Tăng từ 10 → 15 lần hạn mức giao; cho phép tích tụ đất lớn</div>
+    </div>
+  </div>
+
+  <!-- KHÔNG GIAN CHÍNH: BẢN ĐỒ VỆ TINH TƯƠNG TÁC + BẢNG DÒ GIÁ & ĐỊNH GIÁ -->
+  <div class="gis-grid">
+    <!-- TRÁI: BẢN ĐỒ VỆ TINH & TRA CỨU TỌA ĐỘ -->
+    <div class="panel" style="margin-bottom:0">
+      <h2>
+        <span class="h2-title">🗺️ Bản đồ dò giá đất nông nghiệp toàn quốc <span class="sub">– chạm điểm bất kỳ trên bản đồ để dò giá &amp; soi quy hoạch</span></span>
+      </h2>
+
+      <div class="map-tools">
+        <form class="search-box" id="geoForm">
+          <input type="search" id="geoInput" placeholder="Tìm xã, huyện, tỉnh hoặc dán tọa độ GPS (VD: Bảo Lộc, Củ Chi, 11.55, 107.80)…">
+          <button type="submit" class="btn-sm btn-primary" id="geoBtn">🔍 Tìm</button>
+        </form>
+        <button type="button" class="btn-sm" id="btnMyLoc" title="Định vị GPS chỗ anh đang đứng">📍 Vị trí tôi</button>
+        <button type="button" class="btn-sm" id="btnMeasure" title="Chấm 3 điểm trở lên trên ảnh vệ tinh để đo diện tích thửa đất">📐 Đo diện tích</button>
+        <button type="button" class="btn-sm" id="btnResetMap" title="Xem toàn cảnh Việt Nam">🇻🇳 Toàn quốc</button>
+      </div>
+
+      <!-- Chọn lớp bản đồ 1 chạm -->
+      <div class="map-tools" id="layerBtns" style="margin-bottom:10px">
+        <button type="button" class="btn-sm on" data-layer="hybrid">🛰️ Vệ tinh + Tên đường</button>
+        <button type="button" class="btn-sm" data-layer="sat">🌍 Ảnh vệ tinh sạch</button>
+        <button type="button" class="btn-sm" data-layer="osm">🛣️ Đường phố</button>
+        <button type="button" class="btn-sm" data-layer="topo">⛰️ Địa hình độ cao</button>
+      </div>
+
+      <!-- Thanh đo diện tích trực tiếp trên bản đồ -->
+      <div class="measure-bar" id="measureBar" hidden>
+        <div>
+          <b>📐 Đang đo ranh thửa đất:</b> chấm các góc mảnh đất trên ảnh vệ tinh →
+          <span class="measure-stats" id="measureStats">0 điểm · 0 m²</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-sm btn-primary" id="btnApplyArea">→ Đưa vào máy tính giá</button>
+          <button type="button" class="btn-sm" id="btnUndoPt">↶ Lùi 1 điểm</button>
+          <button type="button" class="btn-sm btn-danger" id="btnClearMeasure">✕ Xóa đo</button>
+        </div>
+      </div>
+
+      <!-- Bản đồ Leaflet -->
+      <div class="map-frame">
+        <div id="landMap"></div>
+        <div class="map-overlay-bar">
+          <div class="map-legend">
+            <span><i class="leg-dot" style="background:#34c78a"></i>&lt; 300k/m² (Rẫy/Sào rẻ)</span>
+            <span><i class="leg-dot" style="background:#d4a853"></i>300k – 1tr/m²</span>
+            <span><i class="leg-dot" style="background:#f97316"></i>1 – 2,5tr/m²</span>
+            <span><i class="leg-dot" style="background:#e35d5b"></i>&gt; 2,5tr/m² (Ven đô)</span>
+          </div>
+          <div class="meta" id="mapHint">Bấm vào điểm ghim hoặc chấm bất kỳ tọa độ nào</div>
+        </div>
+      </div>
+
+      <!-- Thông tin tọa độ vừa chấm + nút mở chéo Guland / Google Maps / Thongtin.land -->
+      <div class="pin-card" id="pinCard" hidden style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <b id="pinTitle">Tọa độ đã chấm</b>
+            <div class="pin-coords" id="pinCoords"></div>
+          </div>
+          <span class="tag gold" id="pinNearest"></span>
+        </div>
+        <div class="meta" id="pinNote" style="margin-top:5px"></div>
+        <div class="ext-links" id="pinLinks"></div>
+      </div>
+    </div>
+
+    <!-- PHẢI: TỪ ĐIỂN MÃ ĐẤT + MÁY TÍNH ĐỊNH GIÁ & PHÍ LÊN THỔ CƯ 2026 -->
+    <div class="panel" style="margin-bottom:0">
+      <h2>
+        <span class="h2-title">⚖️ Dò giá &amp; Định giá thửa đất <span class="sub">– CLN · LUC · BHK · RSX · NTS</span></span>
+      </h2>
+
+      <!-- Chọn mã loại đất -->
+      <div class="code-bar" id="codeBar"></div>
+      <div class="code-info" id="codeInfo"></div>
+
+      <!-- Form chọn khu vực, vị trí đường, diện tích -->
+      <div class="form-grid">
+        <div class="field full">
+          <label for="calcZone">Khu vực tham chiếu (33 vùng trọng điểm)</label>
+          <select id="calcZone"></select>
+        </div>
+        <div class="field">
+          <label for="calcPos">Vị trí tiếp giáp đường</label>
+          <select id="calcPos">
+            <option value="1.45">VT1 – Mặt tiền nhựa / ĐT / QL (×1.45)</option>
+            <option value="1.0" selected>VT2 – Đường bê tông / ô tô tới đất (×1.00)</option>
+            <option value="0.65">VT3 – Đường đất / xe máy / vào sâu (×0.65)</option>
+            <option value="0.45">VT4 – Dốc cao / hẻm sâu / chưa đường (×0.45)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calcStatus">Hiện trạng &amp; Quy hoạch</label>
+          <select id="calcStatus">
+            <option value="1.0" selected>Đất nông nghiệp nguyên trạng (×1.00)</option>
+            <option value="1.25">Có vườn cây ăn trái / sầu riêng thu hoạch (×1.25)</option>
+            <option value="1.45">Quy hoạch phủ hồng đất ở ONT (×1.45)</option>
+            <option value="1.18">View đồi / giáp suối / hồ sinh thái (×1.18)</option>
+            <option value="0.78">Đất chưa có sổ / tranh chấp lối đi (×0.78)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calcArea">Diện tích cần tính</label>
+          <input type="number" id="calcArea" value="1000" min="1" step="any">
+        </div>
+        <div class="field">
+          <label for="calcUnit">Đơn vị diện tích</label>
+          <select id="calcUnit">
+            <option value="1" selected>m² (mét vuông)</option>
+            <option value="1000">Sào Nam Bộ / Công (1.000 m²)</option>
+            <option value="500">Sào Trung Bộ (500 m²)</option>
+            <option value="360">Sào Bắc Bộ (360 m²)</option>
+            <option value="10000">Héc-ta / Mẫu Nam (10.000 m²)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calcAsk">Giá chủ đất đang chào (tỷ ₫ — tùy chọn)</label>
+          <input type="number" id="calcAsk" placeholder="VD: 1.45 (tỷ)" step="any" min="0">
+        </div>
+        <div class="field">
+          <label for="calcOntArea">Diện tích muốn lên thổ cư ONT (m²)</label>
+          <input type="number" id="calcOntArea" value="200" min="0" step="10">
+        </div>
+      </div>
+
+      <!-- Kết quả định giá -->
+      <div class="val-box" id="valBox"></div>
+
+      <!-- Dự toán chi phí chuyển mục đích lên thổ cư 2026 -->
+      <div class="conv-box" id="convBox"></div>
+
+      <!-- Lưu lô đất để so sánh khi đi thực địa -->
+      <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap">
+        <input type="text" id="saveName" placeholder="Đặt tên lô đất (VD: Lô CLN Bảo Lộc 2 sào mặt nhựa)…" style="flex:1;min-width:160px">
+        <button type="button" class="btn-sm btn-primary" id="btnSaveLot">💾 Lưu lô đất này</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BẢNG GIÁ ĐẤT NÔNG NGHIỆP 33 KHU VỰC TRỌNG ĐIỂM TOÀN QUỐC -->
+  <div class="panel">
+    <h2>
+      <span class="h2-title">📊 Bảng dò giá đất nông nghiệp toàn quốc (2026) <span class="sub">– bấm vào bất kỳ dòng nào để bay bản đồ tới đúng khu vực</span></span>
+    </h2>
+    <div class="filters">
+      <div class="code-bar" id="regionFilter" style="margin-bottom:0">
+        <button type="button" class="chip on" data-reg="all">Tất cả (33)</button>
+        <button type="button" class="chip" data-reg="Đông Nam Bộ">Đông Nam Bộ &amp; TP.HCM</button>
+        <button type="button" class="chip" data-reg="Tây Nguyên">Tây Nguyên &amp; Nam Trung Bộ</button>
+        <button type="button" class="chip" data-reg="Miền Tây">ĐBSCL (Miền Tây)</button>
+        <button type="button" class="chip" data-reg="Miền Bắc">Miền Bắc &amp; Ven đô HN</button>
+      </div>
+      <input type="search" id="tableSearch" placeholder="Lọc nhanh tỉnh, huyện, xã… (VD: Bảo Lộc, Củ Chi, Đắk Lắk)" style="flex:1;min-width:190px">
+    </div>
+    <div class="scroll">
+      <table id="landTable"></table>
+    </div>
+    <div class="meta" style="margin-top:9px">
+      ⚠️ <b>Lưu ý chuyên môn:</b> <i>Giá Nhà nước 2026</i> tham khảo khung Bảng giá đất áp dụng từ 01/01/2026 theo Luật Đất đai 2024 (dùng tính thuế/phí/lên thổ cư). <i>Giá thị trường</i> là khung giao dịch phổ biến đất có sổ đỏ, đường ô tô (VT2) — thực tế biến động mạnh theo mặt tiền, quy hoạch phủ hồng ONT, cây trồng &amp; hạ tầng cao tốc.
+    </div>
+  </div>
+
+  <!-- HÀNG DƯỚI: SỔ TAY LÔ ĐẤT ĐÃ LƯU + CẨM NANG PHÁP LÝ & TIN NÓNG -->
+  <div class="two-col">
+    <div class="panel">
+      <h2>
+        <span class="h2-title">📌 Sổ tay lô đất anh đang dò <span class="sub" id="savedCount">– lưu riêng trên máy này</span></span>
+        <button type="button" class="btn-sm" id="btnExportSaved">Xuất CSV</button>
+      </h2>
+      <div id="savedList"></div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span class="h2-title">📰 Tin nóng Bảng giá đất 2026 &amp; Đất NN <span class="sub">– LIVE</span></span>
+        <button type="button" class="btn-sm" id="btnRefreshLandNews">↻ Tin mới</button>
+      </h2>
+      <div id="landNews"><div class="meta">Đang tải tin bảng giá đất &amp; đất nông nghiệp mới nhất…</div></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function showToast(msg) {
+  const wrap = $('#toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ========== SÁNG / TỐI ĐỒNG BỘ VỚI RADAR THỊ TRƯỜNG ==========
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+function syncThemeUI() {
+  const dark = isDark();
+  const m = $('#metaTheme');
+  if (m) m.content = dark ? '#0c0b09' : '#f5f0e6';
+  $('#themeBtn').textContent = dark ? '☀️' : '🌙';
+}
+$('#themeBtn').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('radar_theme', next);
+  syncThemeUI();
+};
+syncThemeUI();
+
+// ========== TỪ ĐIỂN MÃ ĐẤT NÔNG NGHIỆP (LUẬT ĐẤT ĐAI 2024) ==========
+const LAND_CODES = {
+  CLN: {
+    code: 'CLN',
+    name: 'Đất trồng cây lâu năm',
+    color: '#d4a853',
+    mult: 1.0,
+    desc: 'Trồng cây sinh trưởng trên 1 năm (cà phê, sầu riêng, cao su, tiêu, cây ăn trái, vườn nghỉ dưỡng). Dễ giao dịch & dễ xin lên thổ cư nhất trong nhóm đất NN nếu nằm trong quy hoạch đất ở (phủ hồng ONT).',
+    legal: 'Thời hạn 50 năm (hết hạn tự gia hạn). Cá nhân được nhận chuyển nhượng tối đa 15 lần hạn mức giao (tới 150 ha đồng bằng / 450 ha miền núi).',
+  },
+  LUC: {
+    code: 'LUC',
+    name: 'Đất chuyên trồng lúa nước',
+    color: '#34c78a',
+    mult: 0.62,
+    desc: 'Đất trồng từ 2 vụ lúa/năm trở lên. Giá thường rẻ hơn CLN 30–45%, nhưng kiểm soát chuyển mục đích rất chặt để bảo vệ an ninh lương thực.',
+    legal: 'Luật Đất đai 2024 cho phép cá nhân không trực tiếp sản xuất nông nghiệp nhận chuyển nhượng đất lúa trong hạn mức (tối đa 3 ha Nam Bộ, 2 ha Bắc/Trung Bộ); vượt hạn mức phải lập tổ chức kinh tế & phương án sử dụng đất.',
+  },
+  BHK: {
+    code: 'BHK',
+    name: 'Đất trồng cây hàng năm khác',
+    color: '#60a5fa',
+    mult: 0.78,
+    desc: 'Trồng hoa màu, mía, bắp, rau, cỏ chăn nuôi. Giao dịch dễ hơn đất lúa (LUC), không vướng hạn chế người mua đất lúa, giá thường bằng ~75–85% đất CLN cùng vị trí.',
+    legal: 'Có thể chuyển đổi sang trồng cây lâu năm (CLN) hoặc xây công trình phục vụ trực tiếp sản xuất nông nghiệp theo quy định mới của UBND tỉnh.',
+  },
+  RSX: {
+    code: 'RSX',
+    name: 'Đất rừng sản xuất',
+    color: '#10b981',
+    mult: 0.32,
+    desc: 'Đất trồng keo, tràm, bạch đàn, thông hoặc rừng đồi kết hợp du lịch sinh thái dưới tán rừng. Diện tích lớn (tính bằng héc-ta), đơn giá rẻ nhất nhưng khó chuyển lên thổ cư.',
+    legal: 'Kiểm tra cực kỹ sổ đỏ (phân biệt RSX đã cấp sổ ổn định vs đất giao khoán lâm trường 50 năm, đất rừng phòng hộ RPH không được sang tên cá nhân).',
+  },
+  NTS: {
+    code: 'NTS',
+    name: 'Đất nuôi trồng thủy sản',
+    color: '#38bdf8',
+    mult: 0.58,
+    desc: 'Ao cá, đầm tôm, hồ câu sinh thái, ven sông/biển. Phổ biến ở ĐBSCL, Cần Giờ, Bà Rịa, Khánh Hòa. Chi phí san lấp cao nếu định làm mặt bằng.',
+    legal: 'Kiểm tra hành lang bảo vệ đê điều, sông rạch và quy hoạch vùng nuôi trồng tập trung trước khi đặt cọc.',
+  },
+  ONT: {
+    code: 'ONT',
+    name: 'Đất ở nông thôn (Thổ cư)',
+    color: '#e35d5b',
+    mult: 4.5,
+    desc: 'Dùng làm mốc đối chiếu để đo biên độ tăng giá khi đất CLN được phủ hồng quy hoạch đất ở và tính tiền sử dụng đất chuyển mục đích theo Bảng giá đất 2026.',
+    legal: 'Thời hạn sử dụng lâu dài (vĩnh viễn), được xây nhà ở kiên cố và thế chấp ngân hàng với tỷ lệ định giá cao (70–80%).',
+  },
+};
+
+// ========== CƠ SỞ DỮ LIỆU 32 VÙNG ĐẤT NÔNG NGHIỆP TRỌNG ĐIỂM VN (2026) ==========
+// Đơn vị giá: nghìn đồng / m² (VD: 450 = 450.000 đ/m² = 450 tr/sào 1.000m² = 4,5 tỷ/ha)
+// clnGov: giá CLN Bảng giá đất Nhà nước 2026; ontGov: giá ONT Bảng giá đất Nhà nước 2026
+// clnMin / clnMax: khung giá thị trường thực tế đất CLN VT2 (đường ô tô, sổ đỏ)
+const LAND_ZONES = [
+  // ĐÔNG NAM BỘ & TP.HCM MỞ RỘNG
+  { id: 'cuchi', name: 'Củ Chi (TP.HCM)', reg: 'Đông Nam Bộ', lat: 11.006, lng: 106.512, clnGov: 480, ontGov: 4800, clnMin: 1800, clnMax: 5200, hot: 'Cao tốc HCM – Mộc Bài, đất vườn ven đô', note: 'CLN khu Nhuận Đức, Trung Lập, An Nhơn Tây giao dịch mạnh 2–4,5 tr/m²; đất lúa 0,9–1,8 tr/m².' },
+  { id: 'binhchanh', name: 'Bình Chánh (TP.HCM)', reg: 'Đông Nam Bộ', lat: 10.692, lng: 106.592, clnGov: 620, ontGov: 7200, clnMin: 2600, clnMax: 6500, hot: 'Vành đai 3, giáp khu Tây TP.HCM', note: 'Đất vườn CLN Hưng Long, Quy Đức, Lê Minh Xuân khan hàng; bảng giá NN TP.HCM 2026 lên tới 1,44 tr/m² khu vực 1.' },
+  { id: 'cangio', name: 'Cần Giờ (TP.HCM)', reg: 'Đông Nam Bộ', lat: 10.485, lng: 106.885, clnGov: 340, ontGov: 4200, clnMin: 1400, clnMax: 4500, hot: 'Cầu Cần Giờ & Khu đô thị lấn biển', note: 'Đất nuôi trồng thủy sản (NTS) và CLN xã Bình Khánh, An Thới Đông tăng mạnh theo tiến độ cầu Cần Giờ.' },
+  { id: 'longthanh', name: 'Long Thành (Đồng Nai)', reg: 'Đông Nam Bộ', lat: 10.785, lng: 107.015, clnGov: 290, ontGov: 4500, clnMin: 1400, clnMax: 3800, hot: 'Sân bay Long Thành & Cao tốc Biên Hòa – VT', note: 'CLN gần trục ĐT769, Bàu Cạn, Bình Sơn giữ mặt bằng cao; cần soi kỹ quy hoạch kho bãi / vùng đệm sân bay.' },
+  { id: 'xuanloc', name: 'Xuân Lộc · Cẩm Mỹ (Đồng Nai)', reg: 'Đông Nam Bộ', lat: 10.915, lng: 107.395, clnGov: 210, ontGov: 1800, clnMin: 450, clnMax: 1300, hot: 'Vùng chuyên canh cây ăn trái, gần cao tốc Dầu Giây – Phan Thiết', note: 'Vườn sầu riêng, bưởi, mít có sổ đẹp giá 450 tr–1,3 tỷ/sào (1.000m²); thanh khoản ổn định.' },
+  { id: 'dinhquan', name: 'Định Quán · Tân Phú (Đồng Nai)', reg: 'Đông Nam Bộ', lat: 11.218, lng: 107.362, clnGov: 175, ontGov: 1450, clnMin: 320, clnMax: 950, hot: 'Cao tốc Dầu Giây – Tân Phú – Bảo Lộc', note: 'Đất vườn giáp hồ Trị An, La Ngà, Tà Lài được săn làm farmstay cuối tuần.' },
+  { id: 'chauduc', name: 'Châu Đức (BR-VT / HCM mở rộng)', reg: 'Đông Nam Bộ', lat: 10.658, lng: 107.252, clnGov: 240, ontGov: 2200, clnMin: 550, clnMax: 1650, hot: 'KCN Sonadezi Châu Đức, vườn tiêu & cây ăn trái', note: 'Hạ tầng đường nhựa nông thôn rất đẹp, nhiều lô CLN 1.000m² có sẵn 100–300m² thổ cư.' },
+  { id: 'xuyenmoc', name: 'Xuyên Mộc (BR-VT / HCM mở rộng)', reg: 'Đông Nam Bộ', lat: 10.595, lng: 107.475, clnGov: 210, ontGov: 2400, clnMin: 480, clnMax: 1800, hot: 'Hồ Tràm, Bình Châu – du lịch biển & farmstay', note: 'CLN gần trục ven biển/Hồ Tràm cao 1,2–2,5 tr/m²; vùng trong Hòa Hiệp, Bàu Lâm 450k–850k/m².' },
+  { id: 'phugiao', name: 'Phú Giáo · Dầu Tiếng (Bình Dương cũ)', reg: 'Đông Nam Bộ', lat: 11.312, lng: 106.785, clnGov: 230, ontGov: 2100, clnMin: 420, clnMax: 1250, hot: 'Vùng cao su & cao tốc HCM – Thủ Dầu Một – Chơn Thành', note: 'Đất cao su bằng phẳng, đường thông thoáng, dễ gom diện tích lớn 1–5 ha.' },
+  { id: 'dongphu', name: 'Đồng Phú · Chơn Thành (Bình Phước cũ)', reg: 'Đông Nam Bộ', lat: 11.492, lng: 106.885, clnGov: 195, ontGov: 1900, clnMin: 320, clnMax: 980, hot: 'KCN Becamex & nút giao cao tốc Bắc – Nam phía Tây', note: 'CLN cao su/điều giá còn mềm 320–980 tr/sào; sát khu công nghiệp & đường liên tỉnh giá cao hơn.' },
+  { id: 'budang', name: 'Bù Đăng · Bù Gia Mập (Bình Phước cũ)', reg: 'Đông Nam Bộ', lat: 11.785, lng: 107.235, clnGov: 115, ontGov: 850, clnMin: 120, clnMax: 360, hot: 'Đất rẫy lớn trồng sầu riêng, điều, cao su (1,2–3,6 tỷ/ha)', note: 'Phù hợp đầu tư tích tụ nông nghiệp diện tích lớn (3–20 ha); kiểm tra ranh đất lâm nghiệp kỹ.' },
+  { id: 'trangbang', name: 'Trảng Bàng · Gò Dầu (Tây Ninh)', reg: 'Đông Nam Bộ', lat: 11.068, lng: 106.352, clnGov: 215, ontGov: 2600, clnMin: 580, clnMax: 1750, hot: 'Cao tốc HCM – Mộc Bài & KCN Phước Đông', note: 'Đất CLN/BHK giáp ranh Củ Chi & KCN tăng giá tốt, dễ thanh khoản.' },
+  { id: 'tanchau', name: 'Tân Châu · Dương Minh Châu (Tây Ninh)', reg: 'Đông Nam Bộ', lat: 11.465, lng: 106.215, clnGov: 110, ontGov: 1100, clnMin: 160, clnMax: 520, hot: 'Hồ Dầu Tiếng, vùng mãng cầu & cao su', note: 'Đất phẳng, dễ cơ giới hóa nông nghiệp; đất view hồ Dầu Tiếng giá cao gấp 2–3 lần mặt bằng.' },
+
+  // TÂY NGUYÊN & NAM TRUNG BỘ
+  { id: 'baoloc', name: 'TP. Bảo Lộc · Bảo Lâm (Lâm Đồng)', reg: 'Tây Nguyên', lat: 11.548, lng: 107.807, clnGov: 260, ontGov: 3200, clnMin: 550, clnMax: 2400, hot: 'Cao tốc Tân Phú – Bảo Lộc, khí hậu mát quanh năm', note: 'Bảng giá đất 2026 P2 Bảo Lộc CLN 185k–450k/m²; thị trường vườn chè/cà phê view đồi 550 tr–2,4 tỷ/sào.' },
+  { id: 'lamha', name: 'Lâm Hà · Đức Trọng (Lâm Đồng)', reg: 'Tây Nguyên', lat: 11.792, lng: 108.265, clnGov: 185, ontGov: 2400, clnMin: 420, clnMax: 1700, hot: 'Vùng ven Đà Lạt & sân bay Liên Khương', note: 'Xã Mê Linh, Nam Ban, Đông Thanh hút mạnh dòng tiền nghỉ dưỡng & trồng cà phê đặc sản.' },
+  { id: 'dalat', name: 'Ven Đà Lạt · Lạc Dương (Lâm Đồng)', reg: 'Tây Nguyên', lat: 11.985, lng: 108.458, clnGov: 380, ontGov: 5500, clnMin: 1600, clnMax: 4800, hot: 'Nông nghiệp công nghệ cao (hoa, dâu tây, rau)', note: 'Đất CLN/nhà kính Xuân Trường, Xuân Thọ, Lạc Dương giá cao nhưng dòng tiền cho thuê nông nghiệp tốt.' },
+  { id: 'dilinh', name: 'Di Linh (Lâm Đồng)', reg: 'Tây Nguyên', lat: 11.585, lng: 108.075, clnGov: 135, ontGov: 1500, clnMin: 220, clnMax: 750, hot: 'Quốc lộ 20 & cao tốc Bảo Lộc – Liên Khương', note: 'Xã Hòa Ninh, Đinh Trang Hòa giá còn hợp lý 220–750 tr/sào, đất đỏ bazan màu mỡ.' },
+  { id: 'daknong', name: 'Gia Nghĩa · Đắk Song (Đắk Nông cũ)', reg: 'Tây Nguyên', lat: 12.012, lng: 107.685, clnGov: 95, ontGov: 1100, clnMin: 110, clnMax: 380, hot: 'Cao tốc Gia Nghĩa – Chơn Thành, rẫy cà phê/sầu riêng', note: 'Mặt bằng giá 1,1–3,8 tỷ/ha rất cạnh tranh so với Bảo Lộc; hợp làm nông trại lớn hoặc đón sóng cao tốc.' },
+  { id: 'bmt', name: 'Buôn Ma Thuột · Cư M\'gar (Đắk Lắk)', reg: 'Tây Nguyên', lat: 12.715, lng: 108.065, clnGov: 130, ontGov: 1800, clnMin: 180, clnMax: 680, hot: 'Cao tốc Khánh Hòa – BMT, thủ phủ cà phê', note: 'CLN đất đỏ bazan gần trung tâm BMT 400k–900k/m²; vùng rẫy Cư M\'gar 1,8–3,5 tỷ/ha.' },
+  { id: 'krongpak', name: 'Krông Pắk · Krông Năng (Đắk Lắk)', reg: 'Tây Nguyên', lat: 12.742, lng: 108.338, clnGov: 105, ontGov: 1150, clnMin: 150, clnMax: 480, hot: 'Thủ phủ sầu riêng xuất khẩu chính ngạch', note: 'Vườn sầu riêng 6–8 năm đang thu hoạch giao dịch 2,8–5 tỷ/ha; đất trắng CLN chỉ ~1,4–2,2 tỷ/ha.' },
+  { id: 'gialai', name: 'Pleiku · Chư Sê · Đak Đoa (Gia Lai)', reg: 'Tây Nguyên', lat: 13.865, lng: 108.082, clnGov: 85, ontGov: 1050, clnMin: 90, clnMax: 320, hot: 'Quỹ đất bazan cực rộng, cà phê & sầu riêng', note: 'Đơn giá mềm nhất Tây Nguyên (0,9–3,2 tỷ/ha); ưu tiên mảnh có nguồn nước tưới ổn định mùa khô.' },
+  { id: 'binhthuan', name: 'Hàm Tân · Bắc Bình (Bình Thuận cũ)', reg: 'Tây Nguyên', lat: 10.742, lng: 107.768, clnGov: 115, ontGov: 1350, clnMin: 140, clnMax: 650, hot: 'Cao tốc Dầu Giây – Phan Thiết – Vĩnh Hảo', note: 'Đất trồng thanh long/cây ăn trái ven cao tốc 140k–550k/m²; gần biển La Gi/Hòa Thắng cao hơn nhiều.' },
+  { id: 'camlam', name: 'Cam Lâm · Khánh Vĩnh (Khánh Hòa)', reg: 'Tây Nguyên', lat: 12.118, lng: 109.128, clnGov: 160, ontGov: 2100, clnMin: 260, clnMax: 1200, hot: 'Vùng xoài Cam Lâm, gần sân bay Cam Ranh', note: 'Cần kiểm tra quy hoạch đô thị sân bay Cam Lâm (tránh vùng quy hoạch treo/thu hồi).' },
+
+  // ĐBSCL (MIỀN TÂY)
+  { id: 'duchoa', name: 'Đức Hòa · Bến Lức (Long An cũ)', reg: 'Miền Tây', lat: 10.785, lng: 106.458, clnGov: 260, ontGov: 3400, clnMin: 750, clnMax: 2900, hot: 'Cửa ngõ Tây TP.HCM, Vành đai 3 & 4', note: 'Đất lúa/BHK/CLN gần KCN & đường lớn giao dịch rất sôi động; ưu tiên đất quy hoạch đất ở/TMD.' },
+  { id: 'thanhhoa', name: 'Thạnh Hóa · Tân Thạnh (Long An cũ)', reg: 'Miền Tây', lat: 10.658, lng: 106.165, clnGov: 85, ontGov: 950, clnMin: 120, clnMax: 380, hot: 'Vùng Đồng Tháp Mười, đất công lớn', note: 'Đất lúa/chàm/cây ăn trái 120–380 tr/công (1.000m²), hợp tích tụ nông nghiệp quy mô lớn.' },
+  { id: 'cailay', name: 'Cai Lậy · Châu Thành (Tiền Giang)', reg: 'Miền Tây', lat: 10.405, lng: 106.122, clnGov: 145, ontGov: 1650, clnMin: 350, clnMax: 1150, hot: 'Vựa sầu riêng & trái cây Miền Tây, gần cao tốc Trung Lương', note: 'Vườn sầu riêng đang cho trái đẹp ở Cai Lậy, Ngũ Hiệp giá 600 tr–1,2 tỷ/công (1.000m²).' },
+  { id: 'cholach', name: 'Chợ Lách · Mỏ Cày (Bến Tre)', reg: 'Miền Tây', lat: 10.242, lng: 106.185, clnGov: 125, ontGov: 1400, clnMin: 280, clnMax: 850, hot: 'Thủ phủ cây giống, hoa kiểng & dừa', note: 'Đất vườn CLN đường xe tải nhỏ 350–850 tr/công; lưu ý xâm nhập mặn theo mùa.' },
+  { id: 'phongdien', name: 'Phong Điền · Cái Răng (Cần Thơ)', reg: 'Miền Tây', lat: 10.002, lng: 105.685, clnGov: 190, ontGov: 2600, clnMin: 550, clnMax: 1850, hot: 'Vườn sinh thái ven đô TP. Cần Thơ', note: 'CLN mặt tiền lộ nhựa/giáp rạch làm vườn sinh thái rất được chuộng.' },
+  { id: 'phuquoc', name: 'Phú Quốc (Kiên Giang)', reg: 'Miền Tây', lat: 10.228, lng: 103.978, clnGov: 450, ontGov: 6800, clnMin: 1500, clnMax: 5800, hot: 'Đảo Ngọc – APEC 2027 & hạ tầng du lịch', note: 'Giá CLN chênh lệch cực lớn theo quy hoạch (đất ở/TMD vs rừng/cây xanh); BẮT BUỘC check quy hoạch 1/2000.' },
+
+  // MIỀN BẮC & VEN ĐÔ HÀ NỘI
+  { id: 'bavi', name: 'Ba Vì · Thạch Thất (Hà Nội)', reg: 'Miền Bắc', lat: 21.118, lng: 105.425, clnGov: 290, ontGov: 4200, clnMin: 1100, clnMax: 3800, hot: 'Vườn nghỉ dưỡng, homestay ven đô Hà Nội', note: 'Đất vườn CLN có sẵn 1 phần thổ cư (ONT) rất được chuộng (1 sào Bắc = 360m² → ~400 tr–1,35 tỷ/sào Bắc).' },
+  { id: 'socson', name: 'Sóc Sơn (Hà Nội)', reg: 'Miền Bắc', lat: 21.258, lng: 105.845, clnGov: 310, ontGov: 4600, clnMin: 1200, clnMax: 4200, hot: 'Gần sân bay Nội Bài, hồ Đồng Đò/Hàm Lợn', note: 'Kiểm tra kỹ ranh giới đất rừng phòng hộ Sóc Sơn; chỉ mua đất CLN/ONT có sổ đỏ sạch ngoài ranh rừng.' },
+  { id: 'luongson', name: 'Lương Sơn · Kim Bôi (Hòa Bình)', reg: 'Miền Bắc', lat: 20.875, lng: 105.518, clnGov: 165, ontGov: 2100, clnMin: 550, clnMax: 2200, hot: 'Cửa ngõ Tây Bắc Hà Nội, suối khoáng & farmstay', note: 'Lô 1.000–3.000m² (200–400m² ONT + CLN) có dòng tiền homestay cuối tuần ổn định.' },
+  { id: 'mocchau', name: 'Mộc Châu (Sơn La)', reg: 'Miền Bắc', lat: 20.848, lng: 104.645, clnGov: 110, ontGov: 1450, clnMin: 260, clnMax: 1100, hot: 'Cao tốc Hòa Bình – Mộc Châu, du lịch cao nguyên', note: 'Đất vườn mận, chè, bò sữa view thung lũng tăng mạnh theo tiến độ cao tốc.' },
+];
+
+// ========== TRẠNG THÁI ỨNG DỤNG ==========
+let activeCode = 'CLN';
+let activeZoneId = 'baoloc';
+let activeRegion = 'all';
+let tableSort = { key: 'clnMin', dir: 1 };
+let pinnedCoord = null; // { lat, lng, label }
+
+// Đo diện tích trên bản đồ
+let measuring = false;
+let measurePts = [];
+let measureMarkers = [];
+let measurePoly = null;
+let measureLine = null;
+
+// Sổ tay lô đất lưu localStorage
+const SAVED_KEY = 'radar_land_lots_v1';
+let savedLots = [];
+try { savedLots = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { savedLots = []; }
+const persistSaved = () => { try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedLots)); } catch {} };
+
+// ========== HÀM ĐỊNH DẠNG ==========
+const fmtVndM2 = (k) => {
+  if (k == null || !Number.isFinite(k)) return '–';
+  if (k >= 1000) return (k / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tr/m²';
+  return Math.round(k).toLocaleString('vi-VN') + 'k/m²';
+};
+const fmtTy = (vnd) => {
+  if (vnd == null || !Number.isFinite(vnd)) return '–';
+  if (vnd >= 1e9) return (vnd / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '\u00A0tỷ\u00A0₫';
+  if (vnd >= 1e6) return Math.round(vnd / 1e6).toLocaleString('vi-VN') + '\u00A0tr\u00A0₫';
+  return Math.round(vnd).toLocaleString('vi-VN') + '\u00A0₫';
+};
+const zoneColor = (clnMid) => {
+  if (clnMid < 300) return '#34c78a';
+  if (clnMid < 1000) return '#d4a853';
+  if (clnMid < 2500) return '#f97316';
+  return '#e35d5b';
+};
+// Tính khoảng cách Haversine (km)
+function distKm(lat1, lng1, lat2, lng2) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function findNearestZone(lat, lng) {
+  let best = LAND_ZONES[0], minD = Infinity;
+  for (const z of LAND_ZONES) {
+    const d = distKm(lat, lng, z.lat, z.lng);
+    if (d < minD) { minD = d; best = z; }
+  }
+  return { zone: best, km: minD };
+}
+// Tính diện tích đa giác cầu (m²) từ mảng {lat, lng}
+function polygonAreaM2(pts) {
+  if (pts.length < 3) return 0;
+  const R = 6378137, rad = Math.PI / 180;
+  let total = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+    total += (p2.lng - p1.lng) * rad * (2 + Math.sin(p1.lat * rad) + Math.sin(p2.lat * rad));
+  }
+  return Math.abs(total * R * R / 2);
+}
+function polygonPerimeterM(pts) {
+  if (pts.length < 2) return 0;
+  let d = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+    if (pts.length === 2 && i === 1) break;
+    d += distKm(p1.lat, p1.lng, p2.lat, p2.lng) * 1000;
+  }
+  return d;
+}
+
+// ========== KHỞI TẠO BẢN ĐỒ LEAFLET (4 LỚP VỆ TINH / ĐỊA HÌNH) ==========
+let map, activeLayerGroup, pinMarker;
+const zoneMarkers = new Map();
+
+function initMap() {
+  if (typeof L === 'undefined') {
+    $('#landMap').innerHTML = '<div style="padding:32px;text-align:center;color:var(--muted)">Không tải được thư viện bản đồ Leaflet. Vui lòng kiểm tra kết nối mạng và tải lại trang.</div>';
+    return;
+  }
+  map = L.map('landMap', { center: [13.5, 107.4], zoom: 6, zoomControl: true });
+
+  const layers = {
+    hybrid: L.layerGroup([
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri Imagery' }),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.9 }),
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, opacity: 0.72 }),
+    ]),
+    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Esri Satellite' }),
+    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }),
+    topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OpenTopoMap' }),
+  };
+
+  activeLayerGroup = layers.hybrid.addTo(map);
+  $('#layerBtns').onclick = (e) => {
+    const b = e.target.closest('button[data-layer]');
+    if (!b) return;
+    const key = b.dataset.layer;
+    if (!layers[key]) return;
+    map.removeLayer(activeLayerGroup);
+    activeLayerGroup = layers[key].addTo(map);
+    $$('#layerBtns button').forEach((x) => x.classList.toggle('on', x === b));
+  };
+
+  // Gắn 32 điểm vùng giá lên bản đồ
+  for (const z of LAND_ZONES) {
+    const mid = (z.clnMin + z.clnMax) / 2;
+    const col = zoneColor(mid);
+    const m = L.circleMarker([z.lat, z.lng], {
+      radius: 8, fillColor: col, color: '#ffffff', weight: 2, opacity: 1, fillOpacity: 0.92,
+    }).addTo(map);
+    m.bindPopup(() => buildZonePopup(z));
+    m.on('click', () => {
+      if (measuring) return;
+      selectZone(z.id, false);
+    });
+    zoneMarkers.set(z.id, m);
+  }
+
+  // Click bất kỳ vị trí nào trên bản đồ → dò giá / chấm đo diện tích
+  map.on('click', (e) => {
+    const { lat, lng } = e.latlng;
+    if (measuring) {
+      addMeasurePoint(lat, lng);
+      return;
+    }
+    dropInspectPin(lat, lng, 'Điểm vừa chấm trên bản đồ');
+  });
+}
+
+function buildZonePopup(z) {
+  const c = LAND_CODES[activeCode];
+  const lo = z.clnMin * c.mult, hi = z.clnMax * c.mult;
+  return `
+    <div class="pop-title">${esc(z.name)}</div>
+    <div class="meta">${esc(z.hot)}</div>
+    <div class="pop-grid">
+      <div><b>${c.code} Thị trường:</b><br>${fmtVndM2(lo)} – ${fmtVndM2(hi)}</div>
+      <div><b>CLN Nhà nước 2026:</b><br>${fmtVndM2(z.clnGov)}</div>
+      <div><b>1 Sào (1.000m²):</b><br>${fmtTy(lo * 1e6)} – ${fmtTy(hi * 1e6)}</div>
+      <div><b>ONT Nhà nước 2026:</b><br>${fmtVndM2(z.ontGov)}</div>
+    </div>
+    <div class="meta">${esc(z.note)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      <a class="pop-btn" href="https://www.google.com/maps?q=${z.lat},${z.lng}&t=k" target="_blank" rel="noopener">Vệ tinh Google ↗</a>
+      <a class="pop-btn" style="background:var(--soft);color:var(--ink) !important;border:1px solid var(--line-strong)" href="https://guland.vn/soi-quy-hoach?lat=${z.lat}&lng=${z.lng}" target="_blank" rel="noopener">Soi quy hoạch Guland ↗</a>
+    </div>`;
+}
+
+function dropInspectPin(lat, lng, title) {
+  const { zone, km } = findNearestZone(lat, lng);
+  pinnedCoord = { lat, lng, label: title };
+  if (pinMarker) map.removeLayer(pinMarker);
+  pinMarker = L.circleMarker([lat, lng], {
+    radius: 7, fillColor: '#f2d694', color: '#120f0a', weight: 2.5, fillOpacity: 1,
+  }).addTo(map);
+
+  selectZone(zone.id, false);
+  const card = $('#pinCard');
+  card.hidden = false;
+  $('#pinTitle').textContent = title;
+  $('#pinCoords').textContent = `GPS: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  $('#pinNearest').textContent = `Gần ${zone.name} (~${km.toFixed(1)} km)`;
+  $('#pinNote').innerHTML = `Đã tự động nạp mặt bằng giá <b>${esc(zone.name)}</b> sang máy tính bên phải. Bấm các nút dưới để soi quy hoạch &amp; bản đồ thửa đất chính xác tại đúng tọa độ này:`;
+  $('#pinLinks').innerHTML = `
+    <a class="btn-sm btn-primary" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Mở Google Maps vệ tinh ↗</a>
+    <a class="btn-sm" href="https://guland.vn/soi-quy-hoach?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi quy hoạch 2030 (Guland) ↗</a>
+    <a class="btn-sm" href="https://quyhoach.thongtin.land/" target="_blank" rel="noopener">📋 Tra bảng giá đất 2026 (Thongtin.land) ↗</a>
+    <button type="button" class="btn-sm" id="btnCopyCoord">📋 Copy tọa độ</button>`;
+  $('#btnCopyCoord').onclick = () => {
+    navigator.clipboard?.writeText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`).then(() => showToast('Đã copy tọa độ GPS'));
+  };
+}
+
+// ========== CÔNG CỤ ĐO DIỆN TÍCH TRỰC TIẾP TRÊN ẢNH VỆ TINH ==========
+function toggleMeasure(forceState) {
+  measuring = typeof forceState === 'boolean' ? forceState : !measuring;
+  $('#btnMeasure').classList.toggle('on', measuring);
+  $('#measureBar').hidden = !measuring;
+  if (map) map.getContainer().style.cursor = measuring ? 'crosshair' : '';
+  if (measuring) {
+    showToast('Chế độ đo: chấm từng góc quanh mảnh đất trên bản đồ');
+    updateMeasureVisual();
+  }
+}
+function addMeasurePoint(lat, lng) {
+  measurePts.push({ lat, lng });
+  const mk = L.circleMarker([lat, lng], {
+    radius: 5, fillColor: '#d4a853', color: '#0c0b09', weight: 2, fillOpacity: 1,
+  }).addTo(map);
+  measureMarkers.push(mk);
+  updateMeasureVisual();
+}
+function updateMeasureVisual() {
+  if (measurePoly) { map.removeLayer(measurePoly); measurePoly = null; }
+  if (measureLine) { map.removeLayer(measureLine); measureLine = null; }
+  const latlngs = measurePts.map((p) => [p.lat, p.lng]);
+  if (latlngs.length >= 3) {
+    measurePoly = L.polygon(latlngs, { color: '#d4a853', weight: 2.5, fillColor: '#d4a853', fillOpacity: 0.22 }).addTo(map);
+  } else if (latlngs.length === 2) {
+    measureLine = L.polyline(latlngs, { color: '#d4a853', weight: 2.5, dashArray: '6 5' }).addTo(map);
+  }
+  const area = Math.round(polygonAreaM2(measurePts));
+  const perim = Math.round(polygonPerimeterM(measurePts));
+  const saoNam = (area / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  const ha = (area / 10000).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
+  $('#measureStats').textContent = `${measurePts.length} điểm · ${area.toLocaleString('vi-VN')} m² (${saoNam} sào Nam / ${ha} ha) · Chu vi ${perim.toLocaleString('vi-VN')} m`;
+}
+function clearMeasure() {
+  measurePts = [];
+  measureMarkers.forEach((m) => map?.removeLayer(m));
+  measureMarkers = [];
+  if (measurePoly) { map?.removeLayer(measurePoly); measurePoly = null; }
+  if (measureLine) { map?.removeLayer(measureLine); measureLine = null; }
+  updateMeasureVisual();
+}
+
+$('#btnMeasure').onclick = () => toggleMeasure();
+$('#btnUndoPt').onclick = () => {
+  if (!measurePts.length) return;
+  measurePts.pop();
+  const mk = measureMarkers.pop();
+  if (mk) map?.removeLayer(mk);
+  updateMeasureVisual();
+};
+$('#btnClearMeasure').onclick = () => clearMeasure();
+$('#btnApplyArea').onclick = () => {
+  const area = Math.round(polygonAreaM2(measurePts));
+  if (area < 10) { showToast('Cần chấm ít nhất 3 góc trên bản đồ để ra diện tích'); return; }
+  $('#calcUnit').value = '1';
+  $('#calcArea').value = area;
+  renderValuation();
+  toggleMeasure(false);
+  showToast(`Đã nạp ${area.toLocaleString('vi-VN')} m² vào máy tính định giá`);
+};
+$('#btnResetMap').onclick = () => {
+  map?.flyTo([13.5, 107.4], 6, { duration: 0.9 });
+};
+$('#btnMyLoc').onclick = () => {
+  if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
+  showToast('Đang xác định vị trí GPS của anh…');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      map?.flyTo([lat, lng], 15, { duration: 1.0 });
+      dropInspectPin(lat, lng, '📍 Vị trí GPS hiện tại của anh');
+    },
+    () => showToast('Không lấy được GPS — hãy bật quyền vị trí cho trình duyệt'),
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+};
+
+// Tìm kiếm địa điểm / tọa độ GPS qua Nominatim (OpenStreetMap)
+$('#geoForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const q = $('#geoInput').value.trim();
+  if (!q) return;
+  // Hỗ trợ dán trực tiếp tọa độ GPS "11.548, 107.807"
+  const coordM = q.match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if (coordM) {
+    const lat = parseFloat(coordM[1]), lng = parseFloat(coordM[2]);
+    if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+      map?.flyTo([lat, lng], 15, { duration: 1.0 });
+      dropInspectPin(lat, lng, `Tọa độ tìm kiếm (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+      return;
+    }
+  }
+  // Ưu tiên khớp nhanh 32 vùng có sẵn trước
+  const norm = q.toLowerCase();
+  const localMatch = LAND_ZONES.find((z) => z.name.toLowerCase().includes(norm));
+  const btn = $('#geoBtn');
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=vn&limit=1&q=${encodeURIComponent(q + ', Việt Nam')}`);
+    const arr = r.ok ? await r.json() : [];
+    if (arr.length) {
+      const lat = parseFloat(arr[0].lat), lng = parseFloat(arr[0].lon);
+      const label = (arr[0].display_name || q).split(',').slice(0, 3).join(', ');
+      map?.flyTo([lat, lng], 13, { duration: 1.0 });
+      dropInspectPin(lat, lng, label);
+    } else if (localMatch) {
+      selectZone(localMatch.id, true);
+    } else {
+      showToast('Không tìm thấy địa điểm này — thử gõ tên huyện/tỉnh rõ hơn');
+    }
+  } catch {
+    if (localMatch) selectZone(localMatch.id, true);
+    else showToast('Lỗi kết nối tìm kiếm bản đồ');
+  } finally {
+    btn.disabled = false; btn.textContent = '🔍 Tìm';
+  }
+};
+
+// ========== RENDER TỪ ĐIỂN MÃ ĐẤT & MÁY TÍNH ĐỊNH GIÁ ==========
+function renderCodeBar() {
+  $('#codeBar').innerHTML = Object.values(LAND_CODES).map((c) =>
+    `<button type="button" class="chip ${c.code === activeCode ? 'on' : ''}" data-code="${c.code}">
+      <span style="width:7px;height:7px;border-radius:2px;background:${c.color};display:inline-block"></span>
+      ${c.code} · ${esc(c.name.replace('Đất ', ''))}
+    </button>`
+  ).join('');
+  const cur = LAND_CODES[activeCode];
+  $('#codeInfo').innerHTML = `
+    <b>${cur.code} – ${esc(cur.name)}:</b> ${esc(cur.desc)}
+    <div class="meta" style="margin-top:4px">⚖️ <b>Pháp lý 2026:</b> ${esc(cur.legal)}</div>`;
+}
+$('#codeBar').onclick = (e) => {
+  const b = e.target.closest('button[data-code]');
+  if (!b) return;
+  activeCode = b.dataset.code;
+  renderCodeBar();
+  renderValuation();
+  renderTable();
+};
+
+function populateZoneSelect() {
+  const groups = ['Đông Nam Bộ', 'Tây Nguyên', 'Miền Tây', 'Miền Bắc'];
+  $('#calcZone').innerHTML = groups.map((g) => {
+    const items = LAND_ZONES.filter((z) => z.reg === g);
+    return `<optgroup label="${esc(g)}">${items.map((z) => `<option value="${z.id}" ${z.id === activeZoneId ? 'selected' : ''}>${esc(z.name)} (CLN ${fmtVndM2(z.clnMin)}–${fmtVndM2(z.clnMax)})</option>`).join('')}</optgroup>`;
+  }).join('');
+}
+
+function selectZone(id, fly = true) {
+  const z = LAND_ZONES.find((x) => x.id === id);
+  if (!z) return;
+  activeZoneId = z.id;
+  $('#calcZone').value = z.id;
+  renderValuation();
+  renderTable();
+  if (fly && map) {
+    map.flyTo([z.lat, z.lng], 12, { duration: 0.9 });
+    zoneMarkers.get(z.id)?.openPopup();
+  }
+}
+
+function computeValuation() {
+  const z = LAND_ZONES.find((x) => x.id === activeZoneId) || LAND_ZONES[0];
+  const c = LAND_CODES[activeCode];
+  const posMult = parseFloat($('#calcPos').value) || 1;
+  const stMult = parseFloat($('#calcStatus').value) || 1;
+  const rawArea = Math.max(1, parseFloat($('#calcArea').value) || 1000);
+  const unitM2 = parseFloat($('#calcUnit').value) || 1;
+  const totalM2 = rawArea * unitM2;
+
+  const minM2k = z.clnMin * c.mult * posMult * stMult;
+  const maxM2k = z.clnMax * c.mult * posMult * stMult;
+  const midM2k = (minM2k + maxM2k) / 2;
+
+  // Giá Nhà nước 2026 theo loại đất
+  const govMult = activeCode === 'ONT' ? 1 : c.mult;
+  const govM2k = activeCode === 'ONT' ? z.ontGov : Math.max(25, Math.round(z.clnGov * govMult));
+
+  const totalMinVnd = minM2k * 1000 * totalM2;
+  const totalMaxVnd = maxM2k * 1000 * totalM2;
+  const totalMidVnd = midM2k * 1000 * totalM2;
+
+  return { z, c, totalM2, minM2k, maxM2k, midM2k, govM2k, totalMinVnd, totalMaxVnd, totalMidVnd };
+}
+
+function renderValuation() {
+  const v = computeValuation();
+  const askTy = parseFloat($('#calcAsk').value);
+  let askHtml = '';
+  if (Number.isFinite(askTy) && askTy > 0) {
+    const askVnd = askTy * 1e9;
+    const askM2k = (askVnd / v.totalM2) / 1000;
+    const diffPct = ((askVnd - v.totalMidVnd) / v.totalMidVnd) * 100;
+    const badge = diffPct <= -12 ? '<span class="tag up">🔥 GIÁ TỐT / RẺ HƠN MẶT BẰNG</span>'
+      : diffPct >= 15 ? '<span class="tag hot">⚠️ CAO HƠN MẶT BẰNG</span>'
+      : '<span class="tag gold">✓ SÁT GIÁ THỊ TRƯỜNG</span>';
+    askHtml = `<div style="margin-top:9px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:3px;font-size:12.5px">
+      Giá chủ chào: <b>${askTy.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} tỷ</b> (${fmtVndM2(askM2k)}) · So trung bình: <b class="${diffPct <= 0 ? 'pos' : 'neg'}">${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%</b> ${badge}
+    </div>`;
+  }
+
+  const saoNam = v.totalM2 / 1000;
+  const saoBac = v.totalM2 / 360;
+  const ha = v.totalM2 / 10000;
+
+  $('#valBox').innerHTML = `
+    <div class="val-head">
+      <div>
+        <div class="meta">Ước tính tổng giá trị <b>${v.totalM2.toLocaleString('vi-VN')} m²</b> đất <b>${v.c.code}</b> (${esc(v.z.name)})</div>
+        <div class="val-main">${fmtTy(v.totalMinVnd)} – ${fmtTy(v.totalMaxVnd)}</div>
+      </div>
+      <span class="tag gold">TB ${fmtTy(v.totalMidVnd)}</span>
+    </div>
+    <div class="meta">Quy đổi: <b>${saoNam.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} sào Nam (công)</b> · <b>${saoBac.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} sào Bắc</b> · <b>${ha.toLocaleString('vi-VN', { maximumFractionDigits: 3 })} ha</b></div>
+    <div class="val-grid">
+      <div class="val-cell"><div class="k">Đơn giá thị trường / m²</div><div class="v">${fmtVndM2(v.minM2k)} – ${fmtVndM2(v.maxM2k)}</div></div>
+      <div class="val-cell"><div class="k">Đơn giá / Sào (1.000m²)</div><div class="v">${fmtTy(v.minM2k * 1e6)} – ${fmtTy(v.maxM2k * 1e6)}</div></div>
+      <div class="val-cell"><div class="k">Đơn giá / Héc-ta (10.000m²)</div><div class="v">${fmtTy(v.minM2k * 1e7)} – ${fmtTy(v.maxM2k * 1e7)}</div></div>
+      <div class="val-cell"><div class="k">Giá Nhà nước 2026 (${v.c.code})</div><div class="v">${fmtVndM2(v.govM2k)} <span class="meta">(TT ×${(v.midM2k / v.govM2k).toFixed(1)})</span></div></div>
+    </div>
+    ${askHtml}`;
+
+  // Dự toán phí chuyển mục đích lên thổ cư ONT theo NQ 254/2025/QH15 & NĐ 50/2026
+  const ontM2 = Math.max(0, parseFloat($('#calcOntArea').value) || 0);
+  const baseCode = activeCode === 'ONT' ? 'CLN' : activeCode;
+  const baseGov = activeCode === 'ONT' ? v.z.clnGov : v.govM2k;
+  const diffM2 = Math.max(0, (v.z.ontGov - baseGov) * 1000); // VNĐ/m² chênh lệch theo Bảng giá đất 2026
+  const fee30 = diffM2 * ontM2 * 0.30;
+  const fee100 = diffM2 * ontM2;
+  const regTax = v.z.ontGov * 1000 * ontM2 * 0.005; // Lệ phí trước bạ 0.5%
+
+  $('#convBox').innerHTML = `
+    <h3><span>🧾 Dự toán phí chuyển ${baseCode} → Thổ cư (ONT) 2026</span><span class="tag up">NQ 254/2025/QH15</span></h3>
+    <div class="meta" style="margin-bottom:6px">Tính theo chênh lệch Bảng giá đất 2026 tại <b>${esc(v.z.name)}</b>: ONT (${fmtVndM2(v.z.ontGov)}) − ${baseCode} (${fmtVndM2(baseGov)}) = <b>${fmtVndM2(v.z.ontGov - baseGov)}</b> cho <b>${ontM2.toLocaleString('vi-VN')} m²</b>:</div>
+    <div class="conv-row"><span>1. Đất vườn cùng thửa có nhà ở (trong hạn mức – nộp <b>30%</b>)</span><b class="pos">${fmtTy(fee30)}</b></div>
+    <div class="conv-row"><span>2. Thửa đất nông nghiệp tách riêng (nộp <b>100%</b> chênh lệch)</span><b>${fmtTy(fee100)}</b></div>
+    <div class="conv-row"><span>Lệ phí trước bạ dự kiến (0,5% giá ONT) + đo đạc</span><b>~${fmtTy(regTax + 5e6)}</b></div>
+    <div class="meta" style="margin-top:5px">💡 Điều kiện bắt buộc: vị trí đất phải nằm trong vùng <b>phủ hồng quy hoạch đất ở</b> và phù hợp kế hoạch sử dụng đất hàng năm của huyện.</div>`;
+}
+
+['#calcZone', '#calcPos', '#calcStatus', '#calcArea', '#calcUnit', '#calcAsk', '#calcOntArea'].forEach((sel) => {
+  $(sel).addEventListener('input', () => {
+    if (sel === '#calcZone') selectZone($('#calcZone').value, true);
+    else renderValuation();
+  });
+});
+
+// ========== BẢNG SO SÁNH 32 VÙNG TOÀN QUỐC ==========
+function renderTable() {
+  const q = ($('#tableSearch').value || '').trim().toLowerCase();
+  const c = LAND_CODES[activeCode];
+  let rows = LAND_ZONES.filter((z) => (activeRegion === 'all' || z.reg === activeRegion)
+    && (!q || (z.name + ' ' + z.reg + ' ' + z.hot + ' ' + z.note).toLowerCase().includes(q)));
+
+  rows.sort((a, b) => {
+    const av = a[tableSort.key], bv = b[tableSort.key];
+    return typeof av === 'string' ? av.localeCompare(bv, 'vi') * tableSort.dir : (av - bv) * tableSort.dir;
+  });
+
+  const th = (lbl, key, cls = '') =>
+    `<th class="${cls}" data-sk="${key}">${lbl}${tableSort.key === key ? (tableSort.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`;
+
+  $('#landTable').innerHTML = `<thead><tr>
+    ${th('Khu vực / Tỉnh', 'name')}
+    <th class="hide-m">Vùng</th>
+    ${th(`${c.code} Thị trường / m²`, 'clnMin', 'num')}
+    ${th(`${c.code} / Sào (1.000m²)`, 'clnMax', 'num')}
+    ${th('CLN Nhà nước 2026', 'clnGov', 'num')}
+    ${th('ONT Nhà nước 2026', 'ontGov', 'num')}
+    <th class="hide-m">Động lực tăng giá</th>
+  </tr></thead><tbody>` + (rows.length ? rows.map((z) => {
+    const lo = z.clnMin * c.mult, hi = z.clnMax * c.mult;
+    return `<tr data-zid="${z.id}" class="${z.id === activeZoneId ? 'active-row' : ''}">
+      <td><b>${esc(z.name)}</b></td>
+      <td class="hide-m"><span class="tag">${esc(z.reg)}</span></td>
+      <td class="num"><b>${fmtVndM2(lo)} – ${fmtVndM2(hi)}</b></td>
+      <td class="num">${fmtTy(lo * 1e6)} – ${fmtTy(hi * 1e6)}</td>
+      <td class="num"><span class="meta">${fmtVndM2(z.clnGov)}</span></td>
+      <td class="num"><span class="meta">${fmtVndM2(z.ontGov)}</span></td>
+      <td class="hide-m"><span class="meta">${esc(z.hot)}</span></td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Không tìm thấy khu vực phù hợp</td></tr>') + '</tbody>';
+
+  $('#landTable').querySelector('thead').onclick = (e) => {
+    const k = e.target.closest('th')?.dataset.sk;
+    if (!k) return;
+    tableSort.dir = tableSort.key === k ? -tableSort.dir : 1;
+    tableSort.key = k;
+    renderTable();
+  };
+  $('#landTable').querySelector('tbody').onclick = (e) => {
+    const tr = e.target.closest('tr[data-zid]');
+    if (!tr) return;
+    selectZone(tr.dataset.zid, true);
+    $('#landMap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+}
+
+$('#regionFilter').onclick = (e) => {
+  const b = e.target.closest('button[data-reg]');
+  if (!b) return;
+  activeRegion = b.dataset.reg;
+  $$('#regionFilter button').forEach((x) => x.classList.toggle('on', x === b));
+  renderTable();
+};
+$('#tableSearch').oninput = () => renderTable();
+
+// ========== SỔ TAY LÔ ĐẤT ĐANG DÒ (LOCALSTORAGE) ==========
+function renderSavedLots() {
+  $('#savedCount').textContent = savedLots.length ? `– ${savedLots.length} lô đang theo dõi` : '– lưu riêng trên máy này';
+  if (!savedLots.length) {
+    $('#savedList').innerHTML = '<div class="meta" style="padding:18px 0;text-align:center">Chưa lưu lô đất nào. Anh chấm vị trí trên bản đồ, nhập giá chủ chào rồi bấm <b>💾 Lưu lô đất này</b> để so sánh nhiều mảnh đất cùng lúc.</div>';
+    return;
+  }
+  $('#savedList').innerHTML = savedLots.map((it, idx) => {
+    const diff = it.askVnd && it.estMidVnd ? ((it.askVnd - it.estMidVnd) / it.estMidVnd) * 100 : null;
+    const badge = diff == null ? '' : diff <= -10 ? `<span class="tag up">Rẻ ${diff.toFixed(0)}%</span>`
+      : diff >= 12 ? `<span class="tag hot">Cao +${diff.toFixed(0)}%</span>`
+      : `<span class="tag gold">Sát giá</span>`;
+    return `<div class="saved-item">
+      <div style="min-width:0;flex:1">
+        <b>${esc(it.title)}</b> <span class="tag">${esc(it.code)}</span> ${badge}
+        <div class="meta" style="margin-top:2px">
+          ${esc(it.zoneName)} · <b>${it.areaM2.toLocaleString('vi-VN')} m²</b> · Ước tính: <b>${fmtTy(it.estMinVnd)}–${fmtTy(it.estMaxVnd)}</b>
+          ${it.askVnd ? ` · Chủ chào: <b>${fmtTy(it.askVnd)}</b>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${it.lat ? `<button type="button" class="btn-sm" data-fly="${idx}">📍 Bản đồ</button>` : ''}
+        <button type="button" class="btn-sm btn-danger" data-del="${idx}">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#savedList').onclick = (e) => {
+    const del = e.target.closest('button[data-del]');
+    if (del) {
+      savedLots.splice(Number(del.dataset.del), 1);
+      persistSaved();
+      renderSavedLots();
+      showToast('Đã xóa lô đất khỏi sổ tay');
+      return;
+    }
+    const fly = e.target.closest('button[data-fly]');
+    if (fly) {
+      const it = savedLots[Number(fly.dataset.fly)];
+      if (it?.lat && map) {
+        map.flyTo([it.lat, it.lng], 14, { duration: 0.9 });
+        dropInspectPin(it.lat, it.lng, it.title);
+        $('#landMap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  };
+}
+
+$('#btnSaveLot').onclick = () => {
+  const v = computeValuation();
+  const title = $('#saveName').value.trim() || `${v.c.code} ${v.z.name} (${v.totalM2.toLocaleString('vi-VN')} m²)`;
+  const askTy = parseFloat($('#calcAsk').value);
+  const lat = pinnedCoord?.lat ?? v.z.lat;
+  const lng = pinnedCoord?.lng ?? v.z.lng;
+  savedLots.unshift({
+    title,
+    code: v.c.code,
+    zoneId: v.z.id,
+    zoneName: v.z.name,
+    areaM2: v.totalM2,
+    estMinVnd: v.totalMinVnd,
+    estMaxVnd: v.totalMaxVnd,
+    estMidVnd: v.totalMidVnd,
+    askVnd: Number.isFinite(askTy) && askTy > 0 ? askTy * 1e9 : null,
+    lat, lng,
+    savedAt: new Date().toISOString(),
+  });
+  persistSaved();
+  $('#saveName').value = '';
+  renderSavedLots();
+  showToast('Đã lưu lô đất vào sổ tay so sánh');
+};
+
+$('#btnExportSaved').onclick = () => {
+  if (!savedLots.length) { showToast('Chưa có lô đất nào để xuất CSV'); return; }
+  const rows = [['Ten lo dat', 'Loai dat', 'Khu vuc', 'Dien tich (m2)', 'Gia uoc tinh thap (VND)', 'Gia uoc tinh cao (VND)', 'Gia chu chao (VND)', 'Lat', 'Lng']];
+  for (const it of savedLots) {
+    rows.push([it.title, it.code, it.zoneName, it.areaM2, Math.round(it.estMinVnd), Math.round(it.estMaxVnd), it.askVnd ? Math.round(it.askVnd) : '', it.lat, it.lng]);
+  }
+  const csv = '\uFEFF' + rows.map((r) => r.map((x) => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'so-tay-dat-nong-nghiep.csv';
+  a.click();
+};
+
+// ========== TIN NÓNG BẢNG GIÁ ĐẤT 2026 & ĐẤT NÔNG NGHIỆP (LIVE) ==========
+async function loadLandNews() {
+  const el = $('#landNews');
+  const btn = $('#btnRefreshLandNews');
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const q = '("bảng giá đất 2026" OR "đất nông nghiệp" OR "cây lâu năm" OR "chuyển mục đích sử dụng đất" OR "lên thổ cư") when:14d';
+    const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=vi&gl=VN&ceid=VN:vi`;
+    const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, { cache: 'no-store' });
+    const j = r.ok ? await r.json() : null;
+    const items = j?.status === 'ok' && Array.isArray(j.items) ? j.items.slice(0, 7) : [];
+    if (items.length) {
+      el.innerHTML = items.map((it) => {
+        const title = (it.title || '').replace(/\s+-\s+[^-]+$/, '').trim();
+        const src = it.author || (it.title?.match(/\s+-\s+([^-]+)$/)?.[1] || 'Google News');
+        const dt = it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toLocaleDateString('vi-VN') : '';
+        return `<div class="news-it">
+          <a href="${esc(it.link)}" target="_blank" rel="noopener">${esc(title)}</a>
+          <div class="meta">${esc(src)}${dt ? ' · ' + dt : ''}</div>
+        </div>`;
+      }).join('');
+    } else {
+      el.innerHTML = '<div class="meta">Chưa lấy được tin mới — bấm ↻ Tin mới hoặc tra cứu trực tiếp trên bản đồ.</div>';
+    }
+  } catch {
+    el.innerHTML = '<div class="meta">Không tải được nguồn tin LIVE lúc này.</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = '↻ Tin mới';
+  }
+}
+$('#btnRefreshLandNews').onclick = () => loadLandNews();
+
+// ========== KHỞI CHẠY ==========
+populateZoneSelect();
+renderCodeBar();
+renderValuation();
+renderTable();
+renderSavedLots();
+initMap();
+loadLandNews();
+</script>
+</body>
+</html>
