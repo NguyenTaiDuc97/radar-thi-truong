@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Radar Khách Hàng Facebook Cá Nhân – Phân tích file Export JSON chính chủ của Meta hoặc bình luận/inbox 100% bảo mật tại máy để biết khách hàng đang quan tâm gì nhất.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0b09" id="metaTheme">
+<title>Radar Khách Hàng Facebook – Phân Tích Tệp Khách (Bảo Mật 100% Tại Máy)</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+<script>
+  (function(){
+    const t = localStorage.getItem('radar_theme');
+    if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    const dark = t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const m = document.getElementById('metaTheme');
+    if (m) m.content = dark ? '#0c0b09' : '#f5f0e6';
+  })();
+</script>
+<style>
+  :root{
+    --font-serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --font-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#f5f0e6;--panel:#fcf9f2;--panel-2:#f1eadc;--ink:#181410;--ink-2:#3f372d;--muted:#6e6354;
+    --line:rgba(24,20,16,.11);--line-strong:rgba(24,20,16,.24);--soft:#ebe3d3;--soft-hover:#e2d7c2;
+    --accent:#9a6d1f;--accent-hover:#7c5615;--accent-ink:#fcf9f2;--accent-soft:rgba(154,109,31,.11);
+    --hot:#b8322f;--hot-soft:rgba(184,50,47,.11);
+    --up:#157a51;--up-soft:rgba(21,122,81,.11);
+    --warn:#b4690e;--warn-soft:rgba(180,105,14,.13);
+    --shadow:0 1px 2px rgba(24,20,16,.05),0 6px 18px rgba(24,20,16,.035);
+    --shadow-lg:0 20px 50px rgba(24,20,16,.18);
+    --glass:rgba(245,240,230,.92);
+    --radius:5px;--radius-sm:3px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0c0b09;--panel:#14120f;--panel-2:#1b1814;--ink:#f3ede2;--ink-2:#cfc5b4;--muted:#938876;
+      --line:rgba(212,168,83,.14);--line-strong:rgba(212,168,83,.30);--soft:#201c16;--soft-hover:#2a241c;
+      --accent:#d4a853;--accent-hover:#e5be6d;--accent-ink:#120f0a;--accent-soft:rgba(212,168,83,.13);
+      --hot:#e35d5b;--hot-soft:rgba(227,93,91,.14);
+      --up:#34c78a;--up-soft:rgba(52,199,138,.13);
+      --warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+      --shadow-lg:0 24px 60px rgba(0,0,0,.68);
+      --glass:rgba(12,11,9,.90);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0c0b09;--panel:#14120f;--panel-2:#1b1814;--ink:#f3ede2;--ink-2:#cfc5b4;--muted:#938876;
+    --line:rgba(212,168,83,.14);--line-strong:rgba(212,168,83,.30);--soft:#201c16;--soft-hover:#2a241c;
+    --accent:#d4a853;--accent-hover:#e5be6d;--accent-ink:#120f0a;--accent-soft:rgba(212,168,83,.13);
+    --hot:#e35d5b;--hot-soft:rgba(227,93,91,.14);
+    --up:#34c78a;--up-soft:rgba(52,199,138,.13);
+    --warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+    --shadow-lg:0 24px 60px rgba(0,0,0,.68);
+    --glass:rgba(12,11,9,.90);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 420px at 50% -80px,rgba(212,168,83,.07),transparent 70%),var(--bg);
+    color:var(--ink);font:14px/1.55 var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  button,input,select,textarea{font-family:inherit}
+
+  /* Sticky Masthead */
+  .topbar{
+    position:sticky;top:0;z-index:45;
+    background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .topbar-in{
+    max-width:1360px;margin:0 auto;padding:10px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none;color:inherit}
+  .brand:hover{text-decoration:none}
+  .brand-mark{width:34px;height:34px;border-radius:4px;flex:none;border:1px solid var(--line-strong)}
+  .brand-text{min-width:0}
+  h1{font-family:var(--font-serif);font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-sub{color:var(--muted);font:600 9.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .hdr-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+  .btn-sm{
+    font:500 12px/1 var(--font-sans);background:var(--panel);border:1px solid var(--line-strong);color:var(--ink-2);
+    border-radius:var(--radius-sm);padding:7px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+    white-space:nowrap;transition:.14s;text-decoration:none;
+  }
+  .btn-sm:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);text-decoration:none}
+  .btn-sm.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+  .btn-danger:hover{border-color:var(--hot);color:var(--hot);background:var(--hot-soft)}
+
+  .wrap{max-width:1360px;margin:0 auto;padding:16px 18px 68px}
+
+  /* Privacy Banner */
+  .privacy-banner{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--up-soft);border:1px solid rgba(52,199,138,.32);border-left:3px solid var(--up);
+    border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:16px;font-size:12.5px;
+  }
+  .privacy-banner b{color:var(--up)}
+
+  /* Panels */
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow);
+  }
+  h2{
+    font-family:var(--font-serif);font-size:18px;font-weight:600;letter-spacing:-.01em;
+    margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;color:var(--ink);
+  }
+  .h2-title{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .sub{font-family:var(--font-sans);color:var(--muted);font-size:12px;font-weight:400}
+  .meta{color:var(--muted);font-size:11.5px;line-height:1.45}
+
+  /* Input Workspace */
+  .input-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:920px){.input-grid{grid-template-columns:minmax(0,1fr)}}
+
+  .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .dropzone{
+    border:1.5px dashed var(--line-strong);border-radius:var(--radius);background:var(--panel-2);
+    padding:22px 16px;text-align:center;transition:.16s;cursor:pointer;
+  }
+  .dropzone:hover,.dropzone.drag{border-color:var(--accent);background:var(--accent-soft)}
+  .dropzone-title{font-family:var(--font-serif);font-size:16.5px;font-weight:600;color:var(--ink);margin-bottom:4px}
+  .drop-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+
+  textarea,input[type=text],input[type=search],select{
+    font:inherit;font-size:13px;color:inherit;background:var(--panel-2);
+    border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:9px 11px;min-width:0;width:100%;
+    transition:border-color .15s,background .15s;
+  }
+  textarea:focus,input:focus,select:focus{border-color:var(--accent);background:var(--panel);outline:none}
+  textarea{min-height:165px;resize:vertical;line-height:1.5}
+
+  .opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+  @media (max-width:560px){.opt-grid{grid-template-columns:1fr}}
+  .field label{display:block;font:600 10.5px/1.2 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+
+  /* Step Guide */
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:12.5px}
+  .steps li{display:flex;gap:10px;align-items:flex-start}
+  .step-n{
+    flex:none;width:22px;height:22px;border-radius:3px;background:var(--accent-soft);border:1px solid var(--accent);
+    color:var(--accent);font:700 11px/1 var(--font-mono);display:grid;place-items:center;margin-top:1px;
+  }
+  .steps b{color:var(--ink)}
+
+  /* Results Dashboard */
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  @media (max-width:860px){.kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--line-strong);border-radius:var(--radius);
+    padding:12px 14px;box-shadow:var(--shadow);min-width:0;
+  }
+  .kpi .k{font:600 10px/1.25 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .kpi .v{font:700 19px/1.2 var(--font-mono);font-variant-numeric:tabular-nums;margin-top:5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .kpi .s{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+  .res-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:920px){.res-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* Topic Bars & Intent Bar */
+  .bar-list{display:flex;flex-direction:column;gap:9px}
+  .bar-row{display:flex;flex-direction:column;gap:4px;cursor:pointer;padding:6px 8px;border-radius:var(--radius-sm);transition:background .12s}
+  .bar-row:hover,.bar-row.on{background:var(--accent-soft)}
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px}
+  .bar-head .num{font-family:var(--font-mono);font-size:12px;font-weight:700;white-space:nowrap}
+  .bar-track{height:8px;background:var(--soft);border-radius:2px;overflow:hidden}
+  .bar-track i{display:block;height:100%;border-radius:2px;transition:width .35s ease}
+
+  .intent-bar{display:flex;height:14px;border-radius:2px;overflow:hidden;gap:2px;background:var(--soft);margin:8px 0 10px}
+  .intent-bar i{display:block;height:100%}
+  .intent-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px}
+  @media (max-width:540px){.intent-legend{grid-template-columns:1fr}}
+  .intent-cell{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px}
+  .intent-cell .v{font:700 15px/1.2 var(--font-mono);margin-top:2px}
+
+  /* Keyword Cloud Chips */
+  .kw-cloud{display:flex;flex-wrap:wrap;gap:6px}
+  .kw-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:var(--radius-sm);
+    border:1px solid var(--line-strong);background:var(--panel-2);color:var(--ink);
+    font-size:12px;cursor:pointer;transition:.13s;
+  }
+  .kw-chip:hover,.kw-chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .kw-chip .cnt{font:700 10.5px/1 var(--font-mono);color:var(--accent);background:var(--soft);padding:2px 5px;border-radius:2px}
+
+  /* 24h Golden Hour Chart */
+  .hour-chart{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:105px;padding-top:12px}
+  .h-col{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px}
+  .h-bar{width:100%;background:var(--line-strong);border-radius:2px 2px 0 0;min-height:3px;transition:height .3s ease}
+  .h-bar.peak{background:var(--accent)}
+  .h-lbl{font:500 9px/1 var(--font-mono);color:var(--muted)}
+
+  /* Playbook Cards */
+  .idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+  .idea-card{
+    background:var(--panel-2);border:1px solid var(--line);border-left:2px solid var(--accent);
+    border-radius:var(--radius);padding:12px 13px;display:flex;flex-direction:column;gap:5px;
+  }
+  .idea-card b{font-family:var(--font-serif);font-size:15px;color:var(--ink);line-height:1.35}
+  .idea-card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.48}
+
+  /* Quote / Customer Messages List */
+  .msg-list{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .msg-it{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:9px 12px;font-size:13px;line-height:1.48;
+  }
+  .msg-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px;font-size:11.5px;color:var(--muted)}
+  .tag{
+    display:inline-flex;align-items:center;gap:3px;font:600 10px/1.2 var(--font-mono);
+    padding:2px 6px;border-radius:2px;background:var(--soft);color:var(--muted);white-space:nowrap;
+  }
+  .tag.hot{background:var(--hot-soft);color:var(--hot)}
+  .tag.up{background:var(--up-soft);color:var(--up)}
+  .tag.gold{background:var(--accent-soft);color:var(--accent)}
+
+  /* Snapshot History */
+  .snap-it{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 11px;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:7px;font-size:12.5px;
+  }
+
+  .toast-wrap{position:fixed;right:16px;bottom:18px;z-index:99;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .toast{
+    pointer-events:auto;background:var(--ink);color:var(--bg);border-left:3px solid var(--accent);
+    border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);
+  }
+
+  @media (max-width:760px){
+    .topbar-in{padding:8px 12px}
+    .brand-sub,.hide-m{display:none !important}
+    h1{font-size:16.5px}
+    .wrap{padding:12px 10px 44px}
+    .panel{padding:13px 12px;margin-bottom:12px}
+    .kpi .v{font-size:16px}
+    .h-lbl{font-size:8px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./index.html">
+      <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+        <defs>
+          <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#191612"/><stop offset="100%" stop-color="#090807"/></linearGradient>
+          <linearGradient id="fgd" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#a67c2e"/><stop offset="55%" stop-color="#d4a853"/><stop offset="100%" stop-color="#f2d694"/></linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="64" fill="url(#fbg)"/>
+        <rect x="24" y="24" width="464" height="464" rx="44" fill="none" stroke="url(#fgd)" stroke-opacity=".4" stroke-width="6"/>
+        <circle cx="256" cy="256" r="158" fill="none" stroke="#d4a853" stroke-opacity=".22" stroke-width="4"/>
+        <path d="M104 338 L184 266 L246 298 L334 186 L408 144" fill="none" stroke="url(#fgd)" stroke-width="26" stroke-linecap="square"/>
+        <polygon points="408,116 436,144 408,172 380,144" fill="#f2d694"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Radar Khách Hàng FB</h1>
+        <div class="brand-sub">Phân tích tệp khách FB cá nhân · JSON Export / Bình luận · 100% Bảo mật tại máy</div>
+      </div>
+    </a>
+    <div class="hdr-actions">
+      <a class="btn-sm" href="./index.html">← Radar<span class="hide-m"> Thị Trường</span></a>
+      <button type="button" class="btn-sm" id="themeBtn" title="Đổi giao diện Sáng / Tối">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="privacy-banner">
+    <div>🔒 <b>Bảo mật tuyệt đối 100% tại máy anh:</b> Mọi file JSON/HTML từ Facebook hoặc tin nhắn/bình luận dán vào chỉ xử lý trực tiếp trên trình duyệt — <b>KHÔNG gửi lên GitHub hay bất kỳ máy chủ nào</b>, không cần mật khẩu hay Cookie FB nên không bao giờ lo khóa nick.</div>
+    <button type="button" class="btn-sm btn-primary" id="btnDemo">🧪 Chạy thử dữ liệu mẫu</button>
+  </div>
+
+  <!-- KHỐI 1: NẠP DỮ LIỆU FACEBOOK CÁ NHÂN + HƯỚNG DẪN TẢI CHÍNH CHỦ -->
+  <div class="panel">
+    <h2>
+      <span class="h2-title">📥 Nạp dữ liệu từ Facebook cá nhân <span class="sub">– hỗ trợ tự sửa lỗi font tiếng Việt UTF-8 của file JSON Facebook</span></span>
+      <button type="button" class="btn-sm btn-danger" id="btnClearData" hidden>✕ Xóa dữ liệu đang xem</button>
+    </h2>
+
+    <div class="input-grid">
+      <div>
+        <div class="mode-tabs" id="modeTabs">
+          <button type="button" class="btn-sm on" data-mode="file">📂 Thả file / Thư mục Export Facebook (.json / .html)</button>
+          <button type="button" class="btn-sm" data-mode="paste">📋 Dán nhanh bình luận / Inbox khách</button>
+        </div>
+
+        <!-- Mode A: File / Folder Dropzone -->
+        <div id="modeFile">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-title">Kéo thả file <code>.json</code> hoặc thư mục giải nén từ Facebook vào đây</div>
+            <div class="meta">Đọc được tất cả: <code>messages/inbox/*/message_*.json</code> (Messenger), <code>comments.json</code> (Bình luận), <code>your_posts_*.json</code> (Bài đăng) &amp; cả file <code>.html</code></div>
+            <div class="drop-btns">
+              <button type="button" class="btn-sm btn-primary" id="btnPickFiles">📄 Chọn nhiều file (.json / .html)</button>
+              <button type="button" class="btn-sm" id="btnPickFolder">📁 Chọn nguyên thư mục giải nén FB</button>
+            </div>
+            <input type="file" id="fileInput" multiple accept=".json,.html,.htm,.txt" hidden>
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+          </div>
+          <div class="meta" id="fileStatus" style="margin-top:8px"></div>
+        </div>
+
+        <!-- Mode B: Quick Paste -->
+        <div id="modePaste" hidden>
+          <textarea id="pasteBox" placeholder="Dán nhanh các bình luận trên bài viết Facebook, tin nhắn khách hỏi trong Messenger hoặc câu hỏi trong Group (mỗi câu 1 dòng)...&#10;&#10;Ví dụ:&#10;Anh ơi lô đất CLN Suối Nghệ Châu Đức 1 sào giá bao nhiêu, có phủ hồng lên thổ cư được không?&#10;Xe máy điện pin lithium chạy 1 lần sạc được mấy km vậy shop?&#10;Cho em xin giá sỉ mũ bảo hiểm kính âm với ạ"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn-sm btn-primary" id="btnAnalyzePaste">⚡ Phân tích đoạn dán ngay</button>
+            <button type="button" class="btn-sm" id="btnClearPaste">Xóa khung chữ</button>
+          </div>
+        </div>
+
+        <!-- Bộ lọc chủ nick + Từ khóa riêng -->
+        <div class="opt-grid">
+          <div class="field">
+            <label for="selfName">Tên FB của anh (để lọc riêng lời KHÁCH hỏi)</label>
+            <input type="text" id="selfName" placeholder="VD: Nguyễn Tài Đức (để trống = phân tích tất cả)">
+          </div>
+          <div class="field">
+            <label for="customKws">Từ khóa anh muốn đếm riêng (cách nhau dấu phẩy)</label>
+            <input type="text" id="customKws" placeholder="VD: Châu Đức, Long Thành, pin lithium, VinFast, sầu riêng">
+          </div>
+        </div>
+        <div id="selfHint" class="meta" style="margin-top:6px"></div>
+      </div>
+
+      <!-- Hướng dẫn tải file JSON chính chủ từ Meta -->
+      <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px">
+        <div style="font-family:var(--font-serif);font-size:15.5px;font-weight:600;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span>📘 Cách tải dữ liệu từ FB cá nhân (2 phút, chính chủ Meta)</span>
+          <a class="btn-sm" href="https://accountscenter.facebook.com/info_and_permissions/dyi" target="_blank" rel="noopener">Mở trang tải FB ↗</a>
+        </div>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div>Bấm <b>Mở trang tải FB ↗</b> (hoặc vào <i>Cài đặt FB → Trung tâm tài khoản → Thông tin và quyền của bạn → Tải thông tin của bạn xuống</i>).</div></li>
+          <li><span class="step-n">2</span><div>Chọn <b>Một số thông tin của bạn</b> → chỉ cần tick <b>Tin nhắn (Messages)</b> và <b>Bình luận &amp; Cảm xúc</b> (rất nhẹ, tải trong 1–2 phút).</div></li>
+          <li><span class="step-n">3</span><div>Chọn khoảng thời gian <b>1–3 tháng gần nhất</b>, định dạng chọn <b>JSON</b> (chính xác nhất), chất lượng file <b>Thấp</b> (không cần ảnh/video).</div></li>
+          <li><span class="step-n">4</span><div>Giải nén file ZIP Meta gửi về rồi kéo thả vào khung bên trái → App tự dịch chuẩn tiếng Việt &amp; vẽ toàn bộ chân dung khách hàng!</div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- KHỐI 2: KẾT QUẢ PHÂN TÍCH TỆP KHÁCH HÀNG -->
+  <div id="resultsWrap" hidden>
+    <div class="kpi-strip" id="resKpis"></div>
+
+    <div class="res-grid">
+      <!-- Cột trái: Chủ đề quan tâm + Ý định mua hàng + Khung giờ vàng -->
+      <div>
+        <div class="panel">
+          <h2>
+            <span class="h2-title">🎯 Tệp khách anh đang quan tâm vấn đề gì nhất? <span class="sub">– bấm vào 1 chủ đề để lọc câu hỏi thật bên dưới</span></span>
+          </h2>
+          <div class="bar-list" id="topicBars"></div>
+          <div id="customKwBox" style="margin-top:12px" hidden></div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span class="h2-title">🔥 Phễu ý định mua hàng (Buyer Intent) <span class="sub">– tách khách hỏi chốt đơn vs băn khoăn</span></span>
+          </h2>
+          <div class="intent-bar" id="intentBar"></div>
+          <div class="intent-legend" id="intentLegend"></div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span class="h2-title">⏰ Khung giờ vàng khách tương tác mạnh nhất <span class="sub" id="peakHourSub"></span></span>
+          </h2>
+          <div class="hour-chart" id="hourChart"></div>
+          <div class="meta" style="margin-top:8px" id="hourNote"></div>
+        </div>
+      </div>
+
+      <!-- Cột phải: Top từ khóa + Câu hỏi thật của khách -->
+      <div>
+        <div class="panel">
+          <h2>
+            <span class="h2-title">🔤 Top từ khóa &amp; cụm từ khách nhắc nhiều nhất <span class="sub">– bấm để lọc nguyên văn</span></span>
+          </h2>
+          <div class="kw-cloud" id="kwCloud"></div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span class="h2-title">💬 Câu hỏi &amp; bình luận thật của khách <span class="sub" id="msgCountSub"></span></span>
+            <button type="button" class="btn-sm" id="btnResetFilter" hidden>Hiện tất cả</button>
+          </h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <button type="button" class="btn-sm on" data-ifilt="all">Tất cả</button>
+            <button type="button" class="btn-sm" data-ifilt="hot">🔥 Hỏi giá / Muốn mua</button>
+            <button type="button" class="btn-sm" data-ifilt="doubt">🤔 Băn khoăn / Nỗi lo</button>
+            <input type="search" id="msgSearch" placeholder="Tìm trong lời khách…" style="flex:1;min-width:140px;padding:6px 9px">
+          </div>
+          <div class="msg-list" id="msgList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gợi ý nội dung đăng bài & video chốt khách -->
+    <div class="panel">
+      <h2>
+        <span class="h2-title">💡 Gợi ý chủ đề bài đăng Facebook &amp; Video ngắn chốt khách <span class="sub">– tự tổng hợp từ đúng câu hỏi thật tệp khách anh</span></span>
+        <button type="button" class="btn-sm btn-primary" id="btnSaveSnap">💾 Lưu báo cáo đợt này</button>
+      </h2>
+      <div class="idea-grid" id="ideaGrid"></div>
+    </div>
+  </div>
+
+  <!-- KHỐI 3: LỊCH SỬ BÁO CÁO ĐÃ LƯU TRÊN MÁY -->
+  <div class="panel">
+    <h2>
+      <span class="h2-title">🗂️ Lịch sử báo cáo theo dõi tệp khách hàng <span class="sub">– so sánh xu hướng quan tâm qua từng tuần / tháng (lưu riêng trên máy)</span></span>
+    </h2>
+    <div id="snapList"></div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function showToast(msg) {
+  const wrap = $('#toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ========== SÁNG / TỐI ĐỒNG BỘ ==========
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  if (t === 'dark') return true;
+  if (t === 'light') return false;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+function syncThemeUI() {
+  const dark = isDark();
+  const m = $('#metaTheme');
+  if (m) m.content = dark ? '#0c0b09' : '#f5f0e6';
+  $('#themeBtn').textContent = dark ? '☀️' : '🌙';
+}
+$('#themeBtn').onclick = () => {
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem('radar_theme', next);
+  syncThemeUI();
+};
+syncThemeUI();
+
+// ========== SỬA LỖI FONT UTF-8 MOJIBAKE NỔI TIẾNG TRONG FILE JSON EXPORT CỦA FACEBOOK ==========
+function decodeFbUtf8(str) {
+  if (typeof str !== 'string' || !str) return '';
+  // Nếu chuỗi đã có ký tự Unicode > 255 (tiếng Việt chuẩn) thì giữ nguyên
+  let hasHigh = false, hasLatinMojibake = false;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    if (c > 255) { hasHigh = true; break; }
+    if (c >= 128) hasLatinMojibake = true;
+  }
+  if (hasHigh || !hasLatinMojibake) return str;
+  try {
+    const bytes = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i);
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return decoded;
+  } catch {
+    return str;
+  }
+}
+
+// ========== BỘ TỪ ĐIỂN CHỦ ĐỀ & Ý ĐỊNH MUA HÀNG TIẾNG VIỆT ==========
+const TOPICS = [
+  {
+    id: 'land', label: '🗺️ BĐS & Đất Nông nghiệp (CLN / Quy hoạch)', color: '#d4a853',
+    kws: ['đất', 'cln', 'thổ cư', 'ont', 'sổ đỏ', 'sổ hồng', 'quy hoạch', 'phủ hồng', 'sào', 'mẫu', 'ha', 'héc ta', 'đồng nai', 'châu đức', 'long thành', 'bà rịa', 'vũng tàu', 'xuyên mộc', 'hồ tràm', 'phú mỹ', 'cẩm mỹ', 'xuân lộc', 'suối nghệ', 'bàu cạn', 'lâm san', 'bình phước', 'nhơn trạch', 'trị an', 'nhà đất', 'chung cư', 'lô đất', 'tách thửa', 'lên thổ', 'bảng giá đất', 'mặt tiền', 'đường nhựa'],
+    hook: 'Làm bài phân tích/video thực tế: "Cập nhật giá đất CLN & chi phí lên thổ cư 2026 tại khu vực khách đang hỏi nhiều nhất" kèm bản đồ vệ tinh thật.',
+  },
+  {
+    id: 'ev', label: '🏍️ Xe điện, Pin Lithium & Phụ kiện', color: '#34c78a',
+    kws: ['xe điện', 'xe máy điện', 'xe đạp điện', 'pin', 'lithium', 'ắc quy', 'sạc', 'vinfast', 'evo', 'klara', 'feliz', 'yadea', 'dat bike', 'quãng đường', 'mũ bảo hiểm', 'áo mưa', 'khóa chống trộm', 'độ pin', 'đổi pin', 'chạy được bao nhiêu km', 'đi xa', 'chống nước'],
+    hook: 'Quay video ngắn 30s test thực tế: quãng đường thật 1 lần sạc, độ bền pin Lithium và bảng so sánh chi phí sạc điện vs đổ xăng.',
+  },
+  {
+    id: 'ecom', label: '🛒 Kinh doanh Online, TMĐT & Nguồn hàng', color: '#38bdf8',
+    kws: ['shopee', 'tiktok', 'tiktok shop', 'livestream', 'affiliate', 'koc', 'nguồn hàng', '1688', 'taobao', 'trung quốc', 'nhập hàng', 'giá sỉ', 'bán hàng', 'đơn hàng', 'phí sàn', 'vận chuyển', 'gia dụng', 'nồi chiên', 'lọc không khí', 'robot hút bụi', 'tai nghe', 'sạc dự phòng', 'kem chống nắng', 'mỹ phẩm', 'bỉm', 'sữa'],
+    hook: 'Chia sẻ case study thật: cách tìm nguồn hàng biên lãi tốt, so giá sỉ TQ vs giá bán VN và tránh bẫy phí sàn 2026.',
+  },
+  {
+    id: 'price', label: '💰 Giá cả, Trả góp & Tài chính', color: '#f59e0b',
+    kws: ['giá', 'bao nhiêu', 'bn', 'nhiêu', 'ib', 'inbox', 'báo giá', 'trả góp', 'vay', 'ngân hàng', 'lãi suất', 'đặt cọc', 'cọc', 'chiết khấu', 'giảm giá', 'bớt', 'thương lượng', 'tài chính', 'tầm tiền', 'ngân sách', 'tỷ', 'triệu'],
+    hook: 'Đăng bảng khung giá minh bạch theo từng phân khúc tài chính (VD: tầm dưới 500tr / 1 tỷ / 2 tỷ) để lọc khách nét và tăng tỷ lệ inbox.',
+  },
+  {
+    id: 'invest', label: '📈 Đầu tư (Vàng, Chứng khoán, Crypto)', color: '#fb923c',
+    kws: ['vàng', 'sjc', 'vàng nhẫn', 'btc', 'bitcoin', 'crypto', 'coin', 'chứng khoán', 'cổ phiếu', 'vn-index', 'vnindex', 'fpt', 'vhm', 'vic', 'dầu', 'tỷ giá', 'usd', 'usdt', 'đầu tư', 'lãi', 'lỗ', 'mua vào', 'chốt lời'],
+    hook: 'Viết bài góc nhìn thị trường ngắn gọn đầu tuần: dòng tiền đang chảy vào đâu (Vàng vs Đất CLN vs Chứng khoán/BTC) để xây uy tín chuyên gia.',
+  },
+  {
+    id: 'pain', label: '🛡️ Chất lượng, Pháp lý & Nỗi lo khách hàng', color: '#e35d5b',
+    kws: ['bảo hành', 'bền', 'hỏng', 'lỗi', 'hàng giả', 'chính hãng', 'pháp lý', 'tranh chấp', 'quy hoạch treo', 'sợ', 'lo', 'rủi ro', 'uy tín', 'lừa', 'dính', 'đổi trả', 'kiểm tra', 'chất lượng', 'an toàn', 'cháy nổ'],
+    hook: 'Làm chuỗi bài "Giải đáp nỗi sợ thật của khách": check pháp lý/quy hoạch trước khi cọc hoặc cam kết bảo hành 1 đổi 1 rõ ràng.',
+  },
+];
+
+const HOT_PATTERNS = [
+  /bao nhiêu|giá sao|giá bn|xin giá|báo giá|nhiêu tiền|tầm giá|bn tiền|ib mình|ib e|inbox|tư vấn giúp|tư vấn e|gửi thông tin|gửi sổ|gửi vị trí|gửi định vị|xem đất|đi xem|chốt|đặt cọc|đặt hàng|mua ở đâu|còn không|còn hàng|ship|giao hàng|sđt|zalo|liên hệ|trả góp/i,
+];
+const DOUBT_PATTERNS = [
+  /có bền|có ổn|có sợ|phân vân|so sánh|khác gì|nên mua|nên chọn|có lên thổ|lên được thổ|có dính|quy hoạch không|pháp lý sao|bảo hành|lỗi|hỏng|đắt quá|cao quá|sao đắt|ngại|chưa rõ|tư vấn thật|rủi ro/i,
+];
+
+const STOPWORDS = new Set([
+  'của','và','là','có','cho','mình','anh','em','chị','bạn','không','ko','k','khong','được','dc','đc','với','này','nào','thì','mà','để','trong','khi','nhưng','nếu','cũng','rất','quá','nhiều','nhé','nha','ạ','ơi','vậy','thế','sao','như','đã','đang','sẽ','từ','tại','về','ra','vào','lên','xuống','lại','hơn','nhất','một','hai','ba','các','những','cái','con','người','đi','làm','xem','muốn','cần','biết','hỏi','nói','thấy','chỉ','vẫn','còn','hay','hoặc','bị','do','vì','nên','rồi','chưa','luôn','ngay','đây','đó','kia','nữa','thêm','tầm','khoảng','gì','ai','đâu','mấy','bao','nhiêu','ok','oke','dạ','vâng','ừ','uh','hihi','haha','thanks','cảm','ơn','chào','shop','ad','admin','bác','cô','chú','mọi','a','e','c','b','t','n','r','m','v','g','h','d','s','l','p','x','y','u','i','o','đ','https','http','www','com','vn','facebook','fb',
+]);
+
+const SYSTEM_SKIP = [
+  /^bạn đã /i, /đã bày tỏ cảm xúc/i, /reacted .+ to your message/i, /sent an attachment/i,
+  /đã gửi một file đính kèm/i, /đã gửi một ảnh/i, /đã thích một tin nhắn/i, /đã gọi cho bạn/i,
+  /cuộc gọi thoại/i, /cuộc gọi video/i, /missed a call/i, /đã đặt biệt danh/i, /you are now connected/i,
+  /các bạn hiện đã được kết nối/i, /đã tạo nhóm/i, /đã thêm .* vào nhóm/i,
+];
+
+// ========== TRẠNG THÁI DỮ LIỆU ==========
+let rawRecords = []; // [{ text, sender, ts, source }]
+let activeTopicId = null;
+let activeKwFilter = null;
+let activeIntentFilter = 'all';
+const SNAP_KEY = 'radar_fb_snaps_v1';
+let savedSnaps = [];
+try { savedSnaps = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); } catch { savedSnaps = []; }
+const persistSnaps = () => { try { localStorage.setItem(SNAP_KEY, JSON.stringify(savedSnaps)); } catch {} };
+
+// ========== PARSER FILE JSON / HTML CHÍNH CHỦ FACEBOOK ==========
+function extractFromFbJson(obj, fileName) {
+  const out = [];
+  if (!obj || typeof obj !== 'object') return out;
+
+  // 1) Messenger: { participants, messages: [{ sender_name, timestamp_ms, content }] }
+  if (Array.isArray(obj.messages)) {
+    const convTitle = decodeFbUtf8(obj.title || fileName);
+    for (const m of obj.messages) {
+      const txt = decodeFbUtf8(m.content || '').trim();
+      if (!txt || txt.length < 3 || SYSTEM_SKIP.some((rx) => rx.test(txt))) continue;
+      out.push({
+        text: txt,
+        sender: decodeFbUtf8(m.sender_name || ''),
+        ts: m.timestamp_ms || (m.timestamp ? m.timestamp * 1000 : 0),
+        source: 'Inbox: ' + convTitle,
+      });
+    }
+    return out;
+  }
+
+  // 2) Comments (comments_v2, comments, group_comments_v2)
+  const arrCandidates = [
+    obj.comments_v2, obj.comments, obj.group_comments_v2, obj.group_posts_v2,
+    obj.status_updates, obj.posts, Array.isArray(obj) ? obj : null,
+  ].filter(Array.isArray);
+
+  for (const arr of arrCandidates) {
+    for (const it of arr) {
+      if (!it || typeof it !== 'object') continue;
+      const ts = it.timestamp_ms || (it.timestamp ? it.timestamp * 1000 : 0);
+      let txt = '';
+      let sender = '';
+      if (Array.isArray(it.data)) {
+        for (const d of it.data) {
+          if (d?.comment?.comment) {
+            txt = decodeFbUtf8(d.comment.comment);
+            sender = decodeFbUtf8(d.comment.author || '');
+          } else if (d?.post) {
+            txt = decodeFbUtf8(d.post);
+          } else if (d?.update_timestamp) {
+            continue;
+          }
+        }
+      }
+      if (!txt && typeof it.content === 'string') txt = decodeFbUtf8(it.content);
+      if (!txt && typeof it.comment === 'string') txt = decodeFbUtf8(it.comment);
+      if (!txt && typeof it.text === 'string') txt = decodeFbUtf8(it.text);
+      if (!sender && it.author) sender = decodeFbUtf8(it.author);
+      if (!sender && it.sender_name) sender = decodeFbUtf8(it.sender_name);
+      txt = (txt || '').trim();
+      if (!txt || txt.length < 3 || SYSTEM_SKIP.some((rx) => rx.test(txt))) continue;
+      out.push({ text: txt, sender, ts, source: fileName });
+    }
+  }
+  return out;
+}
+
+function extractFromFbHtml(htmlText, fileName) {
+  const out = [];
+  try {
+    const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+    const blocks = doc.querySelectorAll('div._2pin, div._a6-p, p, li');
+    const seen = new Set();
+    blocks.forEach((el) => {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length < 6 || txt.length > 600 || seen.has(txt)) return;
+      if (SYSTEM_SKIP.some((rx) => rx.test(txt))) return;
+      seen.add(txt);
+      out.push({ text: txt, sender: '', ts: 0, source: fileName });
+    });
+  } catch {}
+  return out;
+}
+
+async function handleFiles(fileList) {
+  const files = [...fileList].filter((f) => /\.(json|html|htm|txt)$/i.test(f.name));
+  if (!files.length) {
+    showToast('Không thấy file .json / .html / .txt nào hợp lệ');
+    return;
+  }
+  $('#fileStatus').textContent = `Đang đọc ${files.length} file ngay trên máy…`;
+  const collected = [];
+  let jsonOk = 0;
+
+  for (const f of files) {
+    // Bỏ qua các file hệ thống/log không chứa nội dung khách
+    if (/autofill|login|security|ads_interests|off_facebook|recently_viewed|device/i.test(f.webkitRelativePath || f.name)) continue;
+    try {
+      const raw = await f.text();
+      if (/\.json$/i.test(f.name)) {
+        const parsed = JSON.parse(raw);
+        const items = extractFromFbJson(parsed, f.name);
+        if (items.length) { collected.push(...items); jsonOk++; }
+      } else if (/\.html?$/i.test(f.name)) {
+        const items = extractFromFbHtml(raw, f.name);
+        if (items.length) { collected.push(...items); jsonOk++; }
+      } else {
+        const lines = raw.split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length >= 4);
+        lines.forEach((text) => collected.push({ text, sender: '', ts: 0, source: f.name }));
+        if (lines.length) jsonOk++;
+      }
+    } catch {}
+  }
+
+  if (!collected.length) {
+    $('#fileStatus').innerHTML = `<span style="color:var(--hot)">Không tìm thấy tin nhắn/bình luận nào trong ${files.length} file vừa chọn. Hãy chọn file trong thư mục <code>messages/inbox</code> hoặc <code>comments_and_reactions</code>.</span>`;
+    return;
+  }
+
+  rawRecords = collected;
+  $('#fileStatus').innerHTML = `✅ Đã đọc <b>${collected.length.toLocaleString('vi-VN')}</b> tin nhắn/bình luận từ <b>${jsonOk}</b> file (100% xử lý cục bộ tại máy).`;
+  detectLikelySelf();
+  runAnalysis();
+  showToast(`Đã phân tích ${collected.length.toLocaleString('vi-VN')} nội dung từ Facebook`);
+}
+
+function detectLikelySelf() {
+  const counts = new Map();
+  for (const r of rawRecords) {
+    if (r.sender) counts.set(r.sender, (counts.get(r.sender) || 0) + 1);
+  }
+  const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (top && top[1] >= 5 && !$('#selfName').value.trim()) {
+    $('#selfHint').innerHTML = `💡 Phát hiện tài khoản xuất hiện nhiều nhất: <b>${esc(top[0])}</b> (${top[1]} tin). <button type="button" class="btn-sm" style="padding:3px 7px;font-size:11px;margin-left:4px" id="btnSetSelf">Đặt làm tên FB của anh để lọc riêng KHÁCH</button>`;
+    $('#btnSetSelf').onclick = () => {
+      $('#selfName').value = top[0];
+      $('#selfHint').textContent = `✓ Đang ẩn tin nhắn của "${top[0]}" để tập trung 100% vào lời khách hàng hỏi.`;
+      runAnalysis();
+    };
+  } else {
+    $('#selfHint').textContent = '';
+  }
+}
+
+// ========== PHÂN TÍCH NLP TIẾNG VIỆT & RENDER DASHBOARD ==========
+function classifyRecord(r) {
+  const low = r.text.toLowerCase();
+  const matchedTopics = [];
+  for (const t of TOPICS) {
+    if (t.kws.some((kw) => low.includes(kw))) matchedTopics.push(t.id);
+  }
+  const isHot = HOT_PATTERNS.some((rx) => rx.test(low)) || (low.includes('?') && /giá|nhiêu|mua|xem|cọc|sào|ship|sỉ/i.test(low));
+  const isDoubt = DOUBT_PATTERNS.some((rx) => rx.test(low));
+  const intent = isHot ? 'hot' : isDoubt ? 'doubt' : 'general';
+  return { ...r, low, matchedTopics, intent };
+}
+
+function extractTopKeywords(items) {
+  const counts = new Map();
+  for (const it of items) {
+    const clean = it.low
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) continue;
+    const toks = clean.split(' ').filter((w) => w.length >= 2 && !/^\d+$/.test(w));
+    const seenInMsg = new Set();
+    // Ưu tiên cụm 2 từ có nghĩa (VD: "thổ cư", "cây lâu", "châu đức", "long thành", "pin lithium", "bảo hành", "giá sỉ")
+    for (let i = 0; i < toks.length - 1; i++) {
+      const a = toks[i], b = toks[i + 1];
+      if (STOPWORDS.has(a) || STOPWORDS.has(b)) continue;
+      const bi = a + ' ' + b;
+      if (!seenInMsg.has(bi)) {
+        seenInMsg.add(bi);
+        counts.set(bi, (counts.get(bi) || 0) + 1.5); // Ưu tiên nhẹ cụm 2 từ tiếng Việt
+      }
+    }
+    for (const w of toks) {
+      if (w.length < 3 || STOPWORDS.has(w)) continue;
+      if (!seenInMsg.has(w)) {
+        seenInMsg.add(w);
+        counts.set(w, (counts.get(w) || 0) + 1);
+      }
+    }
+  }
+  return [...counts.entries()]
+    .map(([k, v]) => [k, Math.round(v)])
+    .filter(([, c]) => c >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 26);
+}
+
+let lastAnalyzed = null;
+
+function runAnalysis() {
+  if (!rawRecords.length) {
+    $('#resultsWrap').hidden = true;
+    $('#btnClearData').hidden = true;
+    return;
+  }
+  $('#resultsWrap').hidden = false;
+  $('#btnClearData').hidden = false;
+
+  const selfFilter = $('#selfName').value.trim().toLowerCase();
+  const filteredRaw = selfFilter
+    ? rawRecords.filter((r) => !r.sender || !r.sender.toLowerCase().includes(selfFilter))
+    : rawRecords;
+
+  const items = filteredRaw.map(classifyRecord);
+  const total = items.length || 1;
+
+  // Thống kê chủ đề
+  const topicStats = TOPICS.map((t) => {
+    const count = items.filter((x) => x.matchedTopics.includes(t.id)).length;
+    return { ...t, count, pct: Math.round((count / total) * 100) };
+  }).sort((a, b) => b.count - a.count);
+
+  // Ý định mua hàng
+  const hotCount = items.filter((x) => x.intent === 'hot').length;
+  const doubtCount = items.filter((x) => x.intent === 'doubt').length;
+  const genCount = items.length - hotCount - doubtCount;
+
+  // Khung giờ vàng (0..23h)
+  const hours = new Array(24).fill(0);
+  let hasTs = 0;
+  for (const it of items) {
+    if (it.ts > 0) {
+      const h = new Date(it.ts).getHours();
+      if (h >= 0 && h < 24) { hours[h]++; hasTs++; }
+    }
+  }
+  const maxH = Math.max(...hours, 1);
+  const sortedHours = hours.map((c, h) => ({ h, c })).sort((a, b) => b.c - a.c);
+  const peak1 = sortedHours[0], peak2 = sortedHours[1];
+
+  // Top từ khóa
+  const topKws = extractTopKeywords(items);
+
+  // Từ khóa tùy chỉnh của anh
+  const customRaw = $('#customKws').value.split(',').map((s) => s.trim()).filter(Boolean);
+  const customStats = customRaw.map((kw) => {
+    const low = kw.toLowerCase();
+    const c = items.filter((x) => x.low.includes(low)).length;
+    return { kw, count: c };
+  });
+
+  lastAnalyzed = { items, topicStats, hotCount, doubtCount, genCount, hours, hasTs, peak1, peak2, topKws, customStats };
+
+  // 1) KPI Strip
+  const topTopic = topicStats[0];
+  $('#resKpis').innerHTML = `
+    <div class="kpi">
+      <div class="k">Lời khách hàng đã quét</div>
+      <div class="v">${items.length.toLocaleString('vi-VN')}</div>
+      <div class="s">${selfFilter ? `Đã lọc bỏ tin của "${esc($('#selfName').value.trim())}"` : `Từ ${new Set(items.map((x) => x.source)).size} luồng / nguồn`}</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Khách nóng (Hỏi giá / Mua)</div>
+      <div class="v" style="color:var(--hot)">${Math.round((hotCount / total) * 100)}% <span style="font-size:13px;color:var(--muted)">(${hotCount})</span></div>
+      <div class="s">${doubtCount} câu hỏi băn khoăn / cần tháo gỡ nỗi lo</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Chủ đề quan tâm số #1</div>
+      <div class="v" style="font-size:15.5px;font-family:var(--font-serif)">${topTopic.count ? esc(topTopic.label.replace(/^[^\s]+\s/, '')) : 'Chưa rõ nhóm'}</div>
+      <div class="s">${topTopic.count ? `${topTopic.count} lượt nhắc (${topTopic.pct}% tệp khách)` : 'Thử thêm từ khóa riêng ở ô bên trên'}</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Khung giờ vàng tương tác</div>
+      <div class="v" style="color:var(--accent)">${hasTs ? `${String(peak1.h).padStart(2, '0')}h – ${String((peak1.h + 1) % 24).padStart(2, '0')}h` : 'Chưa có giờ'}</div>
+      <div class="s">${hasTs ? `Đỉnh phụ: ${String(peak2.h).padStart(2, '0')}h (${peak2.c} tin) · ${hasTs} tin có mốc giờ` : 'Dùng file JSON Export FB để có khung giờ chính xác'}</div>
+    </div>`;
+
+  // 2) Topic Bars
+  const maxT = Math.max(...topicStats.map((t) => t.count), 1);
+  $('#topicBars').innerHTML = topicStats.map((t) => `
+    <div class="bar-row ${activeTopicId === t.id ? 'on' : ''}" data-tid="${t.id}">
+      <div class="bar-head">
+        <span><b>${t.label}</b></span>
+        <span class="num">${t.count} lượt <span class="meta">(${t.pct}%)</span></span>
+      </div>
+      <div class="bar-track"><i style="width:${Math.round((t.count / maxT) * 100)}%;background:${t.color}"></i></div>
+    </div>`).join('');
+
+  $('#topicBars').onclick = (e) => {
+    const row = e.target.closest('.bar-row[data-tid]');
+    if (!row) return;
+    activeTopicId = activeTopicId === row.dataset.tid ? null : row.dataset.tid;
+    $$('#topicBars .bar-row').forEach((r) => r.classList.toggle('on', r.dataset.tid === activeTopicId));
+    renderMessageList();
+  };
+
+  // Custom Keywords Box
+  const cBox = $('#customKwBox');
+  if (customStats.length) {
+    cBox.hidden = false;
+    cBox.innerHTML = `<div class="meta" style="font-weight:700;margin-bottom:6px;text-transform:uppercase">📌 Từ khóa anh theo dõi riêng</div>
+      <div class="kw-cloud">${customStats.map((x) => `<button type="button" class="kw-chip ${activeKwFilter === x.kw.toLowerCase() ? 'on' : ''}" data-kw="${esc(x.kw.toLowerCase())}">${esc(x.kw)} <span class="cnt">${x.count}</span></button>`).join('')}</div>`;
+    cBox.onclick = (e) => {
+      const b = e.target.closest('.kw-chip');
+      if (!b) return;
+      activeKwFilter = activeKwFilter === b.dataset.kw ? null : b.dataset.kw;
+      runAnalysis();
+    };
+  } else {
+    cBox.hidden = true;
+  }
+
+  // 3) Intent Funnel
+  const hotPct = Math.round((hotCount / total) * 100);
+  const doubtPct = Math.round((doubtCount / total) * 100);
+  const genPct = Math.max(0, 100 - hotPct - doubtPct);
+  $('#intentBar').innerHTML = `
+    <i style="width:${hotPct}%;background:var(--hot)" title="Hỏi giá / Mua: ${hotPct}%"></i>
+    <i style="width:${doubtPct}%;background:var(--accent)" title="Băn khoăn / So sánh: ${doubtPct}%"></i>
+    <i style="width:${genPct}%;background:#6b6358" title="Quan tâm chung: ${genPct}%"></i>`;
+  $('#intentLegend').innerHTML = `
+    <div class="intent-cell"><div class="meta">🔥 Hỏi giá / Muốn mua</div><div class="v" style="color:var(--hot)">${hotPct}% (${hotCount})</div></div>
+    <div class="intent-cell"><div class="meta">🤔 Băn khoăn / Nỗi lo</div><div class="v" style="color:var(--accent)">${doubtPct}% (${doubtCount})</div></div>
+    <div class="intent-cell"><div class="meta">💬 Tương tác / Tham khảo</div><div class="v">${genPct}% (${genCount})</div></div>`;
+
+  // 4) 24h Golden Hour Chart
+  $('#peakHourSub').textContent = hasTs ? `– đỉnh lúc ${String(peak1.h).padStart(2, '0')}h00` : '– cần file JSON FB có thời gian';
+  $('#hourChart').innerHTML = hours.map((c, h) => {
+    const pct = hasTs ? Math.max(4, Math.round((c / maxH) * 85)) : 8;
+    const isPeak = hasTs && c > 0 && (h === peak1.h || h === peak2.h);
+    return `<div class="h-col" title="${h}h00: ${c} tin nhắn/bình luận">
+      <div class="h-bar ${isPeak ? 'peak' : ''}" style="height:${pct}px"></div>
+      <div class="h-lbl">${h % 3 === 0 ? h + 'h' : ''}</div>
+    </div>`;
+  }).join('');
+  $('#hourNote').innerHTML = hasTs
+    ? `🎯 <b>Gợi ý lịch đăng bài:</b> Đăng bài hoặc lên livestream trước khung đỉnh 30 phút (khoảng <b>${String((peak1.h + 23) % 24).padStart(2, '0')}h30</b> và <b>${String((peak2.h + 23) % 24).padStart(2, '0')}h30</b>) để bắt trọn lúc tệp khách anh đang cầm điện thoại nhiều nhất.`
+    : `ℹ️ Chế độ dán văn bản không có mốc giờ. Khi anh tải file JSON từ Facebook, biểu đồ 24 giờ này sẽ tự chỉ chính xác giờ vàng khách hay inbox anh.`;
+
+  // 5) Keyword Cloud
+  $('#kwCloud').innerHTML = topKws.length
+    ? topKws.map(([kw, c]) => `<button type="button" class="kw-chip ${activeKwFilter === kw ? 'on' : ''}" data-kw="${esc(kw)}">${esc(kw)} <span class="cnt">${c}</span></button>`).join('')
+    : '<div class="meta">Cần thêm nội dung (từ 5 câu trở lên) để nhận diện cụm từ lặp lại.</div>';
+  $('#kwCloud').onclick = (e) => {
+    const b = e.target.closest('.kw-chip');
+    if (!b) return;
+    activeKwFilter = activeKwFilter === b.dataset.kw ? null : b.dataset.kw;
+    $$('#kwCloud .kw-chip').forEach((x) => x.classList.toggle('on', x.dataset.kw === activeKwFilter));
+    renderMessageList();
+  };
+
+  // 6) Auto Content Playbook
+  const topActiveTopics = topicStats.filter((t) => t.count > 0).slice(0, 3);
+  const ideas = topActiveTopics.map((t, i) => ({
+    badge: `Ưu tiên #${i + 1} · ${t.pct}% tệp khách`,
+    title: t.label,
+    body: t.hook,
+  }));
+  if (topKws.length >= 3) {
+    ideas.push({
+      badge: 'Đánh thẳng từ khóa nóng',
+      title: `Tiêu đề bài hút tương tác từ cụm "${topKws[0][0]}" & "${topKws[1][0]}"`,
+      body: `Tệp khách anh nhắc nhiều nhất tới: "${topKws.slice(0, 5).map((x) => x[0]).join('", "')}". Hãy đưa thẳng 2 từ khóa này vào 2 dòng đầu bài đăng Facebook để thuật toán phân phối đúng người đang cần.`,
+    });
+  }
+  if (doubtCount > 0) {
+    ideas.push({
+      badge: `Tháo gỡ ${doubtCount} nỗi băn khoăn`,
+      title: 'Bài Hỏi – Đáp thẳng thắn giải tỏa tâm lý khách chần chừ',
+      body: `Có ${doubtCount} câu hỏi khách đang lăn tăn/so sánh (bấm nút "🤔 Băn khoăn" ở trên để đọc nguyên văn). Trả lời công khai 3 câu hỏi đó trên tường cá nhân sẽ giúp khách tin tưởng và tự inbox chốt nhanh hơn.`,
+    });
+  }
+  $('#ideaGrid').innerHTML = ideas.map((id) => `
+    <div class="idea-card">
+      <div><span class="tag gold">${esc(id.badge)}</span></div>
+      <b>${esc(id.title)}</b>
+      <p>${esc(id.body)}</p>
+    </div>`).join('');
+
+  renderMessageList();
+}
+
+function renderMessageList() {
+  if (!lastAnalyzed) return;
+  const q = ($('#msgSearch').value || '').trim().toLowerCase();
+  let list = lastAnalyzed.items;
+  if (activeTopicId) list = list.filter((x) => x.matchedTopics.includes(activeTopicId));
+  if (activeKwFilter) list = list.filter((x) => x.low.includes(activeKwFilter));
+  if (activeIntentFilter !== 'all') list = list.filter((x) => x.intent === activeIntentFilter);
+  if (q) list = list.filter((x) => x.low.includes(q) || (x.sender || '').toLowerCase().includes(q));
+
+  const hasFilter = !!(activeTopicId || activeKwFilter || activeIntentFilter !== 'all' || q);
+  $('#btnResetFilter').hidden = !hasFilter;
+  $('#msgCountSub').textContent = `– đang hiện ${Math.min(list.length, 80)} / ${list.length} câu`;
+
+  $('#msgList').innerHTML = list.length ? list.slice(0, 80).map((it) => {
+    const iTag = it.intent === 'hot' ? '<span class="tag hot">🔥 Hỏi giá/Mua</span>'
+      : it.intent === 'doubt' ? '<span class="tag gold">🤔 Băn khoăn</span>'
+      : '<span class="tag">💬 Quan tâm</span>';
+    const dt = it.ts ? new Date(it.ts).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    return `<div class="msg-it">
+      <div class="msg-meta">
+        ${iTag}
+        ${it.sender ? `<b>${esc(it.sender)}</b>` : ''}
+        ${dt ? `<span>· ${dt}</span>` : ''}
+        <span>· ${esc(it.source)}</span>
+      </div>
+      <div>${esc(it.text)}</div>
+    </div>`;
+  }).join('') : '<div class="meta" style="text-align:center;padding:24px">Không có câu hỏi nào khớp bộ lọc đang chọn.</div>';
+}
+
+// ========== SỰ KIỆN GIAO DIỆN ==========
+$('#modeTabs').onclick = (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (!b) return;
+  const m = b.dataset.mode;
+  $$('#modeTabs button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#modeFile').hidden = m !== 'file';
+  $('#modePaste').hidden = m !== 'paste';
+};
+
+const dz = $('#dropzone');
+$('#btnPickFiles').onclick = (e) => { e.stopPropagation(); $('#fileInput').click(); };
+$('#btnPickFolder').onclick = (e) => { e.stopPropagation(); $('#folderInput').click(); };
+dz.onclick = () => $('#fileInput').click();
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('drag'); };
+dz.ondragleave = () => dz.classList.remove('drag');
+dz.ondrop = (e) => {
+  e.preventDefault(); dz.classList.remove('drag');
+  if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+};
+$('#fileInput').onchange = (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ''; };
+$('#folderInput').onchange = (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ''; };
+
+$('#btnAnalyzePaste').onclick = () => {
+  const txt = $('#pasteBox').value.trim();
+  if (!txt) { showToast('Anh dán bình luận hoặc tin nhắn khách vào khung trước nhé'); return; }
+  const lines = txt.split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length >= 4);
+  if (!lines.length) { showToast('Nội dung quá ngắn để phân tích'); return; }
+  rawRecords = lines.map((text) => ({ text, sender: '', ts: 0, source: 'Dán nhanh' }));
+  activeTopicId = null; activeKwFilter = null;
+  $('#selfHint').textContent = '';
+  runAnalysis();
+  showToast(`Đã phân tích ${lines.length} câu hỏi/bình luận khách hàng`);
+};
+$('#btnClearPaste').onclick = () => { $('#pasteBox').value = ''; };
+
+$('#selfName').addEventListener('input', () => { if (rawRecords.length) runAnalysis(); });
+$('#customKws').addEventListener('input', () => { if (rawRecords.length) runAnalysis(); });
+$('#msgSearch').addEventListener('input', () => renderMessageList());
+$$('button[data-ifilt]').forEach((b) => {
+  b.onclick = () => {
+    activeIntentFilter = b.dataset.ifilt;
+    $$('button[data-ifilt]').forEach((x) => x.classList.toggle('on', x === b));
+    renderMessageList();
+  };
+});
+$('#btnResetFilter').onclick = () => {
+  activeTopicId = null; activeKwFilter = null; activeIntentFilter = 'all';
+  $('#msgSearch').value = '';
+  $$('button[data-ifilt]').forEach((x) => x.classList.toggle('on', x.dataset.ifilt === 'all'));
+  runAnalysis();
+};
+$('#btnClearData').onclick = () => {
+  rawRecords = []; lastAnalyzed = null; activeTopicId = null; activeKwFilter = null;
+  $('#fileStatus').textContent = '';
+  $('#selfHint').textContent = '';
+  $('#resultsWrap').hidden = true;
+  $('#btnClearData').hidden = true;
+  showToast('Đã xóa sạch dữ liệu khỏi bộ nhớ trình duyệt');
+};
+
+// ========== LƯU & XEM LỊCH SỬ BÁO CÁO ==========
+function renderSnaps() {
+  if (!savedSnaps.length) {
+    $('#snapList').innerHTML = '<div class="meta" style="text-align:center;padding:16px 0">Chưa có báo cáo nào được lưu. Sau khi phân tích dữ liệu FB, bấm <b>💾 Lưu báo cáo đợt này</b> để theo dõi sự thay đổi nhu cầu khách hàng theo từng tháng.</div>';
+    return;
+  }
+  $('#snapList').innerHTML = savedSnaps.map((s, idx) => `
+    <div class="snap-it">
+      <div>
+        <b>${esc(s.date)}</b> · <span class="tag gold">${s.count} câu khách</span> <span class="tag hot">🔥 ${s.hotPct}% hỏi mua</span>
+        <div class="meta" style="margin-top:3px">Top chủ đề: <b>${esc(s.topTopic)}</b> · Từ khóa nóng: ${esc(s.topKws)}</div>
+      </div>
+      <button type="button" class="btn-sm btn-danger" data-delsnap="${idx}">✕ Xóa</button>
+    </div>`).join('');
+  $('#snapList').onclick = (e) => {
+    const b = e.target.closest('button[data-delsnap]');
+    if (!b) return;
+    savedSnaps.splice(Number(b.dataset.delsnap), 1);
+    persistSnaps();
+    renderSnaps();
+  };
+}
+$('#btnSaveSnap').onclick = () => {
+  if (!lastAnalyzed) return;
+  const { items, topicStats, hotCount, topKws } = lastAnalyzed;
+  savedSnaps.unshift({
+    date: new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    count: items.length,
+    hotPct: Math.round((hotCount / (items.length || 1)) * 100),
+    topTopic: topicStats[0]?.label || '–',
+    topKws: topKws.slice(0, 5).map((x) => x[0]).join(', ') || '–',
+  });
+  savedSnaps = savedSnaps.slice(0, 20);
+  persistSnaps();
+  renderSnaps();
+  showToast('Đã lưu tóm tắt báo cáo vào máy (không lưu nguyên văn tin nhắn)');
+};
+
+// ========== DỮ LIỆU MẪU THỰC TẾ ĐỂ ANH DÙNG THỬ NGAY ==========
+$('#btnDemo').onclick = () => {
+  const now = Date.now();
+  const mkTs = (h, dAgo) => {
+    const d = new Date(now - dAgo * 86400e3);
+    d.setHours(h, Math.floor(Math.random() * 55), 0, 0);
+    return d.getTime();
+  };
+  const samples = [
+    ['Anh ơi đất CLN Suối Nghệ Châu Đức tầm 1 sào đường nhựa giờ giá bao nhiêu vậy anh?', 'Minh Quân', 20, 1],
+    ['Mảnh đất CLN ở Bàu Cạn Long Thành có phủ hồng quy hoạch đất ở lên thổ cư được không anh?', 'Hoàng Nam', 21, 1],
+    ['Cho em xin giá xe máy điện pin lithium chạy xa 150km với, có hỗ trợ trả góp không ạ?', 'Thu Thảo', 20, 2],
+    ['Inbox giúp em thông tin lô 1.5 sào Châu Đức mặt tiền nhựa nha, cuối tuần em xuống xem đất', 'Tuấn Anh', 12, 2],
+    ['Sợ nhất mua đất cây lâu năm dính quy hoạch treo hoặc tranh chấp lối đi, anh có cách check sổ đỏ không?', 'Ngọc Hải', 21, 2],
+    ['Pin lithium xe điện đi mưa ngập nước có bị lỗi hay cháy nổ không anh? Bảo hành mấy năm?', 'Đức Thịnh', 19, 3],
+    ['Anh gửi định vị lô đất CLN Cẩm Mỹ gần ĐT765 giúp em nhé, tài chính tầm 1 tỷ có lô nào đẹp không?', 'Thanh Tùng', 20, 3],
+    ['Bảng giá đất 2026 Đồng Nai tăng vậy thì chuyển 200m2 đất CLN lên thổ cư mất khoảng bao nhiêu tiền anh?', 'Quốc Bảo', 21, 3],
+    ['Shop ơi sạc xe máy điện tự ngắt chống cháy giá sỉ nhập 50 bộ bao nhiêu, có giao hỏa tốc không?', 'Lan Phương', 11, 4],
+    ['Tầm này nên gom vàng SJC hay mua đất vườn CLN Châu Đức / Xuân Lộc giữ tiền dài hạn hơn anh nhỉ?', 'Văn Hùng', 22, 4],
+    ['Em phân vân giữa đất CLN Xuyên Mộc gần Hồ Tràm với Phú Mỹ Tóc Tiên, khu nào thanh khoản tốt hơn?', 'Hữu Phước', 20, 4],
+    ['Mũ bảo hiểm kính âm với khóa chống trộm xe điện còn hàng không shop, ib mình báo giá combo nha', 'Khánh Linh', 12, 5],
+    ['Đất vườn sầu riêng Xuân Lộc 2 sào giá 1.1 tỷ có đắt quá không anh? Nhờ anh tư vấn thật giúp em', 'Trọng Nghĩa', 21, 5],
+    ['Nguồn hàng phụ kiện xe điện nhập 1688 về bán Shopee với TikTok Shop giờ phí sàn cao còn lãi không anh?', 'Gia Huy', 20, 6],
+    ['Cuối tuần này anh có rảnh dẫn em đi xem 2 lô đất CLN ở Bình Giã Châu Đức và Lâm San Cẩm Mỹ không?', 'Đình Khoa', 19, 6],
+    ['Xe đạp điện cho học sinh pin lithium giá tầm bao nhiêu, mua chính hãng bảo hành thế nào anh?', 'Mai Trang', 13, 6],
+  ];
+  rawRecords = samples.map(([text, sender, h, dAgo]) => ({ text, sender, ts: mkTs(h, dAgo), source: 'Dữ liệu mẫu FB' }));
+  $('#customKws').value = 'Châu Đức, Long Thành, pin lithium, thổ cư';
+  $('#fileStatus').innerHTML = '🧪 Đang xem <b>dữ liệu mẫu mô phỏng</b> (16 tin nhắn/bình luận). Anh có thể thả file JSON Facebook thật của mình bất cứ lúc nào để thay thế!';
+  runAnalysis();
+  $('#resultsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+renderSnaps();
+</script>
+</body>
+</html>
