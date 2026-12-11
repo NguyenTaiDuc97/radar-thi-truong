@@ -8,7 +8,17 @@
     "Gia dụng": ["nồi chiên không dầu", "máy lọc không khí", "robot hút bụi", "quạt tích điện"],
     "Điện thoại & phụ kiện": ["tai nghe bluetooth", "sạc dự phòng", "ốp lưng iphone"],
     "Làm đẹp": ["kem chống nắng", "sữa rửa mặt", "serum vitamin c"],
-    "Mẹ & bé": ["bỉm", "sữa bột"]
+    "Mẹ & bé": ["bỉm", "sữa bột"],
+    "Mạch điện tử & Linh kiện AI": [
+      "mạch esp32 s3 ai",
+      "mạch raspberry pi 5",
+      "jetson orin nano",
+      "camera ai nhận diện",
+      "kit robot ai",
+      "cảm biến iot arduino",
+      "mạch điều khiển động cơ",
+      "màn hình oled tft mini"
+    ]
   },
   "tu_khoa_nguon_hang": {
     "xe máy điện": { "en": "electric motorcycle", "zh": "电动摩托车" },
@@ -29,7 +39,15 @@
     "sữa rửa mặt": { "en": "facial cleanser", "zh": "洗面奶" },
     "serum vitamin c": { "en": "vitamin c serum", "zh": "维C精华" },
     "bỉm": { "en": "baby diapers", "zh": "纸尿裤" },
-    "sữa bột": { "en": "milk powder", "zh": "奶粉" }
+    "sữa bột": { "en": "milk powder", "zh": "奶粉" },
+    "mạch esp32 s3 ai": { "en": "esp32 s3 ai voice board", "zh": "ESP32 S3 AI语音开发板" },
+    "mạch raspberry pi 5": { "en": "raspberry pi 5", "zh": "树莓派5开发板" },
+    "jetson orin nano": { "en": "jetson orin nano developer kit", "zh": "Jetson Orin Nano开发板" },
+    "camera ai nhận diện": { "en": "ai vision camera module", "zh": "AI视觉识别摄像头模块" },
+    "kit robot ai": { "en": "ai robot car kit", "zh": "AI智能机器人套件" },
+    "cảm biến iot arduino": { "en": "arduino sensor kit", "zh": "Arduino传感器套件" },
+    "mạch điều khiển động cơ": { "en": "brushless motor driver controller", "zh": "无刷电机驱动板" },
+    "màn hình oled tft mini": { "en": "oled tft display module spi", "zh": "OLED TFT液晶显示模块" }
   },
   "thi_truong_xe_dien_ai": [
     { "symbol": "TSLA", "name": "Tesla", "group": "EV + AI", "note": "Xe điện, FSD tự lái, Robotaxi" },

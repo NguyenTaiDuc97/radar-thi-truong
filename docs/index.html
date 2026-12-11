@@ -1071,6 +1071,8 @@
           <a href="https://trends.google.com/trends/explore?geo=VN" target="_blank" rel="noopener">Google Trends – So sánh từ khóa<span>So xu hướng tìm kiếm nhiều từ khóa</span></a>
           <a href="https://metric.vn/" target="_blank" rel="noopener">Metric.vn<span>Số liệu doanh số Shopee/Lazada/Tiki/TikTok (trả phí)</span></a>
           <a href="https://www.kalodata.com/" target="_blank" rel="noopener">Kalodata / FastMoss<span>Số liệu TikTok Shop (trả phí)</span></a>
+          <a href="https://www.lcsc.com/" target="_blank" rel="noopener">LCSC Electronics (Linh kiện điện tử gốc TQ)<span>IC, chip ESP32, cảm biến, mạch nguồn giá gốc Thâm Quyến</span></a>
+          <a href="https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=ESP32%20AI%E5%BC%80%E5%8F%91%E6%9D%BF" target="_blank" rel="noopener">1688 – Xưởng mạch ESP32 &amp; Linh kiện AI<span>Tìm nhanh xưởng mạch AI, camera thị giác, kit robot tại Thâm Quyến</span></a>
         </div>
       </div>
     </div>
@@ -2411,7 +2413,11 @@ function initChina() {
   $('#cnPanel').hidden = false;
   const prevKw = $('#cnKw').value;
   const activeKw = ks.some((k) => k.keyword === prevKw) ? prevKw : ks[0].keyword;
-  $('#cnKw').innerHTML = ks.map((k) => `<option ${k.keyword === activeKw ? 'selected' : ''}>${esc(k.keyword)}</option>`).join('');
+  const cats = [...new Set(ks.map((k) => k.category || 'Khác'))];
+  $('#cnKw').innerHTML = cats.map((cat) => {
+    const items = ks.filter((k) => (k.category || 'Khác') === cat);
+    return `<optgroup label="${esc(cat)}">${items.map((k) => `<option value="${esc(k.keyword)}" ${k.keyword === activeKw ? 'selected' : ''}>${esc(k.keyword)}</option>`).join('')}</optgroup>`;
+  }).join('');
   $('#cnKw').onchange = (e) => renderChina(e.target.value);
   renderChina(activeKw);
 }
@@ -2419,7 +2425,11 @@ function syncChina(kw) { if ((D.keywords || []).find((k) => k.keyword === kw)?.c
 
 function renderChina(kw) {
   const k = D.keywords.find((x) => x.keyword === kw), c = k.china;
-  $('#cnLinks').innerHTML = `<span class="meta">${esc(c.zh)} · ${esc(c.en)} — mở:</span> ` + CN_LINKS(c).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+  const links = [...CN_LINKS(c)];
+  if (/mạch|linh kiện|ai|esp32|raspberry|jetson|arduino|robot|camera|oled/i.test((k.category || '') + ' ' + kw)) {
+    links.push(['LCSC (IC/mạch)', `https://www.lcsc.com/search?q=${enc(c.en)}`]);
+  }
+  $('#cnLinks').innerHTML = `<span class="meta">${esc(c.zh)} · ${esc(c.en)} — mở:</span> ` + links.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
 
   const vn = median(k.products.filter((p) => !p.manual).map((p) => p.price));
   const ali = median((c.aliexpress || []).map((p) => toVND(p.price, p.currency)));
@@ -2569,6 +2579,16 @@ const ECOM_PROFILES = {
     howSelling: 'Shop Mall hãng lớn + các đại lý mẹ bé chạy Livestream giờ vàng (20h–23h khi bé ngủ) tung combo mua 3 tặng quà đồ chơi/xe chòi chân + tích điểm khách thân thiết.',
     customerTip: 'Ngành này biên lãi đơn lẻ mỏng nhưng vòng đời khách (LTV) rất dài (2–3 năm). Hãy gom khách từ sàn vào nhóm Zalo tư vấn/ưu đãi tái mua hàng tháng để giữ biên lợi nhuận.',
     dominantChannel: 'Shopee Mall (săn combo thùng) + Chuỗi Mẹ & Bé + TikTok Live tối',
+  },
+  'Mạch điện tử & Linh kiện AI': {
+    label: 'Mạch điện tử & Linh kiện AI',
+    online: 76,
+    offline: 24,
+    cityNote: 'Ngành DIY mạch điện tử, cảm biến & phần cứng AI mua Online áp đảo (~76%) qua Shopee, 1688, Taobao, AliExpress và LCSC; mua offline chủ yếu khi cần gấp ở chợ Nhật Tảo / Chợ Trời.',
+    ropo: 'Dân sáng tạo & kỹ sư thường tìm sơ đồ mạch, code mẫu (GitHub / YouTube / cộng đồng ESP32, Xiaozhi AI, Home Assistant) trước rồi đặt trọn bộ board + cảm biến + màn hình + vỏ in 3D từ 1 xưởng.',
+    howSelling: 'Xu hướng 2026 bùng nổ tự chế trợ lý giọng nói AI tiếng Việt (ESP32-S3 + màn hình OLED/TFT), camera AI nhận diện vật thể/biển số (Jetson Orin Nano / MaixCAM), kit robot lập trình và cảm biến radar mmWave cho nhà thông minh.',
+    customerTip: 'Nhập trực tiếp từ xưởng Thâm Quyến (1688 / LCSC / Taobao) rẻ hơn giá bán lẻ VN 1,8–3,5 lần. Nên gom chung board ESP32-S3, mic I2S, loa mini, màn hình và pin LiPo cùng 1 shop 1688 để tiết kiệm phí vận chuyển nội địa TQ.',
+    dominantChannel: '1688 / Taobao / LCSC (nguồn xưởng TQ) + Shopee (mua lẻ VN)',
   },
 };
 
