@@ -18,6 +18,16 @@
       "cảm biến iot arduino",
       "mạch điều khiển động cơ",
       "màn hình oled tft mini"
+    ],
+    "Thiết bị & Đồ chơi AI Hot": [
+      "loa trợ lý ai",
+      "kính thông minh ai",
+      "máy ghi âm phiên dịch ai",
+      "robot thú cưng ai",
+      "camera an ninh ai",
+      "máy in 3d mini",
+      "máy khắc laser mini",
+      "nhà thông minh zigbee tuya"
     ]
   },
   "tu_khoa_nguon_hang": {
@@ -47,7 +57,15 @@
     "kit robot ai": { "en": "ai robot car kit", "zh": "AI智能机器人套件" },
     "cảm biến iot arduino": { "en": "arduino sensor kit", "zh": "Arduino传感器套件" },
     "mạch điều khiển động cơ": { "en": "brushless motor driver controller", "zh": "无刷电机驱动板" },
-    "màn hình oled tft mini": { "en": "oled tft display module spi", "zh": "OLED TFT液晶显示模块" }
+    "màn hình oled tft mini": { "en": "oled tft display module spi", "zh": "OLED TFT液晶显示模块" },
+    "loa trợ lý ai": { "en": "ai voice assistant smart speaker", "zh": "AI智能语音助手小智音箱" },
+    "kính thông minh ai": { "en": "ai smart glasses camera", "zh": "AI智能拍摄翻译眼镜" },
+    "máy ghi âm phiên dịch ai": { "en": "ai voice recorder translator", "zh": "AI录音转文字翻译笔" },
+    "robot thú cưng ai": { "en": "ai desktop companion robot pet", "zh": "AI桌面陪伴机器狗宠物" },
+    "camera an ninh ai": { "en": "ai smart wifi security camera", "zh": "AI人形跟踪智能摄像头" },
+    "máy in 3d mini": { "en": "mini 3d printer desktop", "zh": "桌面迷你3D打印机" },
+    "máy khắc laser mini": { "en": "mini laser engraver machine", "zh": "迷你激光雕刻机" },
+    "nhà thông minh zigbee tuya": { "en": "tuya zigbee smart home hub switch", "zh": "涂鸦Zigbee智能家居开关网关" }
   },
   "thi_truong_xe_dien_ai": [
     { "symbol": "TSLA", "name": "Tesla", "group": "EV + AI", "note": "Xe điện, FSD tự lái, Robotaxi" },

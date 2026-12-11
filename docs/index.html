@@ -411,6 +411,25 @@
   .tier-track{height:7px;background:var(--soft);border-radius:2px;overflow:hidden}
   .tier-track i{display:block;height:100%;background:var(--accent);border-radius:2px}
   .ecom-cat-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .ai-hw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:11px}
+  .ai-hw-card{
+    background:var(--panel-2);border:1px solid var(--line);border-top:2px solid var(--line-strong);border-radius:var(--radius);
+    padding:12px 13px;display:flex;flex-direction:column;gap:7px;min-width:0;transition:border-color .15s;
+  }
+  .ai-hw-card:hover{border-top-color:var(--accent);border-color:var(--line-strong)}
+  .ai-hw-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .ai-hw-title{font-family:var(--font-serif);font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.25;text-transform:capitalize}
+  .ai-hw-prices{display:flex;flex-wrap:wrap;gap:6px 12px;font:600 12px/1.3 var(--font-mono);font-variant-numeric:tabular-nums}
+  .ai-hw-hints{display:flex;flex-wrap:wrap;gap:4px}
+  .ai-hw-hints a{font-size:11px;padding:2px 6px;border-radius:2px;background:var(--soft);color:var(--ink-2);border:1px solid var(--line)}
+  .ai-hw-hints a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+  .ai-ali-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:9px;margin-top:9px}
+  .ai-ali-card{
+    display:flex;gap:9px;align-items:center;padding:9px 10px;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:var(--radius-sm);min-width:0;transition:border-color .14s;
+  }
+  .ai-ali-card:hover{border-color:var(--accent)}
+  .ai-ali-card .pname{font-size:12.5px;-webkit-line-clamp:2}
 
   .sec[hidden]{display:none}
   .cicon{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}
@@ -1030,6 +1049,24 @@
       </div>
     </div>
 
+    <!-- 3) Radar Tự động Thiết bị, Đồ chơi & Linh kiện AI đang Hot -->
+    <div class="panel" id="aiHardwareRadarPanel">
+      <h2>
+        <span class="h2-title">🤖 Radar Thiết bị, Linh kiện &amp; Sản phẩm AI Đang Hot <span class="sub" id="aiHwStamp">– tự động quét giá VN, gợi ý Shopee &amp; xưởng 1688/AliExpress</span></span>
+        <button type="button" class="btn-sm" id="aiNewsRefreshBtn" title="Cập nhật tin thiết bị AI mới nhất">↻ Cập nhật tin AI</button>
+      </h2>
+      <div class="ecom-cat-bar" id="aiHwFilters"></div>
+      <div class="ai-hw-grid" id="aiHotGrid"></div>
+      <div id="aiAliWrap" style="margin-top:15px" hidden>
+        <div class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">🔥 Top Thiết bị &amp; Linh kiện AI bán chạy nhất trên AliExpress (Quét tự động)</div>
+        <div class="ai-ali-grid" id="aiAliTop"></div>
+      </div>
+      <div style="margin-top:15px;padding-top:12px;border-top:1px solid var(--line)">
+        <div class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">📰 Xu hướng Thiết bị &amp; Đồ công nghệ AI mới nổi (Tự cập nhật LIVE)</div>
+        <div class="lnews-grid" id="aiGadgetNews"></div>
+      </div>
+    </div>
+
     <div class="panel">
       <h2><span class="h2-title">🔍 Từ khóa theo dõi <span class="sub">– bấm tên để lọc, bấm nút để mở trang bán chạy</span></span></h2>
       <div class="scroll sticky-col" style="max-height:420px"><table id="kwTable"></table></div>
@@ -1461,6 +1498,7 @@ function init() {
   renderTrends();
   renderEcomInsights();
   renderEcomNews();
+  renderAiHardwareRadar();
 
   const cats = [...new Set((D.keywords || []).map((k) => k.category))];
   if (state.cat && !cats.includes(state.cat)) state.cat = '';
@@ -2590,6 +2628,16 @@ const ECOM_PROFILES = {
     customerTip: 'Nhập trực tiếp từ xưởng Thâm Quyến (1688 / LCSC / Taobao) rẻ hơn giá bán lẻ VN 1,8–3,5 lần. Nên gom chung board ESP32-S3, mic I2S, loa mini, màn hình và pin LiPo cùng 1 shop 1688 để tiết kiệm phí vận chuyển nội địa TQ.',
     dominantChannel: '1688 / Taobao / LCSC (nguồn xưởng TQ) + Shopee (mua lẻ VN)',
   },
+  'Thiết bị & Đồ chơi AI Hot': {
+    label: 'Thiết bị & Đồ chơi AI Hot',
+    online: 72,
+    offline: 28,
+    cityNote: 'Sản phẩm AI tiêu dùng (loa trợ lý AI, kính thông minh AI, máy ghi âm/dịch AI, robot thú cưng để bàn, máy in 3D mini, nhà thông minh Zigbee) mua Online rất mạnh (~72%) vì cực dễ bùng nổ qua video demo trên TikTok/Reels.',
+    ropo: 'Khách bị thu hút ngay bởi video thực tế ("nói tiếng Việt là loa AI trả lời", "đeo kính AI dịch trực tiếp", "máy in 3D tự in đồ chơi") → chốt nhanh tầm 300k–2tr ₫ trên sàn, hàng >5tr ₫ hay nhắn Zalo/ghé shop test trực tiếp.',
+    howSelling: 'Xu hướng hot nhất 2026: xưởng Thâm Quyến liên tục ra mẫu AI giá bình dân (từ 150k–1,5tr ₫). Nhà bán VN thắng lớn bằng cách Việt hóa hướng dẫn/firmware, quay video ngắn demo cảm xúc & bán kèm phụ kiện thay thế.',
+    customerTip: 'Theo dõi bảng "Radar Thiết bị AI Đang Hot" ngay bên dưới: nhóm này biên lãi còn dày (×1,8–3,2 lần so với giá xưởng 1688) và ít bị cạnh tranh phá giá như hàng gia dụng phổ thông.',
+    dominantChannel: 'TikTok Shop (video demo viral) + Shopee + Nguồn xưởng 1688 Thâm Quyến',
+  },
 };
 
 const ECOM_MODELS = [
@@ -2839,6 +2887,160 @@ function renderEcomNews() {
       <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
       <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
     </div>`).join('') : '<div class="empty">Đang tải tin nóng TMĐT Việt Nam…</div>';
+}
+
+// ========== RADAR TỰ ĐỘNG THIẾT BỊ, ĐỒ CHƠI & LINH KIỆN AI ĐANG HOT ==========
+const AI_HW_CATS = ['Thiết bị & Đồ chơi AI Hot', 'Mạch điện tử & Linh kiện AI'];
+let aiHwTab = 'all';
+
+const AI_HW_CATALOG = [
+  { kw: 'loa trợ lý ai', cat: 'Thiết bị & Đồ chơi AI Hot', zh: 'AI智能语音助手小智音箱', en: 'ai voice assistant smart speaker', tag: '🔥 Viral 2026', desc: 'Loa / trợ lý AI Xiaozhi trò chuyện tiếng Việt cực hot trên TikTok Shop' },
+  { kw: 'kính thông minh ai', cat: 'Thiết bị & Đồ chơi AI Hot', zh: 'AI智能拍摄翻译眼镜', en: 'ai smart glasses camera', tag: '🚀 Tăng trưởng #1', desc: 'Kính AI quay POV, dịch thuật trực tiếp & hỏi đáp bằng giọng nói' },
+  { kw: 'máy ghi âm phiên dịch ai', cat: 'Thiết bị & Đồ chơi AI Hot', zh: 'AI录音转文字翻译笔', en: 'ai voice recorder translator', tag: '💼 Dân VP chuộng', desc: 'Ghi âm họp tự tóm tắt bằng AI (kiểu Plaud Note) & bút dịch 2 chiều' },
+  { kw: 'robot thú cưng ai', cat: 'Thiết bị & Đồ chơi AI Hot', zh: 'AI桌面陪伴机器狗宠物', en: 'ai desktop companion robot pet', tag: '🎬 Dễ viral video', desc: 'Robot để bàn tương tác cảm xúc, quà tặng công nghệ biên lãi cao' },
+  { kw: 'camera an ninh ai', cat: 'Thiết bị & Đồ chơi AI Hot', zh: 'AI人形跟踪智能摄像头', en: 'ai smart wifi security camera', tag: '📈 Bán đều quanh năm', desc: 'Camera AI theo dõi chuyển động người, đàm thoại 2 chiều & cảnh báo' },
+  { kw: 'máy in 3d mini', cat: 'Thiết bị & Đồ chơi AI Hot', zh: '桌面迷你3D打印机', en: 'mini 3d printer desktop', tag: '🛠️ Xưởng sáng tạo', desc: 'Tự in vỏ thiết bị AI, mô hình, phụ kiện cá nhân hóa tại nhà' },
+  { kw: 'máy khắc laser mini', cat: 'Thiết bị & Đồ chơi AI Hot', zh: '迷你激光雕刻机', en: 'mini laser engraver machine', tag: '🎁 Quà cá nhân hóa', desc: 'Khắc gỗ, da, kim loại mini — dòng sản phẩm DIY kiếm tiền rất tốt' },
+  { kw: 'nhà thông minh zigbee tuya', cat: 'Thiết bị & Đồ chơi AI Hot', zh: '涂鸦Zigbee智能家居开关网关', en: 'tuya zigbee smart home hub switch', tag: '🏠 Smart Home', desc: 'Hub Zigbee, công tắc thông minh, cảm biến hiện diện radar mmWave' },
+  { kw: 'mạch esp32 s3 ai', cat: 'Mạch điện tử & Linh kiện AI', zh: 'ESP32 S3 AI语音开发板', en: 'esp32 s3 ai voice board', tag: '⚡ Vua mạch AI DIY', desc: 'Chế loa AI Xiaozhi tiếng Việt, thiết bị IoT Wi-Fi/BLE chi phí siêu rẻ' },
+  { kw: 'mạch raspberry pi 5', cat: 'Mạch điện tử & Linh kiện AI', zh: '树莓派5开发板', en: 'raspberry pi 5', tag: '💻 Máy tính nhúng', desc: 'Chạy Local AI, Home Assistant, server tự động hóa cá nhân 24/7' },
+  { kw: 'jetson orin nano', cat: 'Mạch điện tử & Linh kiện AI', zh: 'Jetson Orin Nano开发板', en: 'jetson orin nano developer kit', tag: '🧠 Edge AI NVIDIA', desc: 'Chạy nhận diện thị giác máy tính thời gian thực & xe robot tự hành' },
+  { kw: 'camera ai nhận diện', cat: 'Mạch điện tử & Linh kiện AI', zh: 'AI视觉识别摄像头模块', en: 'ai vision camera module', tag: '👁️ Thị giác AI', desc: 'Module ESP32-CAM / MaixCAM / HuskyLens nhận diện mặt, vật thể, biển số' },
+  { kw: 'kit robot ai', cat: 'Mạch điện tử & Linh kiện AI', zh: 'AI智能机器人套件', en: 'ai robot car kit', tag: '🤖 STEM & Robot', desc: 'Bộ kit xe tự lái, cánh tay robot, chó robot lập trình AI sáng tạo' },
+  { kw: 'cảm biến iot arduino', cat: 'Mạch điện tử & Linh kiện AI', zh: 'Arduino传感器套件', en: 'arduino sensor kit', tag: '📡 Combo sáng tạo', desc: 'Radar mmWave, siêu âm, giọng nói, nhiệt ẩm, relay điều khiển tự động' },
+  { kw: 'mạch điều khiển động cơ', cat: 'Mạch điện tử & Linh kiện AI', zh: '无刷电机驱动板', en: 'brushless motor driver controller', tag: '⚙️ Động cơ / Xe chế', desc: 'Mạch ESC không chổi than, driver servo cho robot & dự án xe điện chế' },
+  { kw: 'màn hình oled tft mini', cat: 'Mạch điện tử & Linh kiện AI', zh: 'OLED TFT液晶显示模块', en: 'oled tft display module spi', tag: '🖥️ Hiển thị AI', desc: 'Màn hình tròn/vuông hiển thị biểu cảm trợ lý AI, đồng hồ thông minh' },
+];
+
+function renderAiHardwareRadar() {
+  const filtEl = $('#aiHwFilters'), gridEl = $('#aiHotGrid'), aliWrap = $('#aiAliWrap'), aliEl = $('#aiAliTop');
+  if (!filtEl || !gridEl || !D) return;
+
+  const byKw = new Map((D.keywords || []).map((k) => [k.keyword.toLowerCase(), k]));
+  const tabs = [
+    ['all', `Tất cả AI (${AI_HW_CATALOG.length})`],
+    ['Thiết bị & Đồ chơi AI Hot', '🚀 Thiết bị & Đồ chơi AI Hot (8)'],
+    ['Mạch điện tử & Linh kiện AI', '🔧 Mạch & Linh kiện AI DIY (8)'],
+  ];
+  filtEl.innerHTML = tabs.map(([k, lbl]) =>
+    `<button type="button" class="chip ${aiHwTab === k ? 'on' : ''}" data-aitab="${esc(k)}">${lbl}</button>`
+  ).join('');
+  filtEl.onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    aiHwTab = b.dataset.aitab;
+    renderAiHardwareRadar();
+  };
+
+  const list = AI_HW_CATALOG.filter((item) => aiHwTab === 'all' || item.cat === aiHwTab);
+  let syncedCount = 0;
+  const aliHotPool = [];
+
+  gridEl.innerHTML = list.map((item) => {
+    const liveKw = byKw.get(item.kw.toLowerCase());
+    const vnMed = liveKw ? median((liveKw.products || []).filter((p) => !p.manual).map((p) => p.price)) : null;
+    const aliList = liveKw?.china?.aliexpress || [];
+    const aliMed = aliList.length ? median(aliList.map((p) => toVND(p.price, p.currency))) : null;
+    if (liveKw && (vnMed || aliList.length || (liveKw.shopee_hints || []).length)) syncedCount++;
+    for (const a of aliList.slice(0, 2)) {
+      if (a.name && a.url) aliHotPool.push({ ...a, kw: item.kw, vndPrice: toVND(a.price, a.currency) });
+    }
+    const mult = vnMed && aliMed ? (vnMed / aliMed).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : null;
+    const hints = (liveKw?.shopee_hints || []).slice(0, 3);
+    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(item.zh)}`;
+    const uTb = `https://s.taobao.com/search?q=${enc(item.zh)}&sort=sale-desc`;
+    const uSh = `https://shopee.vn/search?keyword=${enc(item.kw)}&sortBy=sales`;
+    const isBoard = item.cat === 'Mạch điện tử & Linh kiện AI';
+    const uLcsc = `https://www.lcsc.com/search?q=${enc(item.en)}`;
+
+    return `<div class="ai-hw-card">
+      <div class="ai-hw-top">
+        <div>
+          <div class="ai-hw-title">${esc(item.kw)}</div>
+          <div class="meta">${esc(item.zh)}</div>
+        </div>
+        <span class="tag ${isBoard ? 'ai' : 'btc'}">${item.tag}</span>
+      </div>
+      <div class="meta">${esc(item.desc)}</div>
+      <div class="ai-hw-prices">
+        <span>VN: <b>${vnMed ? vnd(vnMed) : 'đang quét…'}</b></span>
+        <span>TQ: <b>${aliMed ? vnd(aliMed) : 'xem 1688'}</b></span>
+        ${mult ? `<span class="pos">×${mult} lần</span>` : ''}
+      </div>
+      ${hints.length ? `<div class="ai-hw-hints">${hints.map((h) => `<a href="https://shopee.vn/search?keyword=${enc(h)}&sortBy=sales" target="_blank" rel="noopener">🔥 ${esc(h)}</a>`).join('')}</div>` : ''}
+      <div class="links" style="margin-top:auto;padding-top:3px">
+        <a href="${u1688}" target="_blank" rel="noopener"><b>1688 (sỉ)</b></a>
+        <a href="${uTb}" target="_blank" rel="noopener">Taobao</a>
+        <a href="${uSh}" target="_blank" rel="noopener">Shopee VN</a>
+        ${isBoard ? `<a href="${uLcsc}" target="_blank" rel="noopener">LCSC</a>` : ''}
+        ${liveKw?.china ? `<a href="#" data-cnjump="${esc(liveKw.keyword)}">Xem xưởng ↓</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  gridEl.onclick = (e) => {
+    const a = e.target.closest('a[data-cnjump]');
+    if (!a) return;
+    e.preventDefault();
+    syncChina(a.dataset.cnjump);
+    $('#cnPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  if ($('#aiHwStamp')) {
+    $('#aiHwStamp').textContent = syncedCount > 0
+      ? `– đã đồng bộ tự động ${syncedCount}/${list.length} nhóm từ Shopee VN & AliExpress/1688`
+      : '– GitHub Actions tự động quét định kỳ giá VN, gợi ý Shopee & xưởng 1688';
+  }
+
+  // Top AliExpress bán chạy nhất trong nhóm AI đang lọc
+  if (aliHotPool.length) {
+    aliWrap.hidden = false;
+    aliEl.innerHTML = aliHotPool.slice(0, 8).map((p) => `
+      <a class="ai-ali-card" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+        ${imgTag(p.image)}
+        <div style="min-width:0;flex:1">
+          <div class="pname">${esc(p.name)}</div>
+          <div class="meta" style="margin-top:3px;font-family:var(--font-mono)">
+            <b style="color:var(--accent)">${p.vndPrice ? vnd(p.vndPrice) : esc(p.price_text || '–')}</b>
+            ${p.sold_text ? ` · ${esc(p.sold_text)}` : ''}
+          </div>
+        </div>
+      </a>`).join('');
+  } else {
+    aliWrap.hidden = true;
+  }
+
+  renderAiGadgetNews();
+}
+
+function renderAiGadgetNews() {
+  const el = $('#aiGadgetNews');
+  if (!el || !D) return;
+  const rBtn = $('#aiNewsRefreshBtn');
+  if (rBtn && !rBtn._bound) {
+    rBtn._bound = true;
+    rBtn.onclick = async () => {
+      rBtn.disabled = true; rBtn.textContent = '…';
+      await pollLiveNews(true);
+      rBtn.disabled = false; rBtn.textContent = '↻ Cập nhật tin AI';
+      showToast('Đã cập nhật xu hướng thiết bị & sản phẩm AI mới nhất');
+    };
+  }
+  const liveAi = (live.liveNews || []).filter((x) => x.cat === 'aigadget');
+  const merged = [...liveAi, ...(D.ai_gadgets_news || [])];
+  const seen = new Set();
+  const dedup = [];
+  for (const n of merged) {
+    const key = (n.title || '').trim().toLowerCase().slice(0, 70);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0) });
+  }
+  dedup.sort((a, b) => b.ts - a.ts);
+  el.innerHTML = dedup.length ? dedup.slice(0, 6).map((n) => `
+    <div class="lnews-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="meta"><span class="tag ai">🤖 Thiết bị AI</span> ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+    </div>`).join('') : '<div class="meta">Đang tự động cập nhật tin thiết bị, kính AI, robot &amp; đồ công nghệ hot…</div>';
 }
 
 // ========== CHẾ ĐỘ LIVE TỐI ƯU HIỆU NĂNG (CHỈ RENDER TAB ĐANG MỞ) ==========
@@ -3357,20 +3559,22 @@ async function pollLiveNews(force = false) {
       })) : []))
       .catch(() => []);
 
-    const [crNews, vnNews, reNews, comNews, ecomNews] = await Promise.all([
+    const [crNews, vnNews, reNews, comNews, ecomNews, aiGadgetNews] = await Promise.all([
       cryptoNewsP,
       fetchRss('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu") when:2d', 'vn', '🇻🇳 CKVN'),
       fetchRss('("bất động sản" OR "nhà đất" OR "chung cư" OR "luật đất đai" OR "nhà ở xã hội" OR "Vinhomes") when:3d', 're', '🏠 BĐS VN'),
       fetchRss('("giá vàng" OR "vàng SJC" OR "giá dầu") when:2d', 'com', '🥇 Vàng/Dầu'),
       fetchRss('("thương mại điện tử" OR "TikTok Shop" OR "Shopee" OR "livestream bán hàng" OR "xu hướng mua sắm") when:7d', 'ecom', '🛒 TMĐT'),
+      fetchRss('("thiết bị AI" OR "kính thông minh AI" OR "robot AI" OR "loa AI" OR "đồ chơi AI" OR "nhà thông minh" OR "máy in 3D") when:14d', 'aigadget', '🤖 Thiết bị AI'),
     ]);
-    const fresh = [...crNews, ...vnNews, ...reNews, ...comNews, ...ecomNews].filter((x) => x.title && x.url);
+    const fresh = [...crNews, ...vnNews, ...reNews, ...comNews, ...ecomNews, ...aiGadgetNews].filter((x) => x.title && x.url);
     if (fresh.length) {
       live.liveNews = fresh;
       live.newsAt = new Date();
       if (state.tab === 'all') renderLiveNews();
       renderVnReNews();
       renderEcomNews();
+      renderAiGadgetNews();
     }
   } catch {} finally {
     newsPolling = false;
