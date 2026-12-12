@@ -1115,11 +1115,11 @@
       <div class="ecom-cards" style="margin-bottom:12px">
         <div class="ecom-card">
           <div class="ecom-card-h"><b>🏭 Thủ phủ Xưởng Đồ chơi 1688: Sán Đầu – Trừng Hải (汕头澄海)</b><span class="tag up">Giá sỉ tận gốc</span></div>
-          <p>70% đồ chơi lắp ráp, xe RC, nhà bếp, nam châm từ tính trên Shopee/TikTok VN xuất phát từ xưởng Trừng Hải. Bấm thẳng link sỉ xưởng: <a href="https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=%E6%BE%84%E6%B5%B7%E7%8E%A9%E5%85%B7%E5%B7%A5%E5%8E%82%E6%89%B9%E5%8F%91" target="_blank" rel="noopener"><b>Mở xưởng Trừng Hải 1688 ↗</b></a></p>
+          <p>70% đồ chơi lắp ráp, xe RC, nhà bếp, nam châm từ tính trên Shopee/TikTok VN xuất phát từ xưởng Trừng Hải. Bấm thẳng link sỉ xưởng: <a data-zh1688="澄海玩具工厂" href="https://m.1688.com/" target="_blank" rel="noopener"><b>Mở xưởng Trừng Hải 1688 ↗</b></a></p>
         </div>
         <div class="ecom-card">
           <div class="ecom-card-h"><b>🏭 Thủ phủ Xưởng Quần áo Trẻ em 1688: Hồ Châu – Chức Lý (湖州织里)</b><span class="tag up">MOQ thấp từ 1 ri</span></div>
-          <p>Xưởng Chức Lý (Chiết Giang) &amp; Trung Sơn Bát (Quảng Châu) chuyên đồ bộ cotton, váy công chúa, set Hàn Quốc cắt ri 5–10 bộ. <a href="https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=%E6%B9%96%E5%B7%9E%E7%BB%87%E9%87%8C%E7%AB%A5%E8%A3%85%E6%89%B9%E5%8F%91" target="_blank" rel="noopener"><b>Mở xưởng Chức Lý 1688 ↗</b></a> · <a href="https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=%E5%B9%BF%E5%B7%9E%E7%AB%A5%E8%A3%85%E4%B8%80%E6%89%8B%E8%B4%A7%E6%BA%90" target="_blank" rel="noopener"><b>Quảng Châu 1688 ↗</b></a></p>
+          <p>Xưởng Chức Lý (Chiết Giang) &amp; Trung Sơn Bát (Quảng Châu) chuyên đồ bộ cotton, váy công chúa, set Hàn Quốc cắt ri 5–10 bộ. <a data-zh1688="湖州织里童装" href="https://m.1688.com/" target="_blank" rel="noopener"><b>Mở xưởng Chức Lý 1688 ↗</b></a> · <a data-zh1688="广州韩版童装" href="https://m.1688.com/" target="_blank" rel="noopener"><b>Quảng Châu 1688 ↗</b></a></p>
         </div>
       </div>
       <div class="ecom-cat-bar" id="kidsFilters"></div>
@@ -1193,7 +1193,7 @@
           <a href="https://metric.vn/" target="_blank" rel="noopener">Metric.vn<span>Số liệu doanh số Shopee/Lazada/Tiki/TikTok (trả phí)</span></a>
           <a href="https://www.kalodata.com/" target="_blank" rel="noopener">Kalodata / FastMoss<span>Số liệu TikTok Shop (trả phí)</span></a>
           <a href="https://www.lcsc.com/" target="_blank" rel="noopener">LCSC Electronics (Linh kiện điện tử gốc TQ)<span>IC, chip ESP32, cảm biến, mạch nguồn giá gốc Thâm Quyến</span></a>
-          <a href="https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=ESP32%20AI%E5%BC%80%E5%8F%91%E6%9D%BF" target="_blank" rel="noopener">1688 – Xưởng mạch ESP32 &amp; Linh kiện AI<span>Tìm nhanh xưởng mạch AI, camera thị giác, kit robot tại Thâm Quyến</span></a>
+          <a data-zh1688="ESP32 AI开发板" href="https://m.1688.com/" target="_blank" rel="noopener">1688 – Xưởng mạch ESP32 &amp; Linh kiện AI<span>Tìm nhanh xưởng mạch AI, camera thị giác, kit robot tại Thâm Quyến</span></a>
         </div>
       </div>
     </div>
@@ -2518,8 +2518,77 @@ function renderKw(hasVel) {
   };
 }
 
+// Link 1688 chuẩn GBK: trên điện thoại mở m.1688.com/offer_search/-<GBK_HEX>.html để không bị rớt về ô tìm kiếm trống
+let _gbk1688Map = null;
+function getGbk1688Map() {
+  if (_gbk1688Map) return _gbk1688Map;
+  const map = new Map();
+  try {
+    const bytes = [];
+    for (let b1 = 0x81; b1 <= 0xFE; b1++) {
+      for (let b2 = 0x40; b2 <= 0xFE; b2++) {
+        if (b2 === 0x7F) continue;
+        bytes.push(b1, b2);
+      }
+    }
+    const str = new TextDecoder('gbk').decode(new Uint8Array(bytes));
+    let idx = 0;
+    for (let b1 = 0x81; b1 <= 0xFE; b1++) {
+      for (let b2 = 0x40; b2 <= 0xFE; b2++) {
+        if (b2 === 0x7F) continue;
+        const ch = str[idx++];
+        if (ch && ch !== '\uFFFD' && !map.has(ch)) {
+          map.set(ch, [b1.toString(16).toUpperCase().padStart(2, '0'), b2.toString(16).toUpperCase().padStart(2, '0')]);
+        }
+      }
+    }
+  } catch {}
+  _gbk1688Map = map;
+  return map;
+}
+function url1688(kw) {
+  const clean = String(kw || '').trim();
+  const map = getGbk1688Map();
+  const isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth <= 900;
+  if (map.size > 0) {
+    if (isMob) {
+      let hex = '';
+      for (const ch of clean) {
+        const c = ch.charCodeAt(0);
+        if (c < 0x80) hex += c.toString(16).toUpperCase().padStart(2, '0');
+        else if (map.has(ch)) { const p = map.get(ch); hex += p[0] + p[1]; }
+      }
+      if (hex) return `https://m.1688.com/offer_search/-${hex}.html`;
+    }
+    let pct = '';
+    for (const ch of clean) {
+      const c = ch.charCodeAt(0);
+      if (c < 0x80) pct += enc(ch);
+      else if (map.has(ch)) { const p = map.get(ch); pct += '%' + p[0] + '%' + p[1]; }
+    }
+    if (pct) return `https://s.1688.com/selloffer/offer_search.htm?keywords=${pct}`;
+  }
+  return `https://s.1688.com/selloffer/offer_search.htm?keywords=${enc(clean)}`;
+}
+function hydrate1688Links() {
+  document.querySelectorAll('a[data-zh1688]').forEach((a) => {
+    if (a.dataset.zh1688) a.href = url1688(a.dataset.zh1688);
+  });
+}
+if (!window._bound1688Click) {
+  window._bound1688Click = true;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-zh1688]');
+    if (!a || !a.dataset.zh1688) return;
+    const kw = a.dataset.zh1688;
+    a.href = url1688(kw);
+    try { navigator.clipboard?.writeText(kw); } catch {}
+    if (typeof showToast === 'function') showToast(`Đang mở 1688 · Đã copy sẵn "${kw}"`);
+  });
+}
+
 const CN_LINKS = (c) => [
-  ['1688 (sỉ)', `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(c.zh || c.en)}`],
+  ['1688 (sỉ)', url1688(c.zh || c.en), c.zh || c.en],
   ['Taobao', `https://s.taobao.com/search?q=${enc(c.zh || c.en)}&sort=sale-desc`],
   ['Douyin', `https://www.douyin.com/search/${enc(c.zh || c.en)}`],
   ['Alibaba', `https://www.alibaba.com/trade/search?SearchText=${enc(c.en)}`],
@@ -2531,6 +2600,7 @@ const vnd = (n) => n == null ? '–' : (n >= 1e6 ? (n / 1e6).toLocaleString('vi-
 const median = (a) => { const s = a.filter((x) => x > 0).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
 
 function initChina() {
+  hydrate1688Links();
   const ks = (D.keywords || []).filter((k) => k.china);
   if (!ks.length) { $('#cnPanel').hidden = true; return; }
   $('#cnPanel').hidden = false;
@@ -2552,7 +2622,7 @@ function renderChina(kw) {
   if (/mạch|linh kiện|ai|esp32|raspberry|jetson|arduino|robot|camera|oled/i.test((k.category || '') + ' ' + kw)) {
     links.push(['LCSC (IC/mạch)', `https://www.lcsc.com/search?q=${enc(c.en)}`]);
   }
-  $('#cnLinks').innerHTML = `<span class="meta">${esc(c.zh)} · ${esc(c.en)} — mở:</span> ` + links.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+  $('#cnLinks').innerHTML = `<span class="meta">${esc(c.zh)} · ${esc(c.en)} — mở:</span> ` + links.map(([n, u, zh]) => `<a ${zh ? `data-zh1688="${esc(zh)}"` : ''} href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
 
   const vn = median(k.products.filter((p) => !p.manual).map((p) => p.price));
   const ali = median((c.aliexpress || []).map((p) => toVND(p.price, p.currency)));
@@ -3051,7 +3121,7 @@ function renderAiHardwareRadar() {
     }
     const mult = vnMed && aliMed ? (vnMed / aliMed).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : null;
     const hints = (liveKw?.shopee_hints || []).slice(0, 3);
-    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(item.zh)}`;
+    const u1688 = url1688(item.zh);
     const uTb = `https://s.taobao.com/search?q=${enc(item.zh)}&sort=sale-desc`;
     const uSh = `https://shopee.vn/search?keyword=${enc(item.kw)}&sortBy=sales`;
     const isBoard = item.cat === 'Mạch điện tử & Linh kiện AI';
@@ -3073,7 +3143,7 @@ function renderAiHardwareRadar() {
       </div>
       ${hints.length ? `<div class="ai-hw-hints">${hints.map((h) => `<a href="https://shopee.vn/search?keyword=${enc(h)}&sortBy=sales" target="_blank" rel="noopener">🔥 ${esc(h)}</a>`).join('')}</div>` : ''}
       <div class="links" style="margin-top:auto;padding-top:3px">
-        <a href="${u1688}" target="_blank" rel="noopener"><b>1688 (sỉ)</b></a>
+        <a data-zh1688="${esc(item.zh)}" href="${u1688}" target="_blank" rel="noopener"><b>1688 (sỉ)</b></a>
         <a href="${uTb}" target="_blank" rel="noopener">Taobao</a>
         <a href="${uSh}" target="_blank" rel="noopener">Shopee VN</a>
         ${isBoard ? `<a href="${uLcsc}" target="_blank" rel="noopener">LCSC</a>` : ''}
@@ -3255,7 +3325,7 @@ function renderKidsTopMap() {
   ${kidsTab === 'all' ? '<div class="meta" style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px"><span><b style="color:var(--accent)">● C1–C10</b>: Top 10 Đồ chơi</span><span><b style="color:var(--up)">● Q1–Q10</b>: Top 10 Quần áo &amp; Giày bé</span></div>' : ''}`;
 
   if (active) {
-    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(active.zh)}`;
+    const u1688 = url1688(active.zh);
     const uSh = `https://shopee.vn/search?keyword=${enc(active.kwSh)}&sortBy=sales`;
     const uTb = `https://s.taobao.com/search?q=${enc(active.zh)}&sort=sale-desc`;
     const uDy = `https://www.douyin.com/search/${enc(active.zh)}`;
@@ -3275,7 +3345,7 @@ function renderKidsTopMap() {
       </div>
       <div class="meta" style="margin-bottom:6px">🏭 <b>${esc(active.hub)}</b> · 📱 ${esc(active.ch)}<br>💡 ${esc(active.tip)}</div>
       <div class="links">
-        <a href="${u1688}" target="_blank" rel="noopener"><b>1688 Sỉ tận xưởng ↗</b></a>
+        <a data-zh1688="${esc(active.zh)}" href="${u1688}" target="_blank" rel="noopener"><b>1688 Sỉ tận xưởng ↗</b></a>
         <a href="${uSh}" target="_blank" rel="noopener">Shopee VN bán chạy</a>
         <a href="${uTb}" target="_blank" rel="noopener">Taobao</a>
         <a href="${uDy}" target="_blank" rel="noopener">Douyin</a>
@@ -3285,7 +3355,7 @@ function renderKidsTopMap() {
   listEl.innerHTML = items.map((p) => {
     const isCloth = p.cat === 'Quần áo trẻ em & Giá sỉ';
     const isAct = p.id === active.id;
-    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(p.zh)}`;
+    const u1688 = url1688(p.zh);
     const uSh = `https://shopee.vn/search?keyword=${enc(p.kwSh)}&sortBy=sales`;
     const badgeTxt = kidsTab === 'all' ? (isCloth ? `👕 #${p.rank}` : `🧸 #${p.rank}`) : `#${p.rank}`;
     return `<div class="kids-rank-item ${isAct ? 'active' : ''}" data-skuid="${p.id}">
@@ -3305,7 +3375,7 @@ function renderKidsTopMap() {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="meta">🏭 ${esc(p.hub)} · ${esc(p.ch)}</span>
         <div class="links">
-          <a href="${u1688}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><b>1688 Sỉ</b></a>
+          <a data-zh1688="${esc(p.zh)}" href="${u1688}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><b>1688 Sỉ</b></a>
           <a href="${uSh}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Shopee</a>
         </div>
       </div>
@@ -3363,7 +3433,7 @@ function renderKidsWholesaleRadar() {
     }
     const mult = vnMed && aliMed ? (vnMed / aliMed).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : null;
     const hints = (liveKw?.shopee_hints || []).slice(0, 3);
-    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(item.zh)}`;
+    const u1688 = url1688(item.zh);
     const uTb = `https://s.taobao.com/search?q=${enc(item.zh)}&sort=sale-desc`;
     const uSh = `https://shopee.vn/search?keyword=${enc(item.kw)}&sortBy=sales`;
     const uDy = `https://www.douyin.com/search/${enc(item.zh)}`;
@@ -3385,7 +3455,7 @@ function renderKidsWholesaleRadar() {
       </div>
       ${hints.length ? `<div class="ai-hw-hints">${hints.map((h) => `<a href="https://shopee.vn/search?keyword=${enc(h)}&sortBy=sales" target="_blank" rel="noopener">🔥 ${esc(h)}</a>`).join('')}</div>` : ''}
       <div class="links" style="margin-top:auto;padding-top:3px">
-        <a href="${u1688}" target="_blank" rel="noopener"><b>1688 (giá sỉ)</b></a>
+        <a data-zh1688="${esc(item.zh)}" href="${u1688}" target="_blank" rel="noopener"><b>1688 (giá sỉ)</b></a>
         <a href="${uTb}" target="_blank" rel="noopener">Taobao</a>
         <a href="${uSh}" target="_blank" rel="noopener">Shopee VN</a>
         <a href="${uDy}" target="_blank" rel="noopener">Douyin</a>
