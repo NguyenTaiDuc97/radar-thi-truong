@@ -28,6 +28,26 @@
       "máy in 3d mini",
       "máy khắc laser mini",
       "nhà thông minh zigbee tuya"
+    ],
+    "Đồ chơi trẻ em Hot": [
+      "đồ chơi lắp ráp lego",
+      "đồ chơi giáo dục montessori",
+      "blind box gấu bông trẻ em",
+      "xe ô tô điều khiển từ xa",
+      "đồ chơi nấu ăn nhà bếp",
+      "bảng vẽ tự xóa lcd trẻ em",
+      "xe trượt scooter chòi chân",
+      "đồ chơi nam châm từ tính"
+    ],
+    "Quần áo trẻ em & Giá sỉ": [
+      "bộ quần áo cotton trẻ em",
+      "váy công chúa bé gái",
+      "bộ đồ bộ thun lạnh cho bé",
+      "set đồ bé trai hàn quốc",
+      "đồ ngủ pijama trẻ em",
+      "áo khoác chống nắng trẻ em",
+      "giày tập đi dép sục trẻ em",
+      "quần áo sơ sinh bodysuit"
     ]
   },
   "tu_khoa_nguon_hang": {
@@ -65,7 +85,23 @@
     "camera an ninh ai": { "en": "ai smart wifi security camera", "zh": "AI人形跟踪智能摄像头" },
     "máy in 3d mini": { "en": "mini 3d printer desktop", "zh": "桌面迷你3D打印机" },
     "máy khắc laser mini": { "en": "mini laser engraver machine", "zh": "迷你激光雕刻机" },
-    "nhà thông minh zigbee tuya": { "en": "tuya zigbee smart home hub switch", "zh": "涂鸦Zigbee智能家居开关网关" }
+    "nhà thông minh zigbee tuya": { "en": "tuya zigbee smart home hub switch", "zh": "涂鸦Zigbee智能家居开关网关" },
+    "đồ chơi lắp ráp lego": { "en": "kids building blocks bricks toy", "zh": "儿童积木拼装玩具澄海工厂批发" },
+    "đồ chơi giáo dục montessori": { "en": "montessori wooden educational toys", "zh": "蒙台梭利早教益智木质玩具批发" },
+    "blind box gấu bông trẻ em": { "en": "plush blind box doll toy", "zh": "毛绒盲盒公仔娃娃潮玩批发" },
+    "xe ô tô điều khiển từ xa": { "en": "rc remote control stunt car kids", "zh": "儿童遥控车漂移特技车批发" },
+    "đồ chơi nấu ăn nhà bếp": { "en": "kids pretend play kitchen cooking toy", "zh": "儿童过家家仿真厨房玩具批发" },
+    "bảng vẽ tự xóa lcd trẻ em": { "en": "lcd writing tablet drawing board kids", "zh": "儿童液晶手写板画板工厂批发" },
+    "xe trượt scooter chòi chân": { "en": "kids kick scooter balance bike", "zh": "儿童滑板车扭扭车平衡车批发" },
+    "đồ chơi nam châm từ tính": { "en": "magnetic tiles building blocks kids", "zh": "磁力片积木儿童益智玩具批发" },
+    "bộ quần áo cotton trẻ em": { "en": "kids cotton clothes set", "zh": "湖州织里纯棉童装套装批发" },
+    "váy công chúa bé gái": { "en": "girls princess dress", "zh": "女童公主裙连衣裙织里童装批发" },
+    "bộ đồ bộ thun lạnh cho bé": { "en": "kids cooling silk pajama set", "zh": "儿童冰丝凉感家居服套装批发" },
+    "set đồ bé trai hàn quốc": { "en": "boys korean style outfit set", "zh": "男童韩版潮牌套装广州童装批发" },
+    "đồ ngủ pijama trẻ em": { "en": "kids cotton pajamas sleepwear", "zh": "儿童纯棉睡衣家居服套装批发" },
+    "áo khoác chống nắng trẻ em": { "en": "kids uv sun protection jacket", "zh": "儿童防晒衣透气外套童装批发" },
+    "giày tập đi dép sục trẻ em": { "en": "kids clogs toddler soft shoes", "zh": "儿童洞洞鞋学步鞋软底批发" },
+    "quần áo sơ sinh bodysuit": { "en": "newborn baby cotton bodysuit romper", "zh": "新生儿纯棉连体衣哈衣爬服批发" }
   },
   "thi_truong_xe_dien_ai": [
     { "symbol": "TSLA", "name": "Tesla", "group": "EV + AI", "note": "Xe điện, FSD tự lái, Robotaxi" },
