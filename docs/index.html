@@ -430,6 +430,32 @@
   }
   .ai-ali-card:hover{border-color:var(--accent)}
   .ai-ali-card .pname{font-size:12.5px;-webkit-line-clamp:2}
+  .kids-top-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.25fr);gap:12px;margin:12px 0 16px;align-items:start}
+  .kids-map-box{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;min-width:0}
+  .kids-map-svg{width:100%;height:auto;display:block;border-radius:var(--radius-sm);background:var(--panel);border:1px solid var(--line)}
+  .kids-bubble{cursor:pointer;transition:transform .14s,opacity .14s}
+  .kids-bubble:hover circle{stroke:var(--ink);stroke-width:2}
+  .kids-bubble.active circle{stroke:var(--ink);stroke-width:2.5}
+  .kids-map-detail{margin-top:9px;padding:10px 11px;background:var(--panel);border:1px solid var(--line-strong);border-left:3px solid var(--accent);border-radius:var(--radius-sm);font-size:12.5px}
+  .kids-rank-list{display:flex;flex-direction:column;gap:7px;max-height:520px;overflow-y:auto;padding-right:2px;min-width:0}
+  .kids-rank-item{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:9px 11px;display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:border-color .13s,background .13s;min-width:0;
+  }
+  .kids-rank-item:hover{border-color:var(--line-strong);background:var(--soft)}
+  .kids-rank-item.active{border-color:var(--accent);background:var(--accent-soft)}
+  .kids-rank-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .kids-rank-title{font-weight:700;font-size:13px;color:var(--ink);line-height:1.3}
+  .kids-rank-badge{
+    font:700 11px/1 var(--font-mono);padding:3px 6px;border-radius:2px;flex:none;
+    background:var(--accent);color:var(--accent-ink);
+  }
+  .kids-rank-badge.soft{background:var(--soft);color:var(--ink-2);border:1px solid var(--line-strong)}
+  .kids-rank-nums{display:flex;flex-wrap:wrap;gap:5px 12px;font:600 11.5px/1.3 var(--font-mono);font-variant-numeric:tabular-nums}
+  @media (max-width:920px){
+    .kids-top-grid{grid-template-columns:1fr}
+    .kids-rank-list{max-height:none}
+  }
 
   .sec[hidden]{display:none}
   .cicon{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}
@@ -1091,6 +1117,27 @@
         </div>
       </div>
       <div class="ecom-cat-bar" id="kidsFilters"></div>
+
+      <!-- Bản đồ Top Sản phẩm Cụ thể (Sức nóng TMĐT VN × Vốn nhập sỉ 1688) -->
+      <div class="kids-top-grid">
+        <div class="kids-map-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px">
+            <div class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)">🗺️ Bản đồ Top Sản phẩm (Vốn sỉ 1688 × Sức nóng)</div>
+            <div class="meta" style="font-size:11px">Bấm từng chấm <b>#1–#10</b> để soi nguồn xưởng</div>
+          </div>
+          <div id="kidsTopMap"></div>
+          <div class="kids-map-detail" id="kidsTopMapDetail"></div>
+        </div>
+        <div style="min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px">
+            <div class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink)" id="kidsTopListTitle">🏆 Bảng Xếp Hạng Sản Phẩm Cụ Thể Đang Bán Chạy</div>
+            <div class="meta" style="font-size:11px">Kèm giá sỉ 1688 · MOQ · Biên lãi</div>
+          </div>
+          <div class="kids-rank-list" id="kidsTopList"></div>
+        </div>
+      </div>
+
+      <div class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:4px">📡 16 Nhóm Từ Khóa Quét Tự Động (Giá VN × Gợi ý Shopee × 1688)</div>
       <div class="ai-hw-grid" id="kidsHotGrid"></div>
       <div id="kidsAliWrap" style="margin-top:15px" hidden>
         <div class="meta" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">🔥 Top Đồ chơi &amp; Quần áo Trẻ em bán chạy nhất từ nguồn TQ (Quét tự động)</div>
@@ -3097,6 +3144,33 @@ function renderAiGadgetNews() {
 
 // ========== RADAR SỈ 1688 & BÁN CHẠY TMĐT VN: ĐỒ CHƠI & QUẦN ÁO TRẺ EM ==========
 let kidsTab = 'all';
+let kidsActiveSkuId = 't1';
+
+const KIDS_TOP_PRODUCTS = [
+  // TOP 10 ĐỒ CHƠI TRẺ EM HOT (SỈ 1688 TRỪNG HẢI × TMĐT VN)
+  { id: 't1',  rank: 1,  cat: 'Đồ chơi trẻ em Hot', short: 'Nam châm từ tính', name: 'Bộ xếp hình Mảnh Nam châm Từ tính 64–100 chi tiết (Magnetic Tiles)', costK: 105, costTxt: '22–42¥ (~78k–150k)', vnTxt: '249k–450k', margin: '×2,9', hot: 97, moq: 'Từ 2 bộ', hub: 'Trừng Hải (澄海)', ch: 'Shopee + TikTok KOC mẹ bỉm', kwSh: 'đồ chơi nam châm từ tính 100 chi tiết', zh: '磁力片积木100片发光管道澄海工厂批发', tip: 'Quay video bé xếp lâu đài/đường trượt bi phát sáng — phụ huynh sẵn sàng chi 250k–400k vì giúp bé bỏ điện thoại.' },
+  { id: 't2',  rank: 2,  cat: 'Đồ chơi trẻ em Hot', short: 'Bảng vẽ LCD', name: 'Bảng vẽ tự xóa LCD 8.5" / 10" / 12" màn hình màu bảo vệ mắt', costK: 32,  costTxt: '5,5–14¥ (~20k–50k)', vnTxt: '59k–139k', margin: '×3,0', hot: 95, moq: 'Từ 5 cái', hub: 'Thâm Quyến / Nghĩa Ô', ch: 'TikTok Live xả combo + Shopee', kwSh: 'bảng vẽ tự xóa lcd 12 inch cho bé', zh: '儿童液晶手写板12寸彩色画板工厂批发', tip: 'Vốn nhập siêu thấp (~25k–45k), cực dễ chạy mồi kéo traffic hoặc bán combo 2 bảng giá 139k.' },
+  { id: 't3',  rank: 3,  cat: 'Đồ chơi trẻ em Hot', short: 'Blind Box gấu', name: 'Blind Box Gấu bông móc khóa Baby Three / Capybara / Túi mù mini', costK: 62,  costTxt: '11–28¥ (~40k–100k)', vnTxt: '125k–280k', margin: '×2,9', hot: 96, moq: 'Từ 1 hộp (6–8 con)', hub: 'Nghĩa Ô / Đông Quản', ch: 'TikTok Shop Live khui hộp 20h–23h', kwSh: 'blind box gấu bông móc khóa túi mù', zh: '毛绒盲盒挂件公仔卡皮巴拉义乌批发', tip: 'Khui hộp trực tiếp trên livestream tạo hiệu ứng FOMO cực mạnh, tỷ lệ mua lặp lại cao.' },
+  { id: 't4',  rank: 4,  cat: 'Đồ chơi trẻ em Hot', short: 'Xe RC cảm biến', name: 'Xe ô tô điều khiển từ xa cảm biến cử chỉ tay / Drift nhào lộn 360°', costK: 132, costTxt: '26–48¥ (~93k–172k)', vnTxt: '249k–490k', margin: '×2,7', hot: 92, moq: 'Từ 2 chiếc', hub: 'Trừng Hải (澄海)', ch: 'Video ngắn TikTok Shop', kwSh: 'xe ô tô điều khiển từ xa cảm biến tay drift', zh: '手势感应遥控特技漂移车澄海玩具批发', tip: 'Quay 15 giây cảnh vẫy tay xe tự xoay 360° & phun khói đèn LED — tỷ lệ click giỏ hàng cực cao.' },
+  { id: 't5',  rank: 5,  cat: 'Đồ chơi trẻ em Hot', short: 'Vali bếp mini', name: 'Vali Đồ chơi Nấu ăn Nhà bếp 36–65 món có đèn, nhạc & phun sương', costK: 120, costTxt: '20–55¥ (~72k–198k)', vnTxt: '189k–490k', margin: '×2,6', hot: 90, moq: 'Từ 2 bộ', hub: 'Trừng Hải (澄海)', ch: 'Shopee + Quà 1/6 & Sinh nhật', kwSh: 'bộ đồ chơi nấu ăn nhà bếp phun sương cho bé', zh: '儿童过家家喷雾厨房玩具手提箱澄海批发', tip: 'Dòng quà tặng bé gái bán mạnh nhất quanh năm; ưu tiên bản hộp màu đẹp để khách mua làm quà.' },
+  { id: 't6',  rank: 6,  cat: 'Đồ chơi trẻ em Hot', short: 'Busy Board', name: 'Bảng bận rộn Montessori vải nỉ / gỗ học kỹ năng cho bé 1–4 tuổi', costK: 68,  costTxt: '12–28¥ (~43k–100k)', vnTxt: '129k–299k', margin: '×2,9', hot: 91, moq: 'Từ 3 bộ', hub: 'Vân Hòa / Nghĩa Ô', ch: 'KOC Mẹ Bỉm TikTok & Group FB', kwSh: 'bảng bận rộn montessori vải nỉ cho bé', zh: '蒙台梭利早教忙碌板毛毡益智玩具批发', tip: 'Bản vải nỉ siêu nhẹ nên phí vận chuyển TQ–VN rất rẻ, biên lãi ròng giữ được rất dày.' },
+  { id: 't7',  rank: 7,  cat: 'Đồ chơi trẻ em Hot', short: 'Lego 3D ABS', name: 'Bộ Lắp ráp Lego Hoa / Phi hành gia / Robot 500–1000 mảnh ABS', costK: 72,  costTxt: '10–35¥ (~36k–126k)', vnTxt: '119k–350k', margin: '×3,1', hot: 89, moq: 'Từ 5 hộp', hub: 'Trừng Hải (澄海)', ch: 'Shopee Mall/Yêu thích + TikTok', kwSh: 'đồ chơi lắp ráp lego robot phi hành gia', zh: '儿童拼装小颗粒积木宇航员机甲澄海批发', tip: 'Chủ đề Hoa bó, Phi hành gia & Gấu Bearbrick bán được cho cả trẻ em lẫn học sinh cấp 2–3.' },
+  { id: 't8',  rank: 8,  cat: 'Đồ chơi trẻ em Hot', short: 'Scooter 3 bánh', name: 'Xe trượt Scooter 3 bánh phát sáng gấp gọn (kiêm ghế chòi chân 2in1)', costK: 175, costTxt: '32–65¥ (~115k–235k)', vnTxt: '299k–590k', margin: '×2,5', hot: 86, moq: 'Từ 2 chiếc', hub: 'Vĩnh Khang / Bình Hương', ch: 'Shopee + Lazada + Giao hỏa tốc', kwSh: 'xe trượt scooter 3 bánh phát sáng gấp gọn cho bé', zh: '儿童闪光折叠滑板车二合一溜溜车工厂批发', tip: 'Đơn giá cao dễ bứt doanh thu nhanh; nên đi đường bộ/line TMĐT chính ngạch để tối ưu cước cân nặng.' },
+  { id: 't9',  rank: 9,  cat: 'Đồ chơi trẻ em Hot', short: 'Đất nặn 36 màu', name: 'Bộ Đất nặn sinh học 36 màu + Máy ép mì/kem an toàn không dính tay', costK: 42,  costTxt: '7–18¥ (~25k–65k)', vnTxt: '79k–185k', margin: '×2,9', hot: 85, moq: 'Từ 5 bộ', hub: 'Trừng Hải / Nghĩa Ô', ch: 'Shopee combo mua kèm deal sốc', kwSh: 'bộ đất nặn 36 màu máy làm mì an toàn cho bé', zh: '儿童超轻粘土36色面条机模具安全无毒批发', tip: 'Hàng tiêu hao nên khách hay mua kèm thêm đất nặn thay thế; cực hợp làm deal sốc nâng giá trị giỏ.' },
+  { id: 't10', rank: 10, cat: 'Đồ chơi trẻ em Hot', short: 'Máy ảnh in nhiệt', name: 'Máy chụp ảnh mini cho bé in ảnh nhiệt tức thì + quay video HD', costK: 145, costTxt: '24–52¥ (~86k–187k)', vnTxt: '229k–490k', margin: '×2,6', hot: 88, moq: 'Từ 2 máy', hub: 'Thâm Quyến (深圳)', ch: 'TikTok Shop quà tặng sinh nhật', kwSh: 'máy chụp ảnh in nhiệt mini cho bé', zh: '儿童拍立得热敏打印照相机玩具深圳工厂批发', tip: 'Quay cảnh bấm nút 3 giây ra ảnh giấy trắng đen cho bé tô màu — bán kèm cuộn giấy in nhiệt lãi đều.' },
+
+  // TOP 10 QUẦN ÁO & GIÀY DÉP TRẺ EM SỈ 1688 (CHỨC LÝ · QUẢNG CHÂU)
+  { id: 'c1',  rank: 1,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Bộ Cotton ri', name: 'Bộ Cotton 100% cộc tay hoạt hình (cắt ri 5–7 size cho bé 8–25kg)', costK: 52,  costTxt: '11–19¥ (~40k–68k)', vnTxt: '99k–169k (3 bộ 249k)', margin: '×2,5', hot: 98, moq: 'Từ 1 ri (5 bộ)', hub: 'Hồ Châu Chức Lý (湖州织里)', ch: 'TikTok Shop Live + Shopee', kwSh: 'bộ quần áo cotton cộc tay trẻ em cho bé', zh: '湖州织里纯棉儿童短袖套装卡通童装一手批发', tip: 'Mặt hàng trụ cột quay vòng vốn nhanh nhất ngành: bán combo 3 bộ xả live 249k dễ đạt hàng trăm đơn/phiên.' },
+  { id: 'c2',  rank: 2,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Bộ Thun lạnh', name: 'Bộ Thun lạnh / Tơ lạnh điều hòa thoáng mát mặc nhà (bé trai & gái)', costK: 44,  costTxt: '9–16¥ (~32k–58k)', vnTxt: '85k–145k (3 bộ 199k)', margin: '×2,6', hot: 96, moq: 'Từ 1 ri (5 bộ)', hub: 'Hồ Châu Chức Lý', ch: 'TikTok Live xả kho + Shopee', kwSh: 'bộ đồ bộ thun lạnh điều hòa cho bé', zh: '儿童冰丝凉感空调家居服套装织里童装批发', tip: 'Khí hậu miền Nam nóng quanh năm nên bán chạy 12/12 tháng; quay cận cảnh kéo giãn vải mát tay là chốt.' },
+  { id: 'c3',  rank: 3,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Váy công chúa', name: 'Váy Công chúa phối voan bồng bềnh bé gái (dự tiệc / sinh nhật / Tết)', costK: 118, costTxt: '22–45¥ (~79k–162k)', vnTxt: '199k–399k', margin: '×2,7', hot: 93, moq: 'Từ 1 ri (5 váy)', hub: 'Chức Lý / Quảng Châu', ch: 'Shopee + TikTok video bé mặc thật', kwSh: 'váy công chúa voan dự tiệc cho bé gái', zh: '女童公主裙蓬蓬纱裙生日礼服织里童装批发', tip: 'Biên lãi rất tốt (~120k–200k/váy); ưu tiên mẫu có lớp lót 100% cotton bên trong để không bị ngứa.' },
+  { id: 'c4',  rank: 4,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Set Hàn bé trai', name: 'Set Áo Polo / Sơ mi + Quần Kaki/Jean phong cách Hàn Quốc bé trai', costK: 128, costTxt: '24–48¥ (~86k–172k)', vnTxt: '219k–390k', margin: '×2,5', hot: 91, moq: 'Từ 1 ri (5 set)', hub: 'Quảng Châu Trung Sơn Bát', ch: 'TikTok Shop + Facebook Ads', kwSh: 'set đồ bé trai hàn quốc áo sơ mi quần kaki', zh: '男童韩版潮牌POLO衫牛仔裤套装广州童装批发', tip: 'Đồ bé trai ít cạnh tranh hơn đồ bé gái; phối sẵn cả set giúp mẹ bỉm chốt nhanh không cần nghĩ.' },
+  { id: 'c5',  rank: 5,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Dép sục EVA', name: 'Dép sục EVA siêu nhẹ cho bé + tặng 6–10 sticker Jibbitz 3D chống trượt', costK: 36,  costTxt: '7–14¥ (~25k–50k)', vnTxt: '69k–139k', margin: '×2,9', hot: 94, moq: 'Từ 5 đôi', hub: 'Ôn Châu / Phúc Kiến', ch: 'TikTok Shop + Shopee Flash Sale', kwSh: 'dép sục cross trẻ em kèm sticker cho bé', zh: '儿童洞洞鞋EVA软底防滑配鞋花工厂批发', tip: 'Siêu nhẹ, ít lỗi size (form rộng), tặng kèm sticker 3D khiến trẻ con cực thích và tỷ lệ hoàn hàng rất thấp.' },
+  { id: 'c6',  rank: 6,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Áo chống nắng UV', name: 'Áo khoác chống nắng lụa băng UPF50+ có mũ vành rộng cho trẻ em', costK: 70,  costTxt: '14–26¥ (~50k–94k)', vnTxt: '129k–239k', margin: '×2,5', hot: 90, moq: 'Từ 5 chiếc', hub: 'Chức Lý / Nghĩa Ô', ch: 'Shopee + TikTok test thẻ tia UV', kwSh: 'áo khoác chống nắng cho bé lụa băng upf50', zh: '儿童冰丝防晒衣UPF50透气带帽檐童装批发', tip: 'Dùng đèn chiếu thẻ test tia UV trực tiếp trên video 15 giây — cực kỳ dễ thuyết phục phụ huynh mua ngay.' },
+  { id: 'c7',  rank: 7,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Pijama dài tay', name: 'Bộ Pijama dài tay Cotton / Modal mềm mịn cho bé ngủ máy lạnh', costK: 76,  costTxt: '15–28¥ (~54k–100k)', vnTxt: '139k–249k', margin: '×2,5', hot: 89, moq: 'Từ 1 ri (5 bộ)', hub: 'Hồ Châu Chức Lý', ch: 'Shopee + TikTok Live buổi tối', kwSh: 'bộ pijama dài tay cotton cho bé mặc ngủ', zh: '儿童纯棉莫代尔长袖睡衣家居服套装批发', tip: 'Hàng thiết yếu quanh năm cho nhà dùng điều hòa; khách thường mua 2–3 họa tiết cùng lúc.' },
+  { id: 'c8',  rank: 8,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Bodysuit sơ sinh', name: 'Bodysuit / Romper Cotton hữu cơ sơ sinh 0–12 tháng (may lộn không cấn)', costK: 54,  costTxt: '10–20¥ (~36k–72k)', vnTxt: '95k–189k', margin: '×2,6', hot: 88, moq: 'Từ 1 ri (4–5 cái)', hub: 'Chức Lý / Quảng Đông', ch: 'Shopee combo giỏ đồ đi sinh', kwSh: 'bodysuit cotton sơ sinh cho bé 0-12 tháng', zh: '新生儿纯棉无骨连体衣哈衣爬服母婴批发', tip: 'Bán cực tốt theo "Combo giỏ đồ đi sinh 5 món" — gom luôn tệp khách mẹ bầu để bán tiếp đồ chơi & quần áo 2 năm sau.' },
+  { id: 'c9',  rank: 9,  cat: 'Quần áo trẻ em & Giá sỉ', short: 'Giày tập đi mềm', name: 'Giày tập đi đế cao su mềm chống trượt + cổ vớ thoáng khí cho bé', costK: 48,  costTxt: '9–18¥ (~32k–65k)', vnTxt: '89k–179k', margin: '×2,7', hot: 86, moq: 'Từ 5 đôi', hub: 'Ôn Châu / Tuyền Châu', ch: 'Shopee + TikTok KOC mẹ bé', kwSh: 'giày tập đi đế mềm chống trượt cho bé', zh: '婴儿学步鞋软底防滑透气网面童鞋批发', tip: 'Quay video bẻ cong đế giày 180° để chứng minh độ mềm bảo vệ bàn chân bé mới tập đi.' },
+  { id: 'c10', rank: 10, cat: 'Quần áo trẻ em & Giá sỉ', short: 'Set Yếm Jean/Kaki', name: 'Set Quần Yếm Jean / Yếm Kaki + Áo thun cotton unisex đi chơi cho bé', costK: 112, costTxt: '22–42¥ (~79k–151k)', vnTxt: '199k–369k', margin: '×2,5', hot: 87, moq: 'Từ 1 ri (5 set)', hub: 'Quảng Châu (广州)', ch: 'TikTok Shop + Facebook Reels', kwSh: 'set yếm jean áo thun cho bé trai bé gái', zh: '儿童牛仔背带裤两件套潮童穿搭广州批发', tip: 'Kiểu dáng unisex mặc được cả bé trai lẫn bé gái nên cực ít tồn kho size lẻ.' },
+];
 
 const KIDS_WHOLESALE_CATALOG = [
   { kw: 'đồ chơi lắp ráp lego', cat: 'Đồ chơi trẻ em Hot', zh: '儿童积木拼装玩具澄海工厂批发', en: 'kids building blocks bricks toy', tag: '🏭 Xưởng Trừng Hải', s1688: '~12–45¥ (45k–160k)', desc: 'Lắp ráp mô hình 3D, robot, nhà mini — bán chạy quanh năm, biên lãi ×2,5–3,5 lần' },
@@ -3117,15 +3191,145 @@ const KIDS_WHOLESALE_CATALOG = [
   { kw: 'quần áo sơ sinh bodysuit', cat: 'Quần áo trẻ em & Giá sỉ', zh: '新生儿纯棉连体衣哈衣爬服批发', en: 'newborn baby cotton bodysuit romper', tag: '👶 Tệp mẹ bầu', s1688: '~10–26¥ (36k–94k)', desc: 'Bodysuit cotton hữu cơ không đường may cấn da — dễ upsell combo giỏ đi sinh' },
 ];
 
+function renderKidsTopMap() {
+  const mapEl = $('#kidsTopMap'), detEl = $('#kidsTopMapDetail'), listEl = $('#kidsTopList'), titleEl = $('#kidsTopListTitle');
+  if (!mapEl || !detEl || !listEl) return;
+
+  const items = KIDS_TOP_PRODUCTS.filter((p) => kidsTab === 'all' || p.cat === kidsTab);
+  if (!items.some((p) => p.id === kidsActiveSkuId)) kidsActiveSkuId = items[0]?.id || 't1';
+  const active = items.find((p) => p.id === kidsActiveSkuId) || items[0];
+
+  if (titleEl) {
+    titleEl.textContent = kidsTab === 'Đồ chơi trẻ em Hot'
+      ? '🏆 Top 10 Sản Phẩm Đồ Chơi Trẻ Em Cụ Thể Bán Chạy Nhất'
+      : kidsTab === 'Quần áo trẻ em & Giá sỉ'
+        ? '🏆 Top 10 Quần Áo & Giày Trẻ Em Sỉ 1688 Bán Chạy Nhất'
+        : `🏆 Bảng Xếp Hạng Top ${items.length} Sản Phẩm Cụ Thể (10 Đồ chơi + 10 Quần áo)`;
+  }
+
+  // Vẽ SVG Bản đồ Ma trận 4 vùng (X = Vốn nhập sỉ 20k..190k, Y = Điểm sức nóng 83..99)
+  const W = 520, H = 310, padL = 44, padR = 16, padT = 20, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xMin = 20, xMax = 190, yMin = 83, yMax = 99.5;
+  const sx = (c) => padL + ((Math.min(xMax, Math.max(xMin, c)) - xMin) / (xMax - xMin)) * pw;
+  const sy = (h) => padT + (1 - (Math.min(yMax, Math.max(yMin, h)) - yMin) / (yMax - yMin)) * ph;
+  const midX = sx(90), midY = sy(91);
+
+  const bubbles = items.map((p) => {
+    const cx = sx(p.costK), cy = sy(p.hot);
+    const isCloth = p.cat === 'Quần áo trẻ em & Giá sỉ';
+    const isAct = p.id === active.id;
+    const r = isAct ? 14 : (p.rank <= 3 ? 12 : 10);
+    const fill = isCloth ? 'var(--up)' : 'var(--accent)';
+    const lbl = kidsTab === 'all' ? (isCloth ? 'Q' + p.rank : 'C' + p.rank) : '#' + p.rank;
+    return `<g class="kids-bubble ${isAct ? 'active' : ''}" data-skuid="${p.id}">
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${fill}" fill-opacity="${isAct ? '0.96' : '0.78'}" stroke="var(--panel)" stroke-width="1.5"/>
+      <text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${isAct ? 9.5 : 8.5}" font-weight="700" fill="var(--accent-ink)">${lbl}</text>
+      <title>#${p.rank} ${esc(p.name)} — Sỉ ${esc(p.costTxt)} · Bán VN ${esc(p.vnTxt)} · Hot ${p.hot}/100</title>
+    </g>`;
+  }).join('');
+
+  mapEl.innerHTML = `<svg class="kids-map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bản đồ Top sản phẩm đồ chơi và quần áo trẻ em">
+    <rect x="${padL}" y="${padT}" width="${(midX - padL).toFixed(1)}" height="${(midY - padT).toFixed(1)}" fill="var(--up-soft)" fill-opacity="0.45"/>
+    <rect x="${midX.toFixed(1)}" y="${padT}" width="${(W - padR - midX).toFixed(1)}" height="${(midY - padT).toFixed(1)}" fill="var(--accent-soft)" fill-opacity="0.5"/>
+    <line x1="${midX.toFixed(1)}" y1="${padT}" x2="${midX.toFixed(1)}" y2="${H - padB}" stroke="var(--line-strong)" stroke-dasharray="4 3"/>
+    <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${W - padR}" y2="${midY.toFixed(1)}" stroke="var(--line-strong)" stroke-dasharray="4 3"/>
+    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--line-strong)"/>
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--line-strong)"/>
+    <text x="${padL + 6}" y="${padT + 13}" font-size="9.5" font-weight="700" fill="var(--up)">⭐ VÙNG VÀNG: Vốn thấp · Dễ chốt mạnh</text>
+    <text x="${midX + 6}" y="${padT + 13}" font-size="9.5" font-weight="700" fill="var(--accent)">💎 ĐƠN GIÁ CAO · LÃI DÀY</text>
+    <text x="${padL + 6}" y="${H - padB - 6}" font-size="9" fill="var(--muted)">📦 Kéo traffic / Combo rẻ</text>
+    <text x="${midX + 6}" y="${H - padB - 6}" font-size="9" fill="var(--muted)">🎯 Quà tặng / Nhu cầu theo mùa</text>
+    <text x="${padL}" y="${H - 12}" font-family="var(--font-mono)" font-size="9" fill="var(--muted)">20k (siêu rẻ)</text>
+    <text x="${midX.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--muted)">← Vốn nhập sỉ 1688 (90k) →</text>
+    <text x="${W - padR}" y="${H - 12}" text-anchor="end" font-family="var(--font-mono)" font-size="9" fill="var(--muted)">190k+</text>
+    <text x="12" y="${(padT + ph / 2).toFixed(1)}" transform="rotate(-90 12 ${(padT + ph / 2).toFixed(1)})" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--muted)">Sức nóng TMĐT VN ↑</text>
+    ${bubbles}
+  </svg>
+  ${kidsTab === 'all' ? '<div class="meta" style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px"><span><b style="color:var(--accent)">● C1–C10</b>: Top 10 Đồ chơi</span><span><b style="color:var(--up)">● Q1–Q10</b>: Top 10 Quần áo &amp; Giày bé</span></div>' : ''}`;
+
+  if (active) {
+    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(active.zh)}`;
+    const uSh = `https://shopee.vn/search?keyword=${enc(active.kwSh)}&sortBy=sales`;
+    const uTb = `https://s.taobao.com/search?q=${enc(active.zh)}&sort=sale-desc`;
+    const uDy = `https://www.douyin.com/search/${enc(active.zh)}`;
+    detEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:5px">
+        <div>
+          <span class="kids-rank-badge" style="margin-right:6px">TOP #${active.rank}</span>
+          <b style="color:var(--ink);font-size:13.5px">${esc(active.name)}</b>
+        </div>
+        <span class="tag up">🔥 ${active.hot}/100</span>
+      </div>
+      <div class="kids-rank-nums" style="margin-bottom:5px">
+        <span>Sỉ 1688: <b style="color:var(--accent)">${esc(active.costTxt)}</b></span>
+        <span>Bán VN: <b>${esc(active.vnTxt)}</b></span>
+        <span class="pos">Biên ${esc(active.margin)}</span>
+        <span>MOQ: <b>${esc(active.moq)}</b></span>
+      </div>
+      <div class="meta" style="margin-bottom:6px">🏭 <b>${esc(active.hub)}</b> · 📱 ${esc(active.ch)}<br>💡 ${esc(active.tip)}</div>
+      <div class="links">
+        <a href="${u1688}" target="_blank" rel="noopener"><b>1688 Sỉ tận xưởng ↗</b></a>
+        <a href="${uSh}" target="_blank" rel="noopener">Shopee VN bán chạy</a>
+        <a href="${uTb}" target="_blank" rel="noopener">Taobao</a>
+        <a href="${uDy}" target="_blank" rel="noopener">Douyin</a>
+      </div>`;
+  }
+
+  listEl.innerHTML = items.map((p) => {
+    const isCloth = p.cat === 'Quần áo trẻ em & Giá sỉ';
+    const isAct = p.id === active.id;
+    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?charset=utf8&keywords=${enc(p.zh)}`;
+    const uSh = `https://shopee.vn/search?keyword=${enc(p.kwSh)}&sortBy=sales`;
+    const badgeTxt = kidsTab === 'all' ? (isCloth ? `👕 #${p.rank}` : `🧸 #${p.rank}`) : `#${p.rank}`;
+    return `<div class="kids-rank-item ${isAct ? 'active' : ''}" data-skuid="${p.id}">
+      <div class="kids-rank-head">
+        <div style="display:flex;align-items:flex-start;gap:7px;min-width:0">
+          <span class="kids-rank-badge ${p.rank > 3 ? 'soft' : ''}">${badgeTxt}</span>
+          <div class="kids-rank-title">${esc(p.name)}</div>
+        </div>
+        <span class="tag ${isCloth ? 'up' : 'btc'}" style="flex:none">🔥 ${p.hot}</span>
+      </div>
+      <div class="kids-rank-nums">
+        <span>Sỉ 1688: <b style="color:var(--accent)">${esc(p.costTxt)}</b></span>
+        <span>VN: <b>${esc(p.vnTxt)}</b></span>
+        <span class="pos">${esc(p.margin)}</span>
+        <span style="color:var(--muted)">${esc(p.moq)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="meta">🏭 ${esc(p.hub)} · ${esc(p.ch)}</span>
+        <div class="links">
+          <a href="${u1688}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><b>1688 Sỉ</b></a>
+          <a href="${uSh}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Shopee</a>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  mapEl.onclick = (e) => {
+    const g = e.target.closest('.kids-bubble[data-skuid]');
+    if (!g) return;
+    kidsActiveSkuId = g.dataset.skuid;
+    renderKidsTopMap();
+    listEl.querySelector(`.kids-rank-item[data-skuid="${kidsActiveSkuId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  listEl.onclick = (e) => {
+    const row = e.target.closest('.kids-rank-item[data-skuid]');
+    if (!row) return;
+    kidsActiveSkuId = row.dataset.skuid;
+    renderKidsTopMap();
+  };
+}
+
 function renderKidsWholesaleRadar() {
   const filtEl = $('#kidsFilters'), gridEl = $('#kidsHotGrid'), aliWrap = $('#kidsAliWrap'), aliEl = $('#kidsAliTop');
   if (!filtEl || !gridEl || !D) return;
 
   const byKw = new Map((D.keywords || []).map((k) => [k.keyword.toLowerCase(), k]));
   const tabs = [
-    ['all', `Tất cả Trẻ em (${KIDS_WHOLESALE_CATALOG.length})`],
-    ['Đồ chơi trẻ em Hot', '🧸 Đồ chơi trẻ em Hot (8)'],
-    ['Quần áo trẻ em & Giá sỉ', '👕 Quần áo & Giày bé sỉ 1688 (8)'],
+    ['all', `Tất cả Top 20 (${KIDS_TOP_PRODUCTS.length} SP)`],
+    ['Đồ chơi trẻ em Hot', '🧸 Top 10 Đồ chơi Trẻ em'],
+    ['Quần áo trẻ em & Giá sỉ', '👕 Top 10 Quần áo & Giày bé'],
   ];
   filtEl.innerHTML = tabs.map(([k, lbl]) =>
     `<button type="button" class="chip ${kidsTab === k ? 'on' : ''}" data-kidstab="${esc(k)}">${lbl}</button>`
@@ -3135,6 +3339,8 @@ function renderKidsWholesaleRadar() {
     kidsTab = b.dataset.kidstab;
     renderKidsWholesaleRadar();
   };
+
+  renderKidsTopMap();
 
   const list = KIDS_WHOLESALE_CATALOG.filter((item) => kidsTab === 'all' || item.cat === kidsTab);
   let syncedCount = 0;
