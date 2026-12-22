@@ -629,7 +629,20 @@
   .cr-ext-links a:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
   .cr-ext-links a.pri{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
   .cr-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--muted)}
-  .lt-pill[data-coin-info]{cursor:pointer}
+  .lt-pill[data-coin-info],.lt-pill[data-stock-info]{cursor:pointer}
+  tr.st-row{cursor:pointer}
+  .st-logo{width:32px;height:32px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid var(--line);padding:2px;flex-shrink:0}
+  .st-badge-mono{width:32px;height:32px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);font:700 11px/1 var(--font-mono);flex-shrink:0}
+  .st-logo[hidden],.st-badge-mono[hidden]{display:none !important}
+  .st-hiring-box{border-left:3px solid var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--panel) 48%)}
+  .st-hire-badge{display:inline-flex;align-items:center;gap:5px;font:700 11px/1 var(--font-sans);padding:4px 8px;border-radius:99px;border:1px solid var(--line-strong)}
+  .st-hire-badge.hot{color:var(--up);background:var(--up-soft);border-color:color-mix(in srgb,var(--up) 40%,transparent)}
+  .st-hire-badge.sel{color:var(--accent);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+  .st-hire-badge.lean{color:var(--muted);background:var(--soft)}
+  .st-roles{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  .st-role-chip{font:600 11px/1.2 var(--font-sans);padding:4px 8px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2)}
+  .live-news-pill{display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1 var(--font-mono);padding:3px 7px;border-radius:99px;background:var(--up-soft);color:var(--up);border:1px solid color-mix(in srgb,var(--up) 35%,transparent);white-space:nowrap}
+  .live-news-pill .ldot{width:6px;height:6px;border-radius:50%;background:var(--up);animation:pulse 1.6s infinite}
 
   /* Command Palette / Global Search */
   .cmd-card{
@@ -752,6 +765,9 @@
     .modal{padding:8px}
     .modal-card{height:84vh}
     .cr-dossier-card{height:auto;max-height:90vh}
+    .cr-dossier-card .modal-hd{flex-wrap:wrap;row-gap:8px;padding:10px 12px}
+    .cr-dossier-card .modal-hd>div:first-child{flex:1 1 100%}
+    .cr-dossier-card .modal-hd>div:last-child{width:100%;justify-content:flex-end}
     .cr-dossier-body{padding:12px;gap:10px}
     .cr-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cr-grid2{grid-template-columns:1fr}
@@ -814,6 +830,28 @@
       </div>
     </div>
     <div class="cr-dossier-body" id="crModalBody"></div>
+  </div>
+</div>
+
+<!-- Modal Hồ sơ Doanh nghiệp Chứng khoán (Mảng kinh doanh, Tuyển dụng, Tài chính & Tin tức LIVE) -->
+<div id="stockInfoModal" class="modal" style="z-index:63" hidden role="dialog" aria-modal="true" aria-labelledby="stModalTitle">
+  <div class="modal-card cr-dossier-card">
+    <div class="modal-hd">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0">
+        <img id="stModalLogo" class="st-logo" alt="" hidden>
+        <span id="stModalMono" class="st-badge-mono" hidden>CP</span>
+        <div style="min-width:0">
+          <b id="stModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">Hồ sơ Doanh nghiệp</b>
+          <div id="stModalSub" class="meta" style="font-size:11.5px"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+        <span id="stModalStar"></span>
+        <button type="button" class="btn-sm" id="stModalChartBtn" title="Xem biểu đồ nến trực tuyến">📈 Biểu đồ</button>
+        <button type="button" class="btn-sm" id="stModalClose">✕ Đóng</button>
+      </div>
+    </div>
+    <div class="cr-dossier-body" id="stModalBody"></div>
   </div>
 </div>
 
@@ -1069,25 +1107,28 @@
   <div class="sec" id="secVnStocks" hidden>
     <div class="panel">
       <h2>
-        <span class="h2-title">🇻🇳 Chứng khoán &amp; Cổ phiếu Bất động sản VN <span class="sub">– VN-Index / VN30 &amp; cổ phiếu Ngân hàng, Công nghệ, BĐS, KCN</span></span>
+        <span class="h2-title">🇻🇳 Chứng khoán &amp; Cổ phiếu Bất động sản VN <span class="sub">– bấm từng mã CP để xem mảng kinh doanh, tuyển dụng, P/E-ROE &amp; tin tức LIVE</span></span>
         <a class="btn-sm btn-primary" href="./dat-nong-nghiep.html">🗺️ Bản đồ giá đất NN (CLN) →</a>
       </h2>
       <div class="cmp" id="vnIndices"></div>
       <div class="filters">
         <div class="filters" id="vnFilters" style="margin:0"></div>
-        <input type="search" id="vnQ" placeholder="Tìm mã CP (VD: VHM, NVL, KDH, KBC, FPT, VCB)…">
+        <input type="search" id="vnQ" placeholder="Tìm mã CP, ngành, mảng kinh doanh, tuyển dụng (VD: FPT, VHM, VCB, KCN)…">
       </div>
       <div class="scroll sticky-col" style="max-height:560px"><table id="vnTable"></table></div>
     </div>
     <div class="panel">
-      <h2>📰 Tin nóng Chứng khoán &amp; Bất động sản Việt Nam (7 ngày qua)</h2>
+      <h2>
+        <span class="h2-title">📰 Tin nóng Chứng khoán &amp; Bất động sản Việt Nam <span class="live-news-pill" id="vnNewsLiveStamp"><i class="ldot"></i>LIVE</span></span>
+        <button type="button" class="btn-sm" id="vnNewsRefreshBtn">↻ Tin mới</button>
+      </h2>
       <div class="news-grid">
         <div>
           <h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">🏠 Tin nóng Bất động sản Việt Nam</h3>
           <div id="vnReNews"></div>
         </div>
         <div>
-          <h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">📈 Tin nóng Chứng khoán Việt Nam</h3>
+          <h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">📈 Tin nóng Chứng khoán &amp; Doanh nghiệp VN</h3>
           <div id="vnNews"></div>
         </div>
       </div>
@@ -1107,18 +1148,21 @@
   <div class="sec" id="secEvAi" hidden>
     <div class="panel">
       <h2>
-        <span class="h2-title">⚡ Thị trường Xe điện &amp; AI <span class="sub">– cổ phiếu đầu ngành EV/AI, tự lái, pin &amp; đối chiếu BTC</span></span>
+        <span class="h2-title">⚡ Thị trường Xe điện &amp; AI <span class="sub">– bấm từng mã để xem mảng kinh doanh, tuyển dụng toàn cầu &amp; tin tức LIVE</span></span>
         <a class="btn-sm btn-primary" href="./bang-gia-xe.html">🚗 Bảng giá xe VinFast (CS271126) →</a>
       </h2>
       <div id="evTopics"></div>
       <div class="filters">
         <div class="filters" id="evFilters" style="margin:0"></div>
-        <input type="search" id="evQ" placeholder="Tìm mã EV/AI (VD: TSLA, NVDA, VFS, BYD)…">
+        <input type="search" id="evQ" placeholder="Tìm mã EV/AI, mảng kinh doanh (VD: TSLA, NVDA, VFS, BYD, Robotaxi)…">
       </div>
       <div class="scroll sticky-col" style="max-height:540px"><table id="evTable"></table></div>
     </div>
     <div class="panel">
-      <h2>📰 Đang hot trong lĩnh vực Xe điện &amp; AI (7 ngày qua)</h2>
+      <h2>
+        <span class="h2-title">📰 Tin nóng Xe điện &amp; AI toàn cầu <span class="live-news-pill" id="evNewsLiveStamp"><i class="ldot"></i>LIVE</span></span>
+        <button type="button" class="btn-sm" id="evNewsRefreshBtn">↻ Tin mới</button>
+      </h2>
       <div class="news-grid" id="evNews"></div>
     </div>
   </div>
@@ -1126,7 +1170,7 @@
   <!-- ========== THỊ TRƯỜNG CRYPTO & ĐỐI CHIẾU BTC ========== -->
   <div class="sec" id="secCrypto" hidden>
     <div class="panel">
-      <h2><span class="h2-title">₿ Thị trường Crypto &amp; Đối chiếu BTC <span class="sub">– bấm vào từng mã coin để xem người sáng lập, chức năng, ứng dụng xã hội &amp; tin tức riêng</span></span></h2>
+      <h2><span class="h2-title">₿ Thị trường Crypto &amp; Đối chiếu BTC <span class="sub">– bấm vào từng mã coin để xem người sáng lập, chức năng, ứng dụng xã hội &amp; tin tức LIVE</span></span></h2>
       <div class="cmp" id="cryptoTiles"></div>
       <div class="arena" id="btcArena"></div>
       <div class="filters">
@@ -1141,7 +1185,7 @@
     </div>
     <div class="panel" id="cryptoNewsPanel">
       <h2>
-        <span class="h2-title">📰 Tin nóng Thị trường Crypto <span class="sub">– tự cập nhật LIVE · bấm từng mã ở bảng trên để đọc tin chuyên sâu riêng của mã đó</span></span>
+        <span class="h2-title">📰 Tin nóng Thị trường Crypto <span class="live-news-pill" id="cryptoNewsLiveStamp"><i class="ldot"></i>LIVE</span> <span class="sub">– Coin68, Blog Tiền Ảo, CoinDesk, Cointelegraph tự cập nhật mỗi 90s</span></span>
         <button type="button" class="btn-sm" id="cryptoNewsRefreshBtn">↻ Tin mới</button>
       </h2>
       <div class="lnews-grid" id="cryptoNewsList"></div>
@@ -1747,7 +1791,7 @@ function bindGlobalInteractions() {
       return;
     }
     const jump = e.target.closest('[data-jump]');
-    if (jump && !e.target.closest('a,button.btn-chart,button.btn-star,[data-coin-info]')) {
+    if (jump && !e.target.closest('a,button.btn-chart,button.btn-star,[data-coin-info],[data-stock-info]')) {
       switchTab(jump.dataset.jump);
     }
   });
@@ -1867,7 +1911,7 @@ function renderTopTiles() {
     tileList.push(['crypto', '₿ Bitcoin (BTC) <span class="cr-info-pill" data-coin-info="bitcoin" data-coin-sym="BTC">ⓘ Hồ sơ</span>', `${usd(btc.price_usd)} <span style="font-size:13px">${pctTag(btc.change_24h)}</span>`, flashCls('c:BTC'), `${vndBig(btc.price_vnd)} · 7d ${btc.change_7d != null ? (btc.change_7d > 0 ? '+' : '') + btc.change_7d + '%' : '–'}${fng ? ' · F&G ' + fng.value : ''}`]);
   }
   if (topEv) {
-    tileList.push(['ev', '⚡ EV/AI mạnh nhất vs BTC', `${esc(topEv.symbol)} · ${esc(topEv.name)}`, 'small', `${usd(topEv.price_usd)} · so BTC: ${topEv.vs_btc_7d >= 0 ? '+' : ''}${topEv.vs_btc_7d}%`]);
+    tileList.push(['ev', `⚡ EV/AI mạnh nhất vs BTC <span class="cr-info-pill" data-stock-info="${esc(topEv.symbol)}" data-stock-mkt="ev">ⓘ Hồ sơ</span>`, `${esc(topEv.symbol)} · ${esc(topEv.name)}`, 'small', `${usd(topEv.price_usd)} · so BTC: ${topEv.vs_btc_7d >= 0 ? '+' : ''}${topEv.vs_btc_7d}%`]);
   }
   if (topAiCoin) {
     tileList.push(['crypto', `🤖 Coin AI mạnh nhất vs BTC <span class="cr-info-pill" data-coin-info="${esc(topAiCoin.id)}" data-coin-sym="${esc(topAiCoin.symbol)}">ⓘ Hồ sơ</span>`, `${esc(topAiCoin.symbol)} · ${esc(topAiCoin.name)}`, 'small', `${usd(topAiCoin.price_usd)} · so BTC: ${topAiCoin.vs_btc_7d >= 0 ? '+' : ''}${topAiCoin.vs_btc_7d}%`]);
@@ -1916,15 +1960,15 @@ function renderLiveTicker() {
     pills.push({ tab: 'crypto', coinId: c.id, key: 'c:' + c.symbol, sym: c.symbol, price: usdLive(c.price_usd), ch: c.change_24h });
   }
   if (vni?.value != null) pills.push({ tab: 'vn', key: 'vn:VNINDEX', sym: 'VN-INDEX', price: vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), ch: vni.change_24h });
-  if (fpt?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + fpt.symbol, sym: fpt.symbol, price: fmt(fpt.price_vnd) + '₫', ch: fpt.change_24h });
-  if (vhm?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + vhm.symbol, sym: vhm.symbol, price: fmt(vhm.price_vnd) + '₫', ch: vhm.change_24h });
-  if (vic?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + vic.symbol, sym: vic.symbol, price: fmt(vic.price_vnd) + '₫', ch: vic.change_24h });
+  if (fpt?.price_vnd) pills.push({ tab: 'vn', stockMkt: 'vn', key: 'vn:' + fpt.symbol, sym: fpt.symbol, price: fmt(fpt.price_vnd) + '₫', ch: fpt.change_24h });
+  if (vhm?.price_vnd) pills.push({ tab: 'vn', stockMkt: 'vn', key: 'vn:' + vhm.symbol, sym: vhm.symbol, price: fmt(vhm.price_vnd) + '₫', ch: vhm.change_24h });
+  if (vic?.price_vnd) pills.push({ tab: 'vn', stockMkt: 'vn', key: 'vn:' + vic.symbol, sym: vic.symbol, price: fmt(vic.price_vnd) + '₫', ch: vic.change_24h });
   if (wg?.price_usd) pills.push({ tab: 'com', key: 'com:XAU', sym: 'XAU/USD', price: usdLive(wg.price_usd), ch: wg.change_24h });
   if (sjc?.sell_vnd) pills.push({ tab: 'com', key: 'com:SJC', sym: 'SJC', price: (sjc.sell_vnd / 1e6).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'tr', ch: sjc.change_24h });
   if (wti?.price_usd) pills.push({ tab: 'com', key: 'com:WTI', sym: 'WTI', price: usdLive(wti.price_usd), ch: wti.change_24h });
-  if (tsla?.price_usd) pills.push({ tab: 'ev', key: 'ev:TSLA', sym: 'TSLA', price: usdLive(tsla.price_usd), ch: tsla.change_24h });
-  if (nvda?.price_usd) pills.push({ tab: 'ev', key: 'ev:NVDA', sym: 'NVDA', price: usdLive(nvda.price_usd), ch: nvda.change_24h });
-  if (vfs?.price_usd) pills.push({ tab: 'ev', key: 'ev:VFS', sym: 'VFS', price: usdLive(vfs.price_usd), ch: vfs.change_24h });
+  if (tsla?.price_usd) pills.push({ tab: 'ev', stockMkt: 'ev', key: 'ev:TSLA', sym: 'TSLA', price: usdLive(tsla.price_usd), ch: tsla.change_24h });
+  if (nvda?.price_usd) pills.push({ tab: 'ev', stockMkt: 'ev', key: 'ev:NVDA', sym: 'NVDA', price: usdLive(nvda.price_usd), ch: nvda.change_24h });
+  if (vfs?.price_usd) pills.push({ tab: 'ev', stockMkt: 'ev', key: 'ev:VFS', sym: 'VFS', price: usdLive(vfs.price_usd), ch: vfs.change_24h });
   if (spx?.value != null) pills.push({ tab: 'all', key: 'mac:SPX', sym: 'S&P 500', price: spx.value.toLocaleString('en-US', { maximumFractionDigits: 1 }), ch: spx.change_24h });
   if (dxy?.value != null) pills.push({ tab: 'all', key: 'mac:DXY', sym: 'DXY', price: dxy.value.toFixed(2), ch: dxy.change_24h });
   if (us10y?.value != null) pills.push({ tab: 'all', key: 'mac:US10Y', sym: 'US10Y', price: us10y.value.toFixed(2) + '%', ch: us10y.change_24h });
@@ -1935,9 +1979,17 @@ function renderLiveTicker() {
   const curKeys = pills.map((p) => p.key).join(',');
   if (track.dataset.keys !== curKeys) {
     track.dataset.keys = curKeys;
-    const itemHtml = pills.map((p) =>
-      `<div class="lt-pill" ${p.coinId ? `data-coin-info="${esc(p.coinId)}" data-coin-sym="${esc(p.sym)}"` : `data-jump="${p.tab}"`} data-lkey="${esc(p.key)}" title="${p.coinId ? `Bấm xem hồ sơ & công năng ${esc(p.sym)}` : `Bấm để mở tab ${esc(p.sym)}`}"><b>${esc(p.sym)}</b><span class="lt-p">${p.price}</span><span class="lt-ch">${pctTag(p.ch)}</span></div>`
-    ).join('');
+    const itemHtml = pills.map((p) => {
+      const attr = p.coinId
+        ? `data-coin-info="${esc(p.coinId)}" data-coin-sym="${esc(p.sym)}"`
+        : p.stockMkt
+          ? `data-stock-info="${esc(p.sym)}" data-stock-mkt="${esc(p.stockMkt)}"`
+          : `data-jump="${p.tab}"`;
+      const ttl = p.coinId ? `Bấm xem hồ sơ & công năng ${esc(p.sym)}`
+        : p.stockMkt ? `Bấm xem hồ sơ doanh nghiệp & tuyển dụng ${esc(p.sym)}`
+        : `Bấm để mở tab ${esc(p.sym)}`;
+      return `<div class="lt-pill" ${attr} data-lkey="${esc(p.key)}" title="${ttl}"><b>${esc(p.sym)}</b><span class="lt-p">${p.price}</span><span class="lt-ch">${pctTag(p.ch)}</span></div>`;
+    }).join('');
     // Nhân đôi nhóm để chạy vòng lặp vô tận mượt mà không giật
     track.innerHTML = `<div class="tape-group">${itemHtml}</div><div class="tape-group" aria-hidden="true">${itemHtml}</div>`;
     track.style.animationDuration = Math.max(36, Math.round(pills.length * 3.1)) + 's';
@@ -2013,7 +2065,7 @@ function renderLiveNews() {
   }
   dedup.sort((a, b) => b.ts - a.ts);
   const shown = (live.newsCat === 'all' ? dedup : dedup.filter((x) => x.cat === live.newsCat)).slice(0, 10);
-  if (stampEl) stampEl.textContent = live.newsAt ? `– cập nhật LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật mỗi 3 phút';
+  if (stampEl) stampEl.textContent = live.newsAt ? `– cập nhật LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật mỗi 90 giây';
   listEl.innerHTML = shown.length ? shown.map((n) => {
     const isFresh = n.ts > 0 && (Date.now() - n.ts) < 2 * 3600e3;
     return `<div class="lnews-it">
@@ -2042,10 +2094,10 @@ function getAllTrackableItems() {
     items.push({ id: 'vn:' + idx.symbol, fkey: 'vn:' + idx.symbol, sym: idx.symbol, name: idx.name, tab: 'vn', kind: 'Chỉ số VN', priceTxt: idx.value != null ? idx.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '–', subTxt: idx.exchange, ch24: idx.change_24h, ch7: idx.change_7d, spark: idx.spark, tv: idx.symbol === 'VNINDEX' ? 'HOSE:VNINDEX' : idx.symbol === 'VN30' ? 'HOSE:VN30' : null });
   }
   for (const s of D?.vn_stocks?.stocks || []) {
-    items.push({ id: 'vn:' + s.symbol, fkey: 'vn:' + s.symbol, sym: s.symbol, name: s.name, tab: 'vn', kind: 'CKVN · ' + s.group, priceTxt: money(s.price_vnd), subTxt: usd(s.price_usd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: vnTvSym(s.symbol) });
+    items.push({ id: 'vn:' + s.symbol, stockMkt: 'vn', fkey: 'vn:' + s.symbol, sym: s.symbol, name: s.name, tab: 'vn', kind: 'CKVN · ' + s.group, priceTxt: money(s.price_vnd), subTxt: usd(s.price_usd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: vnTvSym(s.symbol) });
   }
   for (const s of D?.ev_ai?.stocks || []) {
-    items.push({ id: 'ev:' + s.symbol, fkey: 'ev:' + s.symbol, sym: s.symbol, name: s.name, tab: 'ev', kind: 'EV/AI · ' + s.group, priceTxt: usd(s.price_usd), subTxt: vndBig(s.price_vnd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: s.symbol });
+    items.push({ id: 'ev:' + s.symbol, stockMkt: 'ev', fkey: 'ev:' + s.symbol, sym: s.symbol, name: s.name, tab: 'ev', kind: 'EV/AI · ' + s.group, priceTxt: usd(s.price_usd), subTxt: vndBig(s.price_vnd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: s.symbol });
   }
   for (const c of D?.crypto?.coins || []) {
     items.push({ id: 'cr:' + c.symbol, coinId: c.id, fkey: 'c:' + c.symbol, sym: c.symbol, name: c.name, tab: 'crypto', kind: 'Crypto · ' + c.group, priceTxt: usdLive(c.price_usd), subTxt: vndBig(c.price_vnd), ch24: c.change_24h, ch7: c.change_7d, spark: null, tv: 'BINANCE:' + c.symbol + 'USDT' });
@@ -2063,14 +2115,20 @@ function renderWatchlist() {
   const list = [...watchSet].map((id) => byId.get(id)).filter(Boolean);
   if (!list.length) { sec.hidden = true; return; }
   $('#watchCount').textContent = `– ${list.length} mã`;
-  $('#watchGrid').innerHTML = list.map((x) => `
+  $('#watchGrid').innerHTML = list.map((x) => {
+    const clickAttr = x.coinId
+      ? `data-coin-info="${esc(x.coinId)}" data-coin-sym="${esc(x.sym)}" title="Bấm xem hồ sơ & công năng ${esc(x.sym)}"`
+      : x.stockMkt
+        ? `data-stock-info="${esc(x.sym)}" data-stock-mkt="${esc(x.stockMkt)}" title="Bấm xem hồ sơ doanh nghiệp & tuyển dụng ${esc(x.sym)}"`
+        : `data-jump="${x.tab}"`;
+    return `
     <div class="watch-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-        <div style="min-width:0;cursor:pointer" ${x.coinId ? `data-coin-info="${esc(x.coinId)}" data-coin-sym="${esc(x.sym)}" title="Bấm xem hồ sơ & công năng ${esc(x.sym)}"` : `data-jump="${x.tab}"`}>
+        <div style="min-width:0;cursor:pointer" ${clickAttr}>
           <span class="sym">${esc(x.sym)}</span> <span class="meta">${esc(x.name)}</span>
         </div>
         <div style="display:flex;align-items:center;gap:2px;flex-shrink:0">
-          ${x.coinId ? coinInfoBtn(x.coinId, x.sym) : ''}
+          ${x.coinId ? coinInfoBtn(x.coinId, x.sym) : x.stockMkt ? stockInfoBtn(x.sym, x.stockMkt) : ''}
           ${x.tv ? chartBtn(x.tv, x.sym + ' – ' + x.name) : ''}
           ${starBtn(x.id, x.sym)}
         </div>
@@ -2080,7 +2138,8 @@ function renderWatchlist() {
         ${x.spark ? sparkSvg(x.spark) : ''}
       </div>
       <div class="meta">24h ${pctTag(x.ch24)} · 7d ${pctTag(x.ch7)}${x.subTxt ? ' · ' + esc(x.subTxt) : ''}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function renderOverviewExtra() {
@@ -2318,6 +2377,975 @@ function renderVnIndices() {
     </div>`).join('');
 }
 
+// ---------- Hồ sơ Doanh nghiệp Chứng khoán (29 mã VN + 10 mã EV/AI Quốc tế) ----------
+const STOCK_PROFILES = {
+  // ===== 29 MÃ CHỨNG KHOÁN & BĐS VIỆT NAM =====
+  VIC: {
+    market: 'vn', exchange: 'HOSE', founded: '1993 (Technocom → Vingroup 2002)', hq: 'KĐT Vinhomes Riverside, Long Biên, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Phạm Nhật Vượng · TGĐ: Nguyễn Việt Quang',
+    scale: 'Tập đoàn kinh tế tư nhân đa ngành lớn nhất Việt Nam (~60.000+ nhân sự toàn hệ sinh thái)',
+    tagline: 'Hệ sinh thái công nghiệp – công nghệ – bất động sản – dịch vụ hàng đầu Việt Nam, sở hữu VinFast, Vinhomes và Vinpearl.',
+    segments: [
+      'Công nghiệp & Công nghệ (VinFast, VinES, VinAI/VinBigData): sản xuất ô tô điện, xe máy điện, xe buýt điện và giải pháp phần mềm – AI.',
+      'Bất động sản nhà ở & Đô thị (nắm ~69% Vinhomes – VHM): động lực dòng tiền & lợi nhuận cốt lõi qua các đại đô thị quy mô hàng trăm ha.',
+      'Du lịch nghỉ dưỡng – Y tế – Giáo dục (Vinpearl, Vinmec, Vinschool, VinUni): hệ sinh thái tiện ích giúp gia tăng giá trị toàn chuỗi.',
+    ],
+    flagship: 'VinFast (VF 3–VF 9, Limo Green, xe máy điện), Vinhomes Ocean Park / Grand Park / Royal Island, Vinpearl Nha Trang & Phú Quốc.',
+    hiring: {
+      level: 'hot', status: 'Đang tuyển mạnh (Xe điện, Nhà máy & Dịch vụ)',
+      summary: 'Mở rộng tuyển dụng liên tục cho chuỗi sản xuất – bán hàng VinFast (Hà Tĩnh, Hải Phòng, hệ thống showroom), kỹ sư phần mềm/pin, kinh doanh BĐS và vận hành Vinpearl/Vinmec.',
+      roles: ['Kỹ sư sản xuất & Pin EV', 'Tư vấn bán hàng ô tô/BĐS', 'Kỹ sư phần mềm & AI', 'Quản lý dự án xây dựng', 'Vận hành khách sạn – y tế'],
+      careers: 'https://tuyendung.vingroup.net/',
+      keywords: 'Vingroup VinFast tuyển dụng',
+    },
+    moat: 'Quy mô hệ sinh thái khép kín số 1 Việt Nam (đất ở – xe đi – nghỉ dưỡng – y tế – giáo dục), tốc độ triển khai dự án và năng lực huy động vốn vượt trội.',
+    risks: 'Gánh nặng đầu tư vốn (CAPEX) lớn và lỗ lũy kế giai đoạn mở rộng của VinFast; áp lực đảo nợ trái phiếu & chi phí lãi vay cao.',
+    links: { website: 'https://vingroup.net', careers: 'https://tuyendung.vingroup.net/', ir: 'https://vingroup.net/quan-he-co-dong' },
+    matchKw: ['vingroup', 'vic', 'phạm nhật vượng', 'vinfast', 'vinpearl'],
+  },
+  FPT: {
+    market: 'vn', exchange: 'HOSE', founded: '1988 (Niêm yết HOSE 2006)', hq: 'Số 10 Phạm Văn Bạch, Cầu Giấy, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Trương Gia Bình · TGĐ: Nguyễn Văn Khoa',
+    scale: 'Tập đoàn công nghệ số 1 VN (~54.000+ nhân sự tại hơn 30 quốc gia)',
+    tagline: 'Đầu tàu xuất khẩu phần mềm, AI Factory (hợp tác NVIDIA), hạ tầng viễn thông và giáo dục công nghệ hàng đầu Việt Nam.',
+    segments: [
+      'Công nghệ & Xuất khẩu phần mềm (FPT Software, FPT IS): đóng góp >60% doanh thu, phục vụ thị trường Nhật Bản, Mỹ, EU, APAC về AI, Cloud, Automotive Software.',
+      'Viễn thông & Hạ tầng số (FPT Telecom, Trung tâm dữ liệu): internet cáp quang phủ toàn quốc, truyền hình FPT Play, vận hành Data Center & AI Factory.',
+      'Giáo dục & Đầu tư (FPT Education, nắm ~46% FPT Retail/Long Châu): hệ thống ĐH FPT – Cao đẳng FPT Polytechnic với >150.000 người học, tự cung ứng nhân lực CNTT.',
+    ],
+    flagship: 'FPT AI Factory (VN & Nhật Bản dùng GPU NVIDIA), phần mềm ô tô FPT Automotive, FPT Telecom, ĐH FPT & chuỗi nhà thuốc Long Châu (liên kết).',
+    hiring: {
+      level: 'hot', status: 'Tuyển dụng rất mạnh quanh năm (IT, AI & Sales quốc tế)',
+      summary: 'Một trong những nhà tuyển dụng lớn nhất Việt Nam, đặc biệt khát nhân sự kỹ sư AI/Cloud, lập trình viên Automotive/Embedded, BrSE biết tiếng Nhật/Anh và kỹ sư hạ tầng Data Center.',
+      roles: ['Kỹ sư AI / Data / Cloud', 'Lập trình viên Automotive / Java / .NET', 'BrSE tiếng Nhật / Comtor', 'Sales IT toàn cầu', 'Giảng viên CNTT'],
+      careers: 'https://fptjobs.com/',
+      keywords: 'FPT Software FPT tuyển dụng',
+    },
+    moat: 'Thương hiệu xuất khẩu phần mềm số 1 Đông Nam Á, chi phí kỹ sư cạnh tranh toàn cầu, quan hệ đối tác chiến lược với NVIDIA và nguồn nhân lực tự đào tạo từ ĐH FPT.',
+    risks: 'Rủi ro suy giảm chi tiêu CNTT tại Mỹ/Nhật; cạnh tranh gay gắt về chi phí nhân sự AI và tỷ giá JPY/USD biến động.',
+    links: { website: 'https://fpt.com', careers: 'https://fptjobs.com/', ir: 'https://fpt.com/vi/nha-dau-tu' },
+    matchKw: ['fpt', 'trương gia bình', 'fpt software', 'long châu'],
+  },
+  CMG: {
+    market: 'vn', exchange: 'HOSE', founded: '1993', hq: 'Tòa nhà CMC Tower, 11 Duy Tân, Cầu Giấy, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Trung Chính · Đối tác chiến lược: Samsung SDS (nắm ~30%)',
+    scale: 'Tập đoàn công nghệ lớn thứ 2 VN (~5.500+ nhân sự)',
+    tagline: 'Tập đoàn hạ tầng số, điện toán đám mây CMC Cloud, Data Center chuẩn quốc tế và xuất khẩu phần mềm với hậu thuẫn Samsung SDS.',
+    segments: [
+      'Hạ tầng số & Viễn thông (CMC Telecom): trung tâm dữ liệu Tier III (Tân Thuận, Hyperscale DC), tuyến cáp trục xuyên Việt CVCS và dịch vụ CMC Cloud.',
+      'Công nghệ & Giải pháp (CMC TS): tích hợp hệ thống, an ninh mạng, chuyển đổi số khối Ngân hàng – Chính phủ – Doanh nghiệp lớn.',
+      'Kinh doanh quốc tế (CMC Global) & Nghiên cứu – Giáo dục (CMC ATI, Trường ĐH CMC): gia công phần mềm cho Hàn Quốc, Nhật, EU.',
+    ],
+    flagship: 'CMC Data Center Tân Thuận, dự án Hyperscale Data Center Khu CNC TP.HCM, CMC Cloud, CMC OpenAI & Trường ĐH CMC.',
+    hiring: {
+      level: 'hot', status: 'Đang tuyển mạnh (Cloud, AI, Data Center & Hàn/Nhật)',
+      summary: 'Mở rộng đội ngũ kỹ sư Cloud/DevOps, an ninh mạng, lập trình viên gia công quốc tế (nhờ đơn hàng từ Samsung SDS & Nhật Bản) và giảng viên/nghiên cứu AI.',
+      roles: ['Kỹ sư Cloud / DevOps / Security', 'Lập trình viên Fullstack / Mobile', 'BrSE tiếng Hàn / Nhật', 'Kỹ sư vận hành Data Center', 'Chuyên viên giải pháp B2B'],
+      careers: 'https://tuyendung.cmc.com.vn/',
+      keywords: 'CMC Global CMC Telecom tuyển dụng',
+    },
+    moat: 'Cổ đông chiến lược Samsung SDS mang lại nguồn đơn hàng ổn định và công nghệ vận hành trung tâm dữ liệu chuẩn quốc tế.',
+    risks: 'Vốn đầu tư Data Center rất lớn làm tăng khấu hao/nợ vay ngắn hạn; cạnh tranh trực diện với FPT, Viettel và các hãng Cloud Mỹ (AWS/Azure).',
+    links: { website: 'https://cmc.com.vn', careers: 'https://tuyendung.cmc.com.vn/', ir: 'https://cmc.com.vn/co-dong' },
+    matchKw: ['cmg', 'tập đoàn cmc', 'cmc telecom', 'cmc global'],
+  },
+  GEX: {
+    market: 'vn', exchange: 'HOSE', founded: '1990 (Tiền thân Tổng CT Thiết bị kỹ thuật điện)', hq: '52 Lê Đại Hành, Hai Bà Trưng, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Trọng Hiền · TGĐ: Nguyễn Văn Tuấn',
+    scale: 'Tập đoàn đa ngành công nghiệp – hạ tầng (~10.000+ nhân sự toàn hệ thống)',
+    tagline: 'Ông lớn thiết bị điện số 1 Việt Nam (CADIVI, THIBIDI), vật liệu xây dựng & KCN (Viglacera – VGC) và hạ tầng nước – năng lượng.',
+    segments: [
+      'Thiết bị điện (GELEX Electric – GEE): nắm thị phần dẫn đầu dây cáp điện CADIVI, máy biến áp THIBIDI, công tơ điện EMIC, dây đồng CFT.',
+      'Bất động sản KCN & Vật liệu xây dựng (nắm chi phối Viglacera – VGC): vận hành hơn 15 KCN thu hút FDI, kính xây dựng, sứ vệ sinh và gạch ốp lát.',
+      'Hạ tầng năng lượng & Nước sạch: đầu tư nhà máy nước sạch Sông Đà (Viwasupco), khu công nghiệp mới (hợp tác Frasers Property) và chuyển dịch danh mục điện.',
+    ],
+    flagship: 'Dây cáp điện CADIVI, máy biến áp THIBIDI, chuỗi KCN Viglacera, Nhà máy nước sạch Sông Đà & tổ hợp khách sạn Fairmont Hà Nội.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Kỹ thuật điện, KCN & Tài chính)',
+      summary: 'Tập trung tuyển kỹ sư cơ điện/sản xuất cho nhà máy CADIVI – Viglacera, quản lý dự án KCN/BĐS và nhân sự tài chính – M&A tại khối holding.',
+      roles: ['Kỹ sư điện / Cơ khí sản xuất', 'Kinh doanh B2B thiết bị điện', 'Quản lý dự án KCN / Xây dựng', 'Chuyên viên Tài chính – Đầu tư'],
+      careers: 'https://gelex.vn/tuyen-dung',
+      keywords: 'Gelex CADIVI Viglacera tuyển dụng',
+    },
+    moat: 'Chuỗi thương hiệu thiết bị điện quốc dân có thị phần chi phối (CADIVI/THIBIDI) hưởng lợi trực tiếp từ Quy hoạch điện VIII và làn sóng đầu tư KCN FDI.',
+    risks: 'Cấu trúc tập đoàn phức tạp (M&A nhiều công ty con), biến động giá đồng/nguyên liệu đầu vào và đòn bẩy tài chính cao.',
+    links: { website: 'https://gelex.vn', careers: 'https://gelex.vn/tuyen-dung', ir: 'https://gelex.vn/quan-he-co-dong' },
+    matchKw: ['gelex', 'gex', 'cadivi', 'viglacera'],
+  },
+  VCB: {
+    market: 'vn', exchange: 'HOSE', founded: '1963', hq: '198 Trần Quang Khải, Hoàn Kiếm, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Thanh Tùng · Cổ đông lớn: NHNN (~74,8%) & Mizuho Bank (15%)',
+    scale: 'Ngân hàng vốn hóa lớn nhất thị trường chứng khoán VN (~24.000+ nhân sự)',
+    tagline: 'Ngân hàng thương mại số 1 Việt Nam về chất lượng tài sản, chi phí vốn thấp nhất ngành và vị thế dẫn đầu thanh toán quốc tế.',
+    segments: [
+      'Tín dụng doanh nghiệp lớn, FDI & bán lẻ chọn lọc: tập trung nhóm khách hàng chuẩn cao giúp tỷ lệ nợ xấu luôn ở mức thấp nhất hệ thống (~1%).',
+      'Thanh toán quốc tế, kinh doanh ngoại hối & tài trợ thương mại: nắm thị phần số 1 Việt Nam nhờ mạng lưới ngân hàng đại lý toàn cầu.',
+      'Ngân hàng số (VCB Digibank, VCB DigiBiz) & Dịch vụ thẻ, bảo hiểm (FWD): nguồn thu ngoài lãi bền vững và tỷ lệ CASA cao hàng đầu.',
+    ],
+    flagship: 'VCB Digibank (hơn 15 triệu khách hàng số), dịch vụ thanh toán xuất nhập khẩu & ngoại hối hàng đầu VN.',
+    hiring: {
+      level: 'hot', status: 'Tuyển đều hàng năm (Tín dụng, Giao dịch viên & CNTT)',
+      summary: 'Mở nhiều đợt tuyển tập trung quy mô toàn quốc mỗi năm cho các chi nhánh (Quan hệ khách hàng, Giao dịch viên) và khối chuyển đổi số/dữ liệu tại Hội sở.',
+      roles: ['Chuyên viên Quan hệ khách hàng (DN/Cá nhân)', 'Giao dịch viên chi nhánh', 'Kỹ sư CNTT / An ninh mạng / Data', 'Quản trị rủi ro & Thẩm định'],
+      careers: 'https://tuyendung.vietcombank.com.vn/',
+      keywords: 'Vietcombank tuyển dụng',
+    },
+    moat: 'Chi phí huy động vốn (COF) rẻ nhất hệ thống, bộ đệm dự phòng bao phủ nợ xấu vượt trội (>200%) và uy tín thương hiệu quốc gia.',
+    risks: 'Định giá P/B thường cao nhất ngành nên dư địa tăng ngắn hạn chậm hơn ngân hàng tư nhân; nghĩa vụ hỗ trợ tái cơ cấu tổ chức tín dụng yếu kém (nhận chuyển giao CBBank/VCBNeo).',
+    links: { website: 'https://vietcombank.com.vn', careers: 'https://tuyendung.vietcombank.com.vn/', ir: 'https://vietcombank.com.vn/vi-VN/Nha-dau-tu' },
+    matchKw: ['vietcombank', 'vcb'],
+  },
+  BID: {
+    market: 'vn', exchange: 'HOSE', founded: '1957 (Ngân hàng lâu đời nhất VN)', hq: 'Tháp BIDV, 194 Trần Quang Khải, Hoàn Kiếm, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Phan Đức Tú · Cổ đông lớn: NHNN (~81%) & Hana Bank Hàn Quốc (15%)',
+    scale: 'Ngân hàng có tổng tài sản lớn nhất Việt Nam (~29.000+ nhân sự)',
+    tagline: 'Ngân hàng Big 4 dẫn đầu tổng tài sản và dư nợ tín dụng tại Việt Nam, thế mạnh cho vay hạ tầng, bán lẻ và tài chính xanh.',
+    segments: [
+      'Cho vay doanh nghiệp & dự án hạ tầng trọng điểm quốc gia: quy mô dư nợ tín dụng số 1 toàn hệ thống ngân hàng VN.',
+      'Ngân hàng bán lẻ & SME (BIDV SmartBanking): tệp khách hàng cá nhân hơn 20 triệu người, tăng trưởng nhanh mảng cho vay mua nhà – kinh doanh.',
+      'Bảo hiểm – Chứng khoán – Cho thuê tài chính (BIC, BSC): hệ sinh thái tài chính toàn diện có sự hỗ trợ từ đối tác chiến lược Hana Bank.',
+    ],
+    flagship: 'BIDV SmartBanking, BIDV iBank, Bảo hiểm BIC, Chứng khoán BSC và các gói tín dụng xanh/hạ tầng.',
+    hiring: {
+      level: 'hot', status: 'Tuyển tập trung quy mô lớn toàn quốc',
+      summary: 'Thường xuyên tổ chức các kỳ thi tuyển tập trung lớn (hàng trăm chỉ tiêu mỗi đợt) cho vị trí Quan hệ khách hàng, Giao dịch viên và khối Công nghệ ngân hàng số.',
+      roles: ['Chuyên viên Quản lý khách hàng', 'Giao dịch viên', 'Kỹ sư CNTT / Core Banking / Data', 'Chuyên viên Thanh toán quốc tế'],
+      careers: 'https://tuyendung.bidv.com.vn/',
+      keywords: 'BIDV tuyển dụng',
+    },
+    moat: 'Quy mô tài sản và mạng lưới chi nhánh phủ khắp 63 tỉnh thành, chi phí vốn thấp nhờ thương hiệu ngân hàng quốc doanh.',
+    risks: 'Áp lực tăng vốn điều lệ (CAR) để duy trì tăng trưởng tín dụng; biên lãi ròng (NIM) thấp hơn nhóm ngân hàng tư nhân.',
+    links: { website: 'https://bidv.com.vn', careers: 'https://tuyendung.bidv.com.vn/', ir: 'https://bidv.com.vn/vn/quan-he-nha-dau-tu/' },
+    matchKw: ['bidv', 'bid'],
+  },
+  CTG: {
+    market: 'vn', exchange: 'HOSE', founded: '1988', hq: '108 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Trần Minh Bình · Cổ đông lớn: NHNN (~64,5%) & MUFG Bank Nhật Bản (~19,7%)',
+    scale: 'Ngân hàng Big 4 với mạng lưới hơn 155 chi nhánh (~25.000+ nhân sự)',
+    tagline: 'Ngân hàng thương mại chủ lực tài trợ doanh nghiệp sản xuất, FDI Nhật Bản và chuyển đổi số mạnh mẽ với đối tác MUFG.',
+    segments: [
+      'Tín dụng doanh nghiệp sản xuất, xuất nhập khẩu & FDI: thế mạnh kết nối cộng đồng doanh nghiệp Nhật Bản thông qua cổ đông chiến lược MUFG.',
+      'Ngân hàng bán lẻ & SME: đẩy mạnh cho vay tiêu dùng, mua nhà và dịch vụ số VietinBank iPay nhằm cải thiện biên lãi ròng (NIM).',
+      'Kinh doanh vốn, ngoại hối & Chứng khoán – Bảo hiểm (CTS, VBI): tăng tỷ trọng thu nhập dịch vụ và phí bảo lãnh.',
+    ],
+    flagship: 'VietinBank iPay Mobile, VietinBank eFAST, Chứng khoán CTS và Bảo hiểm VBI.',
+    hiring: {
+      level: 'hot', status: 'Tuyển dụng đều đặn toàn hệ thống & khối Số',
+      summary: 'Mở nhiều đợt tuyển dụng chuyên viên quan hệ khách hàng, giao dịch viên và đẩy mạnh tuyển nhân sự nhà máy số (Digital Factory), dữ liệu AI.',
+      roles: ['Quan hệ khách hàng DN / Bán lẻ', 'Giao dịch viên', 'Kỹ sư Digital Factory / AI / Cloud', 'Chuyên viên Quản trị rủi ro'],
+      careers: 'https://tuyendung.vietinbank.vn/',
+      keywords: 'VietinBank tuyển dụng',
+    },
+    moat: 'Mạng lưới khách hàng doanh nghiệp sản xuất – FDI cực lớn, tỷ lệ CASA tăng mạnh và dư địa cải thiện lợi nhuận cao sau khi xử lý xong trích lập nợ cũ.',
+    risks: 'Chi phí trích lập dự phòng rủi ro vẫn cần theo dõi sát trong giai đoạn doanh nghiệp phục hồi; yêu cầu giữ lại lợi nhuận chia cổ tức bằng cổ phiếu để tăng vốn.',
+    links: { website: 'https://vietinbank.vn', careers: 'https://tuyendung.vietinbank.vn/', ir: 'https://investor.vietinbank.vn/' },
+    matchKw: ['vietinbank', 'ctg'],
+  },
+  TCB: {
+    market: 'vn', exchange: 'HOSE', founded: '1993', hq: 'Số 6 Quang Trung, Hoàn Kiếm, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Hồ Hùng Anh · TGĐ: Jens Lottner',
+    scale: 'Ngân hàng tư nhân hiệu quả nhất VN (~11.600+ nhân sự)',
+    tagline: 'Ngân hàng tư nhân hàng đầu về tỷ lệ CASA, quản trị gia sản (TCBS), ngân hàng số và hệ sinh thái khách hàng thu nhập cao.',
+    segments: [
+      'Cho vay mua nhà, BĐS & chuỗi giá trị (Vingroup, Masterise, Sun Group): mô hình cho vay chuỗi giá trị khép kín từ chủ đầu tư tới người mua nhà.',
+      'Quản lý gia sản & Ngân hàng đầu tư (TCBS – Techcom Securities): dẫn đầu thị phần môi giới/tư vấn phát hành trái phiếu và quỹ mở iFund.',
+      'Ngân hàng số & Bán lẻ thu nhập cao (Techcombank Mobile, Sinh lời tự động): thu hút tiền gửi không kỳ hạn (CASA) top đầu ngành.',
+    ],
+    flagship: 'Techcombank Mobile (tính năng Sinh lời tự động), Chứng khoán TCBS (TCInvest), thẻ tín dụng hạng sang Private/Priority.',
+    hiring: {
+      level: 'hot', status: 'Tuyển mạnh nhân sự Công nghệ, Dữ liệu & Tư vấn tài sản',
+      summary: 'Nổi tiếng với chế độ đãi ngộ top đầu ngành ngân hàng VN; tuyển liên tục kỹ sư Cloud/Data/AI, Product Owner và chuyên viên tư vấn khách hàng ưu tiên (RM Priority).',
+      roles: ['Kỹ sư Data / AI / Cloud (Techcombank Tech)', 'Chuyên viên Khách hàng ưu tiên (Priority RM)', 'Chuyên viên Tín dụng doanh nghiệp', 'Product Manager ngân hàng số'],
+      careers: 'https://techcombankjobs.com/',
+      keywords: 'Techcombank tuyển dụng',
+    },
+    moat: 'Biên lãi ròng (NIM) và tỷ lệ tiền gửi không kỳ hạn (CASA) top đầu ngành, nền tảng công nghệ & phân tích dữ liệu vượt trội, có TCBS tạo lợi thế tư vấn đầu tư.',
+    risks: 'Tỷ trọng dư nợ liên quan đến lĩnh vực Bất động sản và xây dựng cao hơn trung bình ngành — nhạy cảm với thanh khoản thị trường BĐS.',
+    links: { website: 'https://techcombank.com', careers: 'https://techcombankjobs.com/', ir: 'https://techcombank.com/nha-dau-tu' },
+    matchKw: ['techcombank', 'tcb', 'tcbs', 'hồ hùng anh'],
+  },
+  MBB: {
+    market: 'vn', exchange: 'HOSE', founded: '1994', hq: 'Số 18 Lê Văn Lương, Cầu Giấy, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Lưu Trung Thái · TGĐ: Phạm Như Ánh',
+    scale: 'Tập đoàn tài chính số hàng đầu VN (~17.000+ nhân sự, >30 triệu khách hàng)',
+    tagline: 'Ngân hàng số dẫn đầu quy mô người dùng ứng dụng tại Việt Nam, hệ sinh thái đa dạng từ bán lẻ, quân đội tới MBS, MIC và MCredit.',
+    segments: [
+      'Ngân hàng số & Bán lẻ (App MBBank): hơn 30 triệu khách hàng cá nhân, dẫn đầu giao dịch chuyển khoản NAPAS và tỷ lệ CASA top đầu hệ thống.',
+      'Tín dụng doanh nghiệp lớn, năng lượng & SME: tăng trưởng tín dụng cao nhờ nhận chuyển giao bắt buộc OceanBank (MBV) để được cấp room tín dụng ưu đãi.',
+      'Hệ sinh thái công ty thành viên: Chứng khoán MBS, Bảo hiểm quân đội MIC, Bảo hiểm nhân thọ MB Ageas Life và Tài chính tiêu dùng MCredit.',
+    ],
+    flagship: 'App MBBank, BIZ MBBank, Chứng khoán MBS, Bảo hiểm MIC, MCredit và ngân hàng số MBV.',
+    hiring: {
+      level: 'hot', status: 'Tuyển mạnh (IT/Fintech, Bán lẻ & Quan hệ khách hàng)',
+      summary: 'Định vị là "Doanh nghiệp số, Tập đoàn tài chính dẫn đầu" nên tuyển rất mạnh kỹ sư phần mềm, Data/AI, an ninh mạng cùng lực lượng RM bán lẻ toàn quốc.',
+      roles: ['Kỹ sư phần mềm / Mobile / AI', 'Chuyên viên Quan hệ khách hàng (RM)', 'Chuyên viên Thẩm định & Rủi ro', 'Nhân sự khối Chứng khoán MBS / MCredit'],
+      careers: 'https://tuyendung.mbbank.com.vn/',
+      keywords: 'MBBank MB tuyển dụng',
+    },
+    moat: 'Tệp >30 triệu người dùng số giúp duy trì chi phí vốn cực rẻ (CASA cao), tăng trưởng tín dụng vượt trội ngành và hệ sinh thái bán chéo bảo hiểm – chứng khoán hiệu quả.',
+    risks: 'Rủi ro nợ xấu tiềm ẩn ở một số khoản vay doanh nghiệp BĐS/năng lượng tái tạo lớn và áp lực biên lợi nhuận tại mảng tài chính tiêu dùng MCredit.',
+    links: { website: 'https://mbbank.com.vn', careers: 'https://tuyendung.mbbank.com.vn/', ir: 'https://mbbank.com.vn/26/nha-dau-tu' },
+    matchKw: ['mbbank', 'mbb', 'ngân hàng quân đội'],
+  },
+  VPB: {
+    market: 'vn', exchange: 'HOSE', founded: '1993', hq: '89 Láng Hạ, Đống Đa, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Ngô Chí Dũng · Cổ đông chiến lược: SMBC Nhật Bản (15%)',
+    scale: 'Ngân hàng tư nhân vốn điều lệ top đầu VN (~25.000+ nhân sự gồm FE Credit)',
+    tagline: 'Ngân hàng bán lẻ, SME và tài chính tiêu dùng (FE Credit) có nền tảng vốn chủ sở hữu mạnh sau thương vụ 1,5 tỷ USD với SMBC.',
+    segments: [
+      'Ngân hàng mẹ VPBank: tập trung cho vay bán lẻ, SME, hộ kinh doanh, thẻ tín dụng và mở rộng phân khúc doanh nghiệp FDI Nhật Bản cùng SMBC.',
+      'Tài chính tiêu dùng (FE Credit – sở hữu 50%): mảng cho vay tiêu dùng tiền mặt & trả góp lớn nhất thị trường, đang trong chu kỳ tái cơ cấu và phục hồi lợi nhuận.',
+      'Chứng khoán & Bảo hiểm số: Chứng khoán VPBankS (vốn điều lệ top đầu ngành), Bảo hiểm số OPES và ngân hàng số CAKE by VPBank.',
+    ],
+    flagship: 'VPBank NEO, CAKE by VPBank, FE Credit, Chứng khoán VPBankS và Bảo hiểm OPES.',
+    hiring: {
+      level: 'hot', status: 'Tuyển đều (Bán lẻ, SME, Digital & VPBankS)',
+      summary: 'Mở rộng mạnh lực lượng kinh doanh khách hàng cá nhân/SME, phát triển sản phẩm số trên VPBank NEO/CAKE và tuyển chuyên viên chứng khoán tại VPBankS.',
+      roles: ['Chuyên viên Quan hệ khách hàng cá nhân/SME', 'Kỹ sư Data / Fintech (VPBank NEO / CAKE)', 'Chuyên viên Thu hồi nợ & Quản trị rủi ro', 'Môi giới & Tư vấn VPBankS'],
+      careers: 'https://tuyendung.vpbank.com.vn/',
+      keywords: 'VPBank FE Credit tuyển dụng',
+    },
+    moat: 'Hệ số an toàn vốn (CAR) cao hàng đầu ngành nhờ nguồn vốn từ SMBC, khả năng chấp nhận rủi ro – định giá lãi suất bán lẻ tốt và nhận chuyển giao GPBank giúp mở rộng hạn mức tín dụng.',
+    risks: 'Chất lượng tài sản mảng vay tiêu dùng (FE Credit) và SME nhạy cảm với thu nhập người lao động; tỷ lệ nợ xấu hợp nhất thường cao hơn nhóm Big 4.',
+    links: { website: 'https://vpbank.com.vn', careers: 'https://tuyendung.vpbank.com.vn/', ir: 'https://vpbank.com.vn/quan-he-nha-dau-tu' },
+    matchKw: ['vpbank', 'vpb', 'fe credit', 'vpbanks'],
+  },
+  SSI: {
+    market: 'vn', exchange: 'HOSE', founded: '1999', hq: '72 Nguyễn Huệ, Quận 1, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Duy Hưng · Cổ đông chiến lược: Daiwa Securities (Nhật Bản)',
+    scale: 'Công ty chứng khoán vốn hóa & quy mô hàng đầu VN (~1.600+ nhân sự)',
+    tagline: 'Định chế chứng khoán hàng đầu Việt Nam về môi giới tổ chức/cá nhân, cho vay ký quỹ (margin), tự doanh trái phiếu và tư vấn IB.',
+    segments: [
+      'Dịch vụ chứng khoán & Cho vay ký quỹ (Margin): nắm thị phần top 2 sàn HOSE, dẫn đầu về lượng tài khoản khách hàng tổ chức nước ngoài.',
+      'Kinh doanh nguồn vốn & Tự doanh: quản lý danh mục trái phiếu, chứng chỉ tiền gửi và giao dịch phái sinh mang lại dòng thu ổn định.',
+      'Ngân hàng đầu tư (IB) & Quản lý quỹ (SSIAM): tư vấn IPO, phát hành vốn, M&A và quản lý các quỹ ETF/quỹ mở.',
+    ],
+    flagship: 'Nền tảng giao dịch SSI iBoard Pro, Quỹ ETF SSIAM VNFIN Lead, dịch vụ Non-Prefunding đón nâng hạng thị trường FTSE.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Môi giới, Phân tích, Fintech & Web3)',
+      summary: 'Đẩy mạnh tuyển chuyên viên tư vấn đầu tư (Broker), chuyên viên phân tích ngành, kỹ sư sản phẩm giao dịch số và nhân sự SSI Digital (tài sản số/blockchain).',
+      roles: ['Chuyên viên Tư vấn đầu tư (Môi giới)', 'Chuyên viên Phân tích tài chính', 'Kỹ sư phần mềm giao dịch / Data', 'Chuyên viên IB & Quản lý quỹ'],
+      careers: 'https://www.ssi.com.vn/tuyen-dung',
+      keywords: 'Chứng khoán SSI tuyển dụng',
+    },
+    moat: 'Quy mô vốn chủ sở hữu top đầu tạo dư địa cho vay margin khổng lồ, thương hiệu uy tín số 1 với quỹ ngoại (hưởng lợi lớn nhất khi TTCK VN được nâng hạng).',
+    risks: 'Lợi nhuận biến động rất mạnh theo thanh khoản và xu hướng VN-Index; cuộc chiến phí giao dịch 0 đồng từ các đối thủ Fintech/ngân hàng.',
+    links: { website: 'https://www.ssi.com.vn', careers: 'https://www.ssi.com.vn/tuyen-dung', ir: 'https://www.ssi.com.vn/quan-he-nha-dau-tu' },
+    matchKw: ['ssi', 'nguyễn duy hưng', 'chứng khoán ssi'],
+  },
+  VCI: {
+    market: 'vn', exchange: 'HOSE', founded: '2007 (Bản Việt → Vietcap 2023)', hq: 'Tháp tài chính Bitexco, Quận 1, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Thanh Phượng · TGĐ: Tô Hải',
+    scale: 'CTCK top đầu về IB & môi giới tổ chức (~500+ nhân sự tinh gọn)',
+    tagline: 'Chuyên gia Ngân hàng đầu tư (M&A, IPO) và môi giới khách hàng tổ chức nước ngoài hàng đầu Việt Nam, hiệu suất ROE cao.',
+    segments: [
+      'Ngân hàng đầu tư (IB): dẫn đầu thị trường tư vấn các thương vụ M&A, phát hành riêng lẻ và IPO tỷ đô tại Việt Nam (VPBank–SMBC, Masan, Katinat…).',
+      'Môi giới tổ chức & Khách hàng cá nhân cao cấp: nắm thị phần top đầu khối ngoại và mở rộng mạnh mảng cá nhân với nền tảng Vietcap Trading.',
+      'Tự doanh & Cho vay Margin: danh mục đầu tư cổ phiếu chọn lọc (IDP, KDH, FPT…) thường mang lại khoản lãi đánh giá lại lớn trong sóng tăng.',
+    ],
+    flagship: 'Vietcap Trading / V-Pro, Đội ngũ Research & IB hàng đầu thị trường Việt Nam.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc nhân sự chất lượng cao (IB, Research, Sales)',
+      summary: 'Bộ máy tinh gọn, hiệu suất cao; tập trung tuyển chuyên viên tư vấn khách hàng cá nhân/tổ chức, phân tích cổ phiếu (CFA) và kỹ sư công nghệ giao dịch.',
+      roles: ['Chuyên viên Môi giới & Quản lý tài sản', 'Chuyên viên Phân tích (Equity Research)', 'Chuyên viên Ngân hàng đầu tư (IB)', 'Kỹ sư Frontend/Backend Trading'],
+      careers: 'https://www.vietcap.com.vn/co-hoi-nghe-nghiep',
+      keywords: 'Vietcap VCI tuyển dụng',
+    },
+    moat: 'Năng lực tư vấn thương vụ M&A/IPO vượt trội, mạng lưới quỹ ngoại sâu rộng giúp hưởng lợi mạnh khi dòng vốn ngoại quay lại đón câu chuyện nâng hạng.',
+    risks: 'Danh mục tự doanh cổ phiếu lớn làm lợi nhuận quý trồi sụt mạnh theo biến động giá cổ phiếu nắm giữ.',
+    links: { website: 'https://www.vietcap.com.vn', careers: 'https://www.vietcap.com.vn/co-hoi-nghe-nghiep', ir: 'https://www.vietcap.com.vn/quan-he-co-dong' },
+    matchKw: ['vietcap', 'vci', 'bản việt'],
+  },
+  HPG: {
+    market: 'vn', exchange: 'HOSE', founded: '1992', hq: '66 Nguyễn Du, Hai Bà Trưng, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Trần Đình Long · TGĐ: Nguyễn Việt Thắng',
+    scale: 'Nhà sản xuất thép lớn nhất Đông Nam Á (~32.000+ nhân sự)',
+    tagline: 'Đầu tàu ngành thép Việt Nam & Đông Nam Á với siêu tổ hợp Dung Quất 1 & 2, chi phí sản xuất cạnh tranh bậc nhất khu vực.',
+    segments: [
+      'Sản xuất Thép (đóng góp >90% doanh thu & lợi nhuận): thép xây dựng (thị phần số 1 VN ~38%), thép cuộn cán nóng HRC (Dung Quất 1 & 2), ống thép và tôn mạ.',
+      'Nông nghiệp công nghệ cao: chăn nuôi heo, bò Úc, trứng gà sạch (top đầu thị phần phía Bắc) và thức ăn chăn nuôi.',
+      'Bất động sản KCN & Sản phẩm công nghiệp: KCN Phố Nối A, Hòa Mạc, Yên Mỹ II, sản xuất vỏ container và điện máy gia dụng Funiki.',
+    ],
+    flagship: 'Khu liên hợp Gang thép Hòa Phát Dung Quất 2 (công suất thêm 5,6 triệu tấn HRC/năm), thép xây dựng Hòa Phát, thép đường sắt cao tốc.',
+    hiring: {
+      level: 'hot', status: 'Đang tuyển rất mạnh cho Dung Quất 2 (Quảng Ngãi)',
+      summary: 'Siêu dự án Dung Quất 2 đi vào vận hành tạo nhu cầu tuyển hàng nghìn kỹ sư luyện kim, cơ khí, tự động hóa, điện công nghiệp và công nhân vận hành tại Quảng Ngãi & Hải Dương.',
+      roles: ['Kỹ sư Luyện kim / Cơ khí / Điện – Tự động hóa', 'Kỹ sư Vận hành lò cao / cán HRC', 'Chuyên viên Xuất nhập khẩu & Logistics', 'Kỹ sư Nông nghiệp / Thú y'],
+      careers: 'https://tuyendung.hoaphat.com.vn/',
+      keywords: 'Hòa Phát Dung Quất tuyển dụng',
+    },
+    moat: 'Quy mô sản xuất khép kín từ cảng biển nước sâu – lò cao BOF giúp giá thành thấp nhất khu vực, hưởng lợi trực tiếp từ thuế chống bán phá giá HRC và đầu tư công (đường sắt tốc độ cao).',
+    risks: 'Ngành thép có tính chu kỳ mạnh; áp lực thép giá rẻ Trung Quốc xuất khẩu và chi phí khấu hao/lãi vay tăng khi Dung Quất 2 mới vận hành.',
+    links: { website: 'https://hoaphat.com.vn', careers: 'https://tuyendung.hoaphat.com.vn/', ir: 'https://hoaphat.com.vn/quan-he-co-dong' },
+    matchKw: ['hòa phát', 'hpg', 'trần đình long', 'dung quất'],
+  },
+  MWG: {
+    market: 'vn', exchange: 'HOSE', founded: '2004', hq: 'Lô T2-1.2, Khu CNC TP. Thủ Đức, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Đức Tài · TGĐ: Trần Huy Thanh Tùng',
+    scale: 'Nhà bán lẻ hiện đại lớn nhất VN (~60.000+ nhân sự)',
+    tagline: 'Vua bán lẻ điện thoại – điện máy Việt Nam (TGDĐ, Điện Máy Xanh) và chuỗi bách hóa thực phẩm Bách Hóa Xanh đang mở rộng trở lại.',
+    segments: [
+      'Chuỗi Điện thoại & Điện máy (TGDĐ, Điện Máy Xanh, TopZone): nắm ~50–60% thị phần bán lẻ ICT/CE Việt Nam, là cỗ máy tạo dòng tiền chính.',
+      'Chuỗi Thực phẩm & Tiêu dùng (Bách Hóa Xanh – BHX): >1.700 cửa hàng tại miền Nam & miền Trung, đã qua điểm hòa vốn và bước vào giai đoạn nhân rộng ra miền Trung/Bắc.',
+      'Mảng mở rộng & Quốc tế: chuỗi nhà thuốc An Khang (đang tối ưu), mẹ & bé AVAKids, và liên doanh điện máy EraBlue tại Indonesia (tăng trưởng rất nhanh).',
+    ],
+    flagship: 'Thế Giới Di Động, Điện Máy Xanh, Bách Hóa Xanh, EraBlue (Indonesia) và TopZone.',
+    hiring: {
+      level: 'hot', status: 'Tuyển mạnh nhân viên cửa hàng BHX & vận hành kho',
+      summary: 'Sau đợt tái cấu trúc tinh gọn TGDĐ/ĐMX, MWG đang mở rộng tuyển dụng rầm rộ cho kế hoạch mở mới hàng trăm cửa hàng Bách Hóa Xanh, kho vận logistics và khối IT/Omnichannel.',
+      roles: ['Nhân viên bán hàng / Thu ngân BHX', 'Quản lý siêu thị / Cửa hàng trưởng', 'Nhân viên Kho vận – Giao nhận', 'Kỹ sư phần mềm & Data bán lẻ'],
+      careers: 'https://vieclam.thegioididong.com/',
+      keywords: 'Thế Giới Di Động Bách Hóa Xanh tuyển dụng',
+    },
+    moat: 'Quy mô thu mua lớn nhất VN giúp đàm phán chiết khấu nhà cung cấp vượt trội, văn hóa phục vụ khách hàng và năng lực tối ưu vận hành chuỗi cửa hàng dày dạn.',
+    risks: 'Thị trường điện thoại/điện máy bão hòa cạnh tranh gay gắt với Shopee/TikTok Shop; rủi ro biên lợi nhuận mỏng khi BHX mở rộng ra khu vực mới.',
+    links: { website: 'https://mwg.vn', careers: 'https://vieclam.thegioididong.com/', ir: 'https://mwg.vn/nha-dau-tu' },
+    matchKw: ['mwg', 'thế giới di động', 'bách hóa xanh', 'điện máy xanh', 'nguyễn đức tài'],
+  },
+  VNM: {
+    market: 'vn', exchange: 'HOSE', founded: '1976', hq: 'Số 10 Tân Trào, Phú Mỹ Hưng, Quận 7, TP.HCM',
+    leadership: 'TGĐ: Mai Kiều Liên · Cổ đông lớn: SCIC (~36%), F&N Dairy (~20,4%)',
+    scale: 'Doanh nghiệp sữa lớn nhất VN (~10.000+ nhân sự, 16 nhà máy trong & ngoài nước)',
+    tagline: 'Thương hiệu sữa quốc dân số 1 Việt Nam với dòng tiền tự do dồi dào, cổ tức tiền mặt đều đặn và mạng lưới xuất khẩu 60+ quốc gia.',
+    segments: [
+      'Sữa nội địa (sữa nước, sữa bột, sữa đặc Ông Thọ, sữa chua): chiếm ~45% thị phần sữa VN, phủ >200.000 điểm bán lẻ toàn quốc.',
+      'Thị trường nước ngoài & Xuất khẩu: nhà máy Driftwood (Mỹ), AngkorMilk (Campuchia), Lao-Jagro (Lào) và xuất khẩu Trung Đông, Đông Nam Á tăng trưởng hai chữ số.',
+      'Thực phẩm dinh dưỡng & Thịt bò mát: mở rộng dòng sữa hạt, sữa cao đạm, dinh dưỡng người lớn tuổi và liên doanh thịt bò Vinabeef (với Sojitz Nhật Bản).',
+    ],
+    flagship: 'Sữa tươi 100% Green Farm, sữa đặc Ông Thọ/Ngôi Sao Phương Nam, Optimum Gold, sữa chua Vinamilk và Vinabeef.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Kinh doanh, R&D thực phẩm & Nhà máy)',
+      summary: 'Hoạt động ổn định, chủ yếu tuyển bổ sung nhân sự phát triển thị trường (Trade Marketing/Sales), kỹ sư vận hành nhà máy tự động, R&D sản phẩm mới và quản trị chuỗi cung ứng.',
+      roles: ['Chuyên viên Kinh doanh & Trade Marketing', 'Kỹ sư Công nghệ thực phẩm / R&D', 'Kỹ sư vận hành & Bảo trì nhà máy', 'Quản trị chuỗi cung ứng & Xuất khẩu'],
+      careers: 'https://tuyendung.vinamilk.com.vn/',
+      keywords: 'Vinamilk tuyển dụng',
+    },
+    moat: 'Thương hiệu có độ phủ tuyệt đối, bảng cân đối kế toán sạch với hàng chục nghìn tỷ tiền mặt ròng, tỷ suất cổ tức tiền mặt ổn định 5–6%/năm.',
+    risks: 'Tăng trưởng tiêu thụ sữa nội địa chậm lại do cạnh tranh từ TH True Milk, Nutifood, sữa ngoại và xu hướng giảm tỷ lệ sinh.',
+    links: { website: 'https://vinamilk.com.vn', careers: 'https://tuyendung.vinamilk.com.vn/', ir: 'https://vinamilk.com.vn/vi/quan-he-co-dong' },
+    matchKw: ['vinamilk', 'vnm', 'mai kiều liên'],
+  },
+  MSN: {
+    market: 'vn', exchange: 'HOSE', founded: '1996', hq: 'Tòa nhà MPlaza, 39 Lê Duẩn, Quận 1, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Đăng Quang · TGĐ: Danny Le',
+    scale: 'Tập đoàn tiêu dùng – bán lẻ hàng đầu VN (~35.000+ nhân sự)',
+    tagline: 'Hệ sinh thái tiêu dùng – bán lẻ tích hợp hàng đầu Việt Nam gồm Masan Consumer (MCH), chuỗi siêu thị WinMart/WinMart+, Phúc Long và Masan MEATLife.',
+    segments: [
+      'Hàng tiêu dùng nhanh (Masan Consumer – MCH): "gà đẻ trứng vàng" sở hữu Chin-Su, Nam Ngư, Omachi, Wake-Up 247, Kokomi với biên lợi nhuận gộp >45%.',
+      'Bán lẻ hiện đại (WinCommerce – WCM): >3.800 siêu thị & cửa hàng WinMart/WinMart+ toàn quốc (đã đạt lợi nhuận dương bền vững) cùng chuỗi trà Phúc Long.',
+      'Thịt mát & Khoáng sản công nghệ cao: Masan MEATLife (thịt mát MEATDeli), Masan High-Tech Materials (vonfram Núi Pháo) và nắm ~15% Techcombank (TCB).',
+    ],
+    flagship: 'Nước mắm Nam Ngư, tương ớt Chin-Su, mì Omachi, siêu thị WinMart/WinMart+, thịt mát MEATDeli và Trà & Cà phê Phúc Long.',
+    hiring: {
+      level: 'hot', status: 'Tuyển mạnh (Bán lẻ WinMart, Phúc Long & FMCG)',
+      summary: 'Mở rộng hàng trăm cửa hàng WinMart+/WiN mới mỗi năm kéo theo nhu cầu tuyển lớn nhân viên bán lẻ, quản lý cửa hàng, barista Phúc Long và chuyên gia Brand/Supply Chain FMCG.',
+      roles: ['Nhân viên / Quản lý siêu thị WinMart', 'Brand Marketing & Sales FMCG', 'Nhân viên / Quản lý cửa hàng Phúc Long', 'Quản trị chuỗi cung ứng & Data Retail'],
+      careers: 'https://careers.masangroup.com/',
+      keywords: 'Masan WinMart Phúc Long tuyển dụng',
+    },
+    moat: 'Sở hữu đồng thời các thương hiệu FMCG số 1 Việt Nam (MCH) lẫn mạng lưới điểm bán hiện đại rộng nhất nước (WinMart+), tạo lợi thế dữ liệu tiêu dùng khép kín.',
+    risks: 'Đòn bẩy nợ vay lớn ở cấp tập đoàn (chi phí lãi vay cao) và mảng khoáng sản (MHT) nhạy cảm với giá hàng hóa thế giới.',
+    links: { website: 'https://masangroup.com', careers: 'https://careers.masangroup.com/', ir: 'https://masangroup.com/vi/investor-relations.html' },
+    matchKw: ['masan', 'msn', 'winmart', 'wincommerce', 'phúc long', 'nguyễn đăng quang'],
+  },
+  VHM: {
+    market: 'vn', exchange: 'HOSE', founded: '2008 (Thành viên Vingroup)', hq: 'KĐT Vinhomes Riverside, Long Biên, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Phạm Thiếu Hoa · TGĐ: Nguyễn Thu Hằng',
+    scale: 'Chủ đầu tư BĐS nhà ở lớn nhất VN (~9.500+ nhân sự)',
+    tagline: 'Nhà phát triển đại đô thị số 1 Việt Nam với quỹ đất trên 16.000 ha, dẫn đầu tuyệt đối thị phần căn hộ và nhà ở thấp tầng.',
+    segments: [
+      'Phát triển & Chuyển nhượng đại đô thị: bán lẻ căn hộ/biệt thự và bán buôn (bulk sales) từng phân khu lớn cho đối tác Nhật, Singapore, Masterise.',
+      'Quản lý vận hành khu đô thị & Cho thuê: thu phí vận hành hàng trăm nghìn căn hộ, cho thuê văn phòng và trung tâm thương mại trong dự án.',
+      'Nhà ở xã hội (Happy Home) & BĐS Công nghiệp (VHIZ): mở rộng nguồn cung nhà ở vừa túi tiền tại Hải Phòng, Khánh Hòa, Hưng Yên và KCN tại Vũng Áng/Hải Phòng.',
+    ],
+    flagship: 'Vinhomes Royal Island (Vũ Yên – Hải Phòng), Ocean Park 1–2–3 (Hà Nội – Hưng Yên), Global Gate (Cổ Loa), Wonder Park (Đan Phượng), Grand Park (TP.HCM), Green Paradise (Cần Giờ).',
+    hiring: {
+      level: 'hot', status: 'Tuyển mạnh (Kinh doanh BĐS, Xây dựng & Quản lý đô thị)',
+      summary: 'Triển khai đồng loạt hàng loạt đại đô thị mới ở Hà Nội, Hải Phòng, Long An, Cần Giờ nên liên tục tuyển kỹ sư giám sát xây dựng, phát triển dự án, chuyên viên kinh doanh và quản lý vận hành.',
+      roles: ['Chuyên viên Kinh doanh / Phát triển đại lý BĐS', 'Kỹ sư Giám sát xây dựng / QS / Thiết kế', 'Quản lý vận hành Khu đô thị', 'Pháp lý dự án & Đầu tư'],
+      careers: 'https://tuyendung.vingroup.net/',
+      keywords: 'Vinhomes tuyển dụng',
+    },
+    moat: 'Quỹ đất sạch khổng lồ bậc nhất VN, năng lực thần tốc giải phóng mặt bằng – thi công và hệ sinh thái tiện ích (Vinschool/Vinmec/Vincom) giúp thanh khoản bán hàng số 1 thị trường.',
+    risks: 'Rủi ro giao dịch liên quan/hỗ trợ dòng tiền trong hệ sinh thái tập đoàn mẹ Vingroup; biến động lãi suất vay mua nhà ảnh hưởng sức cầu.',
+    links: { website: 'https://vinhomes.vn', careers: 'https://tuyendung.vingroup.net/', ir: 'https://ir.vinhomes.vn/' },
+    matchKw: ['vinhomes', 'vhm', 'cổ loa', 'vũ yên', 'cần giờ'],
+  },
+  VRE: {
+    market: 'vn', exchange: 'HOSE', founded: '2012', hq: 'KĐT Vinhomes Riverside, Long Biên, Hà Nội',
+    leadership: 'Chủ tịch HĐQT: Trần Mai Hoa · TGĐ: Phạm Thị Thu Hiền',
+    scale: 'Chủ đầu tư TTTM lớn nhất VN (~2.500+ nhân sự)',
+    tagline: 'Đơn vị sở hữu và vận hành hệ thống trung tâm thương mại lớn nhất Việt Nam với gần 90 TTTM Vincom trải rộng khắp cả nước.',
+    segments: [
+      'Cho thuê mặt bằng bán lẻ (TTTM Vincom): đóng góp ~80–85% doanh thu với 4 mô hình (Vincom Center, Mega Mall, Plaza, Vincom+), diện tích sàn >1,8 triệu m².',
+      'Chuyển nhượng shophouse thương mại: phát triển và bán các dãy nhà phố thương mại nằm kế cận TTTM Vincom tại các tỉnh/đại đô thị Vinhomes.',
+      'Dịch vụ quảng cáo, tổ chức sự kiện & cho thuê gian hàng ngắn hạn trong TTTM.',
+    ],
+    flagship: 'Vincom Center Đồng Khởi, Vincom Mega Mall Grand Park / Ocean Park / Royal City / Times City và chuỗi Vincom Plaza toàn quốc.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc theo tiến độ mở TTTM mới',
+      summary: 'Mở rộng thêm các Vincom Mega Mall gắn với đại đô thị Vinhomes mới (Vũ Yên, Cổ Loa, Ocean City); tuyển chủ yếu nhân sự cho thuê mặt bằng (Leasing), quản lý tòa nhà và marketing sự kiện.',
+      roles: ['Chuyên viên Cho thuê mặt bằng (Leasing)', 'Quản lý vận hành TTTM / Kỹ thuật tòa nhà', 'Marketing & Tổ chức sự kiện', 'Kinh doanh Shophouse'],
+      careers: 'https://tuyendung.vingroup.net/',
+      keywords: 'Vincom Retail tuyển dụng',
+    },
+    moat: 'Vị thế độc tôn với >50% thị phần diện tích TTTM hiện đại tại VN, hưởng lợi trực tiếp từ nguồn khách hàng có sẵn trong các đại đô thị Vinhomes.',
+    risks: 'Cạnh tranh từ các đối thủ Nhật – Thái (AEON Mall, Central Retail, Lotte Mall) và xu hướng mua sắm online TMĐT tác động tới tỷ lệ lấp đầy.',
+    links: { website: 'https://vincom.com.vn', careers: 'https://tuyendung.vingroup.net/', ir: 'https://ir.vincom.com.vn/' },
+    matchKw: ['vincom retail', 'vre', 'vincom'],
+  },
+  NVL: {
+    market: 'vn', exchange: 'HOSE', founded: '1992', hq: '65 Nguyễn Du, Quận 1, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Bùi Thành Nhơn · TGĐ: Dương Văn Bắc',
+    scale: 'Tập đoàn BĐS lớn phía Nam (đang tái cấu trúc tinh gọn ~1.500+ nhân sự)',
+    tagline: 'Nhà phát triển BĐS đô thị và đô thị du lịch quy mô lớn khu vực phía Nam, đang tập trung tháo gỡ pháp lý và tái cấu trúc nợ.',
+    segments: [
+      'Bất động sản đô thị trung tâm TP.HCM & vệ tinh: các khu căn hộ trung – cao cấp tại TP.HCM và siêu đô thị Aqua City (Biên Hòa – Đồng Nai).',
+      'Bất động sản Đô thị Du lịch & Nghỉ dưỡng: NovaWorld Phan Thiết (1.000 ha, Bình Thuận) và NovaWorld Hồ Tràm (1.000 ha, BR-VT).',
+      'Tái cấu trúc tài sản & Hợp tác phát triển: bán bớt một số tài sản/dự án không cốt lõi, đàm phán giãn nợ trái phiếu và bàn giao nhà từng phần.',
+    ],
+    flagship: 'Aqua City (Đồng Nai), NovaWorld Phan Thiết, NovaWorld Hồ Tràm, The Grand Manhattan (Q.1, TP.HCM).',
+    hiring: {
+      level: 'lean', status: 'Tái cấu trúc – tuyển có chọn lọc (Pháp lý, Thi công & Bàn giao)',
+      summary: 'Sau giai đoạn cắt giảm mạnh để tối ưu chi phí, NVL chỉ tuyển chọn lọc các vị trí trọng yếu phục vụ tháo gỡ pháp lý dự án, giám sát thi công tiếp tục và bàn giao sổ hồng/nhà.',
+      roles: ['Chuyên viên Pháp lý dự án BĐS', 'Kỹ sư Giám sát thi công / Bàn giao', 'Chuyên viên Tái cấu trúc tài chính – Nợ', 'Kinh doanh dự án mở bán lại'],
+      careers: 'https://www.novaland.com.vn/tuyen-dung',
+      keywords: 'Novaland tuyển dụng nhân sự',
+    },
+    moat: 'Quỹ đất ~10.600 ha tại các vị trí chiến lược miền Nam (TP.HCM, Đồng Nai, Hồ Tràm, Phan Thiết) có giá trị định giá lại rất lớn khi hoàn thiện pháp lý.',
+    risks: 'Rủi ro cao về dòng tiền, nghĩa vụ trái phiếu – nợ vay lớn và tiến độ pháp lý thực tế tại Aqua City / NovaWorld còn kéo dài.',
+    links: { website: 'https://novaland.com.vn', careers: 'https://www.novaland.com.vn/tuyen-dung', ir: 'https://www.novaland.com.vn/quan-he-dau-tu' },
+    matchKw: ['novaland', 'nvl', 'aqua city', 'novaworld', 'bùi thành nhơn'],
+  },
+  KDH: {
+    market: 'vn', exchange: 'HOSE', founded: '2001', hq: 'Tòa nhà Saigon Centre, 67 Lê Lợi, Quận 1, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Mai Trần Thanh Trang · Cổ đông lớn: nhóm quỹ VinaCapital, Dragon Capital',
+    scale: 'Chủ đầu tư BĐS nhà ở uy tín hàng đầu TP.HCM (~400+ nhân sự tinh gọn)',
+    tagline: 'Chủ đầu tư "sạch" hàng đầu TP.HCM với pháp lý minh bạch, quỹ đất nội đô lớn khu Đông – khu Tây và cấu trúc tài chính lành mạnh.',
+    segments: [
+      'Phát triển nhà phố, biệt thự & căn hộ TP.HCM: nổi tiếng ra sổ hồng nhanh, hợp tác chiến lược với tập đoàn Keppel Land (Singapore) phát triển dự án khu Đông.',
+      'Quỹ đất đại dự án khu Tây Nam TP.HCM: nắm giữ quỹ đất lớn hàng trăm ha tại Bình Chánh (KĐT Tân Tạo 330 ha, KCN Lê Minh Xuân mở rộng 110 ha).',
+      'Bất động sản Khu công nghiệp: KCN Lê Minh Xuân mở rộng tại TP.HCM đón doanh nghiệp công nghệ – logistics nội đô.',
+    ],
+    flagship: 'The Privia (Bình Tân), cụm dự án Emeria & Clarita hợp tác Keppel (TP. Thủ Đức), KĐT Tân Tạo và KCN Lê Minh Xuân mở rộng.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc – bộ máy gọn nhẹ, ổn định',
+      summary: 'Vận hành theo mô hình quản lý tinh gọn (thuê tổng thầu thi công & sàn phân phối ngoài), chủ yếu tuyển kỹ sư quản lý dự án, pháp lý đất đai và tài chính dự án.',
+      roles: ['Quản lý dự án & Giám sát kỹ thuật', 'Chuyên viên Pháp lý & Đền bù quỹ đất', 'Chuyên viên Tài chính – Kế toán dự án', 'Phát triển kinh doanh & Đại lý'],
+      careers: 'https://www.khangdien.com.vn/tuyen-dung',
+      keywords: 'Khang Điền tuyển dụng',
+    },
+    moat: 'Uy tín pháp lý hàng đầu TP.HCM (mở bán gần như luôn cháy hàng), được nhiều quỹ đầu tư ngoại nắm giữ dài hạn và tỷ lệ nợ vay an toàn.',
+    risks: 'Tiến độ đền bù giải phóng mặt bằng tại đại dự án Tân Tạo cần thời gian dài; doanh thu phụ thuộc thời điểm bàn giao từng dự án.',
+    links: { website: 'https://www.khangdien.com.vn', careers: 'https://www.khangdien.com.vn/tuyen-dung', ir: 'https://www.khangdien.com.vn/quan-he-co-dong' },
+    matchKw: ['khang điền', 'kdh', 'the privia'],
+  },
+  NLG: {
+    market: 'vn', exchange: 'HOSE', founded: '1992', hq: 'Số 6 Nguyễn Khắc Viện, Phú Mỹ Hưng, Quận 7, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Xuân Quang · Đối tác Nhật Bản: Hankyu Hanshin, Nishi Nippon Railroad',
+    scale: 'Nhà phát triển khu đô thị tích hợp hàng đầu phía Nam (~800+ nhân sự)',
+    tagline: 'Chuyên gia phát triển đô thị tích hợp & dòng sản phẩm nhà ở vừa túi tiền (EHome, Flora, Valora) hợp tác chặt chẽ với tập đoàn Nhật Bản.',
+    segments: [
+      'Phát triển Khu đô thị tích hợp quy mô lớn: quỹ đất >680 ha tại Long An, Đồng Nai, TP.HCM, Cần Thơ và Hải Phòng (mô hình liên doanh 50/50 cùng đối tác Nhật).',
+      'Nhà ở vừa túi tiền & Nhà ở xã hội (EHome / EHomeS): đáp ứng nhu cầu ở thực cao nhất thị trường, thanh khoản tốt ngay cả khi BĐS trầm lắng.',
+      'Thương mại – Dịch vụ đô thị: khai thác tiện ích thương mại và quản lý vận hành trong các đại đô thị Waterpoint, Mizuki Park.',
+    ],
+    flagship: 'Waterpoint (355 ha, Bến Lức – Long An), Akari City (Bình Tân), Mizuki Park (Bình Chánh), Izumi City (170 ha, Đồng Nai), Nam Long II Central Lake (Cần Thơ).',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Kinh doanh, Phát triển dự án & Thiết kế)',
+      summary: 'Duy trì nhịp tuyển ổn định cho các đợt mở bán mới tại Waterpoint, Akari, Cần Thơ và chuẩn bị tái khởi động Izumi City (Đồng Nai).',
+      roles: ['Chuyên viên Kinh doanh & Marketing dự án', 'Kỹ sư Quản lý dự án / Kiến trúc sư', 'Phát triển quỹ đất & Pháp lý', 'Tài chính doanh nghiệp & IR'],
+      careers: 'https://careers.namlongvn.com/',
+      keywords: 'Nam Long Group tuyển dụng',
+    },
+    moat: 'Tập trung phân khúc ở thực (vừa túi tiền), có đối tác Nhật Bản đồng đầu tư giúp giảm gánh nặng vốn vay và nâng chuẩn quy hoạch đô thị.',
+    risks: 'Tiến độ gỡ vướng quy hoạch tại Izumi City (Đồng Nai) và tốc độ hấp thụ khu vực Bến Lức (Waterpoint) cần thời gian đi cùng hạ tầng Vành đai 3.',
+    links: { website: 'https://namlongvn.com', careers: 'https://careers.namlongvn.com/', ir: 'https://namlongvn.com/quan-he-nha-dau-tu/' },
+    matchKw: ['nam long', 'nlg', 'waterpoint', 'izumi city'],
+  },
+  PDR: {
+    market: 'vn', exchange: 'HOSE', founded: '2004', hq: '39 Phạm Ngọc Thạch, Quận 3, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Văn Đạt · TGĐ: Bùi Quang Anh Vũ',
+    scale: 'Nhà phát triển BĐS dân cư & đô thị vệ tinh (~350+ nhân sự)',
+    tagline: 'Doanh nghiệp BĐS đã tất toán sạch nợ trái phiếu, tập trung phát triển dự án căn hộ Bình Dương, Bà Rịa – Vũng Tàu và đô thị ven biển Bình Định.',
+    segments: [
+      'Bất động sản đô thị vệ tinh (Bình Dương, Đồng Nai): tập trung phân khúc căn hộ ở thực giá hợp lý (Thuận An 1 & 2) đón dòng dân cư công nghiệp.',
+      'Bất động sản ven biển & Nghỉ dưỡng: các dự án tại Quy Nhơn – Bình Định (Bắc Hà Thanh / Quy Nhơn Iconic, Cadia) và Côn Đảo / Phú Quốc.',
+      'Bất động sản trung tâm & M&A quỹ đất: mở rộng quỹ đất sạch đã có chủ trương đầu tư tại Bình Dương, BR-VT và Đà Nẵng.',
+    ],
+    flagship: 'Quy Nhơn Iconic (Bắc Hà Thanh, Bình Định), Khu phức hợp Thuận An 1 & 2 (Bình Dương), Poulo Condor (Côn Đảo), Serenity Phước Hải (BR-VT).',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Kinh doanh dự án & Ban quản lý thi công)',
+      summary: 'Tăng tốc triển khai bán hàng tại Quy Nhơn Iconic và Thuận An 1–2, tập trung tuyển nhân sự quản lý sàn phân phối, marketing dự án và kỹ sư xây dựng.',
+      roles: ['Chuyên viên Kinh doanh / Quản lý đại lý', 'Kỹ sư Quản lý dự án & QS', 'Pháp lý đầu tư BĐS', 'Marketing Bất động sản'],
+      careers: 'https://www.phatdat.com.vn/tuyen-dung/',
+      keywords: 'Phát Đạt PDR tuyển dụng',
+    },
+    moat: 'Tốc độ xử lý sạch dư nợ trái phiếu rất nhanh so với ngành, sở hữu một số dự án đã hoàn thiện pháp lý sẵn sàng mở bán tạo dòng tiền sớm.',
+    risks: 'Tỷ lệ phải thu khách hàng/đối tác lớn cần theo dõi dòng tiền thu về thực tế; phụ thuộc sức mua thị trường tỉnh (Bình Định, Bình Dương).',
+    links: { website: 'https://www.phatdat.com.vn', careers: 'https://www.phatdat.com.vn/tuyen-dung/', ir: 'https://www.phatdat.com.vn/quan-he-co-dong/' },
+    matchKw: ['phát đạt', 'pdr', 'bắc hà thanh', 'thuận an'],
+  },
+  DIG: {
+    market: 'vn', exchange: 'HOSE', founded: '1990 (Tiền thân doanh nghiệp thuộc Bộ Xây dựng)', hq: '15 Thi Sách, TP. Vũng Tàu, Bà Rịa – Vũng Tàu',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Hùng Cường · TGĐ: Nguyễn Quang Tín',
+    scale: 'Chủ đầu tư quỹ đất lớn Đồng Nai – BR-VT (~700+ nhân sự toàn hệ thống)',
+    tagline: 'Sở hữu quỹ đất đô thị giá vốn lịch sử rất lớn tại Đồng Nai (Long Tân, Đại Phước) và Bà Rịa – Vũng Tàu, hưởng lợi trực tiếp từ sân bay Long Thành.',
+    segments: [
+      'Phát triển khu đô thị quy mô lớn: sở hữu nhiều khu đô thị trăm hecta tại Nhơn Trạch (Đồng Nai), TP. Vũng Tàu, Vĩnh Phúc và Hậu Giang.',
+      'Căn hộ, du lịch & khách sạn (Vũng Tàu): vận hành khách sạn Pullman Vũng Tàu, chung cư Vũng Tàu Centre Point và khu Chí Linh.',
+      'Xây lắp & Vật liệu xây dựng thông qua hệ thống công ty liên kết (DIC Cons, DIC Resco).',
+    ],
+    flagship: 'KĐT Du lịch Long Tân (332 ha, Nhơn Trạch – Đồng Nai), KĐT mới Nam Vĩnh Yên (191 ha), Vũng Tàu Centre Point, Vị Thanh (Hậu Giang), Lam Hạ Center Point (Hà Nam).',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc tại Vũng Tàu, Đồng Nai & Hà Nam',
+      summary: 'Chủ yếu tuyển nhân sự kỹ thuật xây dựng, pháp lý đền bù giải phóng mặt bằng và nhân sự kinh doanh/vận hành cho các dự án đang bàn giao tại Vũng Tàu & Hà Nam.',
+      roles: ['Kỹ sư Xây dựng / Hạ tầng đô thị', 'Chuyên viên Đền bù & Pháp lý đất đai', 'Kinh doanh căn hộ & Đất nền dự án', 'Vận hành tòa nhà & Khách sạn'],
+      careers: 'https://www.dic.vn/tuyen-dung',
+      keywords: 'DIC Corp DIG tuyển dụng',
+    },
+    moat: 'Quỹ đất đô thị cực lớn tích lũy từ sớm tại khu vực Đồng Nai – BR-VT ngay tâm điểm hưởng lợi hạ tầng sân bay Long Thành, cầu Nhơn Trạch và cao tốc Biên Hòa – Vũng Tàu.',
+    risks: 'Tiến độ hoàn thiện pháp lý và đền bù giải phóng mặt bằng tại các dự án lớn (như Long Tân) thường chậm hơn kế hoạch; dòng tiền kinh doanh còn mỏng.',
+    links: { website: 'https://www.dic.vn', careers: 'https://www.dic.vn/tuyen-dung', ir: 'https://www.dic.vn/quan-he-co-dong' },
+    matchKw: ['dic corp', 'dig', 'long tân', 'vũng tàu centre point'],
+  },
+  DXG: {
+    market: 'vn', exchange: 'HOSE', founded: '2003', hq: '2W Ung Văn Khiêm, Bình Thạnh, TP.HCM',
+    leadership: 'Chủ tịch Hội đồng Chiến lược: Lương Trí Thìn · Chủ tịch HĐQT: Lương Ngọc Huy',
+    scale: 'Tập đoàn môi giới & phát triển BĐS hàng đầu VN (~3.000+ nhân sự toàn hệ thống)',
+    tagline: 'Hệ sinh thái khép kín từ môi giới BĐS số 1 thị phần (Đất Xanh Services – DXS) đến phát triển dự án căn hộ, khu đô thị phía Nam.',
+    segments: [
+      'Dịch vụ Môi giới BĐS (Đất Xanh Services – DXS): nắm ~30% thị phần môi giới sơ cấp toàn quốc, hồi phục sớm nhất khi giao dịch BĐS ấm lại.',
+      'Phát triển dự án BĐS: tập trung căn hộ TP.HCM (DXH Riverside – Nam Rạch Chiếc), Bình Dương (Opal) và khu đô thị gần sân bay Long Thành (Gem Sky World 92 ha).',
+      'Quản lý vận hành & Dịch vụ tài chính BĐS: hỗ trợ toàn chuỗi giao dịch từ chủ đầu tư tới khách hàng.',
+    ],
+    flagship: 'The Privé / DXH Riverside (TP. Thủ Đức, 3.175 căn hộ), Gem Sky World (Long Thành, Đồng Nai), Opal Skyline và hệ thống sàn Đất Xanh Services.',
+    hiring: {
+      level: 'hot', status: 'Đang tuyển mạnh lại lực lượng Sales BĐS & Quản lý sàn',
+      summary: 'Chuẩn bị mở bán dự án trọng điểm DXH Riverside (Thủ Đức) và đón đà hồi phục giao dịch BĐS nên hệ thống Đất Xanh Services đang tuyển mạnh chuyên viên tư vấn và trưởng phòng kinh doanh.',
+      roles: ['Chuyên viên Tư vấn / Môi giới BĐS', 'Trưởng phòng / Giám đốc sàn kinh doanh', 'Chuyên viên Marketing dự án', 'Kỹ sư Quản lý dự án & Pháp lý'],
+      careers: 'https://www.datxanh.vn/tuyen-dung',
+      keywords: 'Đất Xanh DXG DXS tuyển dụng',
+    },
+    moat: 'Sở hữu cỗ máy bán hàng môi giới lớn nhất Việt Nam (DXS) giúp tự chủ hoàn toàn đầu ra dự án và nắm bắt cực nhanh nhịp thị trường.',
+    risks: 'Biến động mạnh theo thanh khoản thị trường BĐS; áp lực dòng tiền nếu tiến độ pháp lý & mở bán dự án chủ lực tại Thủ Đức bị trễ.',
+    links: { website: 'https://www.datxanh.vn', careers: 'https://www.datxanh.vn/tuyen-dung', ir: 'https://www.datxanh.vn/quan-he-co-dong' },
+    matchKw: ['đất xanh', 'dxg', 'dxs', 'gem sky world', 'lương trí thìn'],
+  },
+  KBC: {
+    market: 'vn', exchange: 'HOSE', founded: '2002', hq: 'Lô B7, KCN Quế Võ, Bắc Ninh',
+    leadership: 'Chủ tịch HĐQT: Đặng Thành Tâm · TGĐ: Nguyễn Thị Thu Hương',
+    scale: 'Nhà phát triển KCN thu hút FDI công nghệ cao hàng đầu miền Bắc (~600+ nhân sự)',
+    tagline: 'Ông lớn BĐS Khu công nghiệp miền Bắc với tệp khách thuê là các tập đoàn công nghệ toàn cầu (Foxconn, LG, Goertek, Canon) và dự án KĐT Tràng Cát.',
+    segments: [
+      'Cho thuê đất Khu công nghiệp: vận hành các KCN trọng điểm tại Bắc Ninh, Hải Phòng, Bắc Giang, Long An (Quế Võ, Tràng Duệ 1–2–3, Nam Sơn Hạp Lĩnh, Tân Tập).',
+      'Bất động sản Đô thị & Nhà ở công nhân: đại dự án KĐT Tràng Cát (585 ha, Hải Phòng), KĐT Phúc Ninh (Bắc Ninh) và tổ hợp du lịch – sân golf tại Hưng Yên (hợp tác Trump Organization).',
+      'Cung cấp hạ tầng KCN, nhà xưởng xây sẵn và dịch vụ tiện ích cho doanh nghiệp FDI.',
+    ],
+    flagship: 'KCN Tràng Duệ 3 (687 ha, Hải Phòng – đón LG mở rộng), KĐT Tràng Cát (585 ha), KCN Nam Sơn Hạp Lĩnh và tổ hợp Khoái Châu – Hưng Yên.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Kinh doanh FDI, Hạ tầng & Pháp lý KCN)',
+      summary: 'Đẩy mạnh thi công hạ tầng Tràng Duệ 3, Tràng Cát và KCN mới tại Hưng Yên/Long An; tuyển chuyên viên xúc tiến đầu tư FDI (tiếng Anh/Trung/Hàn) và kỹ sư hạ tầng.',
+      roles: ['Chuyên viên Xúc tiến đầu tư FDI (Anh/Hàn/Trung)', 'Kỹ sư Hạ tầng giao thông – San lấp', 'Chuyên viên Pháp lý & Quy hoạch KCN', 'Quản lý tài chính dự án'],
+      careers: 'https://www.kinhbaccity.vn/tuyen-dung',
+      keywords: 'Kinh Bắc KBC tuyển dụng',
+    },
+    moat: 'Vị trí KCN chiến lược ngay thủ phủ điện tử miền Bắc (Hải Phòng – Bắc Ninh) với tệp khách hàng FDI lớn nhất VN (LG, Foxconn) và quỹ đất sạch mới phê duyệt rất lớn.',
+    risks: 'Tiến độ bàn giao đất phụ thuộc phê duyệt pháp lý & thuế quan toàn cầu ảnh hưởng quyết định mở rộng của doanh nghiệp FDI.',
+    links: { website: 'https://www.kinhbaccity.vn', careers: 'https://www.kinhbaccity.vn/tuyen-dung', ir: 'https://www.kinhbaccity.vn/quan-he-co-dong' },
+    matchKw: ['kinh bắc', 'kbc', 'tràng duệ', 'tràng cát', 'đặng thành tâm'],
+  },
+  BCM: {
+    market: 'vn', exchange: 'HOSE', founded: '1976', hq: 'Tầng 9, WTC Tower, TP. Mới Bình Dương',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Văn Hùng · TGĐ: Phạm Ngọc Thuận · Cổ đông lớn: UBND tỉnh Bình Dương (95,4%)',
+    scale: 'Tập đoàn phát triển KCN & đô thị hàng đầu phía Nam (~1.200+ nhân sự)',
+    tagline: 'Đầu tàu hạ tầng KCN – Đô thị Bình Dương, đồng sáng lập chuỗi KCN VSIP (49% cùng Sembcorp Singapore) và sở hữu quỹ đất KCN lớn nhất sàn chứng khoán.',
+    segments: [
+      'Cho thuê đất KCN & Nhà xưởng xây sẵn: sở hữu KCN Bàu Bàng mở rộng, Cây Trường (700 ha), Mỹ Phước 1–2–3 và hưởng lợi nhuận liên kết khổng lồ từ hệ thống 18 KCN VSIP toàn quốc.',
+      'Phát triển Thành phố Mới Bình Dương & BĐS đô thị: nắm quỹ đất thương mại – nhà ở lớn tại trung tâm Bình Dương (bán buôn cho CapitaLand, Tokyu).',
+      'Hạ tầng giao thông BOT, Y tế – Giáo dục & Viễn thông: Quốc lộ 13, cao tốc, ĐH Quốc tế Miền Đông (EIU), Bệnh viện Mỹ Phước và BW Industrial (kho vận cùng Warburg Pincus).',
+    ],
+    flagship: 'Chuỗi KCN VSIP (liên doanh 49%), KCN Bàu Bàng & Cây Trường, TP. Mới Bình Dương, BW Industrial và WTC Bình Dương.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (Kỹ thuật hạ tầng, KCN xanh & Thương mại WTC)',
+      summary: 'Triển khai KCN xanh/sinh thái (Cây Trường, Bàu Bàng) và dự án hạ tầng trọng điểm Bình Dương; tuyển kỹ sư hạ tầng – môi trường, phát triển kinh doanh FDI và quản trị dự án.',
+      roles: ['Kỹ sư Hạ tầng KCN & Môi trường', 'Chuyên viên Xúc tiến đầu tư FDI', 'Quản lý dự án đô thị & Nhà ở xã hội', 'Nhân sự sự kiện – thương mại WTC'],
+      careers: 'https://becamex.com.vn/tuyen-dung/',
+      keywords: 'Becamex IDC VSIP tuyển dụng',
+    },
+    moat: 'Quỹ đất KCN thương phẩm & đô thị lớn nhất phía Nam, mô hình liên doanh quốc tế đẳng cấp (VSIP – Sembcorp, BW Industrial – Warburg Pincus, Tokyu).',
+    risks: 'Cơ cấu cổ đông Nhà nước lớn (đang lộ trình thoái vốn/tăng vốn), nợ vay tài trợ hạ tầng cao và phụ thuộc tốc độ giải ngân đầu tư công kết nối Bình Dương.',
+    links: { website: 'https://becamex.com.vn', careers: 'https://becamex.com.vn/tuyen-dung/', ir: 'https://becamex.com.vn/quan-he-nha-dau-tu/' },
+    matchKw: ['becamex', 'bcm', 'vsip', 'bàu bàng', 'bình dương'],
+  },
+  IDC: {
+    market: 'vn', exchange: 'HNX', founded: '2000', hq: '151 ter Nguyễn Đình Chiểu, Quận 3, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Lê Bá Thọ · TGĐ: Đặng Chính Trung',
+    scale: 'Tổng công ty KCN & hạ tầng năng lượng hàng đầu (~1.400+ nhân sự)',
+    tagline: 'Chuyên gia KCN giàu tiền mặt với quỹ đất sạch sẵn sàng cho thuê tại cả miền Nam & miền Bắc, kết hợp dòng tiền đều từ điện – BOT và cổ tức tiền mặt cao.',
+    segments: [
+      'Cho thuê đất KCN (động lực tăng trưởng chính): vận hành 10 KCN tại Long An (Hựu Thạnh), BR-VT (Phú Mỹ II & mở rộng), Tiền Giang (Tân Phước 1), Thái Bình, Bắc Ninh (Quế Võ II).',
+      'Kinh doanh điện & Thủy điện: phân phối điện trong các KCN (độc quyền cung cấp cho nhà máy thuê đất) và sở hữu thủy điện Đak Mi 3, Srok Phu Miêng tạo dòng tiền đều.',
+      'Thu phí BOT giao thông & Nhà ở công nhân/đô thị lân cận KCN.',
+    ],
+    flagship: 'KCN Hựu Thạnh (Long An), KCN Phú Mỹ II & Phú Mỹ II mở rộng (BR-VT – sát cảng Cái Mép), KCN Tân Phước 1 (470 ha, Tiền Giang), KCN Cầu Nghìn.',
+    hiring: {
+      level: 'sel', status: 'Tuyển ổn định (Kinh doanh KCN, Điện – Kỹ thuật hạ tầng)',
+      summary: 'Mở rộng triển khai KCN mới (Tân Phước 1, Mỹ Xuân B1 mở rộng, Vinh Quang Hải Phòng); tuyển kỹ sư điện/hạ tầng KCN và chuyên viên kinh doanh cho thuê đất FDI.',
+      roles: ['Chuyên viên Kinh doanh đất KCN (FDI)', 'Kỹ sư Điện / Vận hành trạm biến áp KCN', 'Kỹ sư Hạ tầng xây dựng & Đền bù', 'Quản lý tài chính – Kế toán dự án'],
+      careers: 'https://www.idico.com.vn/tuyen-dung',
+      keywords: 'IDICO IDC tuyển dụng',
+    },
+    moat: 'Sở hữu quỹ đất KCN sạch lớn ở vị trí đắc địa (sát cảng Cái Mép & TP.HCM), dòng tiền trả trước cực khỏe từ khách thuê FDI và duy trì cổ tức tiền mặt cao (~35–40%/năm).',
+    risks: 'Biến động dòng vốn FDI toàn cầu theo chính sách thuế quan Mỹ; tốc độ ghi nhận doanh thu một lần phụ thuộc bàn giao thực địa từng quý.',
+    links: { website: 'https://www.idico.com.vn', careers: 'https://www.idico.com.vn/tuyen-dung', ir: 'https://www.idico.com.vn/quan-he-co-dong' },
+    matchKw: ['idico', 'idc', 'hựu thạnh', 'phú mỹ'],
+  },
+  SZC: {
+    market: 'vn', exchange: 'HOSE', founded: '2007 (Thành viên Tổng CT Sonadezi)', hq: 'Tầng 9, Tòa nhà Sonadezi, TP. Biên Hòa, Đồng Nai',
+    leadership: 'Chủ tịch HĐQT: Phạm Anh Tuấn · TGĐ: Nguyễn Minh Tân',
+    scale: 'Chủ đầu tư KCN – Đô thị quy mô lớn tại BR-VT (~300+ nhân sự)',
+    tagline: 'Sở hữu siêu tổ hợp KCN – Đô thị – Sân Golf Châu Đức 2.287 ha ngay tâm điểm cao tốc Biên Hòa – Vũng Tàu, gần cảng Cái Mép và sân bay Long Thành.',
+    segments: [
+      'Cho thuê đất KCN Châu Đức (1.556 ha): quỹ đất thương phẩm còn lại rất lớn (~450+ ha) với chi phí đền bù giá thấp, giá thuê tăng đều hàng năm.',
+      'Khu đô thị Châu Đức (579 ha): phát triển dòng sản phẩm nhà phố/shophouse Hữu Phước phục vụ chuyên gia và dân cư công nghiệp.',
+      'Kinh doanh Sân Golf Châu Đức (36 hố chuẩn quốc tế) và thu phí BOT đường 768 (Đồng Nai).',
+    ],
+    flagship: 'KCN Đô thị & Sân Golf Châu Đức (2.287 ha, BR-VT), KDC Sonadezi Hữu Phước.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc tại Đồng Nai & Châu Đức (BR-VT)',
+      summary: 'Tập trung vận hành KCN, sân golf và thi công hạ tầng các phân khu mới tại Châu Đức; tuyển nhân sự kinh doanh KCN/BĐS, kỹ sư hạ tầng và vận hành sân golf.',
+      roles: ['Chuyên viên Kinh doanh KCN & Nhà phố', 'Kỹ sư Hạ tầng – Xây dựng – Môi trường', 'Nhân sự Vận hành Sân Golf Châu Đức', 'Kế toán – Pháp lý dự án'],
+      careers: 'https://sonadezichauduc.com.vn/',
+      keywords: 'Sonadezi Châu Đức SZC tuyển dụng',
+    },
+    moat: 'Quỹ đất liền thửa lớn nhất Bà Rịa – Vũng Tàu với giá vốn lịch sử cực rẻ, hưởng lợi trực tiếp khi cao tốc Biên Hòa – Vũng Tàu và sân bay Long Thành thông xe.',
+    risks: 'Chi phí đền bù phần diện tích còn lại tăng theo bảng giá đất mới; tiến độ mở bán khu đô thị phụ thuộc tốc độ lấp đầy dân cư khu vực Châu Đức.',
+    links: { website: 'https://sonadezichauduc.com.vn', careers: 'https://sonadezichauduc.com.vn/', ir: 'https://sonadezichauduc.com.vn/quan-he-co-dong/' },
+    matchKw: ['sonadezi', 'szc', 'châu đức'],
+  },
+  GAS: {
+    market: 'vn', exchange: 'HOSE', founded: '1990 (Thành viên PVN)', hq: 'Tòa nhà PV Gas Tower, 673 Nguyễn Hữu Thọ, Nhà Bè, TP.HCM',
+    leadership: 'Chủ tịch HĐQT: Nguyễn Thanh Bình · TGĐ: Phạm Văn Phong · Cổ đông lớn: PVN (~95,8%)',
+    scale: 'Đơn vị dẫn đầu ngành công nghiệp khí VN (~4.000+ nhân sự)',
+    tagline: 'Độc quyền hạ tầng đường ống dẫn khí và đầu tàu nhập khẩu khí hóa lỏng LNG (kho Thị Vải) cung cấp nhiên liệu cho các nhà máy điện khí, đạm và công nghiệp.',
+    segments: [
+      'Thu gom, vận chuyển & phân phối khí khô (Cửu Long, Nam Côn Sơn, PM3): độc quyền hệ thống đường ống dẫn khí quốc gia cấp cho các nhà máy điện, đạm Phú Mỹ/Cà Mau.',
+      'Kinh doanh khí hóa lỏng LPG & Khí thiên nhiên hóa lỏng LNG: chiếm ~70% thị phần LPG bán buôn VN và là đơn vị đầu tiên vận hành kho cảng LNG 1 triệu tấn tại Thị Vải (BR-VT).',
+      'Dự án năng lượng tương lai: tham gia chuỗi dự án khí Lô B – Ô Môn, mở rộng kho LNG Thị Vải lên 3 triệu tấn và đầu tư kho LNG Sơn Mỹ.',
+    ],
+    flagship: 'Kho cảng LNG Thị Vải (BR-VT), hệ thống đường ống Nam Côn Sơn – Bạch Hổ, chuỗi khí Lô B – Ô Môn và bình gas Petrovietnam Gas.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc kỹ thuật cao (Dầu khí, LNG, Vận hành đường ống)',
+      summary: 'Môi trường thu nhập cao, ổn định; tuyển chủ yếu kỹ sư công nghệ khí – dầu khí, tự động hóa, an toàn môi trường (HSE) cho kho cảng LNG Thị Vải và chuỗi Lô B.',
+      roles: ['Kỹ sư Công nghệ Khí / Hóa dầu / LNG', 'Kỹ sư Tự động hóa – Cơ khí đường ống', 'Chuyên viên An toàn sức khỏe môi trường (HSE)', 'Kinh doanh năng lượng & LNG quốc tế'],
+      careers: 'https://www.pvgas.com.vn/tuyen-dung',
+      keywords: 'PV Gas tuyển dụng',
+    },
+    moat: 'Vị thế độc quyền tự nhiên về hạ tầng đường ống khí và kho cảng LNG đầu tiên tại VN, lượng tiền mặt ròng hơn 35.000 tỷ đồng giúp chia cổ tức tiền mặt rất cao.',
+    risks: 'Sản lượng khí nội địa tại các mỏ cũ suy giảm dần; biên lợi nhuận nhạy cảm theo giá dầu Brent/FO và giá LNG thế giới.',
+    links: { website: 'https://www.pvgas.com.vn', careers: 'https://www.pvgas.com.vn/tuyen-dung', ir: 'https://www.pvgas.com.vn/quan-he-co-dong' },
+    matchKw: ['pv gas', 'gas', 'lng thị vải', 'lô b ô môn'],
+  },
+
+  // ===== 10 MÃ CHỨNG KHOÁN XE ĐIỆN & AI QUỐC TẾ =====
+  TSLA: {
+    market: 'ev', exchange: 'NASDAQ', founded: '2003', hq: 'Austin, Texas, Hoa Kỳ',
+    leadership: 'CEO & Kiến trúc sư sản phẩm: Elon Musk · Đồng sáng lập: Martin Eberhard, Marc Tarpenning, JB Straubel',
+    scale: 'Hãng xe điện – AI – năng lượng vốn hóa lớn nhất thế giới (~125.000+ nhân sự)',
+    tagline: 'Từ hãng xe điện dẫn đầu thế giới chuyển mình thành đế chế AI thực địa với xe tự lái FSD/Robotaxi, robot hình người Optimus và hệ thống lưu trữ năng lượng Megapack.',
+    segments: [
+      'Ô tô điện (Model Y, Model 3, Cybertruck, Cybercab): biên lợi nhuận công nghiệp dẫn đầu phương Tây nhờ siêu nhà máy Gigafactory và công nghệ đúc nguyên khối Gigacasting.',
+      'AI Tự lái (FSD – Full Self-Driving) & Robotaxi: huấn luyện mạng nơ-ron thị giác thuần túy bằng cụm siêu máy tính Cortex/Dojo từ dữ liệu hàng tỷ dặm lái thực tế.',
+      'Năng lượng & Robot hình người: mảng lưu trữ pin Megapack (cấp điện cho trung tâm dữ liệu AI) tăng trưởng bùng nổ, cùng kế hoạch thương mại hóa robot Optimus.',
+    ],
+    flagship: 'Model Y (xe bán chạy hàng đầu TG), Cybertruck, Robotaxi Cybercab, phần mềm FSD, pin Megapack và robot hình người Optimus.',
+    hiring: {
+      level: 'hot', status: 'Tuyển rất mạnh kỹ sư AI, Robotics & Năng lượng Megapack',
+      summary: 'Dồn nguồn lực tuyển dụng vào 3 mũi nhọn chiến lược: kỹ sư AI/Thị giác máy tính cho FSD, kỹ sư cơ điện tử cho Robot Optimus và kỹ sư triển khai trạm pin Megapack toàn cầu.',
+      roles: ['AI / Autonomy Software Engineer (FSD)', 'Robotics & Actuator Engineer (Optimus)', 'Energy Storage / Megapack Engineer', 'Manufacturing Automation Engineer'],
+      careers: 'https://www.tesla.com/careers',
+      keywords: 'Tesla hiring AI Optimus engineers',
+    },
+    moat: 'Dữ liệu lái xe thực tế khổng lồ chưa hãng nào sánh kịp cho AI tự lái, mạng lưới trạm sạc Supercharger chuẩn Bắc Mỹ (NACS) và thương hiệu dẫn đầu chuyển dịch năng lượng.',
+    risks: 'Định giá P/E rất cao đặt cược lớn vào thành công của Robotaxi/Optimus; áp lực cạnh tranh giá gay gắt từ BYD và xe điện Trung Quốc.',
+    links: { website: 'https://www.tesla.com', careers: 'https://www.tesla.com/careers', ir: 'https://ir.tesla.com/' },
+    matchKw: ['tesla', 'tsla', 'elon musk', 'robotaxi', 'cybercab', 'optimus', 'fsd'],
+  },
+  VFS: {
+    market: 'ev', exchange: 'NASDAQ', founded: '2017 (Thành viên Vingroup)', hq: 'Khu kinh tế Đình Vũ – Cát Hải, Hải Phòng & Singapore',
+    leadership: 'Chủ tịch HĐQT: Lê Thị Thu Thủy · TGĐ Toàn cầu: Phạm Nhật Vượng',
+    scale: 'Hãng xe điện thuần túy số 1 Việt Nam (~15.000+ nhân sự toàn cầu)',
+    tagline: 'Thương hiệu ô tô điện & xe máy điện Việt Nam niêm yết trên sàn NASDAQ, dẫn đầu thị phần ô tô tại Việt Nam và mở rộng mạnh sang Ấn Độ, Indonesia, Philippines.',
+    segments: [
+      'Ô tô điện (VF 3, VF 5, VF 6, VF 7, VF 8, VF 9, dòng Green chạy dịch vụ): đã vượt các hãng xe xăng để chiếm vị trí số 1 thị phần ô tô tại thị trường Việt Nam.',
+      'Xe máy điện & Xe buýt điện (VinBus): dải sản phẩm xe máy điện đa dạng kết hợp hệ sinh thái taxi xanh GSM và hạ tầng trạm sạc V-Green phủ khắp 63 tỉnh thành.',
+      'Mở rộng nhà máy & thị trường Châu Á: nhà máy mới tại Hà Tĩnh (chuyên xe cỡ nhỏ VF 3/VF 5), nhà máy lắp ráp tại Ấn Độ (Tamil Nadu) và Indonesia (Subang).',
+    ],
+    flagship: 'VF 3 (xe điện mini quốc dân), VF 5, VF 6, VF 7, VF 8, dòng Limo Green / Minio Green và hệ sinh thái sạc V-Green.',
+    hiring: {
+      level: 'hot', status: 'Đang tuyển mạnh tại VN (Hà Tĩnh, Hải Phòng) & Ấn Độ/Indonesia',
+      summary: 'Mở rộng nhanh năng lực sản xuất tại nhà máy Hà Tĩnh, hệ thống xưởng dịch vụ/đại lý toàn quốc cùng đội ngũ kinh doanh – lắp ráp tại Ấn Độ, Indonesia và Philippines.',
+      roles: ['Kỹ sư Sản xuất / Lắp ráp / Pin EV (Hải Phòng – Hà Tĩnh)', 'Kỹ thuật viên Bảo dưỡng & Sửa chữa ô tô điện', 'Tư vấn bán hàng & Phát triển đại lý', 'Kỹ sư Phần mềm ADAS / Infotainment'],
+      careers: 'https://tuyendung.vingroup.net/',
+      keywords: 'VinFast tuyển dụng nhà máy Hà Tĩnh',
+    },
+    moat: 'Dẫn đầu tuyệt đối hạ tầng trạm sạc (V-Green) và nhận diện thương hiệu tại Việt Nam, hệ sinh thái bán chéo mạnh với GSM & Vingroup.',
+    risks: 'Biên lợi nhuận gộp vẫn đang trong giai đoạn tối ưu để đạt điểm hòa vốn; thanh khoản cổ phiếu free-float trên NASDAQ thấp nên giá biến động rất mạnh.',
+    links: { website: 'https://vinfastauto.com', careers: 'https://tuyendung.vingroup.net/', ir: 'https://ir.vinfastauto.us/' },
+    matchKw: ['vinfast', 'vfs', 'vf 3', 'vf 5', 'v-green', 'gsm'],
+  },
+  BYDDY: {
+    market: 'ev', exchange: 'OTC / HKEX (1211.HK)', founded: '1995 (Từ sản xuất pin)', hq: 'Thâm Quyến, Trung Quốc',
+    leadership: 'Nhà sáng lập & Chủ tịch: Vương Truyền Phúc (Wang Chuanfu)',
+    scale: 'Hãng xe năng lượng mới (NEV) & pin lớn nhất thế giới (~900.000+ nhân sự)',
+    tagline: 'Gã khổng lồ xe điện & hybrid (PHEV) số 1 toàn cầu theo sản lượng, tự chủ dọc gần như 100% từ khai thác lithium, pin Blade, chip IGBT tới tàu chở xe riêng.',
+    segments: [
+      'Ô tô điện thuần (BEV) & Hybrid sạc điện (DM-i PHEV): sản lượng hơn 4 triệu xe/năm từ phân khúc phổ thông (Seagull, Dolphin, Atto 3) tới hạng sang (Denza, Yangwang).',
+      'Pin Blade & Lưu trữ năng lượng (FinDreams Battery): nhà sản xuất pin xe điện lớn thứ 2 thế giới (cung cấp cả cho Tesla, Toyota, Ford).',
+      'Lắp ráp điện tử (BYD Electronics) & Hệ thống tự lái thông minh ("God\'s Eye" DiPilot): tích hợp trợ lý lái thông minh miễn phí xuống cả xe phổ thông.',
+    ],
+    flagship: 'Pin lưỡi dao Blade Battery, công nghệ Hybrid DM-i 5.0 (chạy >2.000 km), BYD Seagull, Seal, Atto 3, siêu xe Yangwang U8/U9.',
+    hiring: {
+      level: 'hot', status: 'Tuyển quy mô khổng lồ (R&D AI tự lái & Nhà máy toàn cầu)',
+      summary: 'Đội ngũ hơn 100.000 kỹ sư R&D lớn nhất ngành ô tô thế giới; liên tục tuyển kỹ sư lái tự động, phần mềm xe thông minh và nhân sự nhà máy mới tại Thái Lan, Brazil, Hungary, Indonesia.',
+      roles: ['Autonomous Driving & AI Engineer', 'Battery Chemistry & Thermal Engineer', 'Overseas Plant Operations (SEA / EU / LatAm)', 'Global EV Sales & After-sales'],
+      careers: 'https://www.byd.com/en/careers',
+      keywords: 'BYD hiring engineers factory expansion',
+    },
+    moat: 'Tự chủ chuỗi cung ứng theo chiều dọc vô đối (~75% linh kiện tự sản xuất), tạo lợi thế giá thành không đối thủ nào theo kịp khi xuất khẩu toàn cầu.',
+    risks: 'Rào cản thuế quan nhập khẩu cao tại Mỹ và EU; cuộc chiến giảm giá kéo dài tại thị trường nội địa Trung Quốc.',
+    links: { website: 'https://www.byd.com', careers: 'https://www.byd.com/en/careers', ir: 'https://www.bydglobal.com/en/InvestorRelations.html' },
+    matchKw: ['byd', 'byddy', 'blade battery', 'wang chuanfu'],
+  },
+  XPEV: {
+    market: 'ev', exchange: 'NYSE / HKEX', founded: '2014', hq: 'Quảng Châu, Trung Quốc',
+    leadership: 'Đồng sáng lập & Chủ tịch/CEO: Hà Tiểu Bằng (He Xiaopeng) · Đối tác chiến lược: Volkswagen (~5%)',
+    scale: 'Hãng xe điện AI tiên phong Trung Quốc (~14.000+ nhân sự)',
+    tagline: 'Hãng xe điện tập trung sâu vào trí tuệ nhân tạo, tự lái đô thị XNGP, chip AI tự thiết kế (Turing), ô tô bay AeroHT và robot hình người Iron.',
+    segments: [
+      'Xe điện thông minh đại chúng & trung cao cấp: bùng nổ doanh số nhờ dòng sedan AI giá mềm MONA M03, P7+, G6 và MPV X9.',
+      'Hợp tác công nghệ & Cấp phép nền tảng (Volkswagen): nhận doanh thu dịch vụ R&D biên lợi nhuận rất cao từ việc đồng phát triển kiến trúc điện – điện tử EEA cho xe VW tại Trung Quốc.',
+      'AI đa phương thức tương lai: chip AI tự thiết kế Turing, ô tô bay dạng mô-đun XPeng AeroHT và robot hình người AI Iron.',
+    ],
+    flagship: 'MONA M03, XPeng P7+, G6, hệ thống tự lái AI Hawkeye/XNGP và xe bay XPeng AeroHT.',
+    hiring: {
+      level: 'hot', status: 'Đang tuyển mạnh kỹ sư AI, Chip Turing & Thị trường quốc tế',
+      summary: 'Đặt cược thành "Công ty AI di động toàn cầu", tuyển mạnh kỹ sư mô hình AI end-to-end cho xe tự lái, thiết kế chip, robot và mở rộng mạng lưới bán hàng sang Châu Âu/Đông Nam Á.',
+      roles: ['End-to-End Autonomous Driving AI Engineer', 'AI Chip / SoC Architect', 'Robotics Engineer', 'International Market Expansion (EU/SEA)'],
+      careers: 'https://www.xpeng.com/careers',
+      keywords: 'XPeng hiring AI engineers autonomous',
+    },
+    moat: 'Năng lực phần mềm lái tự động top đầu Trung Quốc và được Volkswagen chọn làm đối tác kiến trúc điện tử, tạo thêm nguồn thu cấp phép công nghệ biên lãi cao.',
+    risks: 'Cạnh tranh khốc liệt ở phân khúc xe 15.000–35.000 USD tại Trung Quốc; vẫn cần duy trì quy mô giao xe lớn để đạt lợi nhuận bền vững.',
+    links: { website: 'https://www.xpeng.com', careers: 'https://www.xpeng.com/careers', ir: 'https://ir.xiaopeng.com/' },
+    matchKw: ['xpeng', 'xpev', 'mona m03', 'aeroht'],
+  },
+  LI: {
+    market: 'ev', exchange: 'NASDAQ / HKEX', founded: '2015', hq: 'Bắc Kinh, Trung Quốc',
+    leadership: 'Nhà sáng lập & Chủ tịch/CEO: Lý Tưởng (Li Xiang)',
+    scale: 'Hãng startup EV có lãi sớm nhất Trung Quốc (~31.000+ nhân sự)',
+    tagline: 'Vua phân khúc SUV gia đình cao cấp dùng công nghệ xe điện mở rộng tầm hoạt động (EREV) tại Trung Quốc, nổi tiếng hiệu quả vận hành và biên lợi nhuận cao.',
+    segments: [
+      'SUV gia đình cao cấp EREV (L6, L7, L8, L9): giải quyết triệt để nỗi lo hết pin bằng máy phát xăng sạc pin đi kèm trải nghiệm nội thất "ngôi nhà di động".',
+      'Xe điện thuần BEV & Hệ thống sạc siêu nhanh 5C: mở rộng mạng lưới trạm sạc cao tốc siêu nhanh để chuẩn bị cho dải SUV thuần điện (i-series, MEGA).',
+      'Trợ lý AI Mind GPT & Tự lái VLA: đầu tư mạnh vào AI buồng lái và hệ thống tự lái không cần bản đồ độ phân giải cao.',
+    ],
+    flagship: 'Li L6, Li L7, Li L8, Li L9 (SUV gia đình bán chạy số 1 phân khúc cao cấp TQ), Li MEGA và Mind GPT.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc cho AI tự lái & Mảng xe thuần điện BEV',
+      summary: 'Sau khi tinh gọn tổ chức để giữ biên lợi nhuận khỏe, Li Auto tập trung tuyển kỹ sư AI/VLA cho tự lái, hạ tầng trạm sạc siêu nhanh và phát triển dòng xe thuần điện mới.',
+      roles: ['Autonomous Driving VLA / AI Researcher', 'Battery & 5C Supercharging Engineer', 'Intelligent Cockpit Product Manager', 'Vehicle Manufacturing Engineer'],
+      careers: 'https://www.lixiang.com/en/careers',
+      keywords: 'Li Auto hiring AI autonomous',
+    },
+    moat: 'Định vị sản phẩm "xe gia đình" cực kỳ sắc bén, lợi nhuận dương liên tục nhiều năm và lượng tiền mặt dự trữ hàng tỷ USD.',
+    risks: 'Cạnh tranh trực diện từ dòng AITO (Huawei – Seres) ở phân khúc SUV EREV cao cấp và thách thức khi chuyển sang mảng xe thuần điện BEV.',
+    links: { website: 'https://www.lixiang.com/en', careers: 'https://www.lixiang.com/en/careers', ir: 'https://ir.lixiang.com/' },
+    matchKw: ['li auto', 'lixiang'],
+  },
+  NIO: {
+    market: 'ev', exchange: 'NYSE / HKEX / SGX', founded: '2014', hq: 'Thượng Hải, Trung Quốc',
+    leadership: 'Nhà sáng lập & Chủ tịch/CEO: Lý Bân (William Li)',
+    scale: 'Hãng xe điện cao cấp & hệ sinh thái đổi pin số 1 TG (~32.000+ nhân sự)',
+    tagline: 'Tiên phong mô hình "Đổi pin trong 3 phút" (Battery-as-a-Service – BaaS) với hơn 3.000 trạm đổi pin, mở rộng xuống phân khúc phổ thông qua thương hiệu phụ ONVO và Firefly.',
+    segments: [
+      'Xe điện cao cấp NIO (ES6, ET5, ET9): trải nghiệm dịch vụ cộng đồng NIO House, trợ lý AI NOMI và công nghệ khung gầm chủ động cao cấp.',
+      'Thương hiệu đại chúng ONVO (L60) & Xe cỡ nhỏ Firefly: bước đi chiến lược để tăng vọt sản lượng và chia sẻ chung mạng lưới đổi pin.',
+      'Hạ tầng NIO Power (BaaS): vận hành mạng lưới trạm đổi pin lớn nhất thế giới, hợp tác chia sẻ chuẩn đổi pin cùng CATL, Geely, Changan.',
+    ],
+    flagship: 'Hệ thống >3.000 trạm đổi pin 3 phút, ONVO L60 (đối thủ Model Y), NIO ET9, ES6 và xe nhỏ Firefly.',
+    hiring: {
+      level: 'lean', status: 'Tối ưu chi phí – tuyển chọn lọc cho ONVO/Firefly & Đổi pin',
+      summary: 'Đang siết chặt chi phí R&D/hành chính để hướng tới hòa vốn; chỉ tập trung tuyển nhân sự bán hàng cho thương hiệu mới ONVO/Firefly và kỹ sư vận hành trạm đổi pin.',
+      roles: ['ONVO / Firefly Retail & Sales Specialist', 'Battery Swap Station Operations Engineer', 'Autonomous Driving Software Engineer', 'Supply Chain & Cost Optimization'],
+      careers: 'https://www.nio.com/careers',
+      keywords: 'NIO hiring ONVO battery swap',
+    },
+    moat: 'Mạng lưới >3.000 trạm đổi pin tự động và mô hình thuê pin BaaS giúp hạ giá mua xe ban đầu và xóa bỏ lo ngại chai pin.',
+    risks: 'Chi phí đầu tư & duy trì trạm đổi pin rất tốn kém khiến công ty vẫn lỗ ròng kéo dài và cần tối ưu dòng tiền chặt chẽ.',
+    links: { website: 'https://www.nio.com', careers: 'https://www.nio.com/careers', ir: 'https://ir.nio.com/' },
+    matchKw: ['nio', 'onvo', 'firefly', 'battery swap'],
+  },
+  RIVN: {
+    market: 'ev', exchange: 'NASDAQ', founded: '2009', hq: 'Irvine, California, Hoa Kỳ',
+    leadership: 'Nhà sáng lập & CEO: RJ Scaringe · Cổ đông/Đối tác lớn: Amazon (~16%) & Volkswagen (liên doanh 5,8 tỷ USD)',
+    scale: 'Hãng xe bán tải & SUV điện phiêu lưu hàng đầu Mỹ (~15.000+ nhân sự)',
+    tagline: 'Thương hiệu xe điện phong cách dã ngoại – thương mại Mỹ (R1S, R1T, xe van giao hàng Amazon), nhận cú hích 5,8 tỷ USD từ liên doanh phần mềm cùng Volkswagen.',
+    segments: [
+      'Xe điện tiêu dùng (R1S SUV, R1T Pickup & thế hệ đại chúng R2/R3): định vị cao cấp, khả năng off-road mạnh mẽ; mẫu R2 (~45.000 USD) là quân bài bùng nổ quy mô.',
+      'Xe van giao hàng điện thương mại (EDV): hợp đồng cung cấp 100.000 xe van điện cho Amazon và mở bán cho các đội xe doanh nghiệp khác.',
+      'Liên doanh kiến trúc phần mềm & điện tử cùng Volkswagen: Rivian cung cấp nền tảng phần mềm zonal architecture cho toàn bộ xe điện tương lai của tập đoàn VW.',
+    ],
+    flagship: 'Rivian R1S, R1T, xe van điện Amazon EDV, mẫu SUV tầm trung Rivian R2 và liên doanh Rivian–Volkswagen Tech.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc cho phần mềm liên doanh VW & nhà máy R2',
+      summary: 'Mở rộng tuyển kỹ sư phần mềm nhúng/kiến trúc điện cho liên doanh cùng Volkswagen và chuẩn bị nhân sự dây chuyền sản xuất mẫu xe R2 tại Illinois & Georgia.',
+      roles: ['Embedded Software & Zonal Architecture (VW JV)', 'Manufacturing Engineer (R2 Launch)', 'Autonomy & Perception Engineer', 'Service & Charging Network Technician'],
+      careers: 'https://careers.rivian.com/',
+      keywords: 'Rivian hiring R2 Volkswagen software',
+    },
+    moat: 'Thương hiệu xe điện được yêu thích bậc nhất tại Mỹ sau Tesla, được chống lưng bởi hai gã khổng lồ Amazon và Volkswagen.',
+    risks: 'Tốc độ đốt tiền vẫn lớn trước khi mẫu R2 đi vào sản xuất hàng loạt; rủi ro gián đoạn chuỗi cung ứng linh kiện và chính sách trợ cấp EV tại Mỹ.',
+    links: { website: 'https://rivian.com', careers: 'https://careers.rivian.com/', ir: 'https://rivian.com/investors' },
+    matchKw: ['rivian', 'rivn', 'rj scaringe'],
+  },
+  NVDA: {
+    market: 'ev', exchange: 'NASDAQ', founded: '1993', hq: 'Santa Clara, California, Hoa Kỳ',
+    leadership: 'Đồng sáng lập & CEO: Jensen Huang (cùng Chris Malachowsky & Curtis Priem)',
+    scale: 'Tập đoàn chip AI & điện toán tăng tốc hàng đầu thế giới (~36.000+ nhân sự)',
+    tagline: 'Bộ não phần cứng và phần mềm (CUDA) của cuộc cách mạng AI toàn cầu, đồng thời là nhà cung cấp nền tảng siêu máy tính xe tự lái (NVIDIA DRIVE) & robot (Isaac) số 1.',
+    segments: [
+      'Trung tâm dữ liệu & Hạ tầng AI (chiếm >85% doanh thu): độc chiếm thị phần GPU huấn luyện/suy luận AI (Hopper, Blackwell, Rubin) và hệ thống mạng NVLink/InfiniBand.',
+      'Ô tô tự lái & Robotics (NVIDIA DRIVE Thor, Omniverse, Isaac GR00T): cung cấp bộ xử lý AI trên xe cho BYD, Mercedes, Toyota, Volvo, Xiaomi, XPeng và nền tảng mô phỏng robot.',
+      'Đồ họa chuyên nghiệp & Gaming (GeForce RTX): nền tảng GPU dẫn đầu toàn cầu cho game, dựng phim 3D và máy trạm AI cá nhân.',
+    ],
+    flagship: 'GPU Blackwell / Rubin, nền tảng phần mềm CUDA, siêu chip xe tự lái DRIVE Thor, nền tảng AI mô phỏng Omniverse & Trung tâm R&D AI tại Việt Nam.',
+    hiring: {
+      level: 'hot', status: 'Tuyển rất mạnh toàn cầu — CÓ TUYỂN TẠI VIỆT NAM (R&D AI)',
+      summary: 'Mở rộng rầm rộ kỹ sư AI, thiết kế chip, phần mềm CUDA/DRIVE toàn cầu; đặc biệt NVIDIA đã thành lập Trung tâm R&D AI tại Việt Nam (thương vụ mua lại VinBrain) và đang tuyển kỹ sư AI/Data tại Hà Nội & TP.HCM.',
+      roles: ['AI Research Scientist / Deep Learning Engineer (có tuyển tại VN)', 'GPU / ASIC Hardware Architect', 'CUDA & Autonomous Driving Software Engineer', 'Robotics & Omniverse Simulation Engineer'],
+      careers: 'https://www.nvidia.com/en-us/about-nvidia/careers/',
+      keywords: 'NVIDIA hiring Vietnam AI engineers',
+    },
+    moat: 'Hệ sinh thái phần mềm CUDA với hàng triệu lập trình viên tạo rào cản chuyển đổi gần như tuyệt đối; biên lợi nhuận gộp >70% cực hiếm trong ngành phần cứng.',
+    risks: 'Khách hàng siêu lớn (Microsoft, Meta, Google, Amazon) tự phát triển chip AI riêng (ASIC/TPU); hạn chế xuất khẩu chip sang Trung Quốc và chu kỳ chi tiêu CAPEX AI.',
+    links: { website: 'https://www.nvidia.com', careers: 'https://www.nvidia.com/en-us/about-nvidia/careers/', ir: 'https://investor.nvidia.com/' },
+    matchKw: ['nvidia', 'nvda', 'jensen huang', 'blackwell', 'drive thor'],
+  },
+  MBLY: {
+    market: 'ev', exchange: 'NASDAQ', founded: '1999', hq: 'Jerusalem, Israel',
+    leadership: 'Đồng sáng lập & CEO: GS. Amnon Shashua · Cổ đông chi phối: Intel (~88%)',
+    scale: 'Nhà cung cấp hệ thống hỗ trợ lái ADAS lớn nhất TG (~3.700+ nhân sự)',
+    tagline: 'Chuyên gia toàn cầu về chip thị giác máy tính (EyeQ) cho hệ thống hỗ trợ lái ADAS (có mặt trên >190 triệu xe) và nền tảng lái tự động SuperVision/Chauffeur.',
+    segments: [
+      'Chip ADAS cơ bản (EyeQ): nắm thị phần dẫn đầu toàn cầu về hệ thống cảnh báo va chạm, giữ làn đường cho hơn 50 hãng xe (VW, Porsche, Ford, Toyota, GM…).',
+      'Hệ thống tự lái cấp cao (SuperVision, Chauffeur, Mobileye Drive): giải pháp lái tự động rảnh tay trên cao tốc & đô thị cùng Robotaxi thương mại.',
+      'Bản đồ crowdsourcing REM (Road Experience Management): tự động cập nhật bản đồ đường sá toàn cầu từ hàng triệu camera xe đang lưu thông.',
+    ],
+    flagship: 'Dòng chip EyeQ6, nền tảng lái tự động SuperVision (VW/Porsche/Audi), Mobileye Drive Robotaxi.',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc (AI thị giác máy tính & Kỹ sư nhúng)',
+      summary: 'Dừng mảng tự phát triển Lidar để tập trung tối đa nguồn lực tuyển dụng vào kỹ sư thuật toán AI tự lái, thị giác máy tính và tích hợp hệ thống với các hãng xe châu Âu – Mỹ.',
+      roles: ['Computer Vision & Deep Learning Engineer', 'Embedded SoC / EyeQ Firmware Engineer', 'Automotive Systems Integration Engineer', 'Functional Safety Engineer'],
+      careers: 'https://careers.mobileye.com/',
+      keywords: 'Mobileye hiring autonomous engineers',
+    },
+    moat: 'Độ tin cậy an toàn chuẩn công nghiệp ô tô được hơn 50 hãng xe kiểm chứng qua hàng trăm triệu xe lăn bánh và kho dữ liệu bản đồ REM toàn cầu.',
+    risks: 'Nhiều hãng xe Trung Quốc và Tesla chuyển sang tự phát triển chip/AI tự lái nội bộ; áp lực từ cổ đông mẹ Intel có thể thoái bớt cổ phần.',
+    links: { website: 'https://www.mobileye.com', careers: 'https://careers.mobileye.com/', ir: 'https://ir.mobileye.com/' },
+    matchKw: ['mobileye', 'mbly', 'eyeq', 'amnon shashua'],
+  },
+  QS: {
+    market: 'ev', exchange: 'NYSE', founded: '2010', hq: 'San Jose, California, Hoa Kỳ',
+    leadership: 'CEO: Siva Sivaram · Đồng sáng lập & Chủ tịch: Jagdeep Singh · Đối tác chiến lược: Volkswagen (PowerCo)',
+    scale: 'Công ty tiên phong pin thể rắn hàng đầu Mỹ (~800+ nhân sự R&D)',
+    tagline: 'Tiên phong phát triển pin thể rắn không cực dương (Solid-State Lithium-Metal) giúp xe điện sạc 10–80% dưới 15 phút, an toàn chống cháy nổ và mật độ năng lượng vượt trội.',
+    segments: [
+      'Nghiên cứu & Thương mại hóa pin thể rắn QSE-5: sử dụng lớp ngăn gốm rắn độc quyền thay chất điện phân lỏng, cho mật độ năng lượng >800 Wh/L.',
+      'Mô hình cấp phép công nghệ sản xuất (Capital-light): ký thỏa thuận cấp phép chiến lược với PowerCo (công ty pin của Volkswagen) để sản xuất quy mô GWh thay vì tự gánh toàn bộ chi phí xây nhà máy.',
+      'Mở rộng đối tác OEM ô tô toàn cầu: gửi mẫu cell pin B-sample cho các hãng xe hàng đầu thử nghiệm thương mại.',
+    ],
+    flagship: 'Cell pin thể rắn QSE-5, quy trình sản xuất lớp ngăn gốm tốc độ cao Cobra và liên minh sản xuất với PowerCo (Volkswagen).',
+    hiring: {
+      level: 'sel', status: 'Tuyển chọn lọc chuyên sâu (Vật liệu pin, Gốm & Tự động hóa)',
+      summary: 'Quy mô tinh gọn tập trung R&D; tuyển chủ yếu tiến sĩ/kỹ sư vật liệu điện hóa, sản xuất màng gốm Cobra và kỹ sư chuyển giao công nghệ cùng đối tác Volkswagen PowerCo.',
+      roles: ['Battery Cell / Electrochemistry Scientist', 'Ceramic Process & Cobra Equipment Engineer', 'Manufacturing Scale-up Engineer', 'Battery Testing & Reliability Engineer'],
+      careers: 'https://www.quantumscape.com/careers/',
+      keywords: 'QuantumScape hiring battery engineers',
+    },
+    moat: 'Hàng trăm bằng sáng chế cốt lõi về lớp ngăn gốm rắn lithium-metal và bước đi khôn ngoan chuyển sang mô hình cấp phép công nghệ cùng Volkswagen PowerCo.',
+    risks: 'Chưa có doanh thu thương mại quy mô lớn — cổ phiếu mang tính đầu tư công nghệ rủi ro cao, phụ thuộc tiến độ sản xuất đại trà và cạnh tranh pin thể rắn từ CATL/Toyota.',
+    links: { website: 'https://www.quantumscape.com', careers: 'https://www.quantumscape.com/careers/', ir: 'https://ir.quantumscape.com/' },
+    matchKw: ['quantumscape', 'solid-state', 'qse-5'],
+  },
+};
+
+function resolveStockProfile(sym, market = 'vn', stockObj = null) {
+  const s = (sym || '').toUpperCase();
+  if (STOCK_PROFILES[s]) return STOCK_PROFILES[s];
+  const nm = stockObj?.name || s;
+  const isVn = market === 'vn';
+  return {
+    market,
+    exchange: isVn ? 'HOSE/HNX' : 'US',
+    founded: 'Đang cập nhật từ dữ liệu sàn',
+    hq: isVn ? 'Việt Nam' : 'Quốc tế',
+    leadership: 'Xem chi tiết tại trang Quan hệ cổ đông / VNDirect',
+    scale: stockObj?.group || 'Doanh nghiệp niêm yết',
+    tagline: stockObj?.note || `${nm} (${s}) – doanh nghiệp niêm yết trên thị trường chứng khoán.`,
+    segments: [stockObj?.note ? `Hoạt động trọng tâm: ${stockObj.note}.` : `Hoạt động trong lĩnh vực ${stockObj?.group || 'chứng khoán niêm yết'}.`],
+    flagship: nm,
+    hiring: {
+      level: 'sel', status: 'Tra cứu trực tiếp trên cổng việc làm',
+      summary: `Bấm các nút bên dưới để xem danh sách vị trí tuyển dụng đang mở mới nhất của ${nm}.`,
+      roles: ['Kinh doanh', 'Kỹ thuật / Vận hành', 'Tài chính – Quản trị'],
+      careers: '',
+      keywords: `${nm} ${s} tuyển dụng`,
+    },
+    moat: 'Đang tổng hợp dữ liệu phân tích trực tuyến.',
+    risks: 'Theo dõi biến động kết quả kinh doanh hàng quý và thanh khoản thị trường.',
+    links: {},
+    matchKw: [s.toLowerCase(), nm.toLowerCase()],
+  };
+}
+
+const stockInfoBtn = (sym, market = 'vn') =>
+  `<button type="button" class="btn-chart" data-stock-info="${esc(sym)}" data-stock-mkt="${esc(market)}" title="Xem hồ sơ doanh nghiệp, tuyển dụng & tin tức LIVE ${esc(sym)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6"/><circle cx="12" cy="7.2" r="0.8" fill="currentColor" stroke="none"/></svg></button>`;
+
+function renderVnNews() {
+  const el = $('#vnNews');
+  if (!el || !D) return;
+  const raw = [...live.liveNews.filter((x) => x.cat === 'vn'), ...(D.vn_stocks?.news || [])];
+  const seen = new Set(), list = [];
+  for (const n of raw) {
+    const k = (n.title || '').trim().toLowerCase().slice(0, 70);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    list.push({ ...n, ts: Date.parse(n.date || '') || 0 });
+  }
+  list.sort((a, b) => b.ts - a.ts);
+  el.innerHTML = list.length ? list.slice(0, 10).map((n) => {
+    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
+    return `<div class="news-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="meta">${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+    </div>`;
+  }).join('') : '<div class="empty">Đang tải tin Chứng khoán & Doanh nghiệp VN…</div>';
+  const st = $('#vnNewsLiveStamp');
+  if (st) st.innerHTML = `<i class="ldot"></i>LIVE${live.newsAt ? ' · ' + hms(live.newsAt) : ''}`;
+  const btn = $('#vnNewsRefreshBtn');
+  if (btn && !btn._bound) {
+    btn._bound = true;
+    btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = '…';
+      await pollLiveNews(true);
+      btn.disabled = false; btn.textContent = '↻ Tin mới';
+      showToast('Đã cập nhật tin nóng Chứng khoán & BĐS VN mới nhất');
+    };
+  }
+}
+
 function renderVnStocks() {
   const vn = D.vn_stocks;
   if (!vn) return;
@@ -2338,12 +3366,7 @@ function renderVnStocks() {
   $('#vnQ').value = state.vnQ;
   $('#vnQ').oninput = (e) => { state.vnQ = e.target.value.toLowerCase(); renderVnTable(); };
   renderVnTable();
-
-  const news = vn.news || [];
-  $('#vnNews').innerHTML = news.length ? news.map((n) => `<div class="news-it">
-    <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-    <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
-  </div>`).join('') : '<div class="empty">Chưa có tin mới</div>';
+  renderVnNews();
   renderVnReNews();
 }
 
@@ -2359,10 +3382,13 @@ function renderVnReNews() {
     list.push({ ...n, ts: Date.parse(n.date || '') || 0 });
   }
   list.sort((a, b) => b.ts - a.ts);
-  el.innerHTML = list.length ? list.slice(0, 10).map((n) => `<div class="news-it">
-    <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-    <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
-  </div>`).join('') : '<div class="empty">Đang tải tin Bất động sản Việt Nam…</div>';
+  el.innerHTML = list.length ? list.slice(0, 10).map((n) => {
+    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
+    return `<div class="news-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="meta">${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+    </div>`;
+  }).join('') : '<div class="empty">Đang tải tin Bất động sản Việt Nam…</div>';
 }
 
 function renderVnTable() {
@@ -2371,26 +3397,35 @@ function renderVnTable() {
   else if (state.vnGroup === '__up7__') list = list.filter((s) => (s.change_7d ?? -999) > 0);
   else if (state.vnGroup === '__beat__') list = list.filter((s) => (s.vs_btc_7d ?? -999) > 0);
   else if (state.vnGroup) list = list.filter((s) => s.group === state.vnGroup);
-  if (state.vnQ) list = list.filter((s) => (s.symbol + ' ' + s.name + ' ' + (s.note || '') + ' ' + (s.group || '')).toLowerCase().includes(state.vnQ));
+  if (state.vnQ) list = list.filter((s) => {
+    const p = STOCK_PROFILES[s.symbol];
+    const hay = `${s.symbol} ${s.name} ${s.note || ''} ${s.group || ''} ${p?.tagline || ''} ${p?.hiring?.status || ''} ${(p?.hiring?.roles || []).join(' ')} ${p?.leadership || ''}`.toLowerCase();
+    return hay.includes(state.vnQ);
+  });
   const k = state.vnSort;
   list.sort((a, b) => ((a[k] ?? -1e12) - (b[k] ?? -1e12)) * state.vnDir);
 
   const head = '<thead><tr>' + VN_COLS.map(([n, f, c]) => `<th class="${c || ''}" data-s="${f || ''}">${n}${f === k ? (state.vnDir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr></thead>';
-  const body = list.length ? list.map((s) => `<tr>
-    <td>
-      <div class="asset-row">${starBtn('vn:' + s.symbol, s.symbol)}<div style="min-width:0">
-        <a href="${esc(s.url)}" target="_blank" rel="noopener"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>${chartBtn(vnTvSym(s.symbol), s.symbol + ' – ' + s.name)}
-        <div><span class="tag ${/Xe điện|Công nghệ/.test(s.group) ? 'ai' : /Bất động sản|BĐS/.test(s.group) ? 'btc' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}</span></div>
-      </div></div>
-    </td>
-    <td class="hide-m">${sparkSvg(s.spark)}</td>
-    <td class="num ${flashCls('vn:' + s.symbol)}"><b>${money(s.price_vnd)}</b><div class="meta">${s.diff_1d != null ? (s.diff_1d >= 0 ? '+' : '') + fmt(s.diff_1d) + '₫ · ' : ''}${usd(s.price_usd)}</div></td>
-    <td class="num">${pctTag(s.change_24h)}</td>
-    <td class="num">${pctTag(s.change_7d)}</td>
-    <td class="num hide-m">${pctTag(s.change_30d)}</td>
-    <td class="num hide-m">${s.volume ? (s.volume >= 1e6 ? (s.volume / 1e6).toFixed(2) + ' tr' : fmt(s.volume)) : '<span class="meta">–</span>'}</td>
-    <td class="num">${vsBtcBadge(s.vs_btc_7d)}<div class="meta">${s.shares_per_btc ? '1 BTC ≈ ' + fmt(s.shares_per_btc) + ' CP' : '–'}</div></td>
-  </tr>`).join('') : `<tr><td colspan="8" class="empty">Không có mã cổ phiếu phù hợp</td></tr>`;
+  const body = list.length ? list.map((s) => {
+    const p = STOCK_PROFILES[s.symbol];
+    const hireTag = p?.hiring?.level === 'hot' ? ' · 💼 Tuyển mạnh' : '';
+    return `<tr class="st-row" data-stock-info="${esc(s.symbol)}" data-stock-mkt="vn" title="Bấm xem hồ sơ doanh nghiệp, mảng kinh doanh, tuyển dụng & tin LIVE ${esc(s.symbol)}">
+      <td>
+        <div class="asset-row">${starBtn('vn:' + s.symbol, s.symbol)}<div style="min-width:0">
+          <div><a href="#" data-stock-info="${esc(s.symbol)}" data-stock-mkt="vn"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>${chartBtn(vnTvSym(s.symbol), s.symbol + ' – ' + s.name)}<span class="cr-info-pill" data-stock-info="${esc(s.symbol)}" data-stock-mkt="vn">ⓘ Hồ sơ DN</span></div>
+          <div><span class="tag ${/Xe điện|Công nghệ/.test(s.group) ? 'ai' : /Bất động sản|BĐS/.test(s.group) ? 'btc' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}${hireTag}</span></div>
+          ${p?.tagline ? `<div class="cr-role-line">${esc(p.tagline)}</div>` : ''}
+        </div></div>
+      </td>
+      <td class="hide-m">${sparkSvg(s.spark)}</td>
+      <td class="num ${flashCls('vn:' + s.symbol)}"><b>${money(s.price_vnd)}</b><div class="meta">${s.diff_1d != null ? (s.diff_1d >= 0 ? '+' : '') + fmt(s.diff_1d) + '₫ · ' : ''}${usd(s.price_usd)}</div></td>
+      <td class="num">${pctTag(s.change_24h)}</td>
+      <td class="num">${pctTag(s.change_7d)}</td>
+      <td class="num hide-m">${pctTag(s.change_30d)}</td>
+      <td class="num hide-m">${s.volume ? (s.volume >= 1e6 ? (s.volume / 1e6).toFixed(2) + ' tr' : fmt(s.volume)) : '<span class="meta">–</span>'}</td>
+      <td class="num">${vsBtcBadge(s.vs_btc_7d)}<div class="meta">${s.shares_per_btc ? '1 BTC ≈ ' + fmt(s.shares_per_btc) + ' CP' : '–'}</div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty">Không có mã cổ phiếu phù hợp</td></tr>`;
   keepScroll('#vnTable', () => { $('#vnTable').innerHTML = head + '<tbody>' + body + '</tbody>'; });
   $('#vnTable').querySelector('thead').onclick = (e) => {
     const f = e.target.closest('th')?.dataset.s; if (!f) return;
@@ -2404,6 +3439,47 @@ const EV_COLS = [
   ['24h', 'change_24h', 'num'], ['7 ngày', 'change_7d', 'num'], ['30 ngày', 'change_30d', 'num hide-m'],
   ['Quy đổi BTC', 'price_btc', 'num'], ['So BTC (7d)', 'vs_btc_7d', 'num'],
 ];
+function renderEvNews() {
+  const el = $('#evNews');
+  if (!el || !D?.ev_ai) return;
+  const ev = D.ev_ai;
+  const liveEv = live.liveNews.filter((x) => x.cat === 'ev');
+  const dedupList = (arr) => {
+    const seen = new Set(), out = [];
+    for (const n of arr) {
+      const k = (n.title || '').trim().toLowerCase().slice(0, 70);
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      out.push({ ...n, ts: Date.parse(n.date || '') || 0 });
+    }
+    return out.sort((a, b) => b.ts - a.ts).slice(0, 10);
+  };
+  const vnItems = dedupList([...liveEv.filter((x) => x.lang === 'vi'), ...(ev.news_vn || [])]);
+  const aiItems = dedupList([...liveEv.filter((x) => x.lang !== 'vi'), ...(ev.news_ai || [])]);
+  const renderNewsCol = (title, items) => `<div><h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">${title}</h3>` +
+    (items?.length ? items.map((n) => {
+      const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
+      return `<div class="news-it">
+        <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+        <div class="meta">${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+      </div>`;
+    }).join('') : '<div class="empty">Chưa có tin mới</div>') + '</div>';
+  el.innerHTML = renderNewsCol('🇻🇳 Xe điện Việt Nam & Toàn cầu', vnItems)
+    + renderNewsCol('🤖 Xe điện AI, Tự lái & Công nghệ Pin (LIVE)', aiItems);
+  const st = $('#evNewsLiveStamp');
+  if (st) st.innerHTML = `<i class="ldot"></i>LIVE${live.newsAt ? ' · ' + hms(live.newsAt) : ''}`;
+  const btn = $('#evNewsRefreshBtn');
+  if (btn && !btn._bound) {
+    btn._bound = true;
+    btn.onclick = async () => {
+      btn.disabled = true; btn.textContent = '…';
+      await pollLiveNews(true);
+      btn.disabled = false; btn.textContent = '↻ Tin mới';
+      showToast('Đã cập nhật tin nóng Xe điện & AI mới nhất');
+    };
+  }
+}
+
 function renderEvAi() {
   const ev = D.ev_ai;
   if (!ev) return;
@@ -2428,14 +3504,7 @@ function renderEvAi() {
   $('#evQ').value = state.evQ;
   $('#evQ').oninput = (e) => { state.evQ = e.target.value.toLowerCase(); renderEvTable(); };
   renderEvTable();
-
-  const renderNewsCol = (title, items) => `<div><h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">${title}</h3>` +
-    (items?.length ? items.map((n) => `<div class="news-it">
-      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-      <div class="meta">${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
-    </div>`).join('') : '<div class="empty">Chưa có tin mới</div>') + '</div>';
-  $('#evNews').innerHTML = renderNewsCol('🇻🇳 Xe điện Việt Nam & Toàn cầu', ev.news_vn)
-    + renderNewsCol('🤖 Xe điện AI, Tự lái & Công nghệ Pin', ev.news_ai);
+  renderEvNews();
 }
 
 function renderEvTable() {
@@ -2443,32 +3512,476 @@ function renderEvTable() {
   if (state.evGroup === '__star__') list = list.filter((s) => watchSet.has('ev:' + s.symbol));
   else if (state.evGroup === '__beat__') list = list.filter((s) => (s.vs_btc_7d ?? -999) > 0);
   else if (state.evGroup) list = list.filter((s) => s.group === state.evGroup);
-  if (state.evQ) list = list.filter((s) => (s.symbol + ' ' + s.name + ' ' + (s.note || '') + ' ' + (s.group || '')).toLowerCase().includes(state.evQ));
+  if (state.evQ) list = list.filter((s) => {
+    const p = STOCK_PROFILES[s.symbol];
+    const hay = `${s.symbol} ${s.name} ${s.note || ''} ${s.group || ''} ${p?.tagline || ''} ${p?.hiring?.status || ''} ${(p?.hiring?.roles || []).join(' ')} ${p?.leadership || ''}`.toLowerCase();
+    return hay.includes(state.evQ);
+  });
   const k = state.evSort;
   list.sort((a, b) => ((a[k] ?? -1e12) - (b[k] ?? -1e12)) * state.evDir);
 
   const head = '<thead><tr>' + EV_COLS.map(([n, f, c]) => `<th class="${c || ''}" data-s="${f || ''}">${n}${f === k ? (state.evDir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr></thead>';
-  const body = list.length ? list.map((s) => `<tr>
-    <td>
-      <div class="asset-row">${starBtn('ev:' + s.symbol, s.symbol)}<div style="min-width:0">
-        <a href="${esc(s.url)}" target="_blank" rel="noopener"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>${chartBtn(s.symbol, s.symbol + ' – ' + s.name)}
-        <div><span class="tag ${/AI/.test(s.group) ? 'ai' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}</span></div>
-      </div></div>
-    </td>
-    <td class="hide-m">${sparkSvg(s.spark)}</td>
-    <td class="num ${flashCls('ev:' + s.symbol)}"><b>${usd(s.price_usd)}</b><div class="meta">${vndBig(s.price_vnd)}</div></td>
-    <td class="num">${pctTag(s.change_24h)}</td>
-    <td class="num">${pctTag(s.change_7d)}</td>
-    <td class="num hide-m">${pctTag(s.change_30d)}</td>
-    <td class="num"><b>${btcFmt(s.price_btc)}</b><div class="meta">${s.shares_per_btc ? '1 BTC ≈ ' + fmt(Math.round(s.shares_per_btc)) + ' CP' : '–'}</div></td>
-    <td class="num">${vsBtcBadge(s.vs_btc_7d)}<div class="meta">24h: ${s.vs_btc_24h != null ? (s.vs_btc_24h >= 0 ? '+' : '') + s.vs_btc_24h.toFixed(1) + '%' : '–'}</div></td>
-  </tr>`).join('') : `<tr><td colspan="8" class="empty">Không có mã phù hợp</td></tr>`;
+  const body = list.length ? list.map((s) => {
+    const p = STOCK_PROFILES[s.symbol];
+    const hireTag = p?.hiring?.level === 'hot' ? ' · 💼 Tuyển mạnh' : '';
+    return `<tr class="st-row" data-stock-info="${esc(s.symbol)}" data-stock-mkt="ev" title="Bấm xem hồ sơ doanh nghiệp, mảng kinh doanh, tuyển dụng & tin LIVE ${esc(s.symbol)}">
+      <td>
+        <div class="asset-row">${starBtn('ev:' + s.symbol, s.symbol)}<div style="min-width:0">
+          <div><a href="#" data-stock-info="${esc(s.symbol)}" data-stock-mkt="ev"><span class="sym">${esc(s.symbol)}</span> · ${esc(s.name)}</a>${chartBtn(s.symbol, s.symbol + ' – ' + s.name)}<span class="cr-info-pill" data-stock-info="${esc(s.symbol)}" data-stock-mkt="ev">ⓘ Hồ sơ DN</span></div>
+          <div><span class="tag ${/AI/.test(s.group) ? 'ai' : ''}">${esc(s.group)}</span><span class="meta">${esc(s.note)}${hireTag}</span></div>
+          ${p?.tagline ? `<div class="cr-role-line">${esc(p.tagline)}</div>` : ''}
+        </div></div>
+      </td>
+      <td class="hide-m">${sparkSvg(s.spark)}</td>
+      <td class="num ${flashCls('ev:' + s.symbol)}"><b>${usd(s.price_usd)}</b><div class="meta">${vndBig(s.price_vnd)}</div></td>
+      <td class="num">${pctTag(s.change_24h)}</td>
+      <td class="num">${pctTag(s.change_7d)}</td>
+      <td class="num hide-m">${pctTag(s.change_30d)}</td>
+      <td class="num"><b>${btcFmt(s.price_btc)}</b><div class="meta">${s.shares_per_btc ? '1 BTC ≈ ' + fmt(Math.round(s.shares_per_btc)) + ' CP' : '–'}</div></td>
+      <td class="num">${vsBtcBadge(s.vs_btc_7d)}<div class="meta">24h: ${s.vs_btc_24h != null ? (s.vs_btc_24h >= 0 ? '+' : '') + s.vs_btc_24h.toFixed(1) + '%' : '–'}</div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty">Không có mã phù hợp</td></tr>`;
   keepScroll('#evTable', () => { $('#evTable').innerHTML = head + '<tbody>' + body + '</tbody>'; });
   $('#evTable').querySelector('thead').onclick = (e) => {
     const f = e.target.closest('th')?.dataset.s; if (!f) return;
     state.evDir = state.evSort === f ? -state.evDir : -1; state.evSort = f; renderEvTable();
   };
 }
+
+// ---------- Modal Hồ sơ Doanh nghiệp Chứng khoán (#stockInfoModal) + Tuyển dụng & Tin tức LIVE ----------
+const stockModalState = {
+  sym: null,
+  market: 'vn',
+  vndProfileCache: new Map(), // sym -> { at, profile, ratios }
+  newsCache: new Map(),       // sym -> { at, items }
+  hiringCache: new Map(),     // sym -> { at, items }
+  liveTimer: null,
+  bound: false,
+};
+
+function findStockObj(sym, preferredMkt) {
+  const s = (sym || '').toUpperCase();
+  if (preferredMkt === 'ev') {
+    const hit = (D?.ev_ai?.stocks || []).find((x) => (x.symbol || '').toUpperCase() === s);
+    if (hit) return { stock: hit, market: 'ev' };
+  }
+  const vnHit = (D?.vn_stocks?.stocks || []).find((x) => (x.symbol || '').toUpperCase() === s);
+  if (vnHit) return { stock: vnHit, market: 'vn' };
+  const evHit = (D?.ev_ai?.stocks || []).find((x) => (x.symbol || '').toUpperCase() === s);
+  if (evHit) return { stock: evHit, market: 'ev' };
+  return { stock: { symbol: s, name: s, group: preferredMkt === 'ev' ? 'EV/AI' : 'Cổ phiếu VN' }, market: preferredMkt || (STOCK_PROFILES[s]?.market || 'vn') };
+}
+
+function dedupStockNews(items) {
+  const seen = new Set(), out = [];
+  for (const n of items || []) {
+    const k = (n.title || '').trim().toLowerCase().slice(0, 72);
+    if (!k || !n.url || seen.has(k)) continue;
+    seen.add(k);
+    out.push({ ...n, ts: Date.parse(n.date || '') || 0 });
+  }
+  return out.sort((a, b) => b.ts - a.ts);
+}
+
+function renderStockNewsListHtml(items, emptyText, fallbackUrl, fallbackLabel) {
+  if (!items?.length) {
+    return `<div class="empty" style="padding:12px 6px">${esc(emptyText)} ${fallbackUrl ? `<a href="${esc(fallbackUrl)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(fallbackLabel || 'Mở tìm kiếm trực tiếp ↗')}</a>` : ''}</div>`;
+  }
+  return items.slice(0, 8).map((n) => {
+    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 6 * 3600e3;
+    const kindBadge = n.kind === 'report' ? '<span class="tag ai">BÁO CÁO PT</span>'
+      : n.kind === 'disclosure' ? '<span class="tag btc">CÔNG BỐ TT</span>'
+      : n.lang === 'en' ? '<span class="tag ai">QUỐC TẾ</span>' : '<span class="tag">TIẾNG VIỆT</span>';
+    return `<div class="news-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="cr-news-meta">
+        ${kindBadge}
+        ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
+        <span>${esc(n.source || 'Tin thị trường')}${n.date ? ' · ' + relDate(n.date) : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderStockModalContent(stock, market) {
+  const sym = (stock.symbol || '').toUpperCase();
+  const prof = resolveStockProfile(sym, market, stock);
+  const isVn = market === 'vn';
+  const vndEntry = stockModalState.vndProfileCache.get(sym);
+  const vndProf = vndEntry?.profile || null;
+  const vndRat = vndEntry?.ratios || null;
+
+  const logoEl = $('#stModalLogo'), monoEl = $('#stModalMono');
+  monoEl.textContent = sym.slice(0, 4);
+  if (vndProf?.logo) {
+    logoEl.onerror = () => { logoEl.hidden = true; monoEl.hidden = false; };
+    logoEl.src = vndProf.logo;
+    logoEl.hidden = false;
+    monoEl.hidden = true;
+  } else {
+    logoEl.hidden = true;
+    monoEl.hidden = false;
+  }
+  $('#stModalTitle').textContent = `${sym} · ${stock.name || vndProf?.vnName || sym}`;
+  const floorTxt = vndProf?.floor || prof.exchange || (isVn ? 'HOSE' : 'US');
+  $('#stModalSub').textContent = `${floorTxt} · ${stock.group || (isVn ? 'Chứng khoán VN' : 'EV & AI')}${vndProf?.employees ? ` · ${fmt(vndProf.employees)} nhân sự` : ''}`;
+  $('#stModalStar').innerHTML = starBtn((isVn ? 'vn:' : 'ev:') + sym, sym);
+  const tvSym = isVn ? vnTvSym(sym) : sym;
+  $('#stModalChartBtn').onclick = () => openChartModal(tvSym, `${sym} – ${stock.name || sym}`);
+
+  // Quick-switch strip
+  const peerList = isVn ? (D?.vn_stocks?.stocks || []) : (D?.ev_ai?.stocks || []);
+  const stripItems = peerList.some((x) => (x.symbol || '').toUpperCase() === sym) ? peerList : [stock, ...peerList];
+  const quickStrip = `<div class="cr-quick-strip" aria-label="Chuyển nhanh mã cổ phiếu">${stripItems.map((x) => {
+    const xs = (x.symbol || '').toUpperCase();
+    return `<button type="button" class="cr-qpill ${xs === sym ? 'on' : ''}" data-stock-info="${esc(xs)}" data-stock-mkt="${esc(market)}">${esc(xs)}</button>`;
+  }).join('')}</div>`;
+
+  // Financial & Market KPIs
+  const mcapTy = vndRat?.MARKETCAP ? (vndRat.MARKETCAP / 1e9) : null;
+  const peVal = vndRat?.PRICE_TO_EARNINGS;
+  const pbVal = vndRat?.PRICE_TO_BOOK;
+  const roeVal = vndRat?.ROAE_TR_AVG5Q != null ? vndRat.ROAE_TR_AVG5Q * 100 : null;
+  const empCount = vndProf?.employees ? `${fmt(vndProf.employees)} nhân sự (BCTC gần nhất)` : prof.scale;
+
+  const kpi3Html = isVn
+    ? `<div class="cr-kpi">
+        <div class="k">Vốn hóa / P/E (LIVE)</div>
+        <div class="v" id="stModalMcap">${mcapTy != null ? (mcapTy >= 1000 ? (mcapTy / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' nghìn tỷ' : Math.round(mcapTy).toLocaleString('vi-VN') + ' tỷ') : 'Đang đồng bộ…'}</div>
+        <div class="sub" id="stModalPe">${peVal != null ? `P/E: ${peVal.toFixed(1)}x · P/B: ${pbVal != null ? pbVal.toFixed(2) + 'x' : '–'}` : 'VNDirect API LIVE'}</div>
+      </div>
+      <div class="cr-kpi">
+        <div class="k">Hiệu quả ROE / KLGD</div>
+        <div class="v" id="stModalRoe">${roeVal != null ? roeVal.toFixed(1) + '%' : (stock.volume ? (stock.volume >= 1e6 ? (stock.volume / 1e6).toFixed(2) + ' tr CP' : fmt(stock.volume)) : '–')}</div>
+        <div class="sub">${stock.volume ? `KLGD: ${stock.volume >= 1e6 ? (stock.volume / 1e6).toFixed(2) + ' tr CP' : fmt(stock.volume)}` : 'Cập nhật phiên gần nhất'}</div>
+      </div>`
+    : `<div class="cr-kpi">
+        <div class="k">Biên độ 52 tuần</div>
+        <div class="v">${stock.high_52w != null ? usd(stock.high_52w) : '–'}</div>
+        <div class="sub">Thấp 52w: ${stock.low_52w != null ? usd(stock.low_52w) : '–'}</div>
+      </div>
+      <div class="cr-kpi">
+        <div class="k">Biến động 30 ngày</div>
+        <div class="v">${pctTag(stock.change_30d)}</div>
+        <div class="sub">1 BTC ≈ ${stock.shares_per_btc ? fmt(Math.round(stock.shares_per_btc)) + ' CP' : '–'}</div>
+      </div>`;
+
+  // 52-week progress bar for EV/AI or VN sparkline strip
+  let rangeBoxHtml = '';
+  if (!isVn && stock.low_52w != null && stock.high_52w > stock.low_52w && stock.price_usd != null) {
+    const pos = Math.max(0, Math.min(100, ((stock.price_usd - stock.low_52w) / (stock.high_52w - stock.low_52w)) * 100));
+    rangeBoxHtml = `<div class="cr-supply-box">
+      <div class="cr-supply-top"><span>📊 Vị trí giá trong biên độ 52 tuần</span><span>${usd(stock.low_52w)} — <b>${pos.toFixed(0)}%</b> — ${usd(stock.high_52w)}</span></div>
+      <div class="cr-supply-bar"><i style="width:${pos.toFixed(1)}%"></i></div>
+    </div>`;
+  }
+
+  // Hiring links (Official Careers + TopCV + VietnamWorks + LinkedIn Jobs)
+  const qName = stock.name || sym;
+  const h = prof.hiring || {};
+  const hireBadgeCls = h.level === 'hot' ? 'hot' : h.level === 'lean' ? 'lean' : 'sel';
+  const hiringLinks = [
+    h.careers ? `<a class="pri" href="${esc(h.careers)}" target="_blank" rel="noopener">🌐 Cổng Tuyển dụng chính thức ↗</a>` : '',
+    isVn ? `<a href="https://www.topcv.vn/tim-viec-lam-${enc(qName.toLowerCase().replace(/\s+/g, '-'))}?q=${enc(qName)}" target="_blank" rel="noopener">💼 Việc làm TopCV ↗</a>` : '',
+    isVn ? `<a href="https://www.vietnamworks.com/viec-lam?q=${enc(qName)}" target="_blank" rel="noopener">📋 VietnamWorks ↗</a>` : '',
+    `<a href="https://www.linkedin.com/jobs/search/?keywords=${enc(qName + (isVn ? ' Vietnam' : ''))}" target="_blank" rel="noopener">🔗 LinkedIn Jobs ↗</a>`,
+    `<a href="https://news.google.com/search?q=${enc(h.keywords || (qName + ' tuyển dụng'))}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}" target="_blank" rel="noopener">📰 Tin tuyển dụng ↗</a>`,
+  ].filter(Boolean).join('');
+
+  // Company external links
+  const links = prof.links || {};
+  const webUrl = vndProf?.website || links.website || '';
+  const extLinks = [
+    webUrl ? `<a class="pri" href="${esc(webUrl.startsWith('http') ? webUrl : 'https://' + webUrl)}" target="_blank" rel="noopener">🌐 Website DN ↗</a>` : '',
+    links.ir ? `<a href="${esc(links.ir)}" target="_blank" rel="noopener">📑 Quan hệ cổ đông (IR) ↗</a>` : '',
+    isVn ? `<a href="https://s.cafef.vn/hose/${enc(sym.toLowerCase())}-cong-ty.chn" target="_blank" rel="noopener">CafeF ↗</a>` : '',
+    isVn ? `<a href="https://fireant.vn/ma-chung-khoan/${enc(sym)}" target="_blank" rel="noopener">FireAnt ↗</a>` : '',
+    isVn ? `<a href="https://dstock.vndirect.com.vn/tong-quan/${enc(sym)}" target="_blank" rel="noopener">VNDirect DStock ↗</a>` : '',
+    !isVn ? `<a href="https://finance.yahoo.com/quote/${enc(sym)}" target="_blank" rel="noopener">Yahoo Finance ↗</a>` : '',
+    `<a href="https://www.tradingview.com/symbols/${enc(tvSym.replace(':', '-'))}/" target="_blank" rel="noopener">TradingView ↗</a>`,
+  ].filter(Boolean).join('');
+
+  // Cached + server news & hiring news
+  const cachedNews = stockModalState.newsCache.get(sym);
+  const serverNews = (isVn ? D?.vn_stocks?.stock_news?.[sym] : D?.ev_ai?.stock_news?.[sym]) || [];
+  const poolNews = matchLiveNewsForStock(sym, stock.name, prof.matchKw, isVn);
+  const newsItems = dedupStockNews([...(cachedNews?.items || []), ...poolNews, ...serverNews]);
+
+  const cachedHiring = stockModalState.hiringCache.get(sym);
+  const serverHiring = (isVn ? D?.vn_stocks?.stock_hiring?.[sym] : D?.ev_ai?.stock_hiring?.[sym]) || [];
+  const hiringItems = dedupStockNews([...(cachedHiring?.items || []), ...serverHiring]);
+
+  const newsTimeStr = cachedNews?.at ? hms(cachedNews.at) : (live.newsAt ? hms(live.newsAt) : '');
+  const gNewsFallback = `https://news.google.com/search?q=${enc(isVn ? `${qName} OR "cổ phiếu ${sym}"` : `${qName} OR ${sym} stock`)}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}`;
+  const gHireFallback = `https://news.google.com/search?q=${enc(h.keywords || `${qName} tuyển dụng`)}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}`;
+
+  $('#stModalBody').innerHTML = `
+    ${quickStrip}
+    <div class="cr-tagline">${esc(prof.tagline)}</div>
+
+    <div class="cr-kpi-grid">
+      <div class="cr-kpi">
+        <div class="k">Giá LIVE (${isVn ? 'VNĐ / USD' : 'USD / VNĐ'})</div>
+        <div class="v ${flashCls((isVn ? 'vn:' : 'ev:') + sym)}" id="stModalPrice">${isVn ? money(stock.price_vnd) : usd(stock.price_usd)}</div>
+        <div class="sub" id="stModalPriceSub">${isVn ? usd(stock.price_usd) : vndBig(stock.price_vnd)} · 24h ${pctTag(stock.change_24h)}</div>
+      </div>
+      <div class="cr-kpi">
+        <div class="k">So sánh BTC (7 ngày)</div>
+        <div class="v">${vsBtcBadge(stock.vs_btc_7d)}</div>
+        <div class="sub">7d: ${pctTag(stock.change_7d)}${isVn && stock.shares_per_btc ? ` · 1 BTC ≈ ${fmt(stock.shares_per_btc)} CP` : ''}</div>
+      </div>
+      ${kpi3Html}
+    </div>
+
+    ${rangeBoxHtml}
+
+    <div class="cr-box">
+      <h3>🏢 Thông tin Doanh nghiệp &amp; Lãnh đạo <span class="tag up">HỒ SƠ CHUYÊN SÂU</span></h3>
+      <div class="cr-kv">
+        <b>Lãnh đạo / Cổ đông</b><span>${esc(prof.leadership)}</span>
+        <b>Thành lập &amp; Sàn</b><span>${esc(prof.founded)} · Sàn ${esc(floorTxt)}</span>
+        <b>Trụ sở chính</b><span>${esc(vndProf?.vnAddress || prof.hq)}</span>
+        <b>Quy mô nhân sự</b><span>${esc(empCount)}</span>
+      </div>
+      ${vndProf?.vnSummary ? `<p class="cr-prose" style="margin-top:8px;font-size:12.5px;color:var(--muted)">${esc(vndProf.vnSummary.slice(0, 420))}${vndProf.vnSummary.length > 420 ? '…' : ''}</p>` : ''}
+      <div class="cr-ext-links">${extLinks}</div>
+    </div>
+
+    <div class="cr-grid2">
+      <div class="cr-box">
+        <h3>⚙️ Doanh nghiệp đang làm mảng gì?</h3>
+        <ul class="cr-list">${(prof.segments || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <div class="cr-box">
+        <h3>🌟 Sản phẩm / Dự án chủ lực tạo dòng tiền</h3>
+        <p class="cr-prose">${esc(prof.flagship)}</p>
+        ${stock.spark?.length ? `<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed var(--line)"><span class="meta">Xu hướng giá 14 phiên gần nhất</span>${sparkSvg(stock.spark)}</div>` : ''}
+      </div>
+    </div>
+
+    <div class="cr-box st-hiring-box">
+      <h3>
+        <span>💼 Tình hình Tuyển dụng &amp; Nhân sự</span>
+        <span class="st-hire-badge ${hireBadgeCls}">${esc(h.status || 'Theo dõi tuyển dụng')}</span>
+      </h3>
+      <p class="cr-prose">${esc(h.summary || '')}</p>
+      ${h.roles?.length ? `<div class="st-roles">${h.roles.map((r) => `<span class="st-role-chip">• ${esc(r)}</span>`).join('')}</div>` : ''}
+      <div class="cr-ext-links" style="margin-top:6px;margin-bottom:10px">${hiringLinks}</div>
+      <div style="border-top:1px dashed var(--line);padding-top:8px">
+        <div class="meta" style="margin-bottom:6px;font-weight:600;color:var(--ink-2)">📢 Tin Tuyển dụng &amp; Mở rộng nhân sự gần đây</div>
+        <div id="stModalHiringList">${renderStockNewsListHtml(hiringItems, 'Đang tìm tin tuyển dụng & mở rộng nhân sự mới nhất…', gHireFallback, 'Tra trên Google News ↗')}</div>
+      </div>
+    </div>
+
+    <div class="cr-grid2">
+      <div class="cr-box moat">
+        <h3>🛡️ Lợi thế cạnh tranh (Moat)</h3>
+        <p class="cr-prose">${esc(prof.moat)}</p>
+      </div>
+      <div class="cr-box risk">
+        <h3>⚠️ Rủi ro kinh doanh &amp; tài chính</h3>
+        <p class="cr-prose">${esc(prof.risks)}</p>
+      </div>
+    </div>
+
+    <div class="cr-box">
+      <h3>
+        <span>📰 Tin tức &amp; Công bố thông tin riêng của ${esc(sym)}</span>
+        <span style="display:inline-flex;align-items:center;gap:6px">
+          <span class="live-news-pill" id="stModalNewsStamp"><i class="ldot"></i>LIVE${newsTimeStr ? ' · ' + newsTimeStr : ''}</span>
+          <button type="button" class="btn-sm" id="stModalNewsRef" style="padding:3px 8px;font-size:11px">↻ Tin mới</button>
+        </span>
+      </h3>
+      <div id="stModalNewsList">${renderStockNewsListHtml(newsItems, `Đang đồng bộ tin tức mới nhất cho ${sym}…`, gNewsFallback, 'Xem trên Google News ↗')}</div>
+    </div>
+  `;
+
+  const refBtn = $('#stModalNewsRef');
+  if (refBtn) {
+    refBtn.onclick = async () => {
+      refBtn.disabled = true; refBtn.textContent = '…';
+      await hydrateStockLive(stock, market, true);
+      refBtn.disabled = false; refBtn.textContent = '↻ Tin mới';
+      showToast(`Đã cập nhật tin LIVE mới nhất cho ${sym}`);
+    };
+  }
+}
+
+function matchLiveNewsForStock(sym, name, matchKw, isVn) {
+  const pool = isVn ? live.liveNews.filter((x) => x.cat === 'vn' || x.cat === 're') : live.liveNews.filter((x) => x.cat === 'ev');
+  const kws = [...new Set([...(matchKw || []), (sym || '').toLowerCase(), (name || '').toLowerCase()].filter((w) => w && w.length >= 2))];
+  return pool.filter((n) => {
+    const t = (n.title || '').toLowerCase();
+    return kws.some((w) => w.length <= 3 ? new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t) : t.includes(w));
+  });
+}
+
+async function fetchVndirectCompanyLive(sym) {
+  const [pRes, rRes] = await Promise.allSettled([
+    fetch(`https://api-finfo.vndirect.com.vn/v4/company_profiles?q=code:${encodeURIComponent(sym)}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    fetch(`https://api-finfo.vndirect.com.vn/v4/ratios/latest?filter=ratioCode:MARKETCAP,PRICE_TO_EARNINGS,PRICE_TO_BOOK,ROAE_TR_AVG5Q,EPS_TR&where=code:${encodeURIComponent(sym)}&order=reportDate`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+  ]);
+  const profile = pRes.status === 'fulfilled' ? (pRes.value?.data?.[0] || null) : null;
+  const ratios = {};
+  if (rRes.status === 'fulfilled' && Array.isArray(rRes.value?.data)) {
+    for (const row of rRes.value.data) {
+      if (row.ratioCode && row.value != null) ratios[row.ratioCode] = Number(row.value);
+    }
+  }
+  return { profile, ratios: Object.keys(ratios).length ? ratios : null };
+}
+
+async function fetchVndirectStockNewsLive(sym) {
+  try {
+    const r = await fetch(`https://api-finfo.vndirect.com.vn/v4/news?q=tagCodes:${encodeURIComponent(sym)}&size=10&sort=newsDate:desc`, { cache: 'no-store' });
+    if (!r.ok) return [];
+    const j = await r.json();
+    return (j?.data || []).filter((x) => x.newsTitle && (x.newsUrl || x.dstockUrl)).map((x) => ({
+      title: String(x.newsTitle).trim(),
+      url: x.newsUrl || x.dstockUrl,
+      source: x.newsSource || 'VNDirect',
+      date: x.newsDate ? `${x.newsDate}T${x.newsTime || '00:00:00'}+07:00` : '',
+      kind: x.newsType === 'company_report' ? 'report' : x.newsGroup === 'disclosure' ? 'disclosure' : 'news',
+      lang: x.locale === 'EN_GB' ? 'en' : 'vi',
+    }));
+  } catch { return []; }
+}
+
+async function fetchYahooStockRssLive(sym) {
+  try {
+    const rss = `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=US&lang=en-US`;
+    const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, { cache: 'no-store' });
+    if (!r.ok) return [];
+    const j = await r.json();
+    if (j?.status !== 'ok' || !Array.isArray(j.items)) return [];
+    return j.items.slice(0, 8).map((it) => ({
+      title: decHtml(it.title || '').trim(),
+      source: it.author || 'Yahoo Finance',
+      date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
+      url: it.link || '',
+      lang: 'en',
+    })).filter((x) => x.title && x.url);
+  } catch { return []; }
+}
+
+async function hydrateStockLive(stock, market, force = false) {
+  const sym = (stock.symbol || '').toUpperCase();
+  const isVn = market === 'vn';
+  const prof = resolveStockProfile(sym, market, stock);
+  const now = Date.now();
+  const tasks = [];
+
+  // 1) VNDirect LIVE profile + ratios (VN stocks)
+  if (isVn) {
+    const pCached = stockModalState.vndProfileCache.get(sym);
+    if (!pCached || now - pCached.at > 600e3) {
+      tasks.push(fetchVndirectCompanyLive(sym).then((res) => {
+        if (res.profile || res.ratios) {
+          stockModalState.vndProfileCache.set(sym, { at: Date.now(), ...res });
+          if (stockModalState.sym === sym && !$('#stockInfoModal').hidden) {
+            renderStockModalContent(stock, market);
+          }
+        }
+      }).catch(() => {}));
+    }
+  }
+
+  // 2) LIVE per-company market news (VNDirect direct API for VN; Yahoo Finance RSS for US/EV)
+  const nCached = stockModalState.newsCache.get(sym);
+  if (force || !nCached || now - nCached.at > 60e3) {
+    tasks.push((async () => {
+      const liveItems = isVn ? await fetchVndirectStockNewsLive(sym) : await fetchYahooStockRssLive(sym);
+      const poolItems = matchLiveNewsForStock(sym, stock.name, prof.matchKw, isVn);
+      const serverItems = (isVn ? D?.vn_stocks?.stock_news?.[sym] : D?.ev_ai?.stock_news?.[sym]) || [];
+      const merged = dedupStockNews([...liveItems, ...poolItems, ...serverItems]);
+      stockModalState.newsCache.set(sym, { at: Date.now(), items: merged });
+      if (stockModalState.sym === sym && !$('#stockInfoModal').hidden) {
+        const listEl = $('#stModalNewsList');
+        const gUrl = `https://news.google.com/search?q=${enc(isVn ? `${stock.name || sym} OR "cổ phiếu ${sym}"` : `${stock.name || sym} OR ${sym} stock`)}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}`;
+        if (listEl) listEl.innerHTML = renderStockNewsListHtml(merged, `Chưa có tin mới trực tiếp cho ${sym}.`, gUrl, 'Xem trên Google News ↗');
+        const stEl = $('#stModalNewsStamp');
+        if (stEl) stEl.innerHTML = `<i class="ldot"></i>LIVE · ${hms(new Date())}`;
+      }
+    })());
+  }
+
+  // 3) LIVE hiring/workforce news (Google News RSS + server stock_hiring)
+  const hCached = stockModalState.hiringCache.get(sym);
+  if (force || !hCached || now - hCached.at > 300e3) {
+    tasks.push((async () => {
+      const hq = prof.hiring?.keywords || `${stock.name || sym} ${isVn ? 'tuyển dụng' : 'hiring'}`;
+      const gItems = await fetchCoinRss(hq, isVn ? 'vi' : 'en-US', isVn ? 'VN' : 'US', isVn ? 'VN:vi' : 'US:en', isVn ? 'vi' : 'en');
+      const serverH = (isVn ? D?.vn_stocks?.stock_hiring?.[sym] : D?.ev_ai?.stock_hiring?.[sym]) || [];
+      const mergedH = dedupStockNews([...gItems, ...serverH]);
+      stockModalState.hiringCache.set(sym, { at: Date.now(), items: mergedH });
+      if (stockModalState.sym === sym && !$('#stockInfoModal').hidden) {
+        const hEl = $('#stModalHiringList');
+        const gHUrl = `https://news.google.com/search?q=${enc(hq)}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}`;
+        if (hEl) hEl.innerHTML = renderStockNewsListHtml(mergedH, 'Chưa có bài báo tuyển dụng gần đây — anh bấm các nút cổng việc làm phía trên để xem vị trí đang mở ngay.', gHUrl, 'Tìm trên Google News ↗');
+      }
+    })());
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+function updateOpenStockModalLive() {
+  const modal = $('#stockInfoModal');
+  if (!modal || modal.hidden || !stockModalState.sym) return;
+  const { stock, market } = findStockObj(stockModalState.sym, stockModalState.market);
+  const isVn = market === 'vn';
+  const pEl = $('#stModalPrice'), subEl = $('#stModalPriceSub');
+  if (pEl) {
+    const txt = isVn ? money(stock.price_vnd) : usd(stock.price_usd);
+    if (pEl.textContent !== txt) pEl.textContent = txt;
+    pEl.className = 'v ' + flashCls((isVn ? 'vn:' : 'ev:') + stock.symbol);
+  }
+  if (subEl) subEl.innerHTML = `${isVn ? usd(stock.price_usd) : vndBig(stock.price_vnd)} · 24h ${pctTag(stock.change_24h)}`;
+}
+
+function bindStockModal() {
+  if (stockModalState.bound) return;
+  stockModalState.bound = true;
+  $('#stModalClose').onclick = closeStockModal;
+  $('#stockInfoModal').onclick = (e) => { if (e.target === $('#stockInfoModal')) closeStockModal(); };
+  document.addEventListener('click', (e) => {
+    const trg = e.target.closest('[data-stock-info]');
+    if (!trg) return;
+    if (e.target.closest('.btn-star, .btn-chart:not([data-stock-info])')) return;
+    const innerLink = e.target.closest('a[href]');
+    if (innerLink && !innerLink.hasAttribute('data-stock-info') && innerLink.getAttribute('href') !== '#') return;
+    e.preventDefault();
+    e.stopPropagation();
+    openStockModal(trg.dataset.stockInfo, trg.dataset.stockMkt || '');
+  });
+}
+
+function openStockModal(sym, preferredMkt = '') {
+  bindStockModal();
+  const { stock, market } = findStockObj(sym, preferredMkt);
+  stockModalState.sym = (stock.symbol || sym || '').toUpperCase();
+  stockModalState.market = market;
+  renderStockModalContent(stock, market);
+  $('#stockInfoModal').hidden = false;
+  $('#stModalBody').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  clearInterval(stockModalState.liveTimer);
+  stockModalState.liveTimer = setInterval(() => {
+    if (!$('#stockInfoModal').hidden && document.visibilityState !== 'hidden' && stockModalState.sym) {
+      const cur = findStockObj(stockModalState.sym, stockModalState.market);
+      hydrateStockLive(cur.stock, cur.market, false);
+    }
+  }, 60000);
+  hydrateStockLive(stock, market, false);
+}
+
+function closeStockModal() {
+  $('#stockInfoModal').hidden = true;
+  clearInterval(stockModalState.liveTimer);
+  stockModalState.liveTimer = null;
+  if ($('#chartModal').hidden && $('#cryptoInfoModal').hidden) document.body.style.overflow = '';
+}
+bindStockModal();
 
 // ---------- Crypto & Đối chiếu BTC + Hồ Sơ Chuyên Sâu Từng Mã ----------
 const CRYPTO_PROFILES = {
@@ -3232,14 +4745,14 @@ function renderCryptoSummary() {
   for (const o of D.commodities?.oil || []) if (o.vs_btc_7d != null) comItems.push({ sym: o.symbol, name: o.name, kind: '🛢️ Dầu thô', vs: o.vs_btc_7d, ch7: o.change_7d, url: o.url });
   const mixed = [
     ...comItems,
-    ...(D.ev_ai?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({ sym: s.symbol, name: s.name, kind: '⚡ ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url })),
-    ...(D.vn_stocks?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({ sym: s.symbol, name: s.name, kind: '🇻🇳 ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url })),
+    ...(D.ev_ai?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({ sym: s.symbol, name: s.name, kind: '⚡ ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url, stockMkt: 'ev' })),
+    ...(D.vn_stocks?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({ sym: s.symbol, name: s.name, kind: '🇻🇳 ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url, stockMkt: 'vn' })),
     ...(cr.coins || []).filter((c) => c.id !== 'bitcoin' && c.vs_btc_7d != null).map((c) => ({ sym: c.symbol, name: c.name, kind: '₿ ' + c.group, vs: c.vs_btc_7d, ch7: c.change_7d, url: c.url, coinId: c.id })),
   ].sort((a, b) => b.vs - a.vs);
   const winners = mixed.slice(0, 5);
   const laggards = [...mixed].reverse().slice(0, 5);
   const mkRow = (x) => `<div class="arow">
-    <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.coinId ? `<a href="#" data-coin-info="${esc(x.coinId)}" data-coin-sym="${esc(x.sym)}"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>`} <span class="tag">${esc(x.kind)}</span></div>
+    <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.coinId ? `<a href="#" data-coin-info="${esc(x.coinId)}" data-coin-sym="${esc(x.sym)}"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>` : x.stockMkt ? `<a href="#" data-stock-info="${esc(x.sym)}" data-stock-mkt="${esc(x.stockMkt)}"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>`} <span class="tag">${esc(x.kind)}</span></div>
     <div style="text-align:right;white-space:nowrap;flex-shrink:0">${vsBtcBadge(x.vs)} <span class="meta">(7d ${x.ch7 != null ? (x.ch7 >= 0 ? '+' : '') + x.ch7 + '%' : '–'})</span></div>
   </div>`;
   $('#btcArena').innerHTML = mixed.length ? `
@@ -3350,9 +4863,11 @@ function renderCryptoMarketNews() {
       rBtn.disabled = true; rBtn.textContent = '…';
       await pollLiveNews(true);
       rBtn.disabled = false; rBtn.textContent = '↻ Tin mới';
-      showToast('Đã làm mới tin thị trường Crypto');
+      showToast('Đã làm mới tin thị trường Crypto LIVE');
     };
   }
+  const st = $('#cryptoNewsLiveStamp');
+  if (st) st.innerHTML = `<i class="ldot"></i>LIVE${live.newsAt ? ' · ' + hms(live.newsAt) : ''}`;
   const liveCr = (live.liveNews || []).filter((x) => x.cat === 'crypto');
   const merged = [...liveCr, ...(D.crypto?.news_vi || [])];
   const seen = new Set();
@@ -3364,11 +4879,14 @@ function renderCryptoMarketNews() {
     dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0) });
   }
   dedup.sort((a, b) => b.ts - a.ts);
-  el.innerHTML = dedup.length ? dedup.slice(0, 8).map((n) => `
+  el.innerHTML = dedup.length ? dedup.slice(0, 10).map((n) => {
+    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
+    return `
     <div class="lnews-it">
       <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-      <div class="meta"><span class="tag btc">₿ Crypto</span> ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
-    </div>`).join('') : '<div class="meta">Đang tự động cập nhật tin nóng Crypto… bấm <b>↻ Tin mới</b> hoặc bấm từng mã ở bảng trên để đọc tin riêng của mã đó.</div>';
+      <div class="meta"><span class="tag btc">${n.lang === 'en' ? '🌐 Crypto QT' : '🇻🇳 Crypto VN'}</span> ${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+    </div>`;
+  }).join('') : '<div class="meta">Đang tự động cập nhật tin nóng Crypto… bấm <b>↻ Tin mới</b> hoặc bấm từng mã ở bảng trên để đọc tin riêng của mã đó.</div>';
 }
 
 // ========== MODAL HỒ SƠ CHUYÊN SÂU CRYPTO (LIVE METADATA + TIN TỨC RIÊNG) ==========
@@ -3549,8 +5067,9 @@ function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
       <h3>
         <span>📰 Tin tức thị trường mới nhất về ${esc(sym)}</span>
         <span style="display:inline-flex;gap:6px;align-items:center">
+          <span class="live-news-pill" id="crModalNewsStamp"><i class="ldot"></i>LIVE${coinNewsCache.get(sym)?.at ? ' · ' + hms(coinNewsCache.get(sym).at) : (live.newsAt ? ' · ' + hms(live.newsAt) : '')}</span>
           <a href="${gNewsVi}" target="_blank" rel="noopener" class="btn-sm" style="padding:4px 8px;font-size:11px;text-transform:none;letter-spacing:0">Google News ↗</a>
-          <button type="button" class="btn-sm" id="crModalNewsRefresh" style="padding:4px 8px;font-size:11px;text-transform:none;letter-spacing:0">↻ Làm mới tin</button>
+          <button type="button" class="btn-sm" id="crModalNewsRefresh" style="padding:4px 8px;font-size:11px;text-transform:none;letter-spacing:0">↻ Tin mới</button>
         </span>
       </h3>
       <div class="lnews-grid" id="crModalNewsList"></div>
@@ -3565,11 +5084,31 @@ function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
   if (refBtn) {
     refBtn.onclick = async () => {
       refBtn.disabled = true; refBtn.textContent = '…';
+      await pollLiveNews(true);
       await hydrateCoinLive(coin, true);
-      refBtn.disabled = false; refBtn.textContent = '↻ Làm mới tin';
-      showToast(`Đã cập nhật tin tức mới nhất cho ${sym}`);
+      refBtn.disabled = false; refBtn.textContent = '↻ Tin mới';
+      showToast(`Đã cập nhật tin tức LIVE mới nhất cho ${sym}`);
     };
   }
+}
+
+function matchLiveNewsForCoin(coin) {
+  const sym = (coin?.symbol || '').toLowerCase();
+  const nm = (coin?.name || '').toLowerCase();
+  const extra = {
+    btc: ['bitcoin', 'btc'], eth: ['ethereum', 'ether', 'eth'], sol: ['solana', 'sol'],
+    bnb: ['bnb', 'binance'], xrp: ['ripple', 'xrp'], tao: ['bittensor', 'tao'],
+    fet: ['fetch.ai', 'fetch', 'superintelligence', 'asi', 'fet'], render: ['render', 'rndr'],
+    near: ['near protocol', 'near'], iotx: ['iotex', 'iotx'], dimo: ['dimo'],
+    peaq: ['peaq'], vet: ['vechain', 'vet'], sui: ['sui'], ton: ['toncoin', 'ton'],
+    doge: ['dogecoin', 'doge'], ada: ['cardano', 'ada'], avax: ['avalanche', 'avax'],
+    link: ['chainlink', 'link'], dot: ['polkadot', 'dot'],
+  }[sym] || [];
+  const kws = [...new Set([...extra, sym, nm].filter((w) => w && w.length >= 2))];
+  return (live.liveNews || []).filter((x) => x.cat === 'crypto').filter((n) => {
+    const t = (n.title || '').toLowerCase();
+    return kws.some((w) => w.length <= 3 ? new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(t) : t.includes(w));
+  });
 }
 
 async function fetchCoinRss(query, hl, gl, ceid, lang) {
@@ -3580,7 +5119,7 @@ async function fetchCoinRss(query, hl, gl, ceid, lang) {
     const j = await r.json();
     if (j?.status !== 'ok' || !Array.isArray(j.items)) return [];
     return j.items.slice(0, 6).map((it) => ({
-      title: (it.title || '').replace(/\s+-\s+[^-]+$/, '').trim(),
+      title: decHtml((it.title || '').replace(/\s+-\s+[^-]+$/, '').trim()),
       source: it.author || (it.title?.match(/\s+-\s+([^-]+)$/)?.[1] || 'Google News'),
       date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
       url: it.link || '',
@@ -3628,21 +5167,22 @@ async function hydrateCoinLive(coin, forceNews = false) {
         .catch(() => '')
     : Promise.resolve(wikiText);
 
-  // 2) Tải tin tức riêng cho mã Coin LIVE từ báo Việt & Quốc tế
+  // 2) Tải tin tức riêng cho mã Coin LIVE từ luồng Coin68/CoinDesk/Cointelegraph + Google News + server
   const seedNews = (D?.crypto?.coin_news?.[sym] || []).map((n) => ({ ...n, lang: n.lang || (/vi|vn/i.test(n.source || '') ? 'vi' : 'en') }));
+  const poolNews = matchLiveNewsForCoin(coin);
   const nCache = coinNewsCache.get(sym);
-  const newsFresh = !forceNews && nCache && (Date.now() - nCache.at < 300e3);
+  const newsFresh = !forceNews && nCache && (Date.now() - nCache.at < 60e3);
   const profSeed = resolveCoinProfile(coin, cg, wikiText);
   const qVi = profSeed.qVi || `("${coin.name}" OR "${sym} crypto") when:30d`;
   const qEn = profSeed.qEn || `("${coin.name}" OR "${sym} token" OR "${sym} crypto") when:30d`;
   const newsPromise = newsFresh
-    ? Promise.resolve(nCache.items)
+    ? Promise.resolve(dedupCoinNews([...poolNews, ...nCache.items, ...seedNews]))
     : Promise.all([
         fetchCoinRss(qVi, 'vi', 'VN', 'VN:vi', 'vi'),
         fetchCoinRss(qEn, 'en-US', 'US', 'US:en', 'en'),
       ]).then(([viList, enList]) => {
-        const merged = dedupCoinNews([...viList, ...enList, ...seedNews]);
-        if (merged.length) coinNewsCache.set(sym, { at: Date.now(), items: merged });
+        const merged = dedupCoinNews([...matchLiveNewsForCoin(coin), ...viList, ...enList, ...seedNews]);
+        coinNewsCache.set(sym, { at: Date.now(), items: merged });
         return merged;
       });
 
@@ -3650,12 +5190,14 @@ async function hydrateCoinLive(coin, forceNews = false) {
   if (newCg) cg = newCg;
   if (newWiki) wikiText = newWiki;
   if (activeCryptoModalKey === modalKey && !$('#cryptoInfoModal').hidden) {
-    const curNews = coinNewsCache.get(sym)?.items || seedNews;
+    const curNews = dedupCoinNews([...poolNews, ...(coinNewsCache.get(sym)?.items || []), ...seedNews]);
     renderCryptoModalContent(coin, cg, wikiText, curNews, !newsFresh);
   }
   const freshNews = await newsPromise;
   if (activeCryptoModalKey === modalKey && !$('#cryptoInfoModal').hidden) {
     renderCryptoNewsItems(freshNews, sym, false);
+    const stEl = $('#crModalNewsStamp');
+    if (stEl) stEl.innerHTML = `<i class="ldot"></i>LIVE · ${hms(new Date())}`;
   }
 }
 
@@ -3685,6 +5227,7 @@ function bindCryptoModal() {
   $('#cryptoInfoModal').onclick = (e) => { if (e.target === $('#cryptoInfoModal')) closeCryptoModal(); };
 }
 
+let cryptoModalLiveTimer = null;
 function openCryptoModal(idOrSym, fallbackSym) {
   bindCryptoModal();
   const coin = findCoinObj(idOrSym, fallbackSym);
@@ -3692,20 +5235,29 @@ function openCryptoModal(idOrSym, fallbackSym) {
   activeCryptoModalKey = `${coin.id}|${sym}`;
   const cg = coinCgCache.get(coin.id)?.data || null;
   const wikiText = coinWikiCache.get(sym) || '';
-  const seedNews = coinNewsCache.get(sym)?.items || (D?.crypto?.coin_news?.[sym] || []);
-  const newsLoading = !coinNewsCache.get(sym) || (Date.now() - coinNewsCache.get(sym).at >= 300e3);
+  const seedNews = [...matchLiveNewsForCoin(coin), ...(coinNewsCache.get(sym)?.items || []), ...(D?.crypto?.coin_news?.[sym] || [])];
+  const newsLoading = !coinNewsCache.get(sym) || (Date.now() - coinNewsCache.get(sym).at >= 60e3);
 
   $('#cryptoInfoModal').hidden = false;
   document.body.style.overflow = 'hidden';
   renderCryptoModalContent(coin, cg, wikiText, dedupCoinNews(seedNews), newsLoading);
   $('#crModalBody').scrollTop = 0;
+  clearInterval(cryptoModalLiveTimer);
+  cryptoModalLiveTimer = setInterval(() => {
+    if (!$('#cryptoInfoModal').hidden && document.visibilityState !== 'hidden' && activeCryptoModalKey) {
+      const [cid, csym] = activeCryptoModalKey.split('|');
+      hydrateCoinLive(findCoinObj(cid, csym), false);
+    }
+  }, 60000);
   hydrateCoinLive(coin, false);
 }
 
 function closeCryptoModal() {
   $('#cryptoInfoModal').hidden = true;
   activeCryptoModalKey = null;
-  if ($('#chartModal').hidden) document.body.style.overflow = '';
+  clearInterval(cryptoModalLiveTimer);
+  cryptoModalLiveTimer = null;
+  if ($('#chartModal').hidden && $('#stockInfoModal').hidden) document.body.style.overflow = '';
 }
 bindCryptoModal();
 
@@ -4740,7 +6292,12 @@ function keepScroll(sel, fn) {
   fn();
   if (box) { box.scrollTop = top; box.scrollLeft = left; }
 }
-const hms = (d) => d ? d.toLocaleTimeString('vi-VN', { hour12: false }) : '';
+const hms = (d) => {
+  if (!d) return '';
+  const dt = d instanceof Date ? d : new Date(d);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleTimeString('vi-VN', { hour12: false });
+};
+const decHtml = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 function updateLiveBadge() {
   const btn = $('#liveBtn'), txt = $('#liveTxt'), tm = $('#liveTime');
@@ -4889,6 +6446,7 @@ function scheduleLiveFlush() {
       if (doCrypto) renderCryptoTable();
     }
     if (doCrypto) updateOpenCryptoModalLive();
+    if (doVn || doEv) updateOpenStockModalLive();
     if (t !== 'all') renderLiveTicker();
     updateLiveBadge();
   }, 700);
@@ -5205,49 +6763,86 @@ async function pollCommoditiesLive(force = false) {
   }
 }
 
-// 5) Tin nóng LIVE trực tiếp trên trình duyệt (Crypto + Chứng khoán VN + Vàng/Dầu) mỗi 3 phút
+// 5) Tin nóng LIVE trực tiếp trên trình duyệt (Crypto + Chứng khoán VN + BĐS + EV/AI + Vàng/Dầu) mỗi 90 giây
 let newsPolling = false;
 async function pollLiveNews(force = false) {
   if ((!live.on && !force) || !D || newsPolling) return;
   if (!force && document.visibilityState === 'hidden') return;
   newsPolling = true;
   try {
-    const fetchRss = (query, cat, catLabel) => {
-      const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=vi&gl=VN&ceid=VN:vi`;
-      return fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, { cache: 'no-store' })
+    const fetchFeedUrl = (rssUrl, cat, catLabel, sourceFallback, lang = 'vi', limit = 8) =>
+      fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
-        .then((j) => (j?.status === 'ok' && Array.isArray(j.items) ? j.items.slice(0, 6).map((it) => ({
-          title: (it.title || '').replace(/\s+-\s+[^-]+$/, '').trim(),
-          source: it.author || (it.title?.match(/\s+-\s+([^-]+)$/)?.[1] || 'Google News'),
+        .then((j) => (j?.status === 'ok' && Array.isArray(j.items) ? j.items.slice(0, limit).map((it) => ({
+          title: decHtml((it.title || '').replace(/\s+-\s+[^-]+$/, '').trim()),
+          source: sourceFallback || it.author || j.feed?.title || 'Tin LIVE',
           date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
           url: it.link || '',
-          cat, catLabel,
+          cat, catLabel, lang,
         })) : []))
         .catch(() => []);
-    };
-    const cryptoNewsP = fetchRss('("Bitcoin" OR "Ethereum" OR "Solana" OR "tiền số" OR "tiền mã hóa" OR "crypto") when:3d', 'crypto', '₿ Crypto');
 
-    const [crNews, vnNews, reNews, comNews, ecomNews, aiGadgetNews] = await Promise.all([
-      cryptoNewsP,
-      fetchRss('("VN-Index" OR "chứng khoán Việt Nam" OR "cổ phiếu") when:2d', 'vn', '🇻🇳 CKVN'),
-      fetchRss('("bất động sản" OR "nhà đất" OR "chung cư" OR "luật đất đai" OR "nhà ở xã hội" OR "Vinhomes") when:3d', 're', '🏠 BĐS VN'),
-      fetchRss('("giá vàng" OR "vàng SJC" OR "giá dầu") when:2d', 'com', '🥇 Vàng/Dầu'),
-      fetchRss('("thương mại điện tử" OR "TikTok Shop" OR "Shopee" OR "livestream bán hàng" OR "xu hướng mua sắm") when:7d', 'ecom', '🛒 TMĐT'),
-      fetchRss('("thiết bị AI" OR "kính thông minh AI" OR "robot AI" OR "loa AI" OR "đồ chơi AI" OR "nhà thông minh" OR "máy in 3D") when:14d', 'aigadget', '🤖 Thiết bị AI'),
+    const fetchVndLatest = () =>
+      fetch('https://api-finfo.vndirect.com.vn/v4/news?q=newsGroup:stock_news&size=10&sort=newsDate:desc', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => (j?.data || []).filter((x) => x.newsTitle && (x.newsUrl || x.dstockUrl)).map((x) => ({
+          title: String(x.newsTitle).trim(),
+          source: x.newsSource || 'VNDirect',
+          date: x.newsDate ? `${x.newsDate}T${x.newsTime || '00:00:00'}+07:00` : '',
+          url: x.newsUrl || x.dstockUrl,
+          cat: 'vn', catLabel: '🇻🇳 CKVN', lang: 'vi',
+        })))
+        .catch(() => []);
+
+    const [
+      crCoin68, crBta, crCoindesk, crCt,
+      vnVnd, vnCafefCk, vnCafefDn, reCafef,
+      evYahoo, bizVne,
+    ] = await Promise.all([
+      fetchFeedUrl('https://coin68.com/feed/', 'crypto', '₿ Crypto', 'Coin68', 'vi', 8),
+      fetchFeedUrl('https://blogtienao.com/feed/', 'crypto', '₿ Crypto', 'Blog Tiền Ảo', 'vi', 6),
+      fetchFeedUrl('https://www.coindesk.com/arc/outboundfeeds/rss/', 'crypto', '₿ Crypto', 'CoinDesk', 'en', 6),
+      fetchFeedUrl('https://cointelegraph.com/rss', 'crypto', '₿ Crypto', 'Cointelegraph', 'en', 6),
+      fetchVndLatest(),
+      fetchFeedUrl('https://cafef.vn/thi-truong-chung-khoan.rss', 'vn', '🇻🇳 CKVN', 'CafeF CK', 'vi', 8),
+      fetchFeedUrl('https://cafef.vn/doanh-nghiep.rss', 'vn', '🇻🇳 CKVN', 'CafeF DN', 'vi', 8),
+      fetchFeedUrl('https://cafef.vn/bat-dong-san.rss', 're', '🏠 BĐS VN', 'CafeF BĐS', 'vi', 8),
+      fetchFeedUrl('https://feeds.finance.yahoo.com/rss/2.0/headline?s=TSLA,NVDA,VFS,BYDDY,XPEV,NIO,LI,RIVN&region=US&lang=en-US', 'ev', '⚡ EV/AI', 'Yahoo Finance', 'en', 10),
+      fetchFeedUrl('https://vnexpress.net/rss/kinh-doanh.rss', 'com', '💼 Kinh doanh', 'VnExpress', 'vi', 8),
     ]);
-    const fresh = [...crNews, ...vnNews, ...reNews, ...comNews, ...ecomNews, ...aiGadgetNews].filter((x) => x.title && x.url);
+
+    // Tách thêm tin Vàng/Dầu, TMĐT, EV từ VnExpress Kinh doanh
+    const comExtra = [];
+    const ecomExtra = [];
+    const evExtra = [];
+    for (const it of bizVne) {
+      const t = it.title.toLowerCase();
+      if (/vàng|sjc|xăng|dầu|brent|wti|tỷ giá|usd/.test(t)) comExtra.push({ ...it, cat: 'com', catLabel: '🥇 Vàng/Dầu' });
+      else if (/shopee|tiktok|tmđt|thương mại điện tử|livestream|bán lẻ/.test(t)) ecomExtra.push({ ...it, cat: 'ecom', catLabel: '🛒 TMĐT' });
+      else if (/xe điện|vinfast|byd|tesla|trạm sạc|ô tô điện|chip ai|nvidia/.test(t)) evExtra.push({ ...it, cat: 'ev', catLabel: '⚡ EV/AI', lang: 'vi' });
+      else comExtra.push(it);
+    }
+
+    const fresh = [
+      ...crCoin68, ...crBta, ...crCoindesk, ...crCt,
+      ...vnVnd, ...vnCafefCk, ...vnCafefDn, ...reCafef,
+      ...evYahoo, ...evExtra, ...comExtra, ...ecomExtra,
+    ].filter((x) => x.title && x.url);
+
     if (fresh.length) {
       live.liveNews = fresh;
       live.newsAt = new Date();
       if (state.tab === 'all') renderLiveNews();
       renderCryptoMarketNews();
+      renderVnNews();
       renderVnReNews();
+      renderEvNews();
       renderEcomNews();
       renderAiGadgetNews();
     }
   } catch {} finally {
     newsPolling = false;
-    if (live.on) { clearTimeout(live.newsTimer); live.newsTimer = setTimeout(() => pollLiveNews(false), 180000); }
+    if (live.on) { clearTimeout(live.newsTimer); live.newsTimer = setTimeout(() => pollLiveNews(false), 90000); }
   }
 }
 
@@ -5584,7 +7179,7 @@ function openChartModal(tvSym, title) {
 function closeChartModal() {
   $('#chartModal').hidden = true;
   $('#chartBody').innerHTML = '';
-  if ($('#cryptoInfoModal').hidden) document.body.style.overflow = '';
+  if ($('#cryptoInfoModal').hidden && $('#stockInfoModal').hidden) document.body.style.overflow = '';
 }
 let chartModalBound = false;
 function bindChartModal() {
@@ -5599,6 +7194,7 @@ function bindChartModal() {
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!$('#chartModal').hidden) closeChartModal();
+    else if (!$('#stockInfoModal').hidden) closeStockModal();
     else if (!$('#cryptoInfoModal').hidden) closeCryptoModal();
   });
 }
@@ -5643,13 +7239,13 @@ function renderCmdResults(q) {
       </div>
       <div class="cmd-item-r">
         <div style="text-align:right"><b>${x.priceTxt}</b><div>${x.ch24 != null ? pctTag(x.ch24) : ''}</div></div>
-        ${x.coinId ? coinInfoBtn(x.coinId, x.sym) : ''}
+        ${x.coinId ? coinInfoBtn(x.coinId, x.sym) : x.stockMkt ? stockInfoBtn(x.sym, x.stockMkt) : ''}
         ${x.tv ? chartBtn(x.tv, x.sym + ' – ' + x.name) : ''}
       </div>
     </div>`).join('') : '<div class="empty">Không tìm thấy mã hoặc từ khóa phù hợp</div>';
 
   box.onclick = (e) => {
-    if (e.target.closest('.btn-star,.btn-chart,[data-coin-info]')) return;
+    if (e.target.closest('.btn-star,.btn-chart,[data-coin-info],[data-stock-info]')) return;
     const row = e.target.closest('.cmd-item');
     if (!row) return;
     const tab = row.dataset.cmdTab, sym = row.dataset.cmdSym, isKw = row.dataset.cmdKw === '1';
@@ -6045,12 +7641,17 @@ function renderPortfolioLive() {
   keepScroll('#pfTable', () => {
     $('#pfTable').innerHTML = `<thead><tr><th data-s="">Tài sản</th><th class="num" data-s="">SL</th><th class="num hide-m" data-s="">Giá vốn</th><th class="num" data-s="">Giá LIVE</th><th class="num" data-s="">Giá trị</th><th class="num" data-s="">Lời / Lỗ</th><th data-s=""></th></tr></thead><tbody>` +
       (st.rows.length ? st.rows.map((r) => {
-        const isCr = String(r.it.id || '').startsWith('cr:');
-        const crSym = isCr ? r.it.id.slice(3) : '';
+        const rid = String(r.it.id || '');
+        const isCr = rid.startsWith('cr:');
+        const isVnSt = rid.startsWith('vn:') && !['VNINDEX', 'VN30', 'HNX', 'UPCOM'].includes(rid.slice(3));
+        const isEvSt = rid.startsWith('ev:');
+        const crSym = isCr ? rid.slice(3) : '';
         const crCoin = isCr ? (D?.crypto?.coins || []).find((c) => (c.symbol || '').toUpperCase() === crSym.toUpperCase()) : null;
         const labelHtml = isCr
           ? `<a href="#" data-coin-info="${esc(crCoin?.id || crSym.toLowerCase())}" data-coin-sym="${esc(crSym)}" style="color:inherit;text-decoration:none"><b>${esc(r.meta.label)}</b><span class="cr-info-pill">ⓘ Hồ sơ</span></a>`
-          : `<b>${esc(r.meta.label)}</b>`;
+          : (isVnSt || isEvSt)
+            ? `<a href="#" data-stock-info="${esc(rid.slice(3))}" data-stock-mkt="${isVnSt ? 'vn' : 'ev'}" style="color:inherit;text-decoration:none"><b>${esc(r.meta.label)}</b><span class="cr-info-pill">ⓘ Hồ sơ</span></a>`
+            : `<b>${esc(r.meta.label)}</b>`;
         return `<tr>
         <td>${labelHtml}<div class="meta">${esc(r.meta.cat)} · ${st.totalVal > 0 ? ((r.val / st.totalVal) * 100).toFixed(1) + '%' : ''}</div></td>
         <td class="num">${maskVal(r.it.qty.toLocaleString('vi-VN', { maximumFractionDigits: 6 }))}</td>

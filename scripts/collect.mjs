@@ -551,8 +551,40 @@ async function collectEvAi(cfgStocks, usdVnd, btc, prevEvAi, errors) {
     return { id: t.id, label: t.label, count: matched.length, sample: matched[0]?.title || '', sample_url: matched[0]?.url || '' };
   }).filter((t) => t.count > 0).sort((a, b) => b.count - a.count);
 
-  console.log(`✓ Thị trường Xe điện & AI: ${stocks.length} mã cổ phiếu, ${newsVn.length} tin EV VN, ${newsAi.length} tin EV AI`);
-  return { stocks, news_vn: newsVn, news_ai: newsAi, hot_topics: hotTopics };
+  const EV_NEWS_QUERIES = {
+    TSLA: { q: '("Tesla" OR "TSLA") (EV OR FSD OR Robotaxi OR Optimus OR earnings) when:14d', hq: '("Tesla") (hiring OR jobs OR layoffs OR factory OR engineers OR workforce) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    VFS: { q: '("VinFast" OR "VFS") ("xe điện" OR "doanh số" OR "nhà máy" OR "cổ phiếu") when:30d', hq: '("VinFast") ("tuyển dụng" OR "nhân sự" OR "nhà máy" OR "mở rộng" OR hiring) when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    BYDDY: { q: '("BYD") ("electric vehicle" OR EV OR battery OR sales) when:14d', hq: '("BYD") (hiring OR workforce OR factory OR "jobs" OR expansion) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    XPEV: { q: '("XPeng" OR "XPEV") (EV OR AI OR autonomous OR deliveries) when:30d', hq: '("XPeng") (hiring OR engineers OR AI talent OR workforce OR expansion) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    LI: { q: '("Li Auto") (EV OR deliveries OR autonomous OR earnings) when:30d', hq: '("Li Auto") (hiring OR workforce OR engineers OR layoffs OR expansion) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    NIO: { q: '("NIO") (EV OR "battery swap" OR deliveries OR earnings) when:30d', hq: '("NIO") (hiring OR workforce OR jobs OR expansion OR layoffs) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    RIVN: { q: '("Rivian" OR "RIVN") (EV OR R2 OR Volkswagen OR deliveries) when:30d', hq: '("Rivian") (hiring OR jobs OR factory OR workforce OR layoffs) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    NVDA: { q: '("NVIDIA" OR "NVDA") (AI OR Blackwell OR Rubin OR DRIVE OR earnings) when:14d', hq: '("NVIDIA") (hiring OR jobs OR engineers OR workforce OR Vietnam) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    MBLY: { q: '("Mobileye" OR "MBLY") (autonomous OR ADAS OR EV OR Intel) when:30d', hq: '("Mobileye") (hiring OR jobs OR engineers OR workforce OR layoffs) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    QS: { q: '("QuantumScape" OR "solid-state battery") when:30d', hq: '("QuantumScape") (hiring OR workforce OR jobs OR manufacturing) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+  };
+  const stock_news = { ...(prevEvAi?.stock_news || {}) };
+  const stock_hiring = { ...(prevEvAi?.stock_hiring || {}) };
+  for (let i = 0; i < list.length; i += 4) {
+    const chunk = list.slice(i, i + 4);
+    await Promise.all(chunk.map(async (cfg) => {
+      const sym = (cfg.symbol || '').toUpperCase();
+      if (!sym) return;
+      const spec = EV_NEWS_QUERIES[sym] || { q: `("${cfg.name}" OR "${sym}") when:30d`, hq: `("${cfg.name}") (hiring OR jobs OR workforce) when:90d`, hl: 'en-US', gl: 'US', ceid: 'US:en' };
+      try {
+        const items = await googleNews(spec.q, spec.hl, spec.gl, spec.ceid, 4);
+        if (items.length) stock_news[sym] = items.map((it) => ({ ...it, lang: spec.hl.startsWith('vi') ? 'vi' : 'en' }));
+      } catch (e) { errors.push(`EV News ${sym}: ${e.message}`); }
+      try {
+        const hItems = await googleNews(spec.hq, spec.hl, spec.gl, spec.ceid, 3);
+        if (hItems.length) stock_hiring[sym] = hItems.map((it) => ({ ...it, lang: spec.hl.startsWith('vi') ? 'vi' : 'en' }));
+      } catch {}
+    }));
+    if (i + 4 < list.length) await sleep(220);
+  }
+
+  console.log(`✓ Thị trường Xe điện & AI: ${stocks.length} mã cổ phiếu, ${newsVn.length} tin EV VN, ${newsAi.length} tin EV AI, ${Object.keys(stock_news).length} mã có tin riêng`);
+  return { stocks, news_vn: newsVn, news_ai: newsAi, hot_topics: hotTopics, stock_news, stock_hiring };
 }
 
 // ---------- Thị trường Chứng khoán Việt Nam (VNDirect + dự phòng Yahoo *.VN + tin CKVN) ----------
@@ -699,9 +731,45 @@ async function collectVnStocks(cfgStocks, usdVnd, btc, prevVn, errors) {
     newsRe = await googleNews('("bất động sản" OR "nhà đất" OR "chung cư" OR "luật đất đai" OR "nhà ở xã hội" OR "Vinhomes") when:7d', 'vi', 'VN', 'VN:vi', 10);
   } catch (e) { errors.push('Tin BĐS VN: ' + e.message); }
 
+  // Tin doanh nghiệp & tuyển dụng từng mã CKVN (VNDirect API v4 + Google News VI)
+  const stock_news = { ...(prevVn?.stock_news || {}) };
+  const stock_hiring = { ...(prevVn?.stock_hiring || {}) };
+  for (let i = 0; i < list.length; i += 6) {
+    const chunk = list.slice(i, i + 6);
+    await Promise.all(chunk.map(async (cfg) => {
+      const sym = (cfg.symbol || '').toUpperCase();
+      if (!sym) return;
+      try {
+        const r = await fetch(`https://api-finfo.vndirect.com.vn/v4/news?q=tagCodes:${encodeURIComponent(sym)}&size=5&sort=newsDate:desc`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(7000) });
+        if (r.ok) {
+          const j = await r.json();
+          const vndItems = (j?.data || []).filter((x) => x.newsTitle && (x.newsUrl || x.dstockUrl)).map((x) => ({
+            title: String(x.newsTitle).trim(),
+            url: x.newsUrl || x.dstockUrl,
+            source: x.newsSource || 'VNDirect',
+            date: x.newsDate ? `${x.newsDate}T${x.newsTime || '00:00:00'}+07:00` : '',
+            kind: x.newsType === 'company_report' ? 'report' : x.newsGroup === 'disclosure' ? 'disclosure' : 'news',
+          }));
+          if (vndItems.length) stock_news[sym] = vndItems;
+        }
+      } catch {}
+      if (!stock_news[sym]?.length) {
+        try {
+          const gItems = await googleNews(`("${cfg.name}" OR "cổ phiếu ${sym}") when:30d`, 'vi', 'VN', 'VN:vi', 4);
+          if (gItems.length) stock_news[sym] = gItems;
+        } catch {}
+      }
+      try {
+        const hItems = await googleNews(`("${cfg.name}" OR "${sym}") ("tuyển dụng" OR "tuyển nhân sự" OR "nhân sự" OR "mở rộng" OR "nhà máy") when:120d`, 'vi', 'VN', 'VN:vi', 3);
+        if (hItems.length) stock_hiring[sym] = hItems;
+      } catch {}
+    }));
+    if (i + 6 < list.length) await sleep(200);
+  }
+
   const vni = indices.find((x) => x.symbol === 'VNINDEX');
-  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN, ${newsRe.length} tin BĐS VN`);
-  return { indices, stocks, news, news_re: newsRe };
+  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN, ${newsRe.length} tin BĐS VN, ${Object.keys(stock_news).length} mã có tin DN`);
+  return { indices, stocks, news, news_re: newsRe, stock_news, stock_hiring };
 }
 
 // ---------- Vàng (Việt Nam vs Thế giới) & Dầu (WTI / Brent & Xăng dầu VN) ----------
