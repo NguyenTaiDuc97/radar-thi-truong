@@ -265,7 +265,7 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
   const ids = [...new Set(['bitcoin', ...list.map((c) => c.id)])].join(',');
   let marketRows = [];
   try {
-    marketRows = await getJSON(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=24h,7d`);
+    marketRows = await getJSON(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=24h,7d,30d,1y`);
   } catch (e) {
     errors.push('Crypto CoinGecko: ' + e.message);
   }
@@ -315,6 +315,11 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
       volume_24h: cgBtc.total_volume ?? null,
       dominance: globalData?.btc_dominance ?? null,
       image: cgBtc.image || '',
+      ath: cgBtc.ath ?? null,
+      ath_change_pct: round2(cgBtc.ath_change_percentage),
+      ath_date: cgBtc.ath_date || '',
+      circulating_supply: cgBtc.circulating_supply ?? null,
+      max_supply: cgBtc.max_supply ?? 21000000,
     };
   } else {
     try {
@@ -328,6 +333,11 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
         volume_24h: prevCrypto?.btc?.volume_24h ?? null,
         dominance: globalData?.btc_dominance ?? null,
         image: prevCrypto?.btc?.image || '',
+        ath: prevCrypto?.btc?.ath ?? null,
+        ath_change_pct: prevCrypto?.btc?.ath_change_pct ?? null,
+        ath_date: prevCrypto?.btc?.ath_date || '',
+        circulating_supply: prevCrypto?.btc?.circulating_supply ?? null,
+        max_supply: prevCrypto?.btc?.max_supply ?? 21000000,
       };
     } catch {
       btc = prevCrypto?.btc || null;
@@ -353,9 +363,20 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
       units_per_btc: (p > 0 && btcPrice > 0) ? btcPrice / p : null,
       change_24h: c24,
       change_7d: c7,
+      change_30d: round2(m.price_change_percentage_30d_in_currency),
+      change_1y: round2(m.price_change_percentage_1y_in_currency),
+      high_24h: m.high_24h ?? null,
+      low_24h: m.low_24h ?? null,
       vs_btc_24h: cfg.id === 'bitcoin' ? 0 : relVsBtc(c24, btc?.change_24h),
       vs_btc_7d: cfg.id === 'bitcoin' ? 0 : relVsBtc(c7, btc?.change_7d),
       market_cap: m.market_cap ?? null,
+      fdv: m.fully_diluted_valuation ?? null,
+      circulating_supply: m.circulating_supply ?? null,
+      total_supply: m.total_supply ?? null,
+      max_supply: m.max_supply ?? null,
+      ath: m.ath ?? null,
+      ath_change_pct: round2(m.ath_change_percentage),
+      ath_date: m.ath_date || '',
       volume_24h: m.total_volume ?? null,
       rank: m.market_cap_rank ?? null,
       url: `https://www.coingecko.com/en/coins/${encodeURIComponent(cfg.id)}`,
@@ -390,8 +411,49 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
     errors.push('Crypto Trending: ' + e.message);
   }
 
-  console.log(`✓ Crypto: BTC $${btc?.price_usd?.toLocaleString('en-US') ?? '?'} (${btc?.change_24h ?? '?'}%), ${coins.length} coin theo dõi, ${trending.length} coin trending` + (fng ? `, F&G ${fng.value} (${fng.label})` : ''));
-  return { btc, global: globalData, fng, coins, trending };
+  let news_vi = prevCrypto?.news_vi || [];
+  try {
+    news_vi = await googleNews('("Bitcoin" OR "Ethereum" OR "Solana" OR "tiền mã hóa" OR "tiền số" OR "crypto") when:7d', 'vi', 'VN', 'VN:vi', 12);
+  } catch (e) {
+    errors.push('Crypto News VI: ' + e.message);
+  }
+
+  const COIN_NEWS_QUERIES = {
+    BTC: { q: '("Bitcoin" OR "BTC") ("tiền số" OR crypto OR ETF) when:7d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    ETH: { q: '("Ethereum" OR "ETH") ("tiền số" OR crypto OR ETF OR Layer) when:14d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    SOL: { q: '("Solana" OR "SOL crypto") when:14d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    BNB: { q: '("BNB" OR "BNB Chain" OR "Binance") crypto when:14d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    XRP: { q: '("XRP" OR "Ripple") crypto when:14d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    TAO: { q: '("Bittensor" OR "TAO token" OR "TAO crypto") when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    FET: { q: '("Fetch.ai" OR "Artificial Superintelligence Alliance" OR "FET token") when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    RENDER: { q: '("Render Network" OR "RENDER token" OR "RNDR") crypto when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    NEAR: { q: '("NEAR Protocol" OR "NEAR token" OR "NEAR blockchain") when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    IOTX: { q: '("IoTeX" OR "IOTX") (crypto OR DePIN OR blockchain) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    DIMO: { q: '("DIMO" AND (DePIN OR crypto OR vehicle OR blockchain)) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    PEAQ: { q: '("peaq" AND (DePIN OR blockchain OR "Machine Economy" OR token)) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    VET: { q: '("VeChain" OR "VET crypto" OR "VeBetterDAO") when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+  };
+  const coin_news = { ...(prevCrypto?.coin_news || {}) };
+  for (let i = 0; i < list.length; i += 4) {
+    const chunk = list.slice(i, i + 4);
+    await Promise.all(chunk.map(async (cfg) => {
+      const sym = (cfg.symbol || '').toUpperCase();
+      if (!sym) return;
+      const spec = COIN_NEWS_QUERIES[sym] || { q: `("${cfg.name}" OR "${sym} crypto") when:30d`, hl: 'en-US', gl: 'US', ceid: 'US:en' };
+      try {
+        const items = await googleNews(spec.q, spec.hl, spec.gl, spec.ceid, 4);
+        if (items.length) {
+          coin_news[sym] = items.map((it) => ({ ...it, lang: spec.hl.startsWith('vi') ? 'vi' : 'en' }));
+        }
+      } catch (e) {
+        errors.push(`Crypto News ${sym}: ${e.message}`);
+      }
+    }));
+    if (i + 4 < list.length) await sleep(250);
+  }
+
+  console.log(`✓ Crypto: BTC $${btc?.price_usd?.toLocaleString('en-US') ?? '?'} (${btc?.change_24h ?? '?'}%), ${coins.length} coin theo dõi, ${trending.length} coin trending, ${news_vi.length} tin chung, ${Object.keys(coin_news).length} mã có tin riêng` + (fng ? `, F&G ${fng.value} (${fng.label})` : ''));
+  return { btc, global: globalData, fng, coins, trending, news_vi, coin_news };
 }
 
 // ---------- Google News RSS: tin tức nóng thị trường Xe điện & AI ----------

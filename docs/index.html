@@ -567,7 +567,69 @@
   .modal-body{flex:1;min-height:0;background:var(--bg);position:relative}
   .modal-body .tv-fill{position:absolute;inset:0;width:100%;height:100%}
   .modal-body iframe{width:100% !important;height:100% !important;border:0;display:block}
+  #chartModal{z-index:66}
   .tv-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;pointer-events:none}
+
+  /* Crypto Deep-Dive Dossier Modal */
+  tr.cr-row{cursor:pointer;transition:background .12s}
+  tr.cr-row:hover td{background:var(--soft)}
+  .cr-role-line{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .cr-info-pill{
+    display:inline-flex;align-items:center;gap:3px;font:600 10.5px/1 var(--font-mono);
+    padding:3px 6px;border-radius:2px;border:1px solid var(--line-strong);
+    background:var(--accent-soft);color:var(--accent);cursor:pointer;vertical-align:middle;white-space:nowrap;
+    margin-left:4px;transition:.12s;
+  }
+  .cr-info-pill:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .cr-dossier-card{max-width:900px;height:auto;max-height:min(88vh,800px)}
+  .cr-dossier-body{flex:1;overflow-y:auto;padding:15px 18px 20px;background:var(--bg);display:flex;flex-direction:column;gap:13px;min-height:0}
+  .cr-quick-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;flex-shrink:0}
+  .cr-qpill{
+    display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:3px;
+    border:1px solid var(--line-strong);background:var(--panel);color:var(--ink-2);
+    font:600 11.5px/1 var(--font-mono);cursor:pointer;white-space:nowrap;flex:none;transition:.12s;
+  }
+  .cr-qpill:hover{border-color:var(--accent);color:var(--accent)}
+  .cr-qpill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .cr-qpill img{width:15px;height:15px;border-radius:50%;object-fit:cover}
+  .cr-tagline{
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:var(--radius-sm);padding:11px 14px;font-family:var(--font-serif);
+    font-size:15.5px;line-height:1.45;color:var(--ink);
+  }
+  .cr-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .cr-kpi{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 12px}
+  .cr-kpi .k{font:600 10px/1.2 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .cr-kpi .v{font:700 15.5px/1.25 var(--font-mono);font-variant-numeric:tabular-nums;margin-top:4px;color:var(--ink);word-break:break-word}
+  .cr-kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .cr-supply-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);padding:10px 13px;font-size:12px}
+  .cr-supply-hd{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font:600 11.5px/1.3 var(--font-mono);font-variant-numeric:tabular-nums}
+  .cr-supply-track{height:7px;background:var(--soft);border-radius:2px;overflow:hidden;margin-top:6px}
+  .cr-supply-track i{display:block;height:100%;background:var(--accent);border-radius:2px}
+  .cr-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .cr-box{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}
+  .cr-box h3{
+    margin:0 0 8px;font:700 11.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;
+    color:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
+  .cr-kv{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink-2)}
+  .cr-kv .row{display:grid;grid-template-columns:126px minmax(0,1fr);gap:8px;align-items:baseline}
+  .cr-kv .row b{font:600 11.5px/1.35 var(--font-mono);color:var(--muted)}
+  .cr-prose{font-size:13px;line-height:1.58;color:var(--ink-2);margin:0}
+  .cr-list{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2);line-height:1.5}
+  .cr-box.moat{border-left:3px solid var(--up);background:linear-gradient(180deg,var(--up-soft),var(--panel) 45%)}
+  .cr-box.moat h3{color:var(--up)}
+  .cr-box.risk{border-left:3px solid var(--hot);background:linear-gradient(180deg,var(--hot-soft),var(--panel) 45%)}
+  .cr-box.risk h3{color:var(--hot)}
+  .cr-ext-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .cr-ext-links a{
+    font:600 11.5px/1 var(--font-sans);padding:6px 9px;border-radius:var(--radius-sm);
+    background:var(--panel-2);border:1px solid var(--line-strong);color:var(--ink-2);text-decoration:none;transition:.12s;
+  }
+  .cr-ext-links a:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .cr-ext-links a.pri{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .cr-news-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;color:var(--muted)}
+  .lt-pill[data-coin-info]{cursor:pointer}
 
   /* Command Palette / Global Search */
   .cmd-card{
@@ -689,6 +751,11 @@
     .btn-chart{min-width:30px;height:28px}
     .modal{padding:8px}
     .modal-card{height:84vh}
+    .cr-dossier-card{height:auto;max-height:90vh}
+    .cr-dossier-body{padding:12px;gap:10px}
+    .cr-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cr-grid2{grid-template-columns:1fr}
+    .cr-kv .row{grid-template-columns:1fr;gap:2px}
     .cmd-card{margin-top:12px;max-height:82vh}
     .toast-wrap{bottom:calc(74px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}
   }
@@ -726,6 +793,27 @@
       </div>
     </div>
     <div class="modal-body" id="chartBody"></div>
+  </div>
+</div>
+
+<!-- Modal Hồ sơ Chuyên sâu Crypto (Người sáng lập, Công năng, Ứng dụng xã hội & Tin tức LIVE) -->
+<div id="cryptoInfoModal" class="modal" style="z-index:62" hidden role="dialog" aria-modal="true" aria-labelledby="crModalTitle">
+  <div class="modal-card cr-dossier-card">
+    <div class="modal-hd">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0">
+        <img id="crModalIcon" class="cicon" style="width:30px;height:30px" alt="" hidden>
+        <div style="min-width:0">
+          <b id="crModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">Hồ sơ Crypto</b>
+          <div id="crModalSub" class="meta" style="font-size:11.5px"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+        <span id="crModalStar"></span>
+        <button type="button" class="btn-sm" id="crModalChartBtn" title="Xem biểu đồ nến trực tuyến">📈 Biểu đồ</button>
+        <button type="button" class="btn-sm" id="crModalClose">✕ Đóng</button>
+      </div>
+    </div>
+    <div class="cr-dossier-body" id="crModalBody"></div>
   </div>
 </div>
 
@@ -1038,18 +1126,25 @@
   <!-- ========== THỊ TRƯỜNG CRYPTO & ĐỐI CHIẾU BTC ========== -->
   <div class="sec" id="secCrypto" hidden>
     <div class="panel">
-      <h2><span class="h2-title">₿ Thị trường Crypto &amp; Đối chiếu BTC <span class="sub">– BTC, nhóm AI / Xe điện DePIN &amp; tài sản vượt trội BTC</span></span></h2>
+      <h2><span class="h2-title">₿ Thị trường Crypto &amp; Đối chiếu BTC <span class="sub">– bấm vào từng mã coin để xem người sáng lập, chức năng, ứng dụng xã hội &amp; tin tức riêng</span></span></h2>
       <div class="cmp" id="cryptoTiles"></div>
       <div class="arena" id="btcArena"></div>
       <div class="filters">
         <div class="filters" id="cryptoFilters" style="margin:0"></div>
-        <input type="search" id="cryptoQ" placeholder="Tìm coin (VD: BTC, ETH, SOL, TAO, RENDER)…">
+        <input type="search" id="cryptoQ" placeholder="Tìm coin, người sáng lập, công năng (VD: BTC, Vitalik, AI, DePIN)…">
       </div>
       <div class="scroll sticky-col" style="max-height:560px"><table id="cryptoTable"></table></div>
     </div>
     <div class="panel">
-      <h2><span class="h2-title">🔥 Đang Trending trên CoinGecko hôm nay <span class="sub">– tự đánh dấu dự án AI / DePIN / Xe điện</span></span></h2>
+      <h2><span class="h2-title">🔥 Đang Trending trên CoinGecko hôm nay <span class="sub">– bấm từng mã để xem hồ sơ &amp; tin tức riêng</span></span></h2>
       <div class="scroll sticky-col" style="max-height:420px"><table id="trendCoinTable"></table></div>
+    </div>
+    <div class="panel" id="cryptoNewsPanel">
+      <h2>
+        <span class="h2-title">📰 Tin nóng Thị trường Crypto <span class="sub">– tự cập nhật LIVE · bấm từng mã ở bảng trên để đọc tin chuyên sâu riêng của mã đó</span></span>
+        <button type="button" class="btn-sm" id="cryptoNewsRefreshBtn">↻ Tin mới</button>
+      </h2>
+      <div class="lnews-grid" id="cryptoNewsList"></div>
     </div>
   </div>
 
@@ -1652,7 +1747,7 @@ function bindGlobalInteractions() {
       return;
     }
     const jump = e.target.closest('[data-jump]');
-    if (jump && !e.target.closest('a,button.btn-chart,button.btn-star')) {
+    if (jump && !e.target.closest('a,button.btn-chart,button.btn-star,[data-coin-info]')) {
       switchTab(jump.dataset.jump);
     }
   });
@@ -1769,13 +1864,13 @@ function renderTopTiles() {
     tileList.push(['vn', '🇻🇳 VN-Index', `${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} <span style="font-size:13px">${pctTag(vni.change_24h)}</span>`, flashCls('vn:VNINDEX'), `${vni.diff_1d != null ? (vni.diff_1d >= 0 ? '+' : '') + vni.diff_1d.toFixed(2) + ' đ' : ''} · 7d ${vni.change_7d != null ? (vni.change_7d >= 0 ? '+' : '') + vni.change_7d + '%' : '–'}${vni.vs_btc_7d != null ? ' · vs BTC ' + (vni.vs_btc_7d >= 0 ? '+' : '') + vni.vs_btc_7d + '%' : ''}`]);
   }
   if (btc?.price_usd) {
-    tileList.push(['crypto', '₿ Bitcoin (BTC)', `${usd(btc.price_usd)} <span style="font-size:13px">${pctTag(btc.change_24h)}</span>`, flashCls('c:BTC'), `${vndBig(btc.price_vnd)} · 7d ${btc.change_7d != null ? (btc.change_7d > 0 ? '+' : '') + btc.change_7d + '%' : '–'}${fng ? ' · F&G ' + fng.value : ''}`]);
+    tileList.push(['crypto', '₿ Bitcoin (BTC) <span class="cr-info-pill" data-coin-info="bitcoin" data-coin-sym="BTC">ⓘ Hồ sơ</span>', `${usd(btc.price_usd)} <span style="font-size:13px">${pctTag(btc.change_24h)}</span>`, flashCls('c:BTC'), `${vndBig(btc.price_vnd)} · 7d ${btc.change_7d != null ? (btc.change_7d > 0 ? '+' : '') + btc.change_7d + '%' : '–'}${fng ? ' · F&G ' + fng.value : ''}`]);
   }
   if (topEv) {
     tileList.push(['ev', '⚡ EV/AI mạnh nhất vs BTC', `${esc(topEv.symbol)} · ${esc(topEv.name)}`, 'small', `${usd(topEv.price_usd)} · so BTC: ${topEv.vs_btc_7d >= 0 ? '+' : ''}${topEv.vs_btc_7d}%`]);
   }
   if (topAiCoin) {
-    tileList.push(['crypto', '🤖 Coin AI mạnh nhất vs BTC', `${esc(topAiCoin.symbol)} · ${esc(topAiCoin.name)}`, 'small', `${usd(topAiCoin.price_usd)} · so BTC: ${topAiCoin.vs_btc_7d >= 0 ? '+' : ''}${topAiCoin.vs_btc_7d}%`]);
+    tileList.push(['crypto', `🤖 Coin AI mạnh nhất vs BTC <span class="cr-info-pill" data-coin-info="${esc(topAiCoin.id)}" data-coin-sym="${esc(topAiCoin.symbol)}">ⓘ Hồ sơ</span>`, `${esc(topAiCoin.symbol)} · ${esc(topAiCoin.name)}`, 'small', `${usd(topAiCoin.price_usd)} · so BTC: ${topAiCoin.vs_btc_7d >= 0 ? '+' : ''}${topAiCoin.vs_btc_7d}%`]);
   }
   if (topKw) {
     tileList.push(['ecom', hasVel ? '🛒 Từ khóa VN bán nhanh nhất' : '🛒 Từ khóa VN nổi bật', esc(topKw.keyword), 'small', `${fmt(all.length)} SP · ${(D.history_days || 0) + 1} ngày · ${esc(topP?.name?.slice(0, 32) || '')}`]);
@@ -1818,7 +1913,7 @@ function renderLiveTicker() {
   const us10y = macro.find((x) => x.symbol === 'US10Y');
 
   for (const c of (D.crypto?.coins || []).slice(0, 6)) {
-    pills.push({ tab: 'crypto', key: 'c:' + c.symbol, sym: c.symbol, price: usdLive(c.price_usd), ch: c.change_24h });
+    pills.push({ tab: 'crypto', coinId: c.id, key: 'c:' + c.symbol, sym: c.symbol, price: usdLive(c.price_usd), ch: c.change_24h });
   }
   if (vni?.value != null) pills.push({ tab: 'vn', key: 'vn:VNINDEX', sym: 'VN-INDEX', price: vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }), ch: vni.change_24h });
   if (fpt?.price_vnd) pills.push({ tab: 'vn', key: 'vn:' + fpt.symbol, sym: fpt.symbol, price: fmt(fpt.price_vnd) + '₫', ch: fpt.change_24h });
@@ -1841,7 +1936,7 @@ function renderLiveTicker() {
   if (track.dataset.keys !== curKeys) {
     track.dataset.keys = curKeys;
     const itemHtml = pills.map((p) =>
-      `<div class="lt-pill" data-jump="${p.tab}" data-lkey="${esc(p.key)}" title="Bấm để mở tab ${esc(p.sym)}"><b>${esc(p.sym)}</b><span class="lt-p">${p.price}</span><span class="lt-ch">${pctTag(p.ch)}</span></div>`
+      `<div class="lt-pill" ${p.coinId ? `data-coin-info="${esc(p.coinId)}" data-coin-sym="${esc(p.sym)}"` : `data-jump="${p.tab}"`} data-lkey="${esc(p.key)}" title="${p.coinId ? `Bấm xem hồ sơ & công năng ${esc(p.sym)}` : `Bấm để mở tab ${esc(p.sym)}`}"><b>${esc(p.sym)}</b><span class="lt-p">${p.price}</span><span class="lt-ch">${pctTag(p.ch)}</span></div>`
     ).join('');
     // Nhân đôi nhóm để chạy vòng lặp vô tận mượt mà không giật
     track.innerHTML = `<div class="tape-group">${itemHtml}</div><div class="tape-group" aria-hidden="true">${itemHtml}</div>`;
@@ -1902,6 +1997,7 @@ function renderLiveNews() {
     ...live.liveNews,
     ...(D.vn_stocks?.news_re || []).map((n) => ({ ...n, cat: 're', catLabel: '🏠 BĐS VN' })),
     ...(D.vn_stocks?.news || []).map((n) => ({ ...n, cat: 'vn', catLabel: '🇻🇳 CKVN' })),
+    ...(D.crypto?.news_vi || []).map((n) => ({ ...n, cat: 'crypto', catLabel: '₿ Crypto' })),
     ...(D.commodities?.news || []).map((n) => ({ ...n, cat: 'com', catLabel: '🥇 Vàng/Dầu' })),
     ...(D.ev_ai?.news_vn || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
     ...(D.ev_ai?.news_ai || []).map((n) => ({ ...n, cat: 'ev', catLabel: '⚡ EV/AI' })),
@@ -1952,7 +2048,7 @@ function getAllTrackableItems() {
     items.push({ id: 'ev:' + s.symbol, fkey: 'ev:' + s.symbol, sym: s.symbol, name: s.name, tab: 'ev', kind: 'EV/AI · ' + s.group, priceTxt: usd(s.price_usd), subTxt: vndBig(s.price_vnd), ch24: s.change_24h, ch7: s.change_7d, spark: s.spark, tv: s.symbol });
   }
   for (const c of D?.crypto?.coins || []) {
-    items.push({ id: 'cr:' + c.symbol, fkey: 'c:' + c.symbol, sym: c.symbol, name: c.name, tab: 'crypto', kind: 'Crypto · ' + c.group, priceTxt: usdLive(c.price_usd), subTxt: vndBig(c.price_vnd), ch24: c.change_24h, ch7: c.change_7d, spark: null, tv: 'BINANCE:' + c.symbol + 'USDT' });
+    items.push({ id: 'cr:' + c.symbol, coinId: c.id, fkey: 'c:' + c.symbol, sym: c.symbol, name: c.name, tab: 'crypto', kind: 'Crypto · ' + c.group, priceTxt: usdLive(c.price_usd), subTxt: vndBig(c.price_vnd), ch24: c.change_24h, ch7: c.change_7d, spark: null, tv: 'BINANCE:' + c.symbol + 'USDT' });
   }
   return items;
 }
@@ -1970,10 +2066,11 @@ function renderWatchlist() {
   $('#watchGrid').innerHTML = list.map((x) => `
     <div class="watch-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-        <div style="min-width:0;cursor:pointer" data-jump="${x.tab}">
+        <div style="min-width:0;cursor:pointer" ${x.coinId ? `data-coin-info="${esc(x.coinId)}" data-coin-sym="${esc(x.sym)}" title="Bấm xem hồ sơ & công năng ${esc(x.sym)}"` : `data-jump="${x.tab}"`}>
           <span class="sym">${esc(x.sym)}</span> <span class="meta">${esc(x.name)}</span>
         </div>
         <div style="display:flex;align-items:center;gap:2px;flex-shrink:0">
+          ${x.coinId ? coinInfoBtn(x.coinId, x.sym) : ''}
           ${x.tv ? chartBtn(x.tv, x.sym + ' – ' + x.name) : ''}
           ${starBtn(x.id, x.sym)}
         </div>
@@ -2373,19 +2470,757 @@ function renderEvTable() {
   };
 }
 
-// ---------- Crypto & Đối chiếu BTC ----------
+// ---------- Crypto & Đối chiếu BTC + Hồ Sơ Chuyên Sâu Từng Mã ----------
+const CRYPTO_PROFILES = {
+  BTC: {
+    id: 'bitcoin',
+    shortRole: 'Satoshi Nakamoto (2009) · Tiền số phi tập trung & vàng kỹ thuật số chống lạm phát',
+    tagline: 'Mạng lưới tiền tệ phi tập trung đầu tiên trên thế giới — lưu trữ giá trị độc lập không cần ngân hàng hay chính phủ kiểm soát.',
+    founders: 'Satoshi Nakamoto (ẩn danh – công bố Whitepaper 31/10/2008). Các nhà phát triển đời đầu: Hal Finney, Nick Szabo, Adam Back.',
+    org: 'Không có công ty hay CEO đứng sau; mã nguồn mở duy trì bởi cộng đồng Bitcoin Core & hàng chục nghìn node toàn cầu.',
+    launched: '03/01/2009 (Genesis Block)',
+    consensus: 'Proof of Work (SHA-256) · Tổng cung cứng 21 triệu BTC · Halving giảm nửa phần thưởng mỗi ~4 năm',
+    whatItDoes: 'Bitcoin tạo ra một sổ cái công khai không thể giả mạo hay in thêm vô hạn. Mọi giao dịch chuyển tiền ngang hàng (P2P) xuyên biên giới được xác minh trực tiếp bởi mạng lưới thợ đào toàn cầu, hoàn toàn không cần ngân hàng trung gian hay cho phép từ bất kỳ tổ chức nào.',
+    tokenUtility: [
+      'Lưu trữ giá trị dài hạn ("Vàng kỹ thuật số") để phòng hộ rủi ro lạm phát & phá giá tiền pháp định.',
+      'Phương tiện thanh toán xuyên biên giới 24/7, kết hợp Lightning Network cho giao dịch nhỏ tức thì phí cực thấp.',
+      'Tài sản dự trữ chiến lược của các quỹ ETF Spot (BlackRock, Fidelity), doanh nghiệp lớn (Strategy) và một số quốc gia.',
+      'Trả phí giao dịch & phần thưởng bảo mật cho thợ đào (Miner) duy trì mạng lưới an toàn nhất hành tinh.',
+    ],
+    societyApps: [
+      'Giúp hàng tỷ người chưa có tài khoản ngân hàng (unbanked) tại châu Phi, Mỹ Latin tiếp cận tài chính toàn cầu chỉ bằng điện thoại.',
+      'Giảm mạnh phí kiều hối quốc tế so với Western Union/SWIFT (từ 5–7% xuống vài cent qua Lightning).',
+      'Bảo vệ quyền sở hữu tài sản trước khủng hoảng tiền tệ, siêu lạm phát hoặc kiểm soát vốn cực đoan.',
+      'Thúc đẩy chuyển đổi năng lượng tái tạo: nhiều trại đào dùng điện dư thủy điện, gió, mặt trời và khí đốt bỏ không (flare gas).',
+    ],
+    moat: 'Thương hiệu số 1, bảo mật hashrate lớn nhất thế giới, phân quyền thực sự (không có lãnh đạo để bị ép luật), thanh khoản tổ chức cực sâu nhờ Bitcoin ETF.',
+    risk: 'Biến động giá ngắn hạn vẫn cao; tốc độ lớp gốc (L1) chậm ~7 TPS; rủi ro quy định thuế/quản lý tại một số quốc gia và tranh cãi tiêu thụ điện năng.',
+    links: { website: 'https://bitcoin.org/', whitepaper: 'https://bitcoin.org/bitcoin.pdf', explorer: 'https://mempool.space/' },
+    qVi: '("Bitcoin" OR "BTC") ("tiền số" OR crypto OR ETF) when:7d',
+    qEn: '("Bitcoin" OR "BTC") (ETF OR market OR adoption) when:7d',
+  },
+  ETH: {
+    id: 'ethereum',
+    shortRole: 'Vitalik Buterin (2015) · Máy tính thế giới chạy Hợp đồng thông minh, DeFi & Token hóa tài sản',
+    tagline: 'Nền tảng hợp đồng thông minh lớn nhất thế giới — xương sống của tài chính phi tập trung (DeFi), Stablecoin và tài sản số hóa (RWA).',
+    founders: 'Vitalik Buterin (người khởi xướng), đồng sáng lập cùng Gavin Wood, Joseph Lubin, Anthony Di Iorio, Charles Hoskinson, Mihai Alisie, Amir Chetrit, Jeffrey Wilcke.',
+    org: 'Ethereum Foundation (Thụy Sĩ) & cộng đồng phát triển cốt lõi toàn cầu (Consensys, Nethermind, Optimism, Arbitrum...).',
+    launched: '30/07/2015 (Chuyển sang Proof of Stake – The Merge vào 09/2022)',
+    consensus: 'Proof of Stake (PoS) · Không giới hạn cung cứng nhưng có cơ chế đốt phí EIP-1559 giảm phát khi mạng bận',
+    whatItDoes: 'Nếu Bitcoin giống như "vàng số" chỉ để lưu trữ và chuyển tiền, Ethereum giống như "hệ điều hành/máy tính toàn cầu". Lập trình viên có thể viết Hợp đồng thông minh (Smart Contract) tự động thực thi đúng điều kiện mà không thể bị sửa lén hay cần bên thứ 3 cầm tiền.',
+    tokenUtility: [
+      'Thanh toán phí gas (phí chạy giao dịch & hợp đồng thông minh) trên Ethereum và gián tiếp trên các mạng Layer 2.',
+      'Staking khóa ETH (hoặc qua LSD như Lido) để bảo vệ mạng lưới và nhận lợi suất ~3–4%/năm.',
+      'Tài sản thế chấp gốc (collateral) quan trọng nhất trong toàn bộ hệ sinh thái DeFi và Stablecoin.',
+      'Cơ chế đốt phí EIP-1559 tiêu hủy vĩnh viễn một phần ETH mỗi giao dịch, giảm áp lực lạm phát.',
+    ],
+    societyApps: [
+      'Hạ tầng phát hành Stablecoin (USDC, USDT) giúp thanh toán USD toàn cầu nhanh gấp hàng chục lần ngân hàng truyền thống.',
+      'Token hóa tài sản thực (RWA): BlackRock (quỹ BUIDL), trái phiếu Mỹ, bất động sản, tín chỉ carbon đưa lên blockchain minh bạch 24/7.',
+      'Cung cấp dịch vụ vay/cho vay, bảo hiểm, sàn giao dịch (Uniswap, Aave) minh bạch mã nguồn, ai cũng truy cập được không phân biệt giàu nghèo.',
+      'Xác thực danh tính số (ENS), bản quyền sáng tạo, quyên góp từ thiện minh bạch từng đồng trên chuỗi.',
+    ],
+    moat: 'Hệ sinh thái lập trình viên, thanh khoản DeFi/Stablecoin và TVL lớn nhất thế giới; bảo mật cực cao; giảm 99,9% điện năng sau The Merge; đã có ETF Spot tại Mỹ.',
+    risk: 'Cạnh tranh gay gắt từ các L1 tốc độ cao như Solana, Sui; phí gas lớp gốc L1 đôi khi tăng vọt; giá trị bị chia sẻ bớt sang các mạng Layer 2.',
+    links: { website: 'https://ethereum.org/', whitepaper: 'https://ethereum.org/en/whitepaper/', explorer: 'https://etherscan.io/' },
+    qVi: '("Ethereum" OR "ETH") ("tiền số" OR crypto OR ETF OR DeFi) when:14d',
+    qEn: '("Ethereum" OR "ETH") (ETF OR Vitalik OR DeFi OR upgrade) when:7d',
+  },
+  SOL: {
+    id: 'solana',
+    shortRole: 'Anatoly Yakovenko (2020) · Blockchain siêu tốc, phí siêu rẻ cho thanh toán, DePIN & AI Agent',
+    tagline: 'Blockchain hiệu năng cao thiết kế để chạy ứng dụng phổ thông (thanh toán, thương mại, mạng DePIN, game, AI) nhanh như web truyền thống.',
+    founders: 'Anatoly Yakovenko (cựu kỹ sư Qualcomm) & Raj Gokal, cùng Greg Fitzgerald và Stephen Akridge.',
+    org: 'Solana Foundation & Solana Labs (hậu thuẫn bởi a16z, Multicoin Capital, Polychain Capital).',
+    launched: '03/2020',
+    consensus: 'Proof of History (PoH) kết hợp Proof of Stake (PoS) · Tốc độ thực tế hàng nghìn TPS, phí ~0,00025 USD',
+    whatItDoes: 'Solana giải quyết điểm nghẽn lớn nhất của Ethereum cũ (chậm và phí đắt). Nhờ đồng hồ mật mã Proof of History giúp sắp xếp giao dịch cực nhanh trước khi xác nhận, Solana cho phép thanh toán, giao dịch và tương tác ứng dụng gần như tức thì với chi phí chưa tới 10 đồng VNĐ.',
+    tokenUtility: [
+      'Trả phí giao dịch siêu nhỏ (micro-transaction) & phí ưu tiên trên toàn hệ sinh thái Solana.',
+      'Staking bảo mật mạng lưới qua validator để nhận phần thưởng hàng năm (~5–7%).',
+      'Đơn vị tiền tệ định giá, thanh khoản chính cho các sàn DEX, NFT, DePIN và AI Agent trên Solana.',
+      'Tham gia biểu quyết các đề xuất nâng cấp kỹ thuật (SIMD) của mạng lưới.',
+    ],
+    societyApps: [
+      'Thanh toán bán lẻ & thẻ quốc tế: Visa, Shopify (Solana Pay) thử nghiệm quyết toán USDC siêu tốc gần như miễn phí cho người bán.',
+      'Cơ sở hạ tầng cho các mạng vật lý phi tập trung (DePIN) lớn nhất thế giới: Helium (5G/WiFi), Hivemapper (bản đồ đường phố AI), Render (GPU).',
+      'Hỗ trợ hệ sinh thái điện thoại Web3 (Solana Seeker) giúp người dùng phổ thông tiếp cận crypto đơn giản.',
+      'Ứng dụng trả tiền theo từng giây (streaming payment), vé sự kiện chống vé giả, và thanh toán tự động cho AI Agent.',
+    ],
+    moat: 'Trải nghiệm người dùng nhanh, mượt, phí rẻ nhất nhóm top coin; cộng đồng builder sôi động; thu hút dòng tiền tiêu dùng, DePIN và AI rất mạnh.',
+    risk: 'Lịch sử từng bị gián đoạn mạng (outage) nhiều lần giai đoạn 2021–2024; yêu cầu phần cứng chạy validator khá cao làm giảm tính phi tập trung so với BTC/ETH; phụ thuộc mạnh vào làn sóng memecoin ngắn hạn.',
+    links: { website: 'https://solana.com/', whitepaper: 'https://solana.com/solana-whitepaper.pdf', explorer: 'https://solscan.io/' },
+    qVi: '("Solana" OR "SOL crypto") when:14d',
+    qEn: '("Solana" OR "SOL") (ETF OR Firedancer OR DeFi OR crypto) when:7d',
+  },
+  BNB: {
+    id: 'binancecoin',
+    shortRole: 'Changpeng Zhao – CZ (2017) · Hệ sinh thái sàn giao dịch lớn nhất TG & mạng BNB Chain',
+    tagline: 'Đồng tiền lõi của hệ sinh thái Binance và BNB Chain — phục vụ giảm phí giao dịch, thanh toán Web3 và vận hành hàng nghìn ứng dụng phổ thông.',
+    founders: 'Changpeng Zhao (CZ – cựu lãnh đạo công nghệ Bloomberg/OKCoin) & He Yi (đồng sáng lập Binance).',
+    org: 'Binance & cộng đồng phát triển độc lập BNB Chain (opBNB, BNB Greenfield).',
+    launched: '07/2017 (ban đầu ERC-20 trên Ethereum, sau chuyển sang BNB Chain)',
+    consensus: 'Proof of Staked Authority (PoSA) · Tối đa 200 triệu BNB, cơ chế Auto-Burn đốt định kỳ hướng tới 100 triệu BNB',
+    whatItDoes: 'BNB ra đời làm token tiện ích giảm phí giao dịch trên sàn Binance, sau đó mở rộng thành đồng tiền nền tảng vận hành cả hệ sinh thái blockchain BNB Smart Chain (phí rẻ, tương thích Ethereum), lớp 2 opBNB và mạng lưu trữ dữ liệu phi tập trung BNB Greenfield.',
+    tokenUtility: [
+      'Giảm trực tiếp 25% phí giao dịch Spot (và 10% Futures) trên Binance, nhận đặc quyền tham gia Launchpool/Megadrop.',
+      'Trả phí gas cho mọi giao dịch trên BNB Smart Chain, opBNB và lưu trữ dữ liệu trên BNB Greenfield.',
+      'Staking để bảo mật mạng BNB Chain và nhận phần thưởng validator.',
+      'Đốt token định kỳ hàng quý (Auto-Burn + BEP-95) dựa trên giá & doanh thu khối để giảm dần nguồn cung.',
+    ],
+    societyApps: [
+      'Cửa ngõ thanh khoản tiền số lớn nhất cho hàng trăm triệu người dùng tại châu Á, Trung Đông, Mỹ Latin và châu Phi.',
+      'Thanh toán du lịch, thương mại điện tử và chuyển tiền cá nhân thông qua Binance Pay (Travala, các chuỗi bán lẻ đối tác).',
+      'Hạ tầng chi phí thấp cho game Web3, ví tự quản (Trust Wallet) và ứng dụng tài chính đại chúng ở các nước đang phát triển.',
+    ],
+    moat: 'Lưu lượng người dùng và doanh thu khổng lồ từ sàn Binance; cơ chế mua lại/đốt BNB gắn trực tiếp với hoạt động thực của mạng lưới.',
+    risk: 'Mức độ tập trung cao hơn BTC/ETH (chỉ vài chục validator hoạt động) và chịu ảnh hưởng trực tiếp từ rủi ro pháp lý liên quan tới Binance toàn cầu.',
+    links: { website: 'https://www.bnbchain.org/', whitepaper: 'https://github.com/bnb-chain/whitepaper', explorer: 'https://bscscan.com/' },
+    qVi: '("BNB" OR "BNB Chain" OR "Binance") crypto when:14d',
+    qEn: '("BNB Chain" OR "BNB token" OR "Binance") when:7d',
+  },
+  XRP: {
+    id: 'ripple',
+    shortRole: 'Chris Larsen & Jed McCaleb (2012) · Thanh toán & quyết toán liên ngân hàng xuyên biên giới',
+    tagline: 'Mạng lưới thanh khoản cầu nối giúp các ngân hàng và tổ chức tài chính chuyển tiền quốc tế trong 3–5 giây với chi phí gần bằng 0.',
+    founders: 'Chris Larsen, Jed McCaleb, Arthur Britto (cùng David Schwartz – Kiến trúc sư trưởng XRP Ledger).',
+    org: 'Ripple Labs Inc. (San Francisco, Mỹ – CEO Brad Garlinghouse) & mạng lưới mã nguồn mở XRP Ledger.',
+    launched: '06/2012',
+    consensus: 'RPCA (Ripple Protocol Consensus Algorithm) · Không đào coin, cung tối đa 100 tỷ XRP',
+    whatItDoes: 'Hệ thống ngân hàng SWIFT hiện nay khi chuyển tiền xuyên quốc gia phải qua nhiều ngân hàng đại lý, mất 2–5 ngày làm việc và tốn phí cao. XRP đóng vai trò "tiền cầu nối" (bridge currency) trên XRP Ledger để quy đổi tức thời giữa 2 đồng nội tệ (VD: USD ↔ VND ↔ JPY) chỉ trong vài giây.',
+    tokenUtility: [
+      'Cung cấp thanh khoản tức thì (On-Demand Liquidity / Ripple Payments) giữa các ngân hàng và công ty chuyển tiền.',
+      'Trả phí chống spam giao dịch siêu nhỏ (một phần nhỏ XRP bị đốt vĩnh viễn sau mỗi giao dịch).',
+      'Tài sản trung gian giao dịch trên sàn DEX tích hợp sẵn và công cụ thanh toán cùng stablecoin RLUSD của Ripple.',
+      'Hỗ trợ phát hành token tài sản thực (RWA) và tiền kỹ thuật số ngân hàng trung ương (CBDC) trên XRPL.',
+    ],
+    societyApps: [
+      'Kết nối hàng trăm tổ chức tài chính/chuyển tiền (SBI Remit Nhật–ĐNÁ, Tranglo, Santander...) giúp kiều hối về nhanh & rẻ hơn.',
+      'Giúp doanh nghiệp xuất nhập khẩu giải phóng dòng vốn bị "chôn" trong các tài khoản ngoại tệ đối ứng (nostro/vostro) khắp thế giới.',
+      'Tiêu thụ điện năng cực thấp (thân thiện môi trường hơn nhiều so với hệ thống đào PoW).',
+    ],
+    moat: 'Mạng lưới đối tác ngân hàng, giấy phép tài chính toàn cầu lâu đời (từ 2012) và thanh khoản cao tại thị trường Mỹ, Nhật, Hàn Quốc.',
+    risk: 'Ripple Labs vẫn nắm giữ tỷ trọng XRP rất lớn (một phần khóa ký quỹ escrow) tạo áp lực cung hàng tháng; cạnh tranh mạnh từ Stablecoin (USDC/USDT), SWIFT hiện đại hóa và CBDC.',
+    links: { website: 'https://xrpl.org/', whitepaper: 'https://ripple.com/files/ripple_consensus_whitepaper.pdf', explorer: 'https://livenet.xrpl.org/' },
+    qVi: '("XRP" OR "Ripple") crypto when:14d',
+    qEn: '("XRP" OR "Ripple") (ETF OR RLUSD OR SEC OR crypto) when:7d',
+  },
+  TAO: {
+    id: 'bittensor',
+    shortRole: 'Jacob Steeves & Ala Shaabana (2021) · Thị trường AI phi tập trung cạnh tranh với Big Tech',
+    tagline: 'Mạng lưới trí tuệ nhân tạo mở nơi hàng nghìn mô hình AI toàn cầu cùng thi đấu, chia sẻ tri thức và nhận thưởng TAO theo giá trị thực.',
+    founders: 'Jacob Robert Steeves (cựu kỹ sư phần mềm Google) & Ala Shaabana (Tiến sĩ Khoa học máy tính, ĐH McMaster).',
+    org: 'Opentensor Foundation (hậu thuẫn bởi Polychain Capital, Digital Currency Group, Pantera Capital).',
+    launched: '2021 (Mainnet mở rộng Subnets từ 2023)',
+    consensus: 'Yuma Consensus (Proof of Intelligence) · Thiết kế khan hiếm giống Bitcoin: cung tối đa 21 triệu TAO + Halving',
+    whatItDoes: 'Hiện tại AI mạnh nhất nằm độc quyền trong tay vài tập đoàn lớn (OpenAI, Google, Meta). Bittensor tạo ra một "sàn chợ AI mở" gồm nhiều mạng con chuyên biệt (Subnets): mỗi subnet giải 1 bài toán AI cụ thể (tạo văn bản, ảnh, dịch thuật, code, dự báo tài chính, gập protein). Ai cung cấp mô hình AI giỏi nhất (Miner) sẽ được người chấm điểm (Validator) trả thưởng trực tiếp bằng TAO.',
+    tokenUtility: [
+      'Phần thưởng trực tiếp khuyến khích kỹ sư AI toàn cầu huấn luyện & chia sẻ mô hình AI mở thay vì đóng kín.',
+      'Staking TAO vào các Validator hoặc vào token của từng Subnet (Dynamic TAO – dTAO) để hưởng lợi suất.',
+      'Phí đăng ký khởi tạo Subnet mới và mua quyền truy cập API dịch vụ AI trên toàn mạng.',
+      'Nguồn cung tối đa đúng 21 triệu TAO giống Bitcoin, có chu kỳ Halving giảm phát định kỳ.',
+    ],
+    societyApps: [
+      'Dân chủ hóa AI: giúp startup nhỏ, trường đại học và cá nhân dùng sức mạnh AI hàng đầu mà không bị độc quyền API hay kiểm duyệt.',
+      'Giải bài toán khoa học & y tế cộng đồng: các subnet chuyên dự báo thời tiết, nghiên cứu cấu trúc thuốc/protein, phát hiện deepfake.',
+      'Tạo cơ chế kiếm tiền công bằng cho nhà nghiên cứu AI độc lập ở mọi quốc gia (kể cả Việt Nam).',
+    ],
+    moat: 'Được ví như "Bitcoin của ngành AI" nhờ cơ chế cung cứng 21 triệu token, kiến trúc Subnet linh hoạt tự chọn lọc mô hình AI giỏi nhất theo cơ chế thị trường.',
+    risk: 'Kỹ thuật phức tạp, khó hiểu với người mới; chất lượng chấm điểm của Validator dễ bị thao túng/gian lận; cạnh tranh khốc liệt với tốc độ phát triển AI mã nguồn mở miễn phí (Llama, DeepSeek).',
+    links: { website: 'https://bittensor.com/', whitepaper: 'https://bittensor.com/whitepaper', explorer: 'https://taostats.io/' },
+    qVi: '("Bittensor" OR "TAO") crypto when:30d',
+    qEn: '("Bittensor" OR "TAO token" OR "TAO crypto") when:30d',
+  },
+  FET: {
+    id: 'fetch-ai',
+    shortRole: 'Humayun Sheikh (2017) · Liên minh Siêu trí tuệ ASI – AI Agent tự động làm việc thay con người',
+    tagline: 'Liên minh AI lớn nhất trong Web3 (Fetch.ai + SingularityNET + Ocean Protocol) xây dựng hệ thống Tác nhân AI tự hành (AI Agents) và dữ liệu mở.',
+    founders: 'Humayun Sheikh (nhà đầu tư đời đầu của Google DeepMind), Toby Simpson & Thomas Hain. Liên minh cùng Ben Goertzel (SingularityNET – "cha đẻ AGI") và Trent McConaghy (Ocean Protocol).',
+    org: 'Artificial Superintelligence Alliance (ASI Alliance) – trụ sở tại Cambridge (Anh) & Thụy Sĩ.',
+    launched: '2017 (ICO 2019; hợp nhất thành ASI Alliance năm 2024)',
+    consensus: 'Proof of Stake (nền tảng Cosmos SDK) · Tích hợp công nghệ multi-agent uAgents & Agentverse',
+    whatItDoes: 'Thay vì con người phải tự mở 10 ứng dụng để đặt vé máy bay, so giá khách sạn, điều chỉnh sạc xe điện hay tối ưu chuỗi cung ứng, ASI/FET cho phép tạo ra các "AI Agent" (đặc vụ AI tự động) tự tìm nhau, thương lượng và thanh toán trực tiếp cho nhau 24/7 trên blockchain.',
+    tokenUtility: [
+      'Thanh toán chi phí thuê dịch vụ, mua dữ liệu và giao dịch tự động giữa các AI Agent với nhau.',
+      'Staking bảo vệ mạng lưới và tham gia quản trị liên minh ASI Alliance.',
+      'Đặt cọc (bond) để triển khai AI Agent và mở rộng mô hình AI trên nền tảng Agentverse.',
+    ],
+    societyApps: [
+      'Tối ưu đô thị thông minh & giao thông (Bosch, Deutsche Telekom hợp tác): AI Agent tự đặt chỗ đậu xe, điều phối trạm sạc EV giờ thấp điểm để giảm kẹt xe & quá tải điện.',
+      'Tự động hóa thương mại cho doanh nghiệp nhỏ: đặt lịch, so giá nhà cung cấp, quản lý tồn kho và chăm sóc khách hàng 24/7.',
+      'Thị trường dữ liệu AI (qua Ocean Protocol): người dùng/bệnh viện chia sẻ dữ liệu ẩn danh cho nghiên cứu AI mà vẫn giữ quyền kiểm soát & nhận tiền.',
+    ],
+    moat: 'Liên minh 3 dự án AI lâu đời và có đội ngũ kỳ cựu (nhà đầu tư DeepMind + hợp tác thực tế với Bosch); đón đầu đúng xu hướng AI Agent bùng nổ.',
+    risk: 'Mâu thuẫn quản trị hoặc khó khăn phối hợp giữa các dự án sáp nhập (từng có tranh cãi quanh token Ocean/ASI); chưa có ứng dụng AI Agent nào đạt mức phổ cập đại chúng thực sự.',
+    links: { website: 'https://superintelligence.io/', whitepaper: 'https://fetch.ai/docs', explorer: 'https://www.mintscan.io/fetchai' },
+    qVi: '("Fetch.ai" OR "FET" OR "ASI") crypto AI when:30d',
+    qEn: '("Fetch.ai" OR "Artificial Superintelligence Alliance" OR "FET token") when:30d',
+  },
+  RENDER: {
+    id: 'render-token',
+    shortRole: 'Jules Urbach (2017) · Cho thuê GPU phi tập trung dựng đồ họa 3D, phim ảnh & tính toán AI',
+    tagline: 'Mô hình "Airbnb của card đồ họa GPU" — kết nối hàng trăm nghìn GPU nhàn rỗi trên toàn thế giới để dựng phim, kỹ xảo 3D và huấn luyện AI giá rẻ.',
+    founders: 'Jules Urbach (CEO OTOY – công ty đứng sau phần mềm đồ họa OctaneRender dùng trong phim Hollywood). Cố vấn danh dự: Ari Emanuel, JJ Abrams, Brendan Eich (người tạo JavaScript/Brave).',
+    org: 'Render Network Foundation (phát triển trên nền hạ tầng của OTOY Inc., Mỹ).',
+    launched: '2017 (Chuyển từ Ethereum sang Solana cuối năm 2023 để tăng tốc & giảm phí)',
+    consensus: 'Solana SPL Token · Mô hình Burn-and-Mint Equilibrium (BME): người thuê đốt RENDER để trả công GPU',
+    whatItDoes: 'Dựng phim 3D, hoạt hình, kỹ xảo VFX, kiến trúc hay chạy AI đều tốn cực nhiều GPU đắt đỏ (NVIDIA RTX/H100). Render cho phép bất kỳ ai có card đồ họa nhàn rỗi tại nhà cho thuê lại qua mạng lưới phân tán, giúp nghệ sĩ & studio tiết kiệm tới 70–80% chi phí và rút ngắn thời gian xuất hình từ nhiều ngày xuống vài giờ.',
+    tokenUtility: [
+      'Đơn vị thanh toán thuê sức mạnh GPU (render cảnh 3D, mô phỏng vật lý và chạy tác vụ AI tạo sinh).',
+      'Cơ chế Burn-and-Mint (BME): khách hàng trả USD/RENDER → token bị đốt vĩnh viễn → mạng đúc thưởng mới cho chủ GPU.',
+      'Biểu quyết quản trị (RNP) quyết định cập nhật phần mềm và mở rộng hỗ trợ các công cụ 3D/AI (Blender, Maxon, Cinema 4D, Stability AI).',
+    ],
+    societyApps: [
+      'Giúp nhà làm phim độc lập, kiến trúc sư, nhà thiết kế game tại các nước đang phát triển tiếp cận sức mạnh siêu máy tính GPU với giá bình dân.',
+      'Tận dụng tối đa thiết bị phần cứng sẵn có toàn cầu (kinh tế tuần hoàn), giảm nhu cầu xây thêm trung tâm dữ liệu mới tốn tài nguyên.',
+      'Hỗ trợ thiết kế mô phỏng không gian thực tế ảo (Spatial Computing / Apple Vision Pro) và video AI chất lượng điện ảnh.',
+    ],
+    moat: 'Sản phẩm thật có doanh thu thật từ năm 2017, tích hợp sẵn vào OctaneRender & Blender; hậu thuẫn bởi công ty đồ họa OTOY uy tín tại Hollywood; chạy mượt trên Solana.',
+    risk: 'Cạnh tranh với các nền tảng thuê GPU khác (io.net, Akash, Vast.ai) và các ông lớn Cloud (AWS, CoreWeave, Google Cloud); biến động giá token ảnh hưởng đến tâm lý nhà cung cấp GPU.',
+    links: { website: 'https://rendernetwork.com/', whitepaper: 'https://renderfoundation.com/', explorer: 'https://solscan.io/token/rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof' },
+    qVi: '("Render Network" OR "RENDER") crypto GPU when:30d',
+    qEn: '("Render Network" OR "RENDER token" OR "RNDR") crypto when:30d',
+  },
+  NEAR: {
+    id: 'near',
+    shortRole: 'Illia Polosukhin & Alex Skidanov (2020) · Blockchain AI thân thiện người dùng & Chain Abstraction',
+    tagline: 'Blockchain Layer 1 dễ dùng như Web2 — kết hợp công nghệ Sharding siêu mở rộng và hạ tầng chạy AI Agent sở hữu bởi người dùng.',
+    founders: 'Illia Polosukhin (đồng tác giả bài báo kinh điển "Attention Is All You Need" đặt nền móng cho ChatGPT & toàn bộ AI hiện đại!) và Alexander Skidanov (cựu kỹ sư Microsoft & MemSQL).',
+    org: 'NEAR Foundation (Thụy Sĩ) & NEAR One (hậu thuẫn bởi a16z, Pantera, Sequoia, Electric Capital).',
+    launched: '10/2020',
+    consensus: 'Proof of Stake + Nightshade Sharding (chia nhỏ tải tính toán giúp mở rộng tuyến tính không nghẽn)',
+    whatItDoes: 'NEAR giải quyết 2 bài toán lớn: (1) Trải nghiệm Web3 quá khó nhớ (ví dài ngoằng, đổi qua đổi lại nhiều mạng) bằng tên tài khoản dễ đọc (ten.near) và Chain Signatures ký giao dịch xuyên mọi blockchain; (2) Xây dựng "User-Owned AI" — trợ lý AI cá nhân phục vụ riêng bạn thay vì thu thập dữ liệu bán quảng cáo.',
+    tokenUtility: [
+      'Thanh toán phí giao dịch cực thấp (một phần phí bị đốt) & trả phí lưu trữ dữ liệu trực tiếp trên chuỗi.',
+      'Staking bảo mật mạng lưới nhận lợi suất (~9–10%/năm cho validator/delegator).',
+      'Ký quỹ & thanh toán trong các ứng dụng Chain Abstraction (Intents) và hệ sinh thái AI Agent trên NEAR.',
+      'Tham gia biểu quyết quản trị cộng đồng & tài trợ các dự án mã nguồn mở.',
+    ],
+    societyApps: [
+      'Giúp hàng chục triệu người dùng phổ thông (như Sweatcoin – đi bộ đổi thưởng, KaiChing) tiếp cận blockchain mà không cần biết kỹ thuật phức tạp.',
+      'Bảo vệ quyền riêng tư AI: huấn luyện AI cá nhân không bị Big Tech độc quyền khai thác dữ liệu nhạy cảm.',
+      'Kết nối thanh khoản rời rạc giữa Bitcoin, Ethereum, Solana thành 1 trải nghiệm chuyển tiền duy nhất cho người dùng cuối.',
+    ],
+    moat: 'Đồng sáng lập Illia Polosukhin là một trong 8 tác giả khai sinh công nghệ Transformer (ChatGPT); công nghệ Nightshade Sharding hoạt động thực tế ổn định; dẫn đầu làn sóng AI × Intents.',
+    risk: 'Hệ sinh thái DeFi/TVL nhỏ hơn Ethereum & Solana; cạnh tranh khốc liệt ở cả mảng L1 lẫn mảng AI Agent.',
+    links: { website: 'https://near.org/', whitepaper: 'https://near.org/papers/the-official-near-white-paper', explorer: 'https://nearblocks.io/' },
+    qVi: '("NEAR Protocol" OR "NEAR") crypto AI when:30d',
+    qEn: '("NEAR Protocol" OR "NEAR token" OR "NEAR blockchain") when:30d',
+  },
+  IOTX: {
+    id: 'iotex',
+    shortRole: 'Raullen Chai & Qevan Guo (2017) · Kết nối thiết bị IoT, camera, xe thông minh vào blockchain (DePIN)',
+    tagline: 'Nền tảng blockchain & phần cứng bảo mật cho DePIN — biến hàng triệu thiết bị vật lý (camera, cảm biến, xe điện, đồng hồ thông minh) thành tài sản tạo thu nhập.',
+    founders: 'Raullen Chai (Tiến sĩ mật mã, cựu Trưởng bộ phận an ninh Uber & Google), Qevan Guo (cựu kỹ sư nghiên cứu Facebook) & Jing Sun.',
+    org: 'IoTeX Foundation (Silicon Valley, Mỹ – hợp tác liên minh chuẩn công nghiệp IIC cùng Bosch, Huawei).',
+    launched: '2017 (Mainnet 2019; ra mắt hạ tầng mô-đun DePIN W3bstream năm 2023–2024)',
+    consensus: 'Roll-DPoS (Delegated Proof of Stake ngẫu nhiên) · Tổng cung ~9,4–10 tỷ IOTX + cơ chế Burn-Drop đốt khi kết nối thiết bị mới',
+    whatItDoes: 'Camera an ninh, cảm biến không khí hay máy đo điện hiện nay đều gửi dữ liệu về máy chủ tập trung của hãng (dễ rò rỉ riêng tư & làm giả số liệu). IoTeX tạo ra phần cứng + lớp phần mềm W3bstream giúp xác thực mật mã rằng dữ liệu từ thiết bị thực là 100% thật, không thể chỉnh sửa và trả thưởng công bằng cho chủ thiết bị.',
+    tokenUtility: [
+      'Phí gas giao dịch trên IoTeX L1 và phí xác minh dữ liệu thiết bị thực qua mạng W3bstream.',
+      'Staking bảo mật mạng lưới và đặt cọc (Burn-Drop) để đăng ký thiết bị IoT/DePIN mới lên chuỗi.',
+      'Cơ chế quản trị bỏ phiếu quyết định hướng phát triển giao thức và hỗ trợ dự án DePIN mới.',
+    ],
+    societyApps: [
+      'Camera gia đình bảo mật tuyệt đối (Pebble Tracker / Ucam): chỉ chủ nhà giữ khóa giải mã video, hãng sản xuất cũng không xem trộm được.',
+      'Mạng cảm biến cộng đồng đo chất lượng không khí (PM2.5), tiếng ồn, thời tiết địa phương phục vụ cảnh báo môi trường & nông nghiệp thông minh.',
+      'Theo dõi hành trình chuỗi lạnh vắc-xin/thực phẩm, bảo hiểm xe hơi theo số km chạy thật (usage-based insurance).',
+    ],
+    moat: 'Dự án tiên phong IoT/DePIN lâu năm (từ 2017) có cả đội ngũ phần cứng lẫn mật mã học sâu; middleware W3bstream kết nối được thiết bị vật lý với nhiều blockchain lớn (ETH, SOL, Polygon).',
+    risk: 'Thị phần DePIN đang bị Solana và peaq cạnh tranh gay gắt; tốc độ mở rộng người dùng thiết bị thực còn phụ thuộc chi phí phần cứng.',
+    links: { website: 'https://iotex.io/', whitepaper: 'https://iotex.io/research', explorer: 'https://iotexscan.io/' },
+    qVi: '("IoTeX" OR "IOTX") crypto DePIN when:60d',
+    qEn: '("IoTeX" OR "IOTX") (crypto OR DePIN OR blockchain) when:60d',
+  },
+  DIMO: {
+    id: 'dimo',
+    shortRole: 'Andy Chatham & Alex Rawitz (2021) · Mạng dữ liệu ô tô & xe điện phi tập trung ("lái xe kiếm tiền")',
+    tagline: 'Biến ô tô/xe điện thành thiết bị thông minh do chính chủ xe làm chủ dữ liệu — nhận thưởng DIMO khi kết nối xe, chẩn đoán pin & chia sẻ dữ liệu giao thông.',
+    founders: 'Andy Chatham, Alex Rawitz, Rob Solomon & Yevgeniy Khessin (xuất thân từ mảng công nghệ di chuyển/mobility & ConsenSys).',
+    org: 'Digital Infrastructure Inc. / DIMO Foundation (New York, Mỹ – hậu thuẫn bởi CoinFund, Variant Fund, Slow Ventures).',
+    launched: '2021 (Mainnet cuối 2022)',
+    consensus: 'ERC-20 trên mạng Polygon · Tổng cung tối đa 1 tỷ DIMO',
+    whatItDoes: 'Ngày nay Tesla, Toyota hay các hãng xe thu thập toàn bộ dữ liệu hành trình, tình trạng pin, áp suất lốp của bạn rồi đem bán cho công ty bảo hiểm hoặc quảng cáo mà bạn không nhận được gì. DIMO cung cấp thiết bị cắm cổng OBD-2 (Macaron/AutoPi) hoặc kết nối thẳng API xe (Tesla, Ford, BMW, Hyundai...) giúp chính chủ xe nắm quyền giữ dữ liệu xe mình.',
+    tokenUtility: [
+      'Phần thưởng hàng tuần (DIMO Rewards) cho hàng trăm nghìn chủ xe kết nối & chia sẻ dữ liệu kỹ thuật ẩn danh.',
+      'Đơn vị thanh toán cho các hãng bảo hiểm, xưởng sửa chữa, nền tảng bán xe cũ khi truy xuất dữ liệu sức khỏe xe (được chủ xe đồng ý).',
+      'Cơ chế đốt/khóa token khi nâng cấp thiết bị, đăng ký giấy phép nhà phát triển ứng dụng xe hơi và biểu quyết quản trị.',
+    ],
+    societyApps: [
+      'Giúp chủ xe điện (EV) theo dõi chai pin thực tế, cảnh báo sớm lỗi kỹ thuật, tìm trạm sạc và chứng minh lịch sử xe minh bạch khi bán lại (tăng giá trị xe cũ).',
+      'Giảm chi phí bảo hiểm ô tô: tài xế lái an toàn được mua gói bảo hiểm rẻ hơn thay vì bị tính chung mức phí rủi ro.',
+      'Cung cấp dữ liệu thời gian thực (giấu danh tính) giúp quy hoạch giao thông đô thị, giảm ùn tắc và tối ưu lưới sạc xe điện.',
+    ],
+    moat: 'Mạng lưới ô tô kết nối (connected vehicles) DePIN lớn nhất thế giới (hơn 100.000+ xe thật), có ứng dụng thực tế cực rõ ràng với hệ sinh thái xe điện & AI tự lái.',
+    risk: 'Vốn hóa nhỏ (small-cap) nên biến động giá rất mạnh và thanh khoản thấp hơn coin lớn; phụ thuộc chính sách API của các hãng xe (như Tesla từng thu phí API) và phát thải token thưởng.',
+    links: { website: 'https://dimo.zone/', whitepaper: 'https://docs.dimo.zone/', explorer: 'https://polygonscan.com/token/0xE261D618a959aFfFd53168Cd07D12E37B26761db' },
+    qVi: '("DIMO") (DePIN OR "xe điện" OR crypto) when:60d',
+    qEn: '("DIMO" AND (DePIN OR crypto OR vehicle OR blockchain)) when:60d',
+  },
+  PEAQ: {
+    id: 'peaq-2',
+    shortRole: 'Till Wendler, Leonard Dorlöchter & Max Thake (2020) · Blockchain L1 chuyên cho Robot, Xe tự lái & DePIN',
+    tagline: 'Blockchain Layer 1 thiết kế chuyên biệt cho "Kinh tế Máy móc" (Machine Economy) — giúp robot, drone, xe điện và cảm biến tự định danh & tự giao dịch.',
+    founders: 'Till Wendler, Leonard Dorlöchter & Max Thake (nhóm doanh nhân công nghệ châu Âu, Berlin/Đức).',
+    org: 'peaq Foundation & EoT Labs (hậu thuẫn bởi Generative Ventures, Borderless Capital, Fundamental Labs, HashKey).',
+    launched: '11/2024 (Mainnet & TGE)',
+    consensus: 'Nominated Proof of Stake (Substrate/Polkadot ecosystem) · Phí thấp, mở rộng trên 10.000 TPS',
+    whatItDoes: 'Trong tương lai gần, xe tự lái sẽ tự trả tiền sạc điện/đậu xe, drone giao hàng tự trả phí không phận, và robot nhà máy tự thuê nhau làm việc. peaq xây dựng "hệ điều hành tài chính & danh tính" cho máy móc (peaq ID, peaq Pay, peaq Access) và gom hơn 50+ dự án DePIN lớn (Silencio, MapMetrics, ELOOP...) chạy chung trên 1 mạng.',
+    tokenUtility: [
+      'Thanh toán phí gas giao dịch giữa các thiết bị máy móc (machine-to-machine) và ứng dụng DePIN trên peaq.',
+      'Staking bảo mật mạng lưới (Collator & Delegator) để nhận thưởng.',
+      'Quản trị mạng lưới quyết định thông số kỹ thuật, phí và cấp tài trợ cho các dự án robot/DePIN.',
+    ],
+    societyApps: [
+      'Chia sẻ xe điện đồng sở hữu (ELOOP tại châu Âu): người dân góp vốn sở hữu từng phần xe Tesla chia sẻ và nhận chia doanh thu tự động mỗi chuyến đi.',
+      'Lập bản đồ ô nhiễm tiếng ồn đô thị (Silencio), bản đồ giao thông 3D và mạng WiFi cộng đồng bằng điện thoại.',
+      'Hạ tầng định danh & thanh toán an toàn cho đội xe robot giao hàng và trạm sạc xe điện tự động (hợp tác thử nghiệm cùng Bosch, Airbus, Continental).',
+    ],
+    moat: 'Hệ sinh thái hơn 50+ dự án DePIN trên 20+ ngành chọn xây dựng trên peaq; định vị rõ ràng và hợp tác sớm với các tập đoàn công nghiệp Đức (Bosch, Continental).',
+    risk: 'Dự án mới lên mainnet cuối 2024 nên cần theo dõi lịch mở khóa token (token unlock / FDV cao) và cạnh tranh trực tiếp với Solana/IoTeX.',
+    links: { website: 'https://www.peaq.network/', whitepaper: 'https://docs.peaq.network/', explorer: 'https://peaq.subscan.io/' },
+    qVi: '("peaq") (DePIN OR blockchain OR crypto) when:60d',
+    qEn: '("peaq" AND (DePIN OR blockchain OR "Machine Economy" OR token)) when:60d',
+  },
+  VET: {
+    id: 'vechain',
+    shortRole: 'Sunny Lu (2015) · Truy xuất nguồn gốc chuỗi cung ứng, chống hàng giả & hành động xanh',
+    tagline: 'Blockchain doanh nghiệp tiên phong chống hàng giả, theo dõi chuỗi cung ứng thực phẩm/EV và thưởng cho hành vi sống xanh (VeBetterDAO).',
+    founders: 'Sunny Lu (cựu CIO Louis Vuitton Trung Quốc) & Jay Zhang (cựu quản lý kiểm toán Deloitte/PwC).',
+    org: 'VeChain Foundation (San Marino / Singapore – đối tác chiến lược lâu năm với DNV, PwC, Walmart China, BMW).',
+    launched: '2015 (Mainnet VeChainThor ra mắt 06/2018)',
+    consensus: 'Proof of Authority 2.0 (PoA 2.0) · Mô hình 2 token: VET (giá trị) sinh ra VTHO (phí gas ổn định)',
+    whatItDoes: 'Nhờ gắn chip NFC/mã QR lên sản phẩm thật và ghi nhận mọi khâu (sản xuất → vận chuyển → kiểm định → cửa hàng) lên blockchain, người tiêu dùng chỉ cần quét điện thoại là kiểm chứng được hàng chính hãng hay nguồn gốc thực phẩm. Gần đây VeChain mở rộng mạnh sang hệ sinh thái VeBetterDAO trả thưởng cho hành động bền vững hàng ngày.',
+    tokenUtility: [
+      'Nắm giữ VET tự động sinh ra VTHO hàng ngày để doanh nghiệp trả phí giao dịch (phí ổn định, không sốc giá khi coin tăng).',
+      'Staking/nắm giữ các hạng Node để tham gia quản trị và nhận chia sẻ lợi tức mạng lưới.',
+      'Thúc đẩy nền kinh tế xanh VeBetterDAO: đổi điểm thưởng B3TR khi đi bộ, tái chế, sạc xe điện, dùng ly tái sử dụng.',
+    ],
+    societyApps: [
+      'An toàn thực phẩm: Walmart China theo dõi hàng trăm dòng thịt, rau, sữa tươi từ nông trại tới siêu thị giúp giảm ngộ độc & gian lận xuất xứ.',
+      'Chống hàng giả cho hàng xa xỉ, rượu vang, dược phẩm và pin xe điện (truy xuất "hộ chiếu pin EV" – nguồn gốc lithium & tỷ lệ tái chế cùng BMW).',
+      'Bảo vệ môi trường thực tế: khuyến khích người dân giảm rác thải nhựa, đi phương tiện xanh và ghi nhận dấu chân carbon minh bạch.',
+    ],
+    moat: 'Đối tác doanh nghiệp thật lâu đời nhất nhì thị trường (DNV, Walmart China, UFC, BCG); mô hình 2 token cực kỳ thân thiện với kế toán doanh nghiệp truyền thống.',
+    risk: 'Mô hình PoA có tính tập trung cao (101 Authority Masternodes); tốc độ tăng giá token đôi khi chậm hơn nhóm coin xu hướng nóng như AI hay Memecoin.',
+    links: { website: 'https://www.vechain.org/', whitepaper: 'https://www.vechain.org/whitepaper/', explorer: 'https://explore.vechain.org/' },
+    qVi: '("VeChain" OR "VET") crypto when:30d',
+    qEn: '("VeChain" OR "VET crypto" OR "VeBetterDAO") when:30d',
+  },
+
+  // --- CÁC MÃ TOP / TRENDING PHỔ BIẾN (HIỆN TỰ ĐỘNG KHI LÊN TRENDING HOẶC TÌM KIẾM) ---
+  DOGE: {
+    id: 'dogecoin', shortRole: 'Billy Markus & Jackson Palmer (2013) · Coin cộng đồng phổ biến để tip & thanh toán nhanh',
+    tagline: 'Đồng tiền meme đầu tiên trên thế giới — từ trò đùa vui trở thành cộng đồng thanh toán tip trực tuyến khổng lồ.',
+    founders: 'Billy Markus (kỹ sư phần mềm IBM) & Jackson Palmer (nhân viên Adobe).', org: 'Dogecoin Foundation (cố vấn gồm Vitalik Buterin, đại diện của Elon Musk).',
+    launched: '12/2013', consensus: 'Proof of Work (Scrypt – đào gộp với Litecoin) · Phát hành cố định 5 tỷ DOGE/năm (giảm lạm phát dần theo %)',
+    whatItDoes: 'Chuyển tiền ngang hàng siêu nhanh (~1 phút), phí chỉ vài xu và dễ tiếp cận với người mới nhờ văn hóa cộng đồng vui vẻ, thân thiện.',
+    tokenUtility: ['Tip/thưởng cho nhà sáng tạo nội dung trực tuyến.', 'Thanh toán mua phụ kiện/hàng hóa tại Tesla Shop, rạp AMC, Newegg...', 'Đầu cơ cộng đồng & thanh khoản lớn trên mọi sàn giao dịch.'],
+    societyApps: ['Quyên góp từ thiện nổi tiếng (tài trợ đội trượt tuyết Jamaica, xây giếng nước sạch ở Kenya, trồng cây xanh).', 'Cầu nối giáo dục phổ cập crypto dễ hiểu nhất cho người dùng đại chúng.'],
+    moat: 'Thương hiệu đại chúng cực mạnh, cộng đồng trung thành hơn 10 năm và được Elon Musk nhắc đến thường xuyên.', risk: 'Không có giới hạn tổng cung cứng; ít tính năng hợp đồng thông minh; biến động mạnh theo tin mạng xã hội.',
+    links: { website: 'https://dogecoin.com/', explorer: 'https://dogechain.info/' },
+  },
+  ADA: {
+    id: 'cardano', shortRole: 'Charles Hoskinson (2017) · Blockchain Layer 1 nghiên cứu học thuật & xác thực giáo dục',
+    tagline: 'Blockchain thế hệ 3 xây dựng theo quy trình nghiên cứu khoa học bình duyệt (peer-reviewed) chú trọng bảo mật & tính bền vững.',
+    founders: 'Charles Hoskinson (đồng sáng lập Ethereum) & Jeremy Wood.', org: 'Input Output Global (IOG), Cardano Foundation (Thụy Sĩ) & Emurgo.',
+    launched: '09/2017', consensus: 'Ouroboros Proof of Stake · Tổng cung tối đa 45 tỷ ADA',
+    whatItDoes: 'Cung cấp nền tảng hợp đồng thông minh độ tin cậy cao, đặt nặng tính an toàn toán học để chạy hạ tầng quốc gia, tài chính và định danh.',
+    tokenUtility: ['Trả phí giao dịch & chạy dApp trên Cardano.', 'Staking lỏng không khóa cứng (liquid staking) an toàn ngay trong ví.', 'Biểu quyết quản trị ngân quỹ phát triển Project Catalyst (Voltaire).'],
+    societyApps: ['Lưu trữ bằng cấp & hồ sơ học tập chống làm giả cho hàng triệu học sinh tại châu Phi (Ethiopia).', 'Truy xuất nguồn gốc nông sản (cà phê, rượu vang) và cung cấp tài chính vi mô cho người chưa có tài khoản ngân hàng.'],
+    moat: 'Cộng đồng staking trung thành cao, nền tảng nghiên cứu bài bản và chưa từng dừng mạng (uptime 100%).', risk: 'Phát triển thận trọng nên hệ sinh thái DeFi/TVL nhỏ hơn nhiều so với Ethereum và Solana.',
+    links: { website: 'https://cardano.org/', explorer: 'https://cardanoscan.io/' },
+  },
+  AVAX: {
+    id: 'avalanche-2', shortRole: 'Emin Gün Sirer (2020) · Mạng blockchain siêu tốc cho RWA, ngân hàng & game',
+    tagline: 'Nền tảng cho phép doanh nghiệp và ngân hàng tự tạo chuỗi blockchain riêng (L1/Subnets) tốc độ hoàn tất giao dịch dưới 1 giây.',
+    founders: 'Emin Gün Sirer (Giáo sư Khoa học máy tính ĐH Cornell), Kevin Sekniqi & Maofan "Ted" Yin.', org: 'Ava Labs (Mỹ) & Avalanche Foundation.',
+    launched: '09/2020', consensus: 'Avalanche Consensus (PoS) · Tổng cung tối đa 720 triệu AVAX (đốt 100% phí gas)',
+    whatItDoes: 'Cho phép vừa chạy dApp chung vừa mở các chuỗi chuyên biệt (Subnets/Avalanche L1) tuân thủ đúng luật KYC/bảo mật cho từng ngân hàng hoặc hãng game mà không bị tắc nghẽn lẫn nhau.',
+    tokenUtility: ['Trả phí gas (bị đốt vĩnh viễn) trên C-Chain và xác thực các mạng con.', 'Staking bảo mật mạng lưới (validator).', 'Thanh toán & tài sản thế chấp trong DeFi/RWA.'],
+    societyApps: ['Thử nghiệm token hóa quỹ đầu tư & trái phiếu cùng JPMorgan, Citi, Franklin Templeton.', 'Hỗ trợ giải cứu thiên tai (Deloitte dùng Avalanche tăng tốc giải ngân tiền cứu trợ FEMA tại Mỹ) và vé sự kiện chống giả mạo.'],
+    moat: 'Thời gian xác nhận dứt khoát <1 giây và kiến trúc Subnet lý tưởng cho tổ chức tài chính truyền thống.', risk: 'Cạnh tranh gay gắt từ các Ethereum Layer 2 (Arbitrum, Base, Optimism) và Solana.',
+    links: { website: 'https://www.avax.network/', explorer: 'https://snowtrace.io/' },
+  },
+  LINK: {
+    id: 'chainlink', shortRole: 'Sergey Nazarov (2017) · "Cầu nối dữ liệu" Oracle số 1 đưa giá vàng, chứng khoán & thời tiết vào blockchain',
+    tagline: 'Hạ tầng Oracle và liên chuỗi (CCIP) tiêu chuẩn toàn ngành — kết nối hợp đồng thông minh với dữ liệu đời thực và hệ thống ngân hàng SWIFT.',
+    founders: 'Sergey Nazarov & Steve Ellis (cùng cố vấn học thuật Ari Juels – Cornell Tech).', org: 'Chainlink Labs.',
+    launched: '2017 (Mainnet 2019)', consensus: 'Mạng lưới node Oracle phi tập trung · Tổng cung tối đa 1 tỷ LINK',
+    whatItDoes: 'Blockchain vốn "mù" với thông tin bên ngoài (không tự biết giá vàng, giá VND hay chuyến bay có bị trễ không). Chainlink lấy dữ liệu từ hàng chục nguồn uy tín, đối chiếu chống gian lận rồi truyền an toàn vào hợp đồng thông minh.',
+    tokenUtility: ['Trả công cho các node cung cấp dữ liệu giá, số ngẫu nhiên & cầu nối xuyên chuỗi CCIP.', 'Staking thế chấp để bảo đảm node không gian lận dữ liệu.', 'Cơ chế Proof of Reserve kiểm toán minh bạch tài sản bảo chứng của ETF & Stablecoin.'],
+    societyApps: ['Hợp tác thử nghiệm cùng SWIFT, Euroclear, ANZ, Fidelity đưa tài sản truyền thống (RWA) luân chuyển xuyên chuỗi an toàn.', 'Bảo hiểm nông nghiệp tự động (Arbol): cảm biến báo hạn hán/mưa bão là hợp đồng tự giải ngân đền bù ngay cho nông dân, không cần giấy tờ rườm rà.'],
+    moat: 'Chiếm lĩnh thị phần Oracle gần như tuyệt đối trong DeFi (bảo vệ hàng chục tỷ USD TVL) và là đối tác số 1 của SWIFT/ngân hàng.', risk: 'Phần lớn giá trị thu phí từng chảy về node vận hành nên thị trường hay theo dõi hiệu quả dòng tiền quay lại cho người giữ token LINK.',
+    links: { website: 'https://chain.link/', explorer: 'https://etherscan.io/token/0x514910771af9ca656af840dff83e8264ecf986ca' },
+  },
+  DOT: {
+    id: 'polkadot', shortRole: 'Gavin Wood (2020) · "Mạng của các Blockchain" kết nối an toàn nhiều chuỗi chuyên biệt',
+    tagline: 'Hạ tầng Layer 0 giúp nhiều blockchain chuyên biệt (tài chính, DePIN, game, định danh) giao tiếp và dùng chung bảo mật.',
+    founders: 'Gavin Wood (đồng sáng lập Ethereum, người viết ngôn ngữ Solidity), Robert Habermeier & Peter Czaban.', org: 'Web3 Foundation & Parity Technologies.',
+    launched: '05/2020', consensus: 'Nominated Proof of Stake (NPoS) · Kiến trúc Relay Chain + Parachains / Agile Coretime',
+    whatItDoes: 'Giải quyết tình trạng các blockchain đứng cô lập không nói chuyện được với nhau, cho phép các dự án (như peaq, Mythical Games) thuê trực tiếp năng lực tính toán và bảo mật dùng chung.',
+    tokenUtility: ['Staking bảo mật toàn hệ sinh thái.', 'Mua "Coretime" (không gian khối) để vận hành blockchain riêng.', 'Biểu quyết quản trị trực tiếp trên chuỗi (OpenGov).'],
+    societyApps: ['Chạy các mạng DePIN/IoT (peaq, Robonomics) và trò chơi đại chúng (NFL Rivals).', 'Đào tạo lập trình viên blockchain mã nguồn mở toàn cầu thông qua Polkadot Blockchain Academy.'],
+    moat: 'Năng lực kỹ thuật hàng đầu từ Gavin Wood và hệ thống quản trị phi tập trung OpenGov tiên tiến.', risk: 'Trải nghiệm phức tạp, cạnh tranh mạnh từ hệ Ethereum Rollups & Cosmos.',
+    links: { website: 'https://polkadot.com/', explorer: 'https://polkadot.subscan.io/' },
+  },
+  TON: {
+    id: 'the-open-network', shortRole: 'Anh em Pavel & Nikolai Durov (2018) · Blockchain tích hợp thẳng vào gần 1 tỷ người dùng Telegram',
+    tagline: 'Mạng blockchain tốc độ cao tích hợp sâu trong ứng dụng nhắn tin Telegram — giúp gửi tiền, mini-app và dịch vụ số dễ như gửi tin nhắn.',
+    founders: 'Khởi xướng bởi anh em Nikolai & Pavel Durov (nhà sáng lập Telegram). Sau đó chuyển giao cho cộng đồng mở TON Foundation.', org: 'TON Foundation.',
+    launched: '2018 (Mở rộng mạnh 2023–2024 cùng Telegram Mini Apps)', consensus: 'Proof of Stake + Dynamic Sharding',
+    whatItDoes: 'Tận dụng gần 1 tỷ người dùng sẵn có của Telegram để biến Telegram thành "Siêu ứng dụng" (giống WeChat): mở ví, chuyển USDT/TON miễn phí qua chat, chơi game, mua dịch vụ số ngay trong khung nhắn tin.',
+    tokenUtility: ['Trả phí gas, mua tên miền (@username, số điện thoại ẩn danh) trên Fragment.', 'Trả tiền quảng cáo Telegram Ads và chia sẻ doanh thu cho chủ kênh.', 'Staking bảo mật mạng lưới.'],
+    societyApps: ['Giúp hàng trăm triệu người chưa từng dùng crypto tiếp cận thanh toán xuyên biên giới chỉ bằng 1 chạm trong Telegram.', 'Hỗ trợ kinh tế sáng tạo nội dung & thương mại mini-app trực tiếp không qua phí kho ứng dụng 30%.'],
+    moat: 'Kênh phân phối độc quyền ngay trong ứng dụng Telegram với gần 1 tỷ người dùng.', risk: 'Phụ thuộc lớn vào chính sách quản lý & rủi ro pháp lý nhắm vào Telegram và nhà sáng lập.',
+    links: { website: 'https://ton.org/', explorer: 'https://tonviewer.com/' },
+  },
+  SUI: {
+    id: 'sui', shortRole: 'Evan Cheng & cựu đội ngũ Meta Diem (2023) · Blockchain hướng đối tượng siêu mượt ngôn ngữ Move',
+    tagline: 'Blockchain Layer 1 thế hệ mới xây dựng bằng ngôn ngữ Move an toàn, xử lý song song giao dịch cực nhanh cho game, tài chính & thương mại.',
+    founders: 'Evan Cheng, Sam Blackshear, Adeniyi Abiodun, George Danezis, Kostas Chalkias (cựu kiến trúc sư dự án Libra/Diem của Meta/Facebook).', org: 'Mysten Labs & Sui Foundation (hậu thuẫn bởi a16z, Binance Labs, Coinbase Ventures).',
+    launched: '05/2023', consensus: 'Mysticeti Proof of Stake · Tổng cung tối đa 10 tỷ SUI',
+    whatItDoes: 'Thay vì xếp hàng mọi giao dịch nối đuôi nhau như blockchain cũ, Sui mô hình hóa tài sản theo dạng "Đối tượng" (Objects) nên các giao dịch độc lập chạy song song tức thì (~0,4 giây). Hỗ trợ zkLogin đăng nhập ví thẳng bằng Google/Apple.',
+    tokenUtility: ['Trả phí gas và quỹ lưu trữ dữ liệu trên chuỗi (Storage Fund).', 'Staking bảo mật mạng lưới.', 'Thanh khoản trung tâm cho DeFi, GameFi và quản trị nâng cấp.'],
+    societyApps: ['Đăng nhập bằng Google/Apple (zkLogin) xóa bỏ rào cản 12 từ khóa khó nhớ cho người dùng mới.', 'Vận hành game AAA, vé điện tử, vật phẩm số sở hữu thật & thương mại điện tử tốc độ cao.'],
+    moat: 'Đội ngũ mật mã học hàng đầu từ Meta/Facebook; ngôn ngữ Move an toàn giảm thiểu lỗi hack hợp đồng.', risk: 'Lịch mở khóa token (token unlock) lớn theo thời gian và cạnh tranh trực tiếp với Solana & Aptos.',
+    links: { website: 'https://sui.io/', explorer: 'https://suivision.xyz/' },
+  },
+  APT: {
+    id: 'aptos', shortRole: 'Mo Shaikh & Avery Ching (2022) · Blockchain ngôn ngữ Move hiệu năng cao từ cựu đội ngũ Meta',
+    tagline: 'Mạng Layer 1 hướng đến bảo mật doanh nghiệp, tốc độ giao dịch cực cao và thanh toán tài chính toàn cầu.',
+    founders: 'Mo Shaikh & Avery Ching (cựu lãnh đạo dự án Diem/Novi của Meta/Facebook).', org: 'Aptos Labs & Aptos Foundation (hậu thuẫn bởi a16z, Jump Crypto, Franklin Templeton).',
+    launched: '10/2022', consensus: 'AptosBFT PoS + Block-STM thực thi song song',
+    whatItDoes: 'Kế thừa công nghệ ngôn ngữ Move an toàn từ dự án tiền số của Facebook, tối ưu thông lượng lớn phục vụ tổ chức tài chính, ví trả tiền nhanh và ứng dụng giải trí.',
+    tokenUtility: ['Trả phí gas giao dịch.', 'Staking bảo mật mạng lưới.', 'Biểu quyết quản trị & nâng cấp hệ thống.'],
+    societyApps: ['Thử nghiệm thanh toán xuyên biên giới, trái phiếu quỹ tiền tệ số (RWA) và chương trình khách hàng thân thiết (NBCUniversal, SK Telecom).'],
+    moat: 'Đội ngũ kỹ sư hệ thống kỳ cựu và hợp tác nhiều tập đoàn lớn châu Á & Mỹ.', risk: 'Lạm phát nguồn cung từ các đợt trả token cho nhà đầu tư/quỹ; cạnh tranh sát sao với Sui & Solana.',
+    links: { website: 'https://aptosfoundation.org/', explorer: 'https://explorer.aptoslabs.com/' },
+  },
+  TRX: {
+    id: 'tron', shortRole: 'Justin Sun (2017) · Mạng chuyển Stablecoin USDT rẻ & lớn nhất thế giới',
+    tagline: 'Mạng lưới thanh toán phổ biến nhất cho việc chuyển USD số (USDT) xuyên biên giới tại châu Á và các thị trường mới nổi.',
+    founders: 'Justin Sun.', org: 'TRON DAO.', launched: '2017 (Mainnet 2018)',
+    consensus: 'Delegated Proof of Stake (DPoS – 27 Super Representatives)',
+    whatItDoes: 'Cung cấp đường ray chuyển USDT ổn định, tốc độ 3 giây và chi phí rẻ hơn nhiều so với mạng Ethereum L1, trở thành kênh thanh toán thực tế cho thương mại xuất nhập khẩu và kiều hối.',
+    tokenUtility: ['Staking/đóng băng TRX để lấy Energy & Bandwidth chuyển USDT miễn phí.', 'Đốt TRX giảm phát từ phí giao dịch.', 'Quản trị 27 đại diện mạng lưới.'],
+    societyApps: ['Xử lý lượng USDT chuyển hàng ngày lớn hàng chục tỷ USD cho tiểu thương, kiều hối và thanh toán quốc tế tại các nước đang phát triển.'],
+    moat: 'Thanh khoản USDT cực lớn và thói quen ăn sâu của người dùng châu Á.', risk: 'Độ tập trung cao và từng dính nhiều tranh cãi pháp lý xoay quanh người sáng lập.',
+    links: { website: 'https://tron.network/', explorer: 'https://tronscan.org/' },
+  },
+  UNI: {
+    id: 'uniswap', shortRole: 'Hayden Adams (2018) · Sàn giao dịch phi tập trung (DEX) số 1 thế giới không cần trung gian',
+    tagline: 'Giao thức tự động khớp lệnh (AMM) lớn nhất lịch sử DeFi — giúp ai cũng có thể hoán đổi token trực tiếp từ ví cá nhân 24/7.',
+    founders: 'Hayden Adams (cựu kỹ sư cơ khí Siemens).', org: 'Uniswap Labs & Uniswap Foundation.', launched: '11/2018',
+    consensus: 'Giao thức trên Ethereum, L2s & Unichain · Cung tối đa 1 tỷ UNI',
+    whatItDoes: 'Thay thế sổ lệnh sàn tập trung bằng "bể thanh khoản tự động" minh bạch mã nguồn mở, không ai có thể đóng băng tài khoản hay giữ tiền của bạn.',
+    tokenUtility: ['Biểu quyết quản trị thay đổi giao thức, triển khai trên mạng mới.', 'Quản lý cơ chế thu phí giao thức (fee switch) & Unichain.'],
+    societyApps: ['Cung cấp thanh khoản tài chính 24/7 minh bạch không qua ngân hàng/sàn giữ tiền; mở đường cho startup phát hành & giao dịch tài sản số công bằng.'],
+    moat: 'Khối lượng giao dịch DEX số 1, mã nguồn chuẩn được hàng trăm sàn khác sao chép.', risk: 'Rủi ro quy định chứng khoán Mỹ & giá trị token UNI phụ thuộc việc bật chia sẻ phí.',
+    links: { website: 'https://app.uniswap.org/', explorer: 'https://etherscan.io/token/0x1f9840a85d5af5bf1d1762f925bdaddc4201f984' },
+  },
+  AAVE: {
+    id: 'aave', shortRole: 'Stani Kulechov (2017) · "Ngân hàng phi tập trung" vay & gửi tiết kiệm lớn nhất thế giới',
+    tagline: 'Giao thức cho vay & đi vay tài sản số minh bạch 100% bằng hợp đồng thông minh, hoạt động không ngừng nghỉ qua mọi biến động thị trường.',
+    founders: 'Stani Kulechov.', org: 'Aave Labs & Aave DAO.', launched: '2017 (đổi tên từ ETHLend thành Aave năm 2020)',
+    consensus: 'Giao thức DeFi trên Ethereum & nhiều mạng L2 · Cung tối đa 16 triệu AAVE',
+    whatItDoes: 'Người có tiền nhàn rỗi nạp vào nhận lãi tự động; người cần tiền thế chấp crypto (như ETH, BTC) để vay stablecoin tức thì mà không cần chứng minh thu nhập hay chờ ngân hàng duyệt.',
+    tokenUtility: ['Staking trong Safety Module bảo hiểm giao thức & nhận thưởng.', 'Quản trị rủi ro lãi suất, tài sản thế chấp & stablecoin GHO.', 'Cơ chế mua lại/phân phối giá trị đề xuất từ doanh thu thật của giao thức.'],
+    societyApps: ['Cung cấp dịch vụ tín dụng tự động toàn cầu không phân biệt quốc gia, lịch sử tín dụng hay giờ hành chính.'],
+    moat: 'TVL cho vay số 1 thị trường DeFi, uy tín bảo mật cực cao chưa từng bị hack mất tiền lõi giao thức.', risk: 'Rủi ro nợ xấu nếu giá tài sản thế chấp sụt giảm cực đoan (dù có thanh lý tự động).',
+    links: { website: 'https://aave.com/', explorer: 'https://etherscan.io/token/0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9' },
+  },
+  ARB: {
+    id: 'arbitrum', shortRole: 'Ed Felten & Offchain Labs (2021) · Layer 2 mở rộng Ethereum lớn nhất về DeFi',
+    tagline: 'Mạng Optimistic Rollup giúp giao dịch Ethereum nhanh gấp hàng chục lần và rẻ hơn 90% nhưng vẫn thừa hưởng bảo mật Ethereum.',
+    founders: 'Ed Felten (cựu Giáo sư ĐH Princeton), Steven Goldfeder & Harry Kalodner.', org: 'Offchain Labs & Arbitrum Foundation.',
+    launched: '08/2021 (Ra mắt token ARB 03/2023)', consensus: 'Optimistic Rollup (bảo mật gốc bởi Ethereum)',
+    whatItDoes: 'Gom hàng trăm giao dịch lại xử lý ngoài chuỗi chính rồi gửi bằng chứng ngắn gọn về Ethereum, giải quyết bài toán phí gas đắt.',
+    tokenUtility: ['Quản trị DAO lớn nhất mảng Layer 2 (quản lý quỹ tài trợ & nâng cấp kỹ thuật).'],
+    societyApps: ['Giúp dịch vụ tài chính DeFi, thanh toán nhỏ và ứng dụng tiêu dùng trên Ethereum khả thi với người thu nhập trung bình.'],
+    moat: 'TVL & hệ sinh thái DeFi lớn nhất nhóm Ethereum L2.', risk: 'Token hiện thiên về quản trị (không trả phí gas trực tiếp bằng ARB), cạnh tranh mạnh từ Base & Optimism.',
+    links: { website: 'https://arbitrum.io/', explorer: 'https://arbiscan.io/' },
+  },
+  OP: {
+    id: 'optimism', shortRole: 'Jinglan Wang, Karl Floersch & Ben Jones (2021) · Liên minh Superchain Layer 2 (Base, Sony, Kraken)',
+    tagline: 'Xây dựng bộ công cụ OP Stack giúp các tập đoàn lớn (Coinbase Base, Sony, Kraken) cùng chạy mạng Layer 2 tương thích Ethereum.',
+    founders: 'Jinglan Wang, Karl Floersch, Ben Jones & Kevin Ho.', org: 'OP Labs & Optimism Foundation.', launched: '2021 (Token OP 05/2022)',
+    consensus: 'Optimistic Rollup / OP Stack Superchain',
+    whatItDoes: 'Chia sẻ mã nguồn mở miễn phí để mọi công ty dựng chuỗi Layer 2 riêng và đóng góp lại một phần doanh thu phí vào quỹ cộng đồng RetroPGF.',
+    tokenUtility: ['Biểu quyết quản trị ngân sách phát triển cộng đồng (RetroPGF) & cấu hình Superchain.'],
+    societyApps: ['Mô hình kinh tế độc đáo tài trợ ngược (Retroactive Public Goods Funding) cho các lập trình viên phần mềm mở hữu ích cho xã hội.'],
+    moat: 'Hiệu ứng mạng lưới Superchain cực mạnh (Coinbase Base, Worldchain, Soneium của Sony, Unichain đều dùng OP Stack).', risk: 'Áp lực mở khóa token & token chủ yếu dùng để quản trị.',
+    links: { website: 'https://www.optimism.io/', explorer: 'https://optimistic.etherscan.io/' },
+  },
+  FIL: {
+    id: 'filecoin', shortRole: 'Juan Benet (2020) · Mạng lưu trữ dữ liệu đám mây phi tập trung (thay thế AWS S3)',
+    tagline: 'Kết nối các kho ổ cứng trống toàn cầu thành dịch vụ lưu trữ dữ liệu vĩnh viễn, chống kiểm duyệt và giá rẻ.',
+    founders: 'Juan Benet (người tạo giao thức IPFS).', org: 'Protocol Labs & Filecoin Foundation.', launched: '10/2020',
+    consensus: 'Proof of Replication & Proof of Spacetime',
+    whatItDoes: 'Khuyến khích người cho thuê ổ cứng chứng minh liên tục rằng dữ liệu của khách đang được lưu trữ nguyên vẹn, không bị mất hoặc sửa đổi.',
+    tokenUtility: ['Trả phí lưu trữ & truy xuất dữ liệu.', 'Thế chấp (collateral) cho nhà cung cấp ổ cứng đảm bảo chất lượng dịch vụ.'],
+    societyApps: ['Lưu trữ bản sao dữ liệu khoa học, lịch sử, kho tư liệu UNESCO/Internet Archive và dữ liệu huấn luyện AI miễn phí kiểm duyệt.'],
+    moat: 'Mạng lưu trữ phi tập trung quy mô lớn nhất, gắn liền chuẩn web thế hệ mới IPFS.', risk: 'Cạnh tranh gay gắt về giá từ Cloud truyền thống (AWS/Google) & nguồn cung lạm phát lớn.',
+    links: { website: 'https://filecoin.io/', explorer: 'https://filfox.info/' },
+  },
+  ICP: {
+    id: 'internet-computer', shortRole: 'Dominic Williams (2021) · Đưa toàn bộ web, phần mềm & AI chạy trực tiếp trên blockchain',
+    tagline: 'Tham vọng thay thế máy chủ đám mây truyền thống (AWS/Google Cloud) để web & ứng dụng AI chạy hoàn toàn phi tập trung trên chuỗi.',
+    founders: 'Dominic Williams.', org: 'DFINITY Foundation (Thụy Sĩ).', launched: '05/2021',
+    consensus: 'Chain-Key Cryptography (Threshold Relay)',
+    whatItDoes: 'Khác với blockchain chỉ lưu số dư, ICP cho phép lưu cả giao diện web, cơ sở dữ liệu và thậm chí chạy mô hình AI trực tiếp trên mạng lưới node toàn cầu.',
+    tokenUtility: ['Đổi sang "Cycles" để trả phí máy chủ chạy web/app/AI trên chuỗi.', 'Khóa staking trong Network Nervous System (NNS) để biểu quyết quản trị & nhận thưởng.'],
+    societyApps: ['Xây dựng mạng xã hội, diễn đàn, app doanh nghiệp không phụ thuộc máy chủ tập trung nên khó bị sập hay kiểm duyệt.', 'Hỗ trợ AI chạy xác thực trực tiếp trên blockchain chống sửa đổi kết quả.'],
+    moat: 'Năng lực kỹ thuật mật mã học sâu & đội ngũ nghiên cứu lớn nhất ngành tại Thụy Sĩ.', risk: 'Hệ sinh thái người dùng & dòng tiền DeFi nhỏ hơn nhiều đối thủ.',
+    links: { website: 'https://internetcomputer.org/', explorer: 'https://dashboard.internetcomputer.org/' },
+  },
+  AKT: {
+    id: 'akash-network', shortRole: 'Greg Osuri & Adam Bozanich (2020) · Chợ thuê GPU & đám mây phi tập trung cho AI',
+    tagline: 'Siêu chợ điện toán đám mây mã nguồn mở — đấu giá ngược giúp thuê GPU NVIDIA và CPU huấn luyện AI rẻ hơn nhiều so với AWS.',
+    founders: 'Greg Osuri & Adam Bozanich.', org: 'Overclock Labs.', launched: '09/2020', consensus: 'Proof of Stake (Cosmos SDK)',
+    whatItDoes: 'Kết nối trung tâm dữ liệu dư thừa công suất với startup AI cần GPU qua cơ chế đấu giá công khai để tối ưu chi phí thấp nhất.',
+    tokenUtility: ['Thanh toán hợp đồng thuê máy chủ CPU/GPU.', 'Staking bảo mật mạng & quản trị giao thức.', 'Cơ chế thu phí (take rate) phân bổ cho cộng đồng.'],
+    societyApps: ['Giảm rào cản chi phí máy chủ giúp startup AI và nhà nghiên cứu độc lập tiếp cận GPU H100/A100 dễ dàng.'],
+    moat: 'Ra mắt sớm, minh bạch mã nguồn và tập trung đúng nhu cầu điện toán AI thực tế.', risk: 'Cạnh tranh gay gắt từ Render, io.net và hạ tầng Cloud lớn.',
+    links: { website: 'https://akash.network/', explorer: 'https://www.mintscan.io/akash' },
+  },
+  AR: {
+    id: 'arweave', shortRole: 'Sam Williams (2018) · "Ổ cứng vĩnh cửu" lưu trữ dữ liệu trả tiền 1 lần giữ mãi 200+ năm',
+    tagline: 'Nền tảng lưu trữ vĩnh viễn Permaweb — lưu dữ liệu lịch sử, NFT, mã nguồn và chạy tính toán song song trên mạng AO.',
+    founders: 'Sam Williams & William Jones.', org: 'Forward Research / Arweave.', launched: '06/2018',
+    consensus: 'Succinct Proofs of Random Access (SPoRa) · Cung tối đa 66 triệu AR',
+    whatItDoes: 'Người dùng chỉ trả phí 1 lần duy nhất dựa trên chi phí lưu trữ dài hạn giảm dần theo định luật Moore để giữ tài liệu tồn tại vĩnh viễn không bị xóa.',
+    tokenUtility: ['Thanh toán phí lưu trữ vĩnh viễn.', 'Phần thưởng cho thợ đào giữ dữ liệu nguyên vẹn & vận hành hệ siêu máy tính AO.'],
+    societyApps: ['Lưu trữ bất biến tài liệu lịch sử, báo chí điều tra, dữ liệu biến đổi khí hậu và hồ sơ nghiên cứu công khai chống thất lạc hoặc bị xóa sổ.'],
+    moat: 'Mô hình lưu trữ vĩnh viễn độc đáo, cung hữu hạn 66 triệu AR.', risk: 'Cạnh tranh từ Filecoin/Cloud; hiệu quả thực tế của nền tảng AO cần thêm thời gian chứng minh.',
+    links: { website: 'https://www.arweave.org/', explorer: 'https://viewblock.io/arweave' },
+  },
+  HBAR: {
+    id: 'hedera-hashgraph', shortRole: 'Leemon Baird & Mance Harmon (2018) · Mạng doanh nghiệp hội đồng Google, IBM, Dell, Boeing',
+    tagline: 'Công nghệ sổ cái phân tán Hashgraph cực nhanh, tiêu thụ điện siêu thấp, quản trị bởi hội đồng các tập đoàn toàn cầu.',
+    founders: 'Tiến sĩ Leemon Baird & Mance Harmon.', org: 'Hội đồng Hedera (Google, IBM, Boeing, Dell, LG, Standard Bank, Hitachi...).',
+    launched: '2019', consensus: 'Hashgraph ABFT (không phải blockchain truyền thống) · Cung tối đa 50 tỷ HBAR',
+    whatItDoes: 'Đạt tính bảo mật toán học cao nhất (ABFT) với 10.000+ TPS, phí giao dịch cố định tính bằng USD (~$0,0001) cực hợp cho doanh nghiệp lớn.',
+    tokenUtility: ['Phí dịch vụ mạng lưới, hợp đồng thông minh & chứng thực dữ liệu.', 'Staking bảo mật node mạng lưới.'],
+    societyApps: ['Hệ thống theo dõi lượng khí thải carbon doanh nghiệp, chuỗi cung ứng dược phẩm và thanh toán quốc tế tức thời.'],
+    moat: 'Hội đồng quản trị gồm nhiều tập đoàn Fortune 500 uy tín, siêu tiết kiệm năng lượng.', risk: 'Mô hình quản trị tập đoàn ít "phi tập trung" theo mắt cộng đồng crypto thuần túy.',
+    links: { website: 'https://hedera.com/', explorer: 'https://hashscan.io/' },
+  },
+  XLM: {
+    id: 'stellar', shortRole: 'Jed McCaleb (2014) · Thanh toán kiều hối quốc tế giá rẻ cho người chưa có tài khoản ngân hàng',
+    tagline: 'Mạng thanh toán toàn cầu hợp tác MoneyGram & Franklin Templeton giúp chuyển tiền mặt ↔ crypto dễ dàng.',
+    founders: 'Jed McCaleb (đồng sáng lập Ripple/Mt.Gox) & Joyce Kim.', org: 'Stellar Development Foundation (tổ chức phi lợi nhuận).',
+    launched: '07/2014', consensus: 'Stellar Consensus Protocol (SCP)',
+    whatItDoes: 'Chuyên biệt hóa chuyển tiền xuyên biên giới và phát hành tiền pháp định số (USDC/fiat anchors) kết nối trực tiếp điểm nhận tiền mặt ngoài đời.',
+    tokenUtility: ['Trả phí giao dịch siêu rẻ & số dư tối thiểu chống spam.', 'Tài sản cầu nối giữa các đồng tiền quốc gia.'],
+    societyApps: ['Liên kết MoneyGram cho phép người dân tại hàng chục quốc gia gửi/rút tiền mặt ngay từ ví USDC không cần tài khoản ngân hàng; viện trợ nhân đạo Liên Hợp Quốc (UNHCR).'],
+    moat: 'Tổ chức phi lợi nhuận uy tín, mạng lưới cash-in/cash-out rộng khắp qua MoneyGram.', risk: 'Cạnh tranh sát với XRP và các mạng chuyển Stablecoin rẻ (Solana, Tron).',
+    links: { website: 'https://stellar.org/', explorer: 'https://stellar.expert/' },
+  },
+  LTC: {
+    id: 'litecoin', shortRole: 'Charlie Lee (2011) · "Bạc kỹ thuật số" thanh toán nhanh hơn Bitcoin gấp 4 lần',
+    tagline: 'Một trong những đồng tiền số lâu đời và ổn định nhất thị trường — tối ưu cho thanh toán hàng ngày.',
+    founders: 'Charlie Lee (cựu kỹ sư Google, cựu Giám đốc kỹ thuật Coinbase).', org: 'Litecoin Foundation.', launched: '10/2011',
+    consensus: 'Proof of Work (Scrypt) · Tổng cung cứng 84 triệu LTC',
+    whatItDoes: 'Hoạt động như bản song song nhẹ hơn của Bitcoin (khối 2,5 phút thay vì 10 phút), tích hợp tính năng ẩn danh tùy chọn MWEB.',
+    tokenUtility: ['Thanh toán hàng ngày trên các cổng thanh toán crypto (BitPay, PayPal).', 'Lưu trữ giá trị & thử nghiệm nâng cấp sớm cho Bitcoin.'],
+    societyApps: ['Là một trong những phương thức thanh toán crypto được dùng nhiều nhất cho mua bán hàng hóa trực tuyến giá trị nhỏ toàn cầu.'],
+    moat: 'Hoạt động liên tục 100% thời gian từ 2011, độ nhận diện cao và hỗ trợ rộng rãi trên PayPal/Visa.', risk: 'Ít câu chuyện tăng trưởng đột phá so với nhóm AI/L1 mới.',
+    links: { website: 'https://litecoin.org/', explorer: 'https://litecoinspace.org/' },
+  },
+  ONDO: {
+    id: 'ondo-finance', shortRole: 'Nathan Allman (2021) · Cầu nối đưa Trái phiếu Kho bạc Mỹ (RWA) lên blockchain',
+    tagline: 'Dự án tiên phong token hóa tài sản tài chính truyền thống an toàn (trái phiếu chính phủ Mỹ, quỹ thị trường tiền tệ) cho nhà đầu tư toàn cầu.',
+    founders: 'Nathan Allman (cựu đội ngũ tài sản số Goldman Sachs) & Pinku Surana.', org: 'Ondo Finance & Ondo Foundation (hậu thuẫn bởi Pantera Capital, Founders Fund, Coinbase).',
+    launched: '2021 (Token ONDO 01/2024)', consensus: 'ERC-20 trên Ethereum & đa chuỗi · Cung tối đa 10 tỷ ONDO',
+    whatItDoes: 'Giúp nhà đầu tư toàn cầu (không cần mở tài khoản chứng khoán Mỹ) nắm giữ phiên bản token hóa của trái phiếu Kho bạc Mỹ (OUSG, USDY) hưởng lãi suất USD an toàn 24/7.',
+    tokenUtility: ['Biểu quyết quản trị DAO đối với thông số tài chính của hệ sinh thái Flux Finance & Ondo.', 'Xây dựng hạ tầng thanh toán tài sản RWA.'],
+    societyApps: ['Mở cửa thị trường vốn Mỹ/lãi suất trái phiếu an toàn cho người dân ở các nước đang phát triển vốn trước đây khó tiếp cận.'],
+    moat: 'Hợp tác trực tiếp với hệ sinh thái quỹ của BlackRock & tuân thủ pháp lý bài bản.', risk: 'Phụ thuộc khung pháp lý chứng khoán & lãi suất Cục Dự trữ Liên bang Mỹ (Fed).',
+    links: { website: 'https://ondo.finance/', explorer: 'https://etherscan.io/token/0xfAbA6f8e4a5E8Ab82F62fe7C39859FA577269BE3' },
+  },
+  WLD: {
+    id: 'worldcoin-wld', shortRole: 'Sam Altman (CEO OpenAI) & Alex Blania (2019) · Chứng minh "tôi là người thật" giữa kỷ nguyên AI',
+    tagline: 'Xây dựng hệ thống định danh nhân tính toàn cầu (World ID) để phân biệt con người thật với bot AI và hướng tới thu nhập cơ bản (UBI).',
+    founders: 'Sam Altman (CEO OpenAI), Alex Blania & Max Novendstern.', org: 'Tools for Humanity & World Foundation.', launched: '07/2023',
+    consensus: 'Optimistic Rollup (World Chain trên OP Stack) · Cung tối đa 10 tỷ WLD',
+    whatItDoes: 'Khi AI giả giọng, giả mặt và tạo hàng triệu tài khoản ảo trên mạng, Worldcoin dùng thiết bị cầu quét mống mắt (Orb) tạo mã băm ẩn danh xác minh duy nhất 1 người = 1 ID mà không lưu ảnh thật.',
+    tokenUtility: ['Phân phối miễn phí (airdrop) cho người đã xác minh nhân tính.', 'Quản trị và thanh toán dịch vụ xác thực trong hệ sinh thái World Chain.'],
+    societyApps: ['Chống bot spam, gian lận bầu cử/tài khoản ảo, phân biệt nghệ sĩ thật vs nội dung AI rác trên Internet.', 'Thử nghiệm phát trợ cấp thu nhập cơ bản (UBI) trực tiếp tới người dân.'],
+    moat: 'Sức ảnh hưởng khổng lồ của Sam Altman (OpenAI) & bài toán nhân tính AI ngày càng cấp bách.', risk: 'Bị nhiều quốc gia điều tra quyền riêng tư sinh trắc học & áp lực lạm phát nguồn cung mở khóa token cao.',
+    links: { website: 'https://world.org/', explorer: 'https://etherscan.io/token/0x163f8c2467924be0ae7b5347228cabf260318753' },
+  },
+  POL: {
+    id: 'polygon-ecosystem-token', shortRole: 'Sandeep Nailwal & Jaynti Kanani (2017) · Mở rộng Ethereum & AggLayer cho thương hiệu lớn',
+    tagline: 'Hệ sinh thái mở rộng Ethereum đa chuỗi (PoS, zkEVM, AggLayer) được nhiều tập đoàn như Starbucks, Nike, Polymarket lựa chọn.',
+    founders: 'Jaynti Kanani, Sandeep Nailwal, Anurag Arjun & Mihailo Bjelic.', org: 'Polygon Labs.', launched: '2017 (MATIC → nâng cấp sang POL năm 2024)',
+    consensus: 'Proof of Stake + Zero-Knowledge (zkEVM)',
+    whatItDoes: 'Giúp doanh nghiệp lớn xây ứng dụng Web3 phí rẻ trên nền tảng tương thích Ethereum và kết nối thanh khoản thống nhất qua AggLayer.',
+    tokenUtility: ['Phí gas mạng Polygon PoS.', 'Staking bảo mật đa chuỗi (hyperproductive token) trong AggLayer.'],
+    societyApps: ['Vận hành thị trường dự đoán Polymarket (nơi dự báo tin tức, bầu cử, kinh tế chính xác cao), thanh toán ổn định & vé/loyalty cho doanh nghiệp toàn cầu.'],
+    moat: 'Độ phủ rộng với thương hiệu truyền thống & nền tảng công nghệ Zero-Knowledge hàng đầu.', risk: 'Cạnh tranh gay gắt từ Arbitrum, Base (Coinbase) & Optimism.',
+    links: { website: 'https://polygon.technology/', explorer: 'https://polygonscan.com/' },
+  },
+  KAS: {
+    id: 'kaspa', shortRole: 'Yonatan Sompolinsky (2021) · Blockchain PoW thế hệ mới siêu tốc theo kiến trúc BlockDAG',
+    tagline: 'Giải quyết nút thắt tốc độ của Bitcoin: giữ nguyên tinh thần Proof of Work công bằng nhưng xử lý nhiều khối song song cực nhanh.',
+    founders: 'Yonatan Sompolinsky (tác giả giao thức GHOST được trích dẫn trong chính Whitepaper Ethereum!) cùng nhóm nghiên cứu DAGLabs.', org: 'Phát hành công bằng (fair launch), không có quỹ đầu tư giữ trước coin.',
+    launched: '11/2021', consensus: 'Proof of Work kHeavyHash / BlockDAG (GHOSTDAG) · Cung tối đa ~28,7 tỷ KAS',
+    whatItDoes: 'Thay vì loại bỏ các khối tạo ra cùng lúc như Bitcoin, Kaspa giữ lại và sắp xếp tất cả bằng đồ thị BlockDAG giúp xác nhận giao dịch chỉ trong vài giây.',
+    tokenUtility: ['Thanh toán ngang hàng tốc độ cao, bảo mật PoW và lưu trữ giá trị.'],
+    societyApps: ['Tạo ra lựa chọn tiền tệ PoW công bằng, không bị quỹ VC thao túng nhưng đủ nhanh để trả tiền cafe hàng ngày.'],
+    moat: 'Phát hành công bằng (không pre-mine), công nghệ BlockDAG xuất sắc từ nhà nghiên cứu uy tín.', risk: 'Chưa có hệ sinh thái DeFi/Smart Contract trưởng thành như Solana hay Ethereum.',
+    links: { website: 'https://kaspa.org/', explorer: 'https://explorer.kaspa.org/' },
+  },
+  INJ: {
+    id: 'injective-protocol', shortRole: 'Eric Chen & Albert Chon (2018) · Blockchain L1 tối ưu riêng cho sàn phái sinh & tài chính',
+    tagline: 'Nền tảng Layer 1 chuyên biệt cho giao dịch tài chính, sổ lệnh phi tập trung, chứng khoán/RWA và đại lý AI tài chính (iAgent).',
+    founders: 'Eric Chen & Albert Chon.', org: 'Injective Labs (hậu thuẫn bởi Binance, Pantera Capital, Jump Crypto, Mark Cuban).', launched: '2020',
+    consensus: 'Proof of Stake (Cosmos SDK) · Cơ chế đấu giá đốt 60% phí giao dịch hàng tuần',
+    whatItDoes: 'Xây sẵn mô-đun sổ lệnh (orderbook) ngay trong lõi blockchain giúp lập trình viên mở sàn phái sinh, forex, hàng hóa chống front-running.',
+    tokenUtility: ['Trả phí giao dịch, staking bảo mật & đấu giá đốt INJ định kỳ (burn auction).', 'Quản trị hệ sinh thái.'],
+    societyApps: ['Mở rộng quyền tiếp cận giao dịch tài chính minh bạch 24/7 không phụ thuộc sàn trung gian.'],
+    moat: 'Tốc độ nhanh, chống MEV và cơ chế đốt phí thực tế.', risk: 'Cạnh tranh gay gắt từ Hyperliquid, dYdX và các sàn DEX trên Solana.',
+    links: { website: 'https://injective.com/', explorer: 'https://explorer.injective.network/' },
+  },
+  PEPE: {
+    id: 'pepe', shortRole: 'Ẩn danh (2023) · Meme coin cộng đồng biểu tượng chú ếch Pepe trên Ethereum',
+    tagline: 'Đồng tiền thuần giải trí cộng đồng (không bán trước, thuế 0%), hoạt động như thước đo tâm lý đầu cơ/mạo hiểm của thị trường Crypto.',
+    founders: 'Đội ngũ ẩn danh (ra mắt công bằng trên Ethereum tháng 4/2023).', org: 'Không có tổ chức doanh nghiệp hay roadmap kỹ thuật chính thức.',
+    launched: '04/2023', consensus: 'ERC-20 trên Ethereum · Tổng cung 420,69 nghìn tỷ PEPE',
+    whatItDoes: 'Không xây dựng công nghệ hạ tầng mới; giá trị hoàn toàn đến từ sự lan truyền văn hóa Internet (meme) và thanh khoản đầu cơ.',
+    tokenUtility: ['Giao dịch đầu cơ biến động cao & đại diện văn hóa cộng đồng Internet.'],
+    societyApps: ['Không có ứng dụng thực tiễn cho xã hội/doanh nghiệp ngoài vai trò giải trí và kênh hút dòng tiền mới chú ý đến Ethereum.'],
+    moat: 'Độ nhận diện meme toàn cầu cực lớn và niêm yết đầy đủ trên Binance, Coinbase, Robinhood.', risk: 'Rủi ro rất cao — hoàn toàn không có dòng tiền cơ bản hay tài sản bảo chứng, có thể sụt giảm 70–90% khi thị trường hạ nhiệt.',
+    links: { website: 'https://www.pepe.vip/', explorer: 'https://etherscan.io/token/0x6982508145454ce325ddbe47a25d4ec3d2311933' },
+  },
+  SHIB: {
+    id: 'shiba-inu', shortRole: 'Ryoshi (2020) · Từ meme coin cộng đồng phát triển lên Layer 2 Shibarium',
+    tagline: 'Hệ sinh thái cộng đồng xây dựng sàn DEX ShibaSwap, mạng Layer 2 Shibarium và cơ chế đốt token giảm cung.',
+    founders: 'Ryoshi (ẩn danh); điều hành cộng đồng hiện tại bởi Shytoshi Kusama.', org: 'Cộng đồng ShibArmy.',
+    launched: '08/2020', consensus: 'ERC-20 trên Ethereum + Layer 2 Shibarium',
+    whatItDoes: 'Khởi đầu là đối thủ vui của Dogecoin, sau đó mở rộng sang sàn giao dịch, game, metaverse và mạng Layer 2 riêng.',
+    tokenUtility: ['Thanh toán giải trí/dịch vụ đối tác, staking và đốt giảm nguồn cung qua phí Shibarium.'],
+    societyApps: ['Từng tạo nên đợt quyên góp COVID-19 Ấn Độ hơn 1 tỷ USD nổi tiếng (qua Vitalik Buterin).'],
+    moat: 'Cộng đồng toàn cầu đông đảo (ShibArmy) và độ nhận diện cao.', risk: 'Nguồn cung khổng lồ (589 nghìn tỷ token) và độ ứng dụng thực tiễn còn khiêm tốn so với vốn hóa.',
+    links: { website: 'https://shibatoken.com/', explorer: 'https://etherscan.io/token/0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce' },
+  },
+};
+
+const CG_CAT_VI = {
+  'Artificial Intelligence (AI)': ['Xây dựng hạ tầng, tác nhân (AI Agent) hoặc tính toán cho trí tuệ nhân tạo.', 'Mở rộng quyền tiếp cận AI phi tập trung cho cộng đồng & startup nhỏ.'],
+  'DePIN': ['Kết nối thiết bị phần cứng ngoài đời (cảm biến, GPU, mạng WiFi, xe...) lên blockchain.', 'Chuyển mô hình hạ tầng độc quyền sang cộng đồng cùng đóng góp & chia sẻ doanh thu thực.'],
+  'Layer 1 (L1)': ['Mạng blockchain nền tảng độc lập chạy hợp đồng thông minh và ứng dụng Web3.', 'Cung cấp đường ray số minh bạch, hoạt động 24/7 không cần trung gian.'],
+  'Layer 2 (L2)': ['Mạng mở rộng tốc độ cao, giảm mạnh phí giao dịch cho blockchain gốc.', 'Giúp thanh toán và dịch vụ số tiếp cận người dùng phổ thông với phí siêu rẻ.'],
+  'Smart Contract Platform': ['Chạy hợp đồng thông minh tự động thực thi điều kiện không thể gian lận.', 'Giảm chi phí pháp lý, trung gian trong tài chính, thương mại và dịch vụ số.'],
+  'Decentralized Finance (DeFi)': ['Cung cấp dịch vụ tài chính (giao dịch, vay, tiết kiệm) tự động không qua ngân hàng.', 'Mở cửa tiếp cận tài chính toàn cầu cho mọi người chỉ bằng điện thoại.'],
+  'Real World Assets (RWA)': ['Số hóa (token hóa) tài sản đời thực như trái phiếu, vàng, bất động sản lên chuỗi.', 'Giúp chia nhỏ giá trị đầu tư và giao dịch minh bạch 24/7 xuyên biên giới.'],
+  'Meme': ['Đồng tiền cộng đồng mang tính văn hóa Internet & đầu cơ theo tâm lý thị trường.', 'Chủ yếu phục vụ giải trí cộng đồng, rủi ro biến động giá rất cao — nên quản trị vốn kỹ.'],
+  'Gaming (GameFi)': ['Hạ tầng & kinh tế vật phẩm số cho trò chơi Web3.', 'Cho phép người chơi thực sự sở hữu & giao dịch vật phẩm trong game.'],
+  'Storage': ['Mạng lưới cho thuê ổ cứng lưu trữ dữ liệu phi tập trung chống kiểm duyệt.', 'Bảo vệ dữ liệu công khai và giảm chi phí lưu trữ đám mây.'],
+  'Oracle': ['Cầu nối lấy dữ liệu thực tế (giá cả, thời tiết, tỷ giá) đưa vào blockchain an toàn.', 'Giúp hợp đồng thông minh tương tác chính xác với thế giới thực (bảo hiểm, tài chính).'],
+  'Stablecoins': ['Đồng tiền số neo giá ổn định theo tiền pháp định (USD, EUR...).', 'Phương tiện chuyển tiền & thanh toán quốc tế nhanh, rẻ, ít biến động giá.'],
+};
+
+const stripHtml = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const numCompact = (n) => {
+  if (n == null || !Number.isFinite(n)) return '–';
+  if (n >= 1e12) return (n / 1e12).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' nghìn tỷ';
+  if (n >= 1e9) return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ';
+  if (n >= 1e6) return (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tr';
+  if (n >= 1e3) return Math.round(n).toLocaleString('vi-VN');
+  return n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+};
+
+function findCuratedProfile(coin) {
+  if (!coin) return null;
+  const sym = (coin.symbol || '').toUpperCase();
+  if (CRYPTO_PROFILES[sym]) return CRYPTO_PROFILES[sym];
+  const id = (coin.id || '').toLowerCase();
+  for (const p of Object.values(CRYPTO_PROFILES)) {
+    if (p.id && p.id.toLowerCase() === id) return p;
+  }
+  return null;
+}
+
+function buildDynamicCoinProfile(coin, cg, wikiText) {
+  const cats = Array.isArray(cg?.categories) ? cg.categories.filter(Boolean) : [];
+  const matched = cats.map((c) => CG_CAT_VI[c]).filter(Boolean);
+  const sym = (coin.symbol || '').toUpperCase();
+  const name = coin.name || cg?.name || sym;
+  const cleanEn = stripHtml(cg?.description?.en || '').slice(0, 420);
+  const summaryText = wikiText
+    ? wikiText.slice(0, 420)
+    : matched.length
+      ? `${name} (${sym}) là dự án thuộc nhóm ${cats.slice(0, 3).join(' · ')}. ${matched.map((m) => m[0]).join(' ')}`
+      : `${name} (${sym}) là tài sản tiền mã hóa đang giao dịch công khai. Bấm nút CoinGecko / Website chính thức để xem whitepaper đầy đủ.`;
+
+  const isMeme = cats.some((c) => /meme/i.test(c));
+  return {
+    isDynamic: true,
+    shortRole: cats.length ? cats.slice(0, 2).join(' · ') : (coin.group || 'Tài sản Crypto'),
+    tagline: `${name} (${sym}) — ${cats.length ? cats.slice(0, 3).join(', ') : (coin.group || 'Dự án Crypto đang được theo dõi')}.`,
+    founders: 'Đang cập nhật tự động từ nguồn chính thức — bấm Website / CoinGecko bên dưới để kiểm chứng đội ngũ.',
+    org: cats.length ? `Phân loại: ${cats.slice(0, 4).join(' · ')}` : (coin.group || 'Cộng đồng / Dự án mã nguồn mở'),
+    launched: cg?.genesis_date || 'Chưa công bố ngày genesis cụ thể',
+    consensus: cg?.hashing_algorithm || 'Kiểm chứng chi tiết trong Whitepaper / Explorer',
+    whatItDoes: summaryText + (!wikiText && cleanEn ? ` (Tóm tắt gốc EN: "${cleanEn}${cleanEn.length >= 420 ? '…' : ''}")` : ''),
+    tokenUtility: isMeme
+      ? ['Token cộng đồng/đầu cơ theo xu hướng văn hóa Internet.', 'Giao dịch thanh khoản trên các sàn DEX/CEX.']
+      : [
+          `Đóng vai trò token tiện ích / thanh toán / staking cốt lõi trong hệ sinh thái ${name}.`,
+          'Phục vụ phần thưởng mạng lưới, phí dịch vụ hoặc biểu quyết quản trị (tùy thiết kế tokenomics).',
+        ],
+    societyApps: matched.length
+      ? matched.slice(0, 3).map((m) => m[1])
+      : [`Đóng góp vào hạ tầng Web3 thuộc mảng ${coin.group || 'tài sản số'}.`],
+    moat: `Đang có sức hút cộng đồng / thị trường${coin.rank ? ` (hạng vốn hóa #${coin.rank})` : ''}. Nên đối chiếu thanh khoản, TVL & doanh thu thực tế.`,
+    risk: isMeme
+      ? 'Nhóm Meme/Trending biến động cực mạnh, không có dòng tiền cơ bản — dễ giảm sâu nếu mất dòng tiền cộng đồng.'
+      : 'Dự án trending/mid-cap có thể biến động rất mạnh; cần kiểm tra kỹ người sáng lập, lịch mở khóa token (FDV) và thanh khoản trước khi giải ngân.',
+    links: {
+      website: cg?.links?.homepage?.[0] || '',
+      whitepaper: cg?.links?.whitepaper || '',
+      explorer: (cg?.links?.blockchain_site || []).find((u) => u && /^https?:/.test(u)) || '',
+      twitter: cg?.links?.twitter_screen_name ? `https://x.com/${cg.links.twitter_screen_name}` : '',
+      github: cg?.links?.repos_url?.github?.[0] || '',
+    },
+    qVi: `("${name}" OR "${sym} crypto") when:30d`,
+    qEn: `("${name}" OR "${sym} token" OR "${sym} crypto") when:30d`,
+  };
+}
+
+function resolveCoinProfile(coin, cg, wikiText) {
+  const curated = findCuratedProfile(coin);
+  if (!curated) return buildDynamicCoinProfile(coin, cg, wikiText);
+  const links = { ...(curated.links || {}) };
+  if (cg?.links) {
+    if (!links.website && cg.links.homepage?.[0]) links.website = cg.links.homepage[0];
+    if (!links.whitepaper && cg.links.whitepaper) links.whitepaper = cg.links.whitepaper;
+    if (!links.explorer) links.explorer = (cg.links.blockchain_site || []).find((u) => u && /^https?:/.test(u)) || '';
+    if (cg.links.twitter_screen_name) links.twitter = `https://x.com/${cg.links.twitter_screen_name}`;
+    if (cg.links.repos_url?.github?.[0]) links.github = cg.links.repos_url.github[0];
+  }
+  return { ...curated, links };
+}
+
+function coinInfoBtn(coinId, sym) {
+  return `<button type="button" class="btn-chart" data-coin-info="${esc(coinId)}" data-coin-sym="${esc(sym)}" title="Xem người sáng lập, công năng, ứng dụng xã hội &amp; tin tức ${esc(sym)}" aria-label="Hồ sơ ${esc(sym)}" style="font-size:12px;font-weight:700">ⓘ</button>`;
+}
+
 const CR_COLS = [
-  ['Đồng Coin', null], ['Giá (USD / VNĐ)', 'price_usd', 'num'], ['Giá theo BTC', 'price_btc', 'num'],
+  ['Đồng Coin & Công năng', null], ['Giá (USD / VNĐ)', 'price_usd', 'num'], ['Giá theo BTC', 'price_btc', 'num'],
   ['24h', 'change_24h', 'num'], ['7 ngày', 'change_7d', 'num'],
   ['So BTC (24h)', 'vs_btc_24h', 'num hide-m'], ['So BTC (7d)', 'vs_btc_7d', 'num'],
   ['Vốn hóa', 'market_cap', 'num hide-m'],
 ];
+
 function renderCryptoSummary() {
   const cr = D.crypto;
   if (!cr) return;
   const btc = cr.btc, g = cr.global, fng = cr.fng;
   $('#cryptoTiles').innerHTML = [
-    `<div class="tile ${flashCls('c:BTC')}"><div class="k"><span>₿ Bitcoin (Chuẩn đối chiếu)</span>${chartBtn('BINANCE:BTCUSDT', 'BTC/USDT – Bitcoin')}</div><div class="v">${usd(btc?.price_usd)}</div><div class="meta">${vndBig(btc?.price_vnd)} · 24h ${pctTag(btc?.change_24h)} · 7d ${pctTag(btc?.change_7d)}</div></div>`,
+    `<div class="tile clickable ${flashCls('c:BTC')}" data-coin-info="bitcoin" data-coin-sym="BTC"><div class="k" style="flex-wrap:wrap;row-gap:3px"><span>₿ Bitcoin (Chuẩn đối chiếu)</span><span style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0"><span class="cr-info-pill" data-coin-info="bitcoin" data-coin-sym="BTC">ⓘ Hồ sơ</span>${chartBtn('BINANCE:BTCUSDT', 'BTC/USDT – Bitcoin')}</span></div><div class="v">${usd(btc?.price_usd)}</div><div class="meta">${vndBig(btc?.price_vnd)} · 24h ${pctTag(btc?.change_24h)} · 7d ${pctTag(btc?.change_7d)}</div></div>`,
     `<div class="tile"><div class="k">Tổng vốn hóa Crypto</div><div class="v">${mcapFmt(g?.total_mcap_usd)}</div><div class="meta">24h ${pctTag(g?.mcap_change_24h)} · Vol ${mcapFmt(g?.total_vol_usd)}</div></div>`,
     `<div class="tile"><div class="k">BTC Dominance</div><div class="v">${g?.btc_dominance != null ? g.btc_dominance + '%' : '–'}</div><div class="meta">ETH: ${g?.eth_dominance != null ? g.eth_dominance + '%' : '–'} · 1 USD = ${fmt(D.usd_vnd)}₫</div></div>`,
     `<div class="tile"><div class="k">Chỉ số Tham lam &amp; Sợ hãi</div><div class="v">${fng ? fng.value + '/100' : '–'}</div><div class="meta">${fng ? fngVi(fng.label) : '–'}</div>${fng ? `<div class="fng-bar"><i class="fng-dot" style="left:${Math.min(100, Math.max(0, fng.value))}%"></i></div>` : ''}</div>`,
@@ -2399,12 +3234,12 @@ function renderCryptoSummary() {
     ...comItems,
     ...(D.ev_ai?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({ sym: s.symbol, name: s.name, kind: '⚡ ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url })),
     ...(D.vn_stocks?.stocks || []).filter((s) => s.vs_btc_7d != null).map((s) => ({ sym: s.symbol, name: s.name, kind: '🇻🇳 ' + s.group, vs: s.vs_btc_7d, ch7: s.change_7d, url: s.url })),
-    ...(cr.coins || []).filter((c) => c.id !== 'bitcoin' && c.vs_btc_7d != null).map((c) => ({ sym: c.symbol, name: c.name, kind: '₿ ' + c.group, vs: c.vs_btc_7d, ch7: c.change_7d, url: c.url })),
+    ...(cr.coins || []).filter((c) => c.id !== 'bitcoin' && c.vs_btc_7d != null).map((c) => ({ sym: c.symbol, name: c.name, kind: '₿ ' + c.group, vs: c.vs_btc_7d, ch7: c.change_7d, url: c.url, coinId: c.id })),
   ].sort((a, b) => b.vs - a.vs);
   const winners = mixed.slice(0, 5);
   const laggards = [...mixed].reverse().slice(0, 5);
   const mkRow = (x) => `<div class="arow">
-    <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.sym)}</b> ${esc(x.name)}</a> <span class="tag">${esc(x.kind)}</span></div>
+    <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.coinId ? `<a href="#" data-coin-info="${esc(x.coinId)}" data-coin-sym="${esc(x.sym)}"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.sym)}</b> ${esc(x.name)}</a>`} <span class="tag">${esc(x.kind)}</span></div>
     <div style="text-align:right;white-space:nowrap;flex-shrink:0">${vsBtcBadge(x.vs)} <span class="meta">(7d ${x.ch7 != null ? (x.ch7 >= 0 ? '+' : '') + x.ch7 + '%' : '–'})</span></div>
   </div>`;
   $('#btcArena').innerHTML = mixed.length ? `
@@ -2432,6 +3267,7 @@ function renderCrypto() {
   $('#cryptoQ').oninput = (e) => { state.cQ = e.target.value.toLowerCase(); renderCryptoTable(); };
   renderCryptoTable();
   renderTrendCoins();
+  renderCryptoMarketNews();
 }
 
 function renderCryptoTable() {
@@ -2439,7 +3275,12 @@ function renderCryptoTable() {
   if (state.cGroup === '__star__') list = list.filter((c) => watchSet.has('cr:' + c.symbol));
   else if (state.cGroup === '__beat__') list = list.filter((c) => c.id === 'bitcoin' || (c.vs_btc_7d ?? -999) > 0);
   else if (state.cGroup) list = list.filter((c) => c.id === 'bitcoin' || c.group === state.cGroup);
-  if (state.cQ) list = list.filter((c) => (c.symbol + ' ' + c.name + ' ' + (c.group || '')).toLowerCase().includes(state.cQ));
+  if (state.cQ) {
+    list = list.filter((c) => {
+      const p = findCuratedProfile(c);
+      return (c.symbol + ' ' + c.name + ' ' + (c.group || '') + ' ' + (p?.shortRole || '') + ' ' + (p?.founders || '') + ' ' + (p?.whatItDoes || '')).toLowerCase().includes(state.cQ);
+    });
+  }
   const k = state.cSort;
   list.sort((a, b) => {
     if (a.id === 'bitcoin') return -1;
@@ -2448,21 +3289,27 @@ function renderCryptoTable() {
   });
 
   const head = '<thead><tr>' + CR_COLS.map(([n, f, c]) => `<th class="${c || ''}" data-s="${f || ''}">${n}${f === k ? (state.cDir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr></thead>';
-  const body = list.length ? list.map((c) => `<tr>
-    <td><div class="asset">
-      ${starBtn('cr:' + c.symbol, c.symbol)}
-      ${c.image ? `<img class="cicon" loading="lazy" referrerpolicy="no-referrer" src="${esc(c.image)}" alt="">` : ''}
-      <div style="min-width:0"><a href="${esc(c.url)}" target="_blank" rel="noopener"><span class="sym">${esc(c.symbol)}</span> · ${esc(c.name)}</a>${chartBtn('BINANCE:' + c.symbol + 'USDT', c.symbol + '/USDT – ' + c.name)}
-        <div><span class="tag ${c.id === 'bitcoin' ? 'btc' : /AI|Xe điện|DePIN/.test(c.group) ? 'ai' : ''}">${esc(c.group)}</span>${c.rank ? `<span class="meta">#${c.rank}</span>` : ''}</div></div>
-    </div></td>
-    <td class="num ${flashCls('c:' + c.symbol)}"><b>${usd(c.price_usd)}</b><div class="meta">${vndBig(c.price_vnd)}</div></td>
-    <td class="num"><b>${c.id === 'bitcoin' ? '1.0000 BTC' : btcFmt(c.price_btc)}</b><div class="meta">${c.id === 'bitcoin' ? 'Đơn vị chuẩn' : (c.units_per_btc ? '1 BTC ≈ ' + (c.units_per_btc >= 100 ? fmt(Math.round(c.units_per_btc)) : c.units_per_btc.toFixed(2)) + ' ' + esc(c.symbol) : '–')}</div></td>
-    <td class="num">${pctTag(c.change_24h)}</td>
-    <td class="num">${pctTag(c.change_7d)}</td>
-    <td class="num hide-m">${vsBtcBadge(c.vs_btc_24h, c.id === 'bitcoin')}</td>
-    <td class="num">${vsBtcBadge(c.vs_btc_7d, c.id === 'bitcoin')}</td>
-    <td class="num hide-m">${mcapFmt(c.market_cap)}<div class="meta">Vol ${mcapFmt(c.volume_24h)}</div></td>
-  </tr>`).join('') : `<tr><td colspan="8" class="empty">Không có coin phù hợp</td></tr>`;
+  const body = list.length ? list.map((c) => {
+    const prof = findCuratedProfile(c);
+    return `<tr class="cr-row" data-coin-info="${esc(c.id)}" data-coin-sym="${esc(c.symbol)}" title="Bấm để xem người sáng lập, chức năng, ứng dụng xã hội &amp; tin tức ${esc(c.symbol)}">
+      <td><div class="asset">
+        ${starBtn('cr:' + c.symbol, c.symbol)}
+        ${c.image ? `<img class="cicon" loading="lazy" referrerpolicy="no-referrer" src="${esc(c.image)}" alt="">` : ''}
+        <div style="min-width:0">
+          <div><a href="#" data-coin-info="${esc(c.id)}" data-coin-sym="${esc(c.symbol)}"><span class="sym">${esc(c.symbol)}</span> · ${esc(c.name)}</a>${chartBtn('BINANCE:' + c.symbol + 'USDT', c.symbol + '/USDT – ' + c.name)}<span class="cr-info-pill" data-coin-info="${esc(c.id)}" data-coin-sym="${esc(c.symbol)}">ⓘ Công năng</span></div>
+          <div><span class="tag ${c.id === 'bitcoin' ? 'btc' : /AI|Xe điện|DePIN/.test(c.group) ? 'ai' : ''}">${esc(c.group)}</span>${c.rank ? `<span class="meta">#${c.rank}</span>` : ''}</div>
+          ${prof?.shortRole ? `<div class="cr-role-line">${esc(prof.shortRole)}</div>` : ''}
+        </div>
+      </div></td>
+      <td class="num ${flashCls('c:' + c.symbol)}"><b>${usd(c.price_usd)}</b><div class="meta">${vndBig(c.price_vnd)}</div></td>
+      <td class="num"><b>${c.id === 'bitcoin' ? '1.0000 BTC' : btcFmt(c.price_btc)}</b><div class="meta">${c.id === 'bitcoin' ? 'Đơn vị chuẩn' : (c.units_per_btc ? '1 BTC ≈ ' + (c.units_per_btc >= 100 ? fmt(Math.round(c.units_per_btc)) : c.units_per_btc.toFixed(2)) + ' ' + esc(c.symbol) : '–')}</div></td>
+      <td class="num">${pctTag(c.change_24h)}</td>
+      <td class="num">${pctTag(c.change_7d)}</td>
+      <td class="num hide-m">${vsBtcBadge(c.vs_btc_24h, c.id === 'bitcoin')}</td>
+      <td class="num">${vsBtcBadge(c.vs_btc_7d, c.id === 'bitcoin')}</td>
+      <td class="num hide-m">${mcapFmt(c.market_cap)}<div class="meta">Vol ${mcapFmt(c.volume_24h)}</div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty">Không có coin phù hợp</td></tr>`;
   keepScroll('#cryptoTable', () => { $('#cryptoTable').innerHTML = head + '<tbody>' + body + '</tbody>'; });
   $('#cryptoTable').querySelector('thead').onclick = (e) => {
     const f = e.target.closest('th')?.dataset.s; if (!f) return;
@@ -2473,19 +3320,395 @@ function renderCryptoTable() {
 function renderTrendCoins() {
   const list = D.crypto?.trending || [];
   $('#trendCoinTable').innerHTML = `<thead><tr><th data-s="">#</th><th data-s="">Coin đang hot</th><th class="num" data-s="">Giá USD</th><th class="num" data-s="">Giá theo BTC</th><th class="num" data-s="">24h</th><th class="num" data-s="">So BTC (24h)</th></tr></thead><tbody>` +
-    (list.length ? list.map((c, i) => `<tr>
-      <td class="meta">${i + 1}</td>
-      <td><div class="asset">
-        ${c.image ? `<img class="cicon" loading="lazy" referrerpolicy="no-referrer" src="${esc(c.image)}" alt="">` : ''}
-        <div><a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.symbol)}</b> · ${esc(c.name)}</a>
-          ${c.is_ai_ev ? '<span class="tag ai">🤖 AI / EV-DePIN</span>' : ''}${c.rank ? `<span class="meta"> #${c.rank}</span>` : ''}</div>
-      </div></td>
-      <td class="num">${usd(c.price_usd)}</td>
-      <td class="num">${btcFmt(c.price_btc)}</td>
-      <td class="num">${pctTag(c.change_24h)}</td>
-      <td class="num">${vsBtcBadge(c.vs_btc_24h)}</td>
-    </tr>`).join('') : '<tr><td colspan="6" class="empty">Chưa có dữ liệu trending</td></tr>') + '</tbody>';
+    (list.length ? list.map((c, i) => {
+      const prof = findCuratedProfile(c);
+      return `<tr class="cr-row" data-coin-info="${esc(c.id)}" data-coin-sym="${esc(c.symbol)}" title="Bấm để xem hồ sơ &amp; tin tức ${esc(c.symbol)}">
+        <td class="meta">${i + 1}</td>
+        <td><div class="asset">
+          ${c.image ? `<img class="cicon" loading="lazy" referrerpolicy="no-referrer" src="${esc(c.image)}" alt="">` : ''}
+          <div style="min-width:0">
+            <div><a href="#" data-coin-info="${esc(c.id)}" data-coin-sym="${esc(c.symbol)}"><b>${esc(c.symbol)}</b> · ${esc(c.name)}</a><span class="cr-info-pill" data-coin-info="${esc(c.id)}" data-coin-sym="${esc(c.symbol)}">ⓘ Hồ sơ</span>
+              ${c.is_ai_ev ? '<span class="tag ai">🤖 AI / EV-DePIN</span>' : ''}${c.rank ? `<span class="meta"> #${c.rank}</span>` : ''}</div>
+            ${prof?.shortRole ? `<div class="cr-role-line">${esc(prof.shortRole)}</div>` : ''}
+          </div>
+        </div></td>
+        <td class="num">${usd(c.price_usd)}</td>
+        <td class="num">${btcFmt(c.price_btc)}</td>
+        <td class="num">${pctTag(c.change_24h)}</td>
+        <td class="num">${vsBtcBadge(c.vs_btc_24h)}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty">Chưa có dữ liệu trending</td></tr>') + '</tbody>';
 }
+
+function renderCryptoMarketNews() {
+  const el = $('#cryptoNewsList');
+  if (!el || !D) return;
+  const rBtn = $('#cryptoNewsRefreshBtn');
+  if (rBtn && !rBtn._bound) {
+    rBtn._bound = true;
+    rBtn.onclick = async () => {
+      rBtn.disabled = true; rBtn.textContent = '…';
+      await pollLiveNews(true);
+      rBtn.disabled = false; rBtn.textContent = '↻ Tin mới';
+      showToast('Đã làm mới tin thị trường Crypto');
+    };
+  }
+  const liveCr = (live.liveNews || []).filter((x) => x.cat === 'crypto');
+  const merged = [...liveCr, ...(D.crypto?.news_vi || [])];
+  const seen = new Set();
+  const dedup = [];
+  for (const n of merged) {
+    const key = (n.title || '').trim().toLowerCase().slice(0, 70);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0) });
+  }
+  dedup.sort((a, b) => b.ts - a.ts);
+  el.innerHTML = dedup.length ? dedup.slice(0, 8).map((n) => `
+    <div class="lnews-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="meta"><span class="tag btc">₿ Crypto</span> ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+    </div>`).join('') : '<div class="meta">Đang tự động cập nhật tin nóng Crypto… bấm <b>↻ Tin mới</b> hoặc bấm từng mã ở bảng trên để đọc tin riêng của mã đó.</div>';
+}
+
+// ========== MODAL HỒ SƠ CHUYÊN SÂU CRYPTO (LIVE METADATA + TIN TỨC RIÊNG) ==========
+let activeCryptoModalKey = null;
+let cryptoModalBound = false;
+const coinCgCache = new Map();
+const coinWikiCache = new Map();
+const coinNewsCache = new Map();
+
+function findCoinObj(idOrSym, fallbackSym) {
+  const key = String(idOrSym || '').trim().toLowerCase();
+  const symU = String(fallbackSym || idOrSym || '').trim().toUpperCase();
+  const list = D?.crypto?.coins || [];
+  let c = list.find((x) => (x.id || '').toLowerCase() === key || (x.symbol || '').toUpperCase() === symU);
+  if (c) {
+    if (c.id === 'bitcoin' && D?.crypto?.btc) return { ...D.crypto.btc, ...c };
+    return c;
+  }
+  const tr = D?.crypto?.trending || [];
+  c = tr.find((x) => (x.id || '').toLowerCase() === key || (x.symbol || '').toUpperCase() === symU);
+  if (c) return c;
+  return { id: key, symbol: symU, name: symU, group: 'Crypto', url: `https://www.coingecko.com/en/coins/${enc(key)}` };
+}
+
+function renderCryptoNewsItems(items, sym, loading = false) {
+  const el = $('#crModalNewsList');
+  if (!el) return;
+  if (loading && !items.length) {
+    el.innerHTML = `<div class="meta">⏳ Đang thu thập tin tức thị trường mới nhất về <b>${esc(sym)}</b> từ báo Việt &amp; quốc tế…</div>`;
+    return;
+  }
+  if (!items.length) {
+    el.innerHTML = `<div class="meta">Chưa có tin tức nóng gần đây cho <b>${esc(sym)}</b>. Anh có thể bấm tìm trực tiếp trên Google News phía trên.</div>`;
+    return;
+  }
+  el.innerHTML = items.slice(0, 8).map((n) => `
+    <div class="lnews-it">
+      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      <div class="cr-news-meta">
+        <span class="tag ${n.lang === 'vi' ? 'up' : 'ai'}">${n.lang === 'vi' ? '🇻🇳 Báo Việt' : '🌐 Quốc tế'}</span>
+        <span>${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
+  const prof = resolveCoinProfile(coin, cg, wikiText);
+  const sym = (coin.symbol || '').toUpperCase();
+  const usdVnd = D?.usd_vnd || 26000;
+
+  const pUsd = cg?.market_data?.current_price?.usd ?? coin.price_usd;
+  const pVnd = pUsd != null ? Math.round(pUsd * usdVnd) : coin.price_vnd;
+  const btcPrice = D?.crypto?.btc?.price_usd || 0;
+  const pBtc = (pUsd != null && btcPrice > 0) ? (pUsd / btcPrice) : coin.price_btc;
+  const ch24 = coin.change_24h ?? (cg?.market_data?.price_change_percentage_24h != null ? round2(cg.market_data.price_change_percentage_24h) : null);
+  const ch7 = coin.change_7d ?? (cg?.market_data?.price_change_percentage_7d != null ? round2(cg.market_data.price_change_percentage_7d) : null);
+  const ch30 = coin.change_30d ?? (cg?.market_data?.price_change_percentage_30d != null ? round2(cg.market_data.price_change_percentage_30d) : null);
+  const ch1y = coin.change_1y ?? (cg?.market_data?.price_change_percentage_1y != null ? round2(cg.market_data.price_change_percentage_1y) : null);
+  const mcap = coin.market_cap ?? cg?.market_data?.market_cap?.usd ?? null;
+  const fdv = coin.fdv ?? cg?.market_data?.fully_diluted_valuation?.usd ?? null;
+  const vol = coin.volume_24h ?? cg?.market_data?.total_volume?.usd ?? null;
+  const ath = coin.ath ?? cg?.market_data?.ath?.usd ?? null;
+  const athChg = (pUsd != null && ath > 0)
+    ? round2(((pUsd - ath) / ath) * 100)
+    : (coin.ath_change_pct ?? (cg?.market_data?.ath_change_percentage?.usd != null ? round2(cg.market_data.ath_change_percentage.usd) : null));
+  const athDate = coin.ath_date || cg?.market_data?.ath_date?.usd || '';
+  const circ = coin.circulating_supply ?? cg?.market_data?.circulating_supply ?? null;
+  const maxSup = coin.max_supply ?? cg?.market_data?.max_supply ?? null;
+  const totSup = coin.total_supply ?? cg?.market_data?.total_supply ?? null;
+  const denom = maxSup || totSup || null;
+  const supPct = (circ != null && denom > 0) ? Math.min(100, (circ / denom) * 100) : null;
+  const rank = coin.rank ?? cg?.market_cap_rank ?? null;
+  const img = coin.image || cg?.image?.small || cg?.image?.thumb || '';
+
+  const iconEl = $('#crModalIcon');
+  if (img) { iconEl.src = img; iconEl.hidden = false; } else iconEl.hidden = true;
+  const launchShort = prof.launched && !/chưa công bố/i.test(prof.launched) ? prof.launched.split('(')[0].trim() : '';
+  $('#crModalTitle').textContent = `${sym} · ${coin.name || cg?.name || sym}`;
+  $('#crModalSub').textContent = `${coin.group || 'Crypto'}${rank ? ` · Hạng #${rank}` : ''}${launchShort ? ` · Ra mắt: ${launchShort}` : ''}`;
+  $('#crModalStar').innerHTML = starBtn('cr:' + sym, sym);
+  const chartBtnEl = $('#crModalChartBtn');
+  chartBtnEl.onclick = () => openChartModal('BINANCE:' + sym + 'USDT', `${sym}/USDT – ${coin.name || sym}`);
+
+  // Quick coin switcher strip
+  const tracked = D?.crypto?.coins || [];
+  const stripItems = tracked.some((x) => (x.symbol || '').toUpperCase() === sym) ? tracked : [coin, ...tracked];
+  const quickStrip = `<div class="cr-quick-strip" aria-label="Chuyển nhanh mã Crypto">${stripItems.map((x) => {
+    const xs = (x.symbol || '').toUpperCase();
+    return `<button type="button" class="cr-qpill ${xs === sym ? 'on' : ''}" data-coin-info="${esc(x.id)}" data-coin-sym="${esc(xs)}">${x.image ? `<img src="${esc(x.image)}" alt="">` : ''}${esc(xs)}</button>`;
+  }).join('')}</div>`;
+
+  const links = prof.links || {};
+  const extLinks = [
+    links.website ? `<a class="pri" href="${esc(links.website)}" target="_blank" rel="noopener">🌐 Website chính thức ↗</a>` : '',
+    links.whitepaper ? `<a href="${esc(links.whitepaper)}" target="_blank" rel="noopener">📄 Whitepaper ↗</a>` : '',
+    links.explorer ? `<a href="${esc(links.explorer)}" target="_blank" rel="noopener">🔍 Explorer ↗</a>` : '',
+    `<a href="https://www.coingecko.com/en/coins/${enc(coin.id || sym.toLowerCase())}" target="_blank" rel="noopener">CoinGecko ↗</a>`,
+    links.twitter ? `<a href="${esc(links.twitter)}" target="_blank" rel="noopener">X / Twitter ↗</a>` : '',
+    links.github ? `<a href="${esc(links.github)}" target="_blank" rel="noopener">GitHub ↗</a>` : '',
+    state.tab !== 'crypto' ? `<a href="#crypto" id="crModalJumpTab">Mở bảng Crypto →</a>` : '',
+  ].filter(Boolean).join('');
+
+  const supplyHtml = (circ != null || fdv != null) ? `
+    <div class="cr-supply-box">
+      <div class="cr-supply-hd">
+        <span>🪙 Nguồn cung lưu hành: <b>${numCompact(circ)}</b> ${esc(sym)}${denom ? ` / ${numCompact(denom)} ${maxSup ? '(Tối đa)' : '(Tổng cung)'}` : ' (Không giới hạn cung cứng)'}</span>
+        <span>${supPct != null ? `<b style="color:var(--accent)">${supPct.toFixed(1)}%</b> đã lưu hành` : ''}${fdv ? ` · FDV: <b>${mcapFmt(fdv)}</b>` : ''}</span>
+      </div>
+      ${supPct != null ? `<div class="cr-supply-track"><i style="width:${supPct.toFixed(1)}%"></i></div>` : ''}
+      <div class="meta" style="margin-top:5px">
+        ${ch30 != null ? `30 ngày: ${pctTag(ch30)} · ` : ''}${ch1y != null ? `1 năm: ${pctTag(ch1y)} · ` : ''}${ath != null ? `Đỉnh ATH: <b>${usd(ath)}</b>${athDate ? ` (${athDate.slice(0, 10)})` : ''}` : ''}
+      </div>
+    </div>` : '';
+
+  const gNewsVi = `https://news.google.com/search?q=${enc(prof.qVi || `${coin.name} crypto`)}&hl=vi&gl=VN&ceid=VN:vi`;
+
+  $('#crModalBody').innerHTML = `
+    ${quickStrip}
+    <div class="cr-tagline">${esc(prof.tagline)}</div>
+    <div class="cr-kpi-grid" id="crModalKpis">
+      <div class="cr-kpi ${flashCls('c:' + sym)}">
+        <div class="k">Giá LIVE (USD / VNĐ)</div>
+        <div class="v" id="crModalPriceUsd">${usd(pUsd)}</div>
+        <div class="s" id="crModalPriceVnd">${vndBig(pVnd)} · 24h ${pctTag(ch24)}</div>
+      </div>
+      <div class="cr-kpi">
+        <div class="k">So sánh BTC</div>
+        <div class="v" id="crModalPriceBtc">${coin.id === 'bitcoin' ? '1.0000 BTC' : btcFmt(pBtc)}</div>
+        <div class="s">7d: ${pctTag(ch7)} ${coin.id === 'bitcoin' ? '' : `· ${vsBtcBadge(coin.vs_btc_7d)}`}</div>
+      </div>
+      <div class="cr-kpi">
+        <div class="k">Vốn hóa / Vol 24h</div>
+        <div class="v">${mcapFmt(mcap)}</div>
+        <div class="s">Vol: ${mcapFmt(vol)}${rank ? ` · #${rank}` : ''}</div>
+      </div>
+      <div class="cr-kpi">
+        <div class="k">Đỉnh lịch sử (ATH)</div>
+        <div class="v">${usd(ath)}</div>
+        <div class="s">${athChg != null ? `Cách đỉnh: ${pctTag(athChg)}` : 'Đang đồng bộ CoinGecko…'}</div>
+      </div>
+    </div>
+    ${supplyHtml}
+    <div class="cr-box">
+      <h3><span>👤 Người sáng lập &amp; Nền tảng công nghệ</span>${prof.isDynamic ? '<span class="tag ai">Tự tổng hợp LIVE</span>' : '<span class="tag up">Hồ sơ chuyên sâu</span>'}</h3>
+      <div class="cr-kv">
+        <div class="row"><b>Người sáng lập</b><span>${esc(prof.founders)}</span></div>
+        <div class="row"><b>Tổ chức / Hậu thuẫn</b><span>${esc(prof.org)}</span></div>
+        <div class="row"><b>Năm ra mắt</b><span>${esc(prof.launched)}</span></div>
+        <div class="row"><b>Cơ chế &amp; Cung</b><span>${esc(prof.consensus)}</span></div>
+      </div>
+      <div class="cr-ext-links">${extLinks}</div>
+    </div>
+    <div class="cr-grid2">
+      <div class="cr-box">
+        <h3>⚙️ Chức năng cốt lõi (Dự án làm gì?)</h3>
+        <p class="cr-prose">${esc(prof.whatItDoes)}</p>
+      </div>
+      <div class="cr-box">
+        <h3>🪙 Công năng của đồng ${esc(sym)}</h3>
+        <ul class="cr-list">${(prof.tokenUtility || []).map((u) => `<li>${esc(u)}</li>`).join('')}</ul>
+      </div>
+    </div>
+    <div class="cr-box">
+      <h3>🌍 Ứng dụng thực tế &amp; Giá trị đóng góp cho xã hội</h3>
+      <ul class="cr-list">${(prof.societyApps || []).map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+    </div>
+    <div class="cr-grid2">
+      <div class="cr-box moat">
+        <h3>✅ Lợi thế cạnh tranh (Moat)</h3>
+        <p class="cr-prose">${esc(prof.moat)}</p>
+      </div>
+      <div class="cr-box risk">
+        <h3>⚠️ Rủi ro đầu tư cần lưu ý</h3>
+        <p class="cr-prose">${esc(prof.risk)}</p>
+      </div>
+    </div>
+    <div class="cr-box">
+      <h3>
+        <span>📰 Tin tức thị trường mới nhất về ${esc(sym)}</span>
+        <span style="display:inline-flex;gap:6px;align-items:center">
+          <a href="${gNewsVi}" target="_blank" rel="noopener" class="btn-sm" style="padding:4px 8px;font-size:11px;text-transform:none;letter-spacing:0">Google News ↗</a>
+          <button type="button" class="btn-sm" id="crModalNewsRefresh" style="padding:4px 8px;font-size:11px;text-transform:none;letter-spacing:0">↻ Làm mới tin</button>
+        </span>
+      </h3>
+      <div class="lnews-grid" id="crModalNewsList"></div>
+    </div>
+  `;
+
+  renderCryptoNewsItems(newsItems, sym, newsLoading);
+
+  const jumpTab = $('#crModalJumpTab');
+  if (jumpTab) jumpTab.onclick = (e) => { e.preventDefault(); closeCryptoModal(); switchTab('crypto'); };
+  const refBtn = $('#crModalNewsRefresh');
+  if (refBtn) {
+    refBtn.onclick = async () => {
+      refBtn.disabled = true; refBtn.textContent = '…';
+      await hydrateCoinLive(coin, true);
+      refBtn.disabled = false; refBtn.textContent = '↻ Làm mới tin';
+      showToast(`Đã cập nhật tin tức mới nhất cho ${sym}`);
+    };
+  }
+}
+
+async function fetchCoinRss(query, hl, gl, ceid, lang) {
+  const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=${gl}&ceid=${encodeURIComponent(ceid)}`;
+  try {
+    const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, { cache: 'no-store' });
+    if (!r.ok) return [];
+    const j = await r.json();
+    if (j?.status !== 'ok' || !Array.isArray(j.items)) return [];
+    return j.items.slice(0, 6).map((it) => ({
+      title: (it.title || '').replace(/\s+-\s+[^-]+$/, '').trim(),
+      source: it.author || (it.title?.match(/\s+-\s+([^-]+)$/)?.[1] || 'Google News'),
+      date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
+      url: it.link || '',
+      lang,
+    })).filter((x) => x.title && x.url);
+  } catch { return []; }
+}
+
+function dedupCoinNews(arr) {
+  const seen = new Set();
+  const out = [];
+  for (const n of arr) {
+    const key = (n.title || '').trim().toLowerCase().slice(0, 68);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ ...n, ts: Date.parse(n.date || '') || 0 });
+  }
+  out.sort((a, b) => {
+    if (a.lang !== b.lang) return a.lang === 'vi' ? -1 : 1;
+    return b.ts - a.ts;
+  });
+  return out;
+}
+
+async function hydrateCoinLive(coin, forceNews = false) {
+  const modalKey = `${coin.id}|${coin.symbol}`;
+  const sym = (coin.symbol || '').toUpperCase();
+  const curated = findCuratedProfile(coin);
+
+  // 1) Tải CoinGecko chi tiết + Wikipedia VI (nếu chưa có hồ sơ biên soạn sẵn)
+  let cg = coinCgCache.get(coin.id)?.data || null;
+  const cgFresh = coinCgCache.get(coin.id) && (Date.now() - coinCgCache.get(coin.id).at < 600e3);
+  const cgPromise = (coin.id && !cgFresh)
+    ? fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coin.id)}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { if (j?.id) { coinCgCache.set(coin.id, { at: Date.now(), data: j }); return j; } return null; })
+        .catch(() => null)
+    : Promise.resolve(cg);
+
+  let wikiText = coinWikiCache.get(sym) || '';
+  const wikiPromise = (!curated && !wikiText && coin.name)
+    ? fetch(`https://vi.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(coin.name)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { const txt = (j?.type === 'standard' && j?.extract) ? j.extract : ''; if (txt) coinWikiCache.set(sym, txt); return txt; })
+        .catch(() => '')
+    : Promise.resolve(wikiText);
+
+  // 2) Tải tin tức riêng cho mã Coin LIVE từ báo Việt & Quốc tế
+  const seedNews = (D?.crypto?.coin_news?.[sym] || []).map((n) => ({ ...n, lang: n.lang || (/vi|vn/i.test(n.source || '') ? 'vi' : 'en') }));
+  const nCache = coinNewsCache.get(sym);
+  const newsFresh = !forceNews && nCache && (Date.now() - nCache.at < 300e3);
+  const profSeed = resolveCoinProfile(coin, cg, wikiText);
+  const qVi = profSeed.qVi || `("${coin.name}" OR "${sym} crypto") when:30d`;
+  const qEn = profSeed.qEn || `("${coin.name}" OR "${sym} token" OR "${sym} crypto") when:30d`;
+  const newsPromise = newsFresh
+    ? Promise.resolve(nCache.items)
+    : Promise.all([
+        fetchCoinRss(qVi, 'vi', 'VN', 'VN:vi', 'vi'),
+        fetchCoinRss(qEn, 'en-US', 'US', 'US:en', 'en'),
+      ]).then(([viList, enList]) => {
+        const merged = dedupCoinNews([...viList, ...enList, ...seedNews]);
+        if (merged.length) coinNewsCache.set(sym, { at: Date.now(), items: merged });
+        return merged;
+      });
+
+  const [newCg, newWiki] = await Promise.all([cgPromise, wikiPromise]);
+  if (newCg) cg = newCg;
+  if (newWiki) wikiText = newWiki;
+  if (activeCryptoModalKey === modalKey && !$('#cryptoInfoModal').hidden) {
+    const curNews = coinNewsCache.get(sym)?.items || seedNews;
+    renderCryptoModalContent(coin, cg, wikiText, curNews, !newsFresh);
+  }
+  const freshNews = await newsPromise;
+  if (activeCryptoModalKey === modalKey && !$('#cryptoInfoModal').hidden) {
+    renderCryptoNewsItems(freshNews, sym, false);
+  }
+}
+
+function updateOpenCryptoModalLive() {
+  if (!activeCryptoModalKey || $('#cryptoInfoModal').hidden) return;
+  const [id, sym] = activeCryptoModalKey.split('|');
+  const coin = findCoinObj(id, sym);
+  if (!coin) return;
+  const pEl = $('#crModalPriceUsd'), vEl = $('#crModalPriceVnd'), bEl = $('#crModalPriceBtc');
+  if (pEl && coin.price_usd != null) pEl.textContent = usd(coin.price_usd);
+  if (vEl && coin.price_vnd != null) vEl.innerHTML = `${vndBig(coin.price_vnd)} · 24h ${pctTag(coin.change_24h)}`;
+  if (bEl && coin.price_btc != null) bEl.textContent = coin.id === 'bitcoin' ? '1.0000 BTC' : btcFmt(coin.price_btc);
+}
+
+function bindCryptoModal() {
+  if (cryptoModalBound) return;
+  cryptoModalBound = true;
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.btn-star,.btn-chart[data-tv]')) return;
+    const trg = e.target.closest('[data-coin-info]');
+    if (!trg) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openCryptoModal(trg.dataset.coinInfo, trg.dataset.coinSym);
+  });
+  $('#crModalClose').onclick = closeCryptoModal;
+  $('#cryptoInfoModal').onclick = (e) => { if (e.target === $('#cryptoInfoModal')) closeCryptoModal(); };
+}
+
+function openCryptoModal(idOrSym, fallbackSym) {
+  bindCryptoModal();
+  const coin = findCoinObj(idOrSym, fallbackSym);
+  const sym = (coin.symbol || '').toUpperCase();
+  activeCryptoModalKey = `${coin.id}|${sym}`;
+  const cg = coinCgCache.get(coin.id)?.data || null;
+  const wikiText = coinWikiCache.get(sym) || '';
+  const seedNews = coinNewsCache.get(sym)?.items || (D?.crypto?.coin_news?.[sym] || []);
+  const newsLoading = !coinNewsCache.get(sym) || (Date.now() - coinNewsCache.get(sym).at >= 300e3);
+
+  $('#cryptoInfoModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderCryptoModalContent(coin, cg, wikiText, dedupCoinNews(seedNews), newsLoading);
+  $('#crModalBody').scrollTop = 0;
+  hydrateCoinLive(coin, false);
+}
+
+function closeCryptoModal() {
+  $('#cryptoInfoModal').hidden = true;
+  activeCryptoModalKey = null;
+  if ($('#chartModal').hidden) document.body.style.overflow = '';
+}
+bindCryptoModal();
+
 
 // ---------- TMĐT & Nguồn hàng Trung Quốc ----------
 function fillKw() {
@@ -3665,6 +4888,7 @@ function scheduleLiveFlush() {
       renderCryptoSummary();
       if (doCrypto) renderCryptoTable();
     }
+    if (doCrypto) updateOpenCryptoModalLive();
     if (t !== 'all') renderLiveTicker();
     updateLiveBadge();
   }, 700);
@@ -4001,16 +5225,7 @@ async function pollLiveNews(force = false) {
         })) : []))
         .catch(() => []);
     };
-    const cryptoNewsP = fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN&sortOrder=latest', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => (Array.isArray(j?.Data) ? j.Data.slice(0, 8).map((it) => ({
-        title: it.title || '',
-        source: it.source_info?.name || it.source || 'Crypto News',
-        date: it.published_on ? new Date(it.published_on * 1000).toISOString() : '',
-        url: it.url || '',
-        cat: 'crypto', catLabel: '₿ Crypto',
-      })) : []))
-      .catch(() => []);
+    const cryptoNewsP = fetchRss('("Bitcoin" OR "Ethereum" OR "Solana" OR "tiền số" OR "tiền mã hóa" OR "crypto") when:3d', 'crypto', '₿ Crypto');
 
     const [crNews, vnNews, reNews, comNews, ecomNews, aiGadgetNews] = await Promise.all([
       cryptoNewsP,
@@ -4025,6 +5240,7 @@ async function pollLiveNews(force = false) {
       live.liveNews = fresh;
       live.newsAt = new Date();
       if (state.tab === 'all') renderLiveNews();
+      renderCryptoMarketNews();
       renderVnReNews();
       renderEcomNews();
       renderAiGadgetNews();
@@ -4100,6 +5316,13 @@ const TV_EMBED_MAP = {
   'NASDAQ:IXIC': 'FOREXCOM:NSXUSD',
   'SP:SPX': 'FOREXCOM:SPXUSD',
   'TVC:DXY': 'CAPITALCOM:DXY',
+  'BINANCE:DIMOUSDT': 'COINBASE:DIMOUSD',
+  'BINANCE:PEAQUSDT': 'BYBIT:PEAQUSDT',
+  'BINANCE:VIRTUALUSDT': 'BYBIT:VIRTUALUSDT',
+  'BINANCE:HYPEUSDT': 'BYBIT:HYPEUSDT',
+  'BINANCE:OKBUSDT': 'OKX:OKBUSDT',
+  'BINANCE:CROUSDT': 'COINBASE:CROUSD',
+  'BINANCE:KASUSDT': 'BYBIT:KASUSDT',
 };
 const CNBC_BAR_MAP = {
   'TVC:US10Y': { sym: 'US10Y', dec: 3, suf: '%' },
@@ -4361,19 +5584,23 @@ function openChartModal(tvSym, title) {
 function closeChartModal() {
   $('#chartModal').hidden = true;
   $('#chartBody').innerHTML = '';
-  document.body.style.overflow = '';
+  if ($('#cryptoInfoModal').hidden) document.body.style.overflow = '';
 }
 let chartModalBound = false;
 function bindChartModal() {
   if (chartModalBound) return;
   chartModalBound = true;
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('.btn-chart');
+    const b = e.target.closest('.btn-chart[data-tv]');
     if (b) { e.preventDefault(); e.stopPropagation(); openChartModal(b.dataset.tv, b.dataset.title); }
   });
   $('#chartClose').onclick = closeChartModal;
   $('#chartModal').onclick = (e) => { if (e.target === $('#chartModal')) closeChartModal(); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#chartModal').hidden) closeChartModal(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('#chartModal').hidden) closeChartModal();
+    else if (!$('#cryptoInfoModal').hidden) closeCryptoModal();
+  });
 }
 
 // ========== TÌM KIẾM NHANH TOÀN APP (COMMAND PALETTE) ==========
@@ -4416,12 +5643,13 @@ function renderCmdResults(q) {
       </div>
       <div class="cmd-item-r">
         <div style="text-align:right"><b>${x.priceTxt}</b><div>${x.ch24 != null ? pctTag(x.ch24) : ''}</div></div>
+        ${x.coinId ? coinInfoBtn(x.coinId, x.sym) : ''}
         ${x.tv ? chartBtn(x.tv, x.sym + ' – ' + x.name) : ''}
       </div>
     </div>`).join('') : '<div class="empty">Không tìm thấy mã hoặc từ khóa phù hợp</div>';
 
   box.onclick = (e) => {
-    if (e.target.closest('.btn-star,.btn-chart')) return;
+    if (e.target.closest('.btn-star,.btn-chart,[data-coin-info]')) return;
     const row = e.target.closest('.cmd-item');
     if (!row) return;
     const tab = row.dataset.cmdTab, sym = row.dataset.cmdSym, isKw = row.dataset.cmdKw === '1';
@@ -4816,8 +6044,15 @@ function renderPortfolioLive() {
 
   keepScroll('#pfTable', () => {
     $('#pfTable').innerHTML = `<thead><tr><th data-s="">Tài sản</th><th class="num" data-s="">SL</th><th class="num hide-m" data-s="">Giá vốn</th><th class="num" data-s="">Giá LIVE</th><th class="num" data-s="">Giá trị</th><th class="num" data-s="">Lời / Lỗ</th><th data-s=""></th></tr></thead><tbody>` +
-      (st.rows.length ? st.rows.map((r) => `<tr>
-        <td><b>${esc(r.meta.label)}</b><div class="meta">${esc(r.meta.cat)} · ${st.totalVal > 0 ? ((r.val / st.totalVal) * 100).toFixed(1) + '%' : ''}</div></td>
+      (st.rows.length ? st.rows.map((r) => {
+        const isCr = String(r.it.id || '').startsWith('cr:');
+        const crSym = isCr ? r.it.id.slice(3) : '';
+        const crCoin = isCr ? (D?.crypto?.coins || []).find((c) => (c.symbol || '').toUpperCase() === crSym.toUpperCase()) : null;
+        const labelHtml = isCr
+          ? `<a href="#" data-coin-info="${esc(crCoin?.id || crSym.toLowerCase())}" data-coin-sym="${esc(crSym)}" style="color:inherit;text-decoration:none"><b>${esc(r.meta.label)}</b><span class="cr-info-pill">ⓘ Hồ sơ</span></a>`
+          : `<b>${esc(r.meta.label)}</b>`;
+        return `<tr>
+        <td>${labelHtml}<div class="meta">${esc(r.meta.cat)} · ${st.totalVal > 0 ? ((r.val / st.totalVal) * 100).toFixed(1) + '%' : ''}</div></td>
         <td class="num">${maskVal(r.it.qty.toLocaleString('vi-VN', { maximumFractionDigits: 6 }))}</td>
         <td class="num hide-m">${money(r.it.cost)}</td>
         <td class="num">${money(r.meta.priceVnd)}</td>
@@ -4827,7 +6062,7 @@ function renderPortfolioLive() {
           <button type="button" class="btn-sm" data-edit="${r.idx}" title="Sửa số lượng / giá vốn" aria-label="Sửa">${SVG_EDIT}</button>
           <button type="button" class="btn-sm btn-danger" data-del="${r.idx}" title="Xóa khỏi danh mục" aria-label="Xóa">✕</button>
         </div></td>
-      </tr>`).join('') : '<tr><td colspan="7" class="empty">Chưa có tài sản nào. Chọn mã ở trên, nhập số lượng &amp; giá vốn rồi bấm <b>+ Thêm</b> để theo dõi lời/lỗ LIVE.</td></tr>') + '</tbody>';
+      </tr>`; }).join('') : '<tr><td colspan="7" class="empty">Chưa có tài sản nào. Chọn mã ở trên, nhập số lượng &amp; giá vốn rồi bấm <b>+ Thêm</b> để theo dõi lời/lỗ LIVE.</td></tr>') + '</tbody>';
   });
 
   $('#pfTable').onclick = (e) => {
