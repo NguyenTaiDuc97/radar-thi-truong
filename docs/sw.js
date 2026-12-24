@@ -1,8 +1,8 @@
 // Service Worker nhẹ cho PWA: luôn lấy HTML mới nhất (cache: 'no-cache') để không bao giờ kẹt bản giao diện cũ
-const CACHE = 'radar-tt-v28';
+const CACHE = 'radar-tt-v29';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./manifest.json', './icon.svg']).catch(() => {})));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png']).catch(() => {})));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

@@ -1,19 +1,31 @@
 {
-  "name": "Radar Thị Trường – Private Terminal",
-  "short_name": "Radar TT",
-  "description": "Theo dõi LIVE Vàng VN/TG, Dầu, Chứng khoán VN, Xe điện AI, Crypto đối chiếu BTC & TMĐT",
+  "name": "FinRadar Pro – Private Market Terminal",
+  "short_name": "FinRadar",
+  "description": "FinRadar Pro – Theo dõi LIVE Vàng VN/TG, Dầu, Chứng khoán & BĐS VN, Xe điện AI, Crypto đối chiếu BTC, tin X của CEO & TMĐT",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0c0b09",
-  "theme_color": "#0c0b09",
+  "background_color": "#090807",
+  "theme_color": "#090807",
   "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

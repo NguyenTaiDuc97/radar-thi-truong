@@ -1,21 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="obg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#191612"/>
-      <stop offset="100%" stop-color="#090807"/>
+    <radialGradient id="bg" cx="50%" cy="44%" r="68%">
+      <stop offset="0%" stop-color="#221C13"/>
+      <stop offset="52%" stop-color="#12100C"/>
+      <stop offset="100%" stop-color="#070605"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="68%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#E5B85B" stop-opacity=".28"/>
+      <stop offset="48%" stop-color="#34D399" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sweep" x1="256" y1="256" x2="410" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5B85B" stop-opacity=".02"/>
+      <stop offset="55%" stop-color="#E5B85B" stop-opacity=".18"/>
+      <stop offset="100%" stop-color="#F6DE9B" stop-opacity=".42"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0%" stop-color="#a67c2e"/>
-      <stop offset="55%" stop-color="#d4a853"/>
-      <stop offset="100%" stop-color="#f2d694"/>
+    <linearGradient id="gold" x1="96" y1="368" x2="416" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A6E22"/>
+      <stop offset="42%" stop-color="#D9AC54"/>
+      <stop offset="78%" stop-color="#F5DC97"/>
+      <stop offset="100%" stop-color="#FFF4CF"/>
     </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5DC97" stop-opacity=".55"/>
+      <stop offset="50%" stop-color="#C99A42" stop-opacity=".24"/>
+      <stop offset="100%" stop-color="#7D5A1C" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E5B85B" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#E5B85B" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="beacon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#6EE7B7"/>
+      <stop offset="78%" stop-color="#10B981" stop-opacity=".65"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="72" fill="url(#obg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="52" fill="none" stroke="url(#gold)" stroke-opacity=".35" stroke-width="4"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="#d4a853" stroke-opacity=".18" stroke-width="3"/>
-  <circle cx="256" cy="256" r="108" fill="none" stroke="#d4a853" stroke-opacity=".22" stroke-width="2.5" stroke-dasharray="8 8"/>
-  <line x1="256" y1="74" x2="256" y2="438" stroke="#d4a853" stroke-opacity=".12" stroke-width="2"/>
-  <line x1="74" y1="256" x2="438" y2="256" stroke="#d4a853" stroke-opacity=".12" stroke-width="2"/>
-  <path d="M104 338 L184 266 L246 298 L334 186 L408 144" fill="none" stroke="url(#gold)" stroke-width="24" stroke-linecap="square" stroke-linejoin="miter"/>
-  <polygon points="408,118 434,144 408,170 382,144" fill="#f2d694"/>
+
+  <!-- Base Obsidian Canvas -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#aura)"/>
+
+  <!-- Swiss-Watch Calibrated Radar Rings -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#ring)" stroke-width="3.5"/>
+  <circle cx="256" cy="256" r="144" fill="none" stroke="#D9AC54" stroke-opacity=".24" stroke-width="2.5"/>
+  <circle cx="256" cy="256" r="90" fill="none" stroke="#D9AC54" stroke-opacity=".22" stroke-width="2" stroke-dasharray="6 9"/>
+
+  <!-- Precision Dial Ticks (N/E/S/W) -->
+  <g stroke="#E5B85B" stroke-opacity=".45" stroke-width="3" stroke-linecap="round">
+    <line x1="256" y1="46" x2="256" y2="66"/>
+    <line x1="256" y1="446" x2="256" y2="466"/>
+    <line x1="46" y1="256" x2="66" y2="256"/>
+    <line x1="446" y1="256" x2="466" y2="256"/>
+  </g>
+  <!-- Subtle Crosshair -->
+  <line x1="256" y1="74" x2="256" y2="438" stroke="#D9AC54" stroke-opacity=".1" stroke-width="1.5"/>
+  <line x1="74" y1="256" x2="438" y2="256" stroke="#D9AC54" stroke-opacity=".1" stroke-width="1.5"/>
+
+  <!-- Luminous Radar Sweep Sector -->
+  <path d="M256 256 L256 60 A196 196 0 0 1 428 162 Z" fill="url(#sweep)"/>
+  <line x1="256" y1="256" x2="404" y2="144" stroke="#F5DC97" stroke-opacity=".42" stroke-width="2.5"/>
+
+  <!-- Subtle Market Depth Bars -->
+  <g fill="#D9AC54" fill-opacity=".18">
+    <rect x="128" y="344" width="16" height="44" rx="4"/>
+    <rect x="166" y="322" width="16" height="66" rx="4"/>
+    <rect x="204" y="302" width="16" height="86" rx="4"/>
+    <rect x="242" y="318" width="16" height="70" rx="4"/>
+    <rect x="280" y="276" width="16" height="112" rx="4"/>
+    <rect x="318" y="242" width="16" height="146" rx="4"/>
+    <rect x="356" y="212" width="16" height="176" rx="4"/>
+  </g>
+
+  <!-- Soft Area Fill Under Market Pulse -->
+  <path d="M108 352 L188 272 L248 304 L336 194 L400 146 L400 388 L108 388 Z" fill="url(#areaFill)"/>
+
+  <!-- Bold Brushed-Gold Ascending Market Signal -->
+  <path d="M108 352 L188 272 L248 304 L336 194 L400 146" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M108 352 L188 272 L248 304 L336 194 L400 146" fill="none" stroke="#FFF6D6" stroke-opacity=".55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Live Emerald-Gold Signal Beacon at Peak -->
+  <circle cx="400" cy="146" r="46" fill="url(#beacon)"/>
+  <circle cx="400" cy="146" r="24" fill="none" stroke="#6EE7B7" stroke-opacity=".65" stroke-width="3.5"/>
+  <circle cx="400" cy="146" r="13" fill="#FFFDF4"/>
 </svg>
