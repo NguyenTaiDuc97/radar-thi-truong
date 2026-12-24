@@ -643,6 +643,32 @@
   .st-role-chip{font:600 11px/1.2 var(--font-sans);padding:4px 8px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2)}
   .live-news-pill{display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1 var(--font-mono);padding:3px 7px;border-radius:99px;background:var(--up-soft);color:var(--up);border:1px solid color-mix(in srgb,var(--up) 35%,transparent);white-space:nowrap}
   .live-news-pill .ldot{width:6px;height:6px;border-radius:50%;background:var(--up);animation:pulse 1.6s infinite}
+  .x-feed-box{border-left:3px solid var(--ink-2);background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 4%,transparent),var(--panel) 42%)}
+  .x-acct-bar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .x-acct-card{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 9px;border-radius:var(--radius-sm);
+    background:var(--panel-2);border:1px solid var(--line);text-decoration:none;color:var(--ink);
+    transition:.14s;max-width:100%;
+  }
+  .x-acct-card:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .x-av{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--line-strong);flex-shrink:0;background:var(--panel)}
+  .x-av-fb{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);font:700 13px/1 var(--font-sans);flex-shrink:0}
+  .x-acct-info{min-width:0;line-height:1.25}
+  .x-acct-name{font:700 12px/1.2 var(--font-sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .x-acct-meta{font:500 10.5px/1.2 var(--font-mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .x-fol{color:var(--accent);font-weight:600}
+  .x-tweet-list{display:flex;flex-direction:column;gap:8px}
+  .x-tweet{padding:10px 12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);transition:.12s}
+  .x-tweet:hover{border-color:var(--line-strong)}
+  .x-tweet-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;font-size:11.5px;color:var(--muted)}
+  .x-badge{display:inline-flex;align-items:center;gap:4px;font:700 10px/1 var(--font-mono);padding:3px 6px;border-radius:4px;background:var(--ink);color:var(--bg);letter-spacing:.03em}
+  .x-badge.ceo{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+  .x-tweet-txt{display:block;font-size:13px;line-height:1.52;color:var(--ink);text-decoration:none;word-break:break-word}
+  .x-tweet-txt:hover{color:var(--accent)}
+  .x-tweet-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);font:500 11px/1 var(--font-mono);color:var(--muted)}
+  .x-tweet-stats{display:inline-flex;flex-wrap:wrap;gap:10px}
+  .x-tweet-link{font:600 11px/1 var(--font-sans);color:var(--accent);text-decoration:none}
+  .x-tweet-link:hover{text-decoration:underline}
 
   /* Command Palette / Global Search */
   .cmd-card{
@@ -3572,6 +3598,335 @@ function findStockObj(sym, preferredMkt) {
   return { stock: { symbol: s, name: s, group: preferredMkt === 'ev' ? 'EV/AI' : 'Cổ phiếu VN' }, market: preferredMkt || (STOCK_PROFILES[s]?.market || 'vn') };
 }
 
+// ---------- Mạng xã hội X (Twitter) của CEO / Nhà sáng lập (Dùng chung cho cả Crypto & Chứng khoán) ----------
+const X_CRYPTO_MAP = {
+  BTC: { accounts: [{ h: 'michael_saylor', name: 'Michael Saylor', role: 'Chủ tịch Strategy (BTC)' }, { h: 'jack', name: 'Jack Dorsey', role: 'Đồng sáng lập Block/X' }, { h: 'Bitcoin', name: 'Bitcoin', role: 'Kênh cộng đồng BTC' }], ceoKw: ['saylor', 'jack dorsey', 'satoshi'], q: '("Michael Saylor" OR "Jack Dorsey") Bitcoin (X OR posted OR says) when:14d', lang: 'en' },
+  ETH: { accounts: [{ h: 'VitalikButerin', name: 'Vitalik Buterin', role: 'Đồng sáng lập Ethereum' }, { h: 'ethereum', name: 'Ethereum', role: 'Kênh chính thức' }], ceoKw: ['vitalik', 'buterin'], q: '"Vitalik Buterin" (X OR Ethereum OR posted OR says) when:14d', lang: 'en' },
+  SOL: { accounts: [{ h: 'aeyakovenko', name: 'Anatoly Yakovenko', role: 'Đồng sáng lập Solana' }, { h: 'rajgokal', name: 'Raj Gokal', role: 'Đồng sáng lập Solana' }, { h: 'solana', name: 'Solana', role: 'Kênh chính thức' }], ceoKw: ['anatoly', 'yakovenko', 'raj gokal'], q: '("Anatoly Yakovenko" OR "Raj Gokal") Solana (X OR says) when:30d', lang: 'en' },
+  BNB: { accounts: [{ h: 'cz_binance', name: 'Changpeng Zhao (CZ)', role: 'Nhà sáng lập Binance/BNB' }, { h: 'heyibinance', name: 'Yi He', role: 'Đồng sáng lập Binance' }, { h: 'BNBCHAIN', name: 'BNB Chain', role: 'Kênh chính thức' }], ceoKw: ['changpeng zhao', 'cz', 'yi he'], q: '("Changpeng Zhao" OR "CZ") (X OR BNB OR Binance OR posted) when:14d', lang: 'en' },
+  XRP: { accounts: [{ h: 'bgarlinghouse', name: 'Brad Garlinghouse', role: 'CEO Ripple' }, { h: 'JoelKatz', name: 'David Schwartz', role: 'CTO & Đồng kiến trúc XRP' }, { h: 'Ripple', name: 'Ripple', role: 'Kênh chính thức' }], ceoKw: ['garlinghouse', 'david schwartz'], q: '("Brad Garlinghouse" OR "David Schwartz") (XRP OR Ripple) when:30d', lang: 'en' },
+  TAO: { accounts: [{ h: 'const_reborn', name: 'Jacob Steeves', role: 'Đồng sáng lập Bittensor' }, { h: 'opentensor', name: 'OpenTensor / Bittensor', role: 'Kênh chính thức' }], ceoKw: ['jacob steeves', 'opentensor', 'bittensor'], q: '("Jacob Steeves" OR "OpenTensor" OR "Bittensor") (X OR founder OR subnet) when:60d', lang: 'en' },
+  FET: { accounts: [{ h: 'HMsheikh4', name: 'Humayun Sheikh', role: 'CEO Fetch.ai / Chủ tịch ASI' }, { h: 'ASI_Alliance', name: 'ASI Alliance', role: 'Liên minh AI (FET)' }, { h: 'Fetch_ai', name: 'Fetch.ai', role: 'Kênh chính thức' }], ceoKw: ['humayun sheikh', 'ben goertzel'], q: '("Humayun Sheikh" OR "Ben Goertzel") ("Fetch.ai" OR "ASI Alliance") when:60d', lang: 'en' },
+  RENDER: { accounts: [{ h: 'JulesUrbach', name: 'Jules Urbach', role: 'Nhà sáng lập Render & OTOY' }, { h: 'rendernetwork', name: 'Render Network', role: 'Kênh chính thức' }], ceoKw: ['jules urbach', 'otoy'], q: '"Jules Urbach" ("Render Network" OR OTOY) when:60d', lang: 'en' },
+  NEAR: { accounts: [{ h: 'ilblackdragon', name: 'Illia Polosukhin', role: 'Đồng sáng lập NEAR' }, { h: 'NEARProtocol', name: 'NEAR Protocol', role: 'Kênh chính thức' }], ceoKw: ['illia polosukhin', 'polosukhin'], q: '"Illia Polosukhin" ("NEAR Protocol" OR AI) when:60d', lang: 'en' },
+  IOTX: { accounts: [{ h: 'raullen', name: 'Raullen Chai', role: 'Đồng sáng lập & CEO IoTeX' }, { h: 'iotex_io', name: 'IoTeX', role: 'Kênh chính thức' }], ceoKw: ['raullen chai', 'iotex'], q: '"Raullen Chai" (IoTeX OR DePIN) when:90d', lang: 'en' },
+  DIMO: { accounts: [{ h: 'DIMO_Network', name: 'DIMO Network', role: 'Kênh chính thức DIMO' }, { h: 'andychatham', name: 'Andy Chatham', role: 'Đồng sáng lập DIMO' }], ceoKw: ['andy chatham', 'alex rawitz', 'dimo'], q: '("Andy Chatham" OR "DIMO Network") DePIN when:90d', lang: 'en' },
+  PEAQ: { accounts: [{ h: 'peaq', name: 'peaq', role: 'Kênh chính thức peaq' }, { h: 'tillwendler', name: 'Till Wendler', role: 'Đồng sáng lập peaq' }], ceoKw: ['till wendler', 'max thake', 'peaq'], q: '("Till Wendler" OR "peaq") DePIN when:90d', lang: 'en' },
+  VET: { accounts: [{ h: 'sunshinelu24', name: 'Sunny Lu', role: 'Đồng sáng lập & CEO VeChain' }, { h: 'vechainofficial', name: 'VeChain', role: 'Kênh chính thức' }], ceoKw: ['sunny lu', 'vechain'], q: '"Sunny Lu" (VeChain OR VET) when:60d', lang: 'en' },
+  SUI: { accounts: [{ h: 'EmanAbio', name: 'Evan Cheng / Mysten', role: 'Đồng sáng lập Sui' }, { h: 'SuiNetwork', name: 'Sui', role: 'Kênh chính thức' }], ceoKw: ['evan cheng', 'adeniyi', 'mysten'], q: '("Evan Cheng" OR "Mysten Labs") Sui when:30d', lang: 'en' },
+  DOGE: { accounts: [{ h: 'elonmusk', name: 'Elon Musk', role: 'Người ủng hộ DOGE hàng đầu' }, { h: 'BillyM2k', name: 'Billy Markus', role: 'Đồng sáng lập Dogecoin' }, { h: 'dogecoin', name: 'Dogecoin', role: 'Kênh chính thức' }], ceoKw: ['elon musk', 'billy markus', 'dogecoin'], q: '"Elon Musk" Dogecoin (X OR tweet OR posted) when:30d', lang: 'en' },
+  ADA: { accounts: [{ h: 'IOHK_Charles', name: 'Charles Hoskinson', role: 'Nhà sáng lập Cardano' }, { h: 'Cardano', name: 'Cardano', role: 'Kênh chính thức' }], ceoKw: ['charles hoskinson', 'hoskinson'], q: '"Charles Hoskinson" Cardano (X OR says) when:30d', lang: 'en' },
+  AVAX: { accounts: [{ h: 'el33th4xor', name: 'Emin Gün Sirer', role: 'Nhà sáng lập & CEO Ava Labs' }, { h: 'avax', name: 'Avalanche', role: 'Kênh chính thức' }], ceoKw: ['emin gun sirer', 'ava labs'], q: '"Emin Gun Sirer" Avalanche when:60d', lang: 'en' },
+  LINK: { accounts: [{ h: 'SergeyNazarov', name: 'Sergey Nazarov', role: 'Đồng sáng lập Chainlink' }, { h: 'chainlink', name: 'Chainlink', role: 'Kênh chính thức' }], ceoKw: ['sergey nazarov', 'chainlink'], q: '"Sergey Nazarov" Chainlink when:30d', lang: 'en' },
+  TON: { accounts: [{ h: 'durov', name: 'Pavel Durov', role: 'Nhà sáng lập Telegram / TON' }, { h: 'ton_blockchain', name: 'TON', role: 'Kênh chính thức' }], ceoKw: ['pavel durov', 'durov'], q: '"Pavel Durov" (Telegram OR TON OR X) when:30d', lang: 'en' },
+  TRX: { accounts: [{ h: 'justinsuntron', name: 'Justin Sun', role: 'Nhà sáng lập TRON' }, { h: 'trondao', name: 'TRON DAO', role: 'Kênh chính thức' }], ceoKw: ['justin sun'], q: '"Justin Sun" (TRON OR TRX OR X) when:30d', lang: 'en' },
+  HYPE: { accounts: [{ h: 'chameleon_jeff', name: 'Jeff Yan', role: 'Đồng sáng lập Hyperliquid' }, { h: 'HyperliquidX', name: 'Hyperliquid', role: 'Kênh chính thức' }], ceoKw: ['jeff yan', 'hyperliquid'], q: '("Jeff Yan" OR "Hyperliquid") (X OR HYPE) when:30d', lang: 'en' },
+  UNI: { accounts: [{ h: 'haydenzadams', name: 'Hayden Adams', role: 'Nhà sáng lập Uniswap' }, { h: 'Uniswap', name: 'Uniswap', role: 'Kênh chính thức' }], ceoKw: ['hayden adams'], q: '"Hayden Adams" Uniswap when:30d', lang: 'en' },
+  AAVE: { accounts: [{ h: 'StaniKulechov', name: 'Stani Kulechov', role: 'Nhà sáng lập Aave' }, { h: 'aave', name: 'Aave', role: 'Kênh chính thức' }], ceoKw: ['stani kulechov'], q: '"Stani Kulechov" Aave when:30d', lang: 'en' },
+  WLD: { accounts: [{ h: 'sama', name: 'Sam Altman', role: 'Đồng sáng lập World / CEO OpenAI' }, { h: 'worldcoin', name: 'World', role: 'Kênh chính thức' }], ceoKw: ['sam altman'], q: '"Sam Altman" (Worldcoin OR World OR X) when:30d', lang: 'en' },
+  DOT: { accounts: [{ h: 'gavofyork', name: 'Gavin Wood', role: 'Nhà sáng lập Polkadot' }, { h: 'Polkadot', name: 'Polkadot', role: 'Kênh chính thức' }], ceoKw: ['gavin wood'], q: '"Gavin Wood" Polkadot when:60d', lang: 'en' },
+};
+
+const X_STOCK_MAP = {
+  // EV & AI Global
+  TSLA: { accounts: [{ h: 'elonmusk', name: 'Elon Musk', role: 'CEO Tesla' }, { h: 'Tesla', name: 'Tesla', role: 'Kênh chính thức' }, { h: 'Tesla_AI', name: 'Tesla AI', role: 'Đội ngũ FSD & Optimus' }], ceoKw: ['elon musk', 'musk'], q: '"Elon Musk" Tesla (X OR posted OR tweet OR Robotaxi OR Optimus) when:14d', lang: 'en' },
+  VFS: { accounts: [{ h: 'VinFastofficial', name: 'VinFast Official', role: 'Kênh X chính thức' }, { h: 'VinFastUS', name: 'VinFast US', role: 'Thị trường Mỹ' }], ceoKw: ['phạm nhật vượng', 'lê thị thu thủy'], q: '("Phạm Nhật Vượng" OR "Lê Thị Thu Thủy") VinFast when:60d', lang: 'vi' },
+  BYDDY: { accounts: [{ h: 'BYDCompany', name: 'BYD Company', role: 'Kênh X toàn cầu' }, { h: 'BYD_Global', name: 'BYD Global', role: 'Tin tức toàn cầu' }], ceoKw: ['wang chuanfu', 'vương truyền phúc'], q: '("Wang Chuanfu" OR "BYD") (CEO OR X OR announces) when:30d', lang: 'en' },
+  XPEV: { accounts: [{ h: 'XPengMotors', name: 'XPENG', role: 'Kênh X chính thức' }, { h: 'HeXiaopeng', name: 'He Xiaopeng', role: 'Chủ tịch & CEO XPeng' }], ceoKw: ['he xiaopeng', 'hà tiểu bằng'], q: '"He Xiaopeng" XPeng when:60d', lang: 'en' },
+  LI: { accounts: [{ h: 'LiAutoOfficial', name: 'Li Auto', role: 'Kênh X chính thức' }], ceoKw: ['li xiang', 'lý tưởng'], q: '"Li Xiang" "Li Auto" when:60d', lang: 'en' },
+  NIO: { accounts: [{ h: 'NIOGlobal', name: 'NIO Global', role: 'Kênh X chính thức' }], ceoKw: ['william li', 'lý bân'], q: '"William Li" NIO when:60d', lang: 'en' },
+  RIVN: { accounts: [{ h: 'RJScaringe', name: 'RJ Scaringe', role: 'Nhà sáng lập & CEO Rivian' }, { h: 'Rivian', name: 'Rivian', role: 'Kênh chính thức' }], ceoKw: ['rj scaringe', 'scaringe'], q: '"RJ Scaringe" Rivian (X OR says) when:60d', lang: 'en' },
+  NVDA: { accounts: [{ h: 'nvidia', name: 'NVIDIA', role: 'Kênh X chính thức' }, { h: 'NVIDIAAI', name: 'NVIDIA AI', role: 'AI & Blackwell' }, { h: 'NVIDIADRIVE', name: 'NVIDIA DRIVE', role: 'AI Xe tự lái' }], ceoKw: ['jensen huang', 'huang'], q: '"Jensen Huang" NVIDIA (X OR keynote OR AI OR says) when:14d', lang: 'en' },
+  MBLY: { accounts: [{ h: 'Mobileye', name: 'Mobileye', role: 'Kênh X chính thức' }], ceoKw: ['amnon shashua', 'shashua'], q: '"Amnon Shashua" Mobileye when:90d', lang: 'en' },
+  QS: { accounts: [{ h: 'QuantumScapeCo', name: 'QuantumScape', role: 'Kênh X chính thức' }], ceoKw: ['siva sivaram', 'jagdeep singh'], q: '("Siva Sivaram" OR "Jagdeep Singh") QuantumScape when:90d', lang: 'en' },
+  // Chứng khoán VN
+  VIC: { accounts: [{ h: 'VinFastofficial', name: 'VinFast / Vingroup', role: 'Kênh X hệ sinh thái' }], ceoKw: ['phạm nhật vượng', 'nguyễn việt quang'], q: '"Phạm Nhật Vượng" (Vingroup OR VinFast OR chia sẻ OR phát biểu) when:60d', lang: 'vi' },
+  FPT: { accounts: [{ h: 'FPT_Software', name: 'FPT Software', role: 'Kênh X quốc tế FPT' }, { h: 'FPT_Corp', name: 'FPT Corporation', role: 'Tập đoàn FPT' }], ceoKw: ['trương gia bình', 'nguyễn văn khoa'], q: '("Trương Gia Bình" OR "Nguyễn Văn Khoa") FPT when:60d', lang: 'vi' },
+  CMG: { accounts: [{ h: 'CMCCorporation', name: 'CMC Corporation', role: 'Kênh X chính thức' }], ceoKw: ['nguyễn trung chính'], q: '"Nguyễn Trung Chính" CMC when:90d', lang: 'vi' },
+  GEX: { accounts: [], ceoKw: ['nguyễn văn tuấn', 'nguyễn trọng hiền'], q: '("Nguyễn Văn Tuấn" OR "Nguyễn Trọng Hiền") Gelex when:90d', lang: 'vi' },
+  VCB: { accounts: [{ h: 'Vietcombank', name: 'Vietcombank', role: 'Kênh X' }], ceoKw: ['nguyễn thanh tùng'], q: '"Nguyễn Thanh Tùng" Vietcombank when:90d', lang: 'vi' },
+  BID: { accounts: [], ceoKw: ['phan đức tú'], q: '"Phan Đức Tú" BIDV when:90d', lang: 'vi' },
+  CTG: { accounts: [], ceoKw: ['trần minh bình'], q: '"Trần Minh Bình" VietinBank when:90d', lang: 'vi' },
+  TCB: { accounts: [{ h: 'TechcombankVN', name: 'Techcombank', role: 'Kênh X chính thức' }], ceoKw: ['hồ hùng anh', 'jens lottner'], q: '("Hồ Hùng Anh" OR "Jens Lottner") Techcombank when:90d', lang: 'vi' },
+  MBB: { accounts: [{ h: 'MBBank_Official', name: 'MBBank', role: 'Kênh X chính thức' }], ceoKw: ['lưu trung thái', 'phạm như ánh'], q: '("Lưu Trung Thái" OR "Phạm Như Ánh") MBBank when:90d', lang: 'vi' },
+  VPB: { accounts: [], ceoKw: ['ngô chí dũng', 'nguyễn đức vinh'], q: '("Ngô Chí Dũng" OR "Nguyễn Đức Vinh") VPBank when:90d', lang: 'vi' },
+  SSI: { accounts: [{ h: 'SSI_Securities', name: 'SSI Securities', role: 'Kênh X chính thức' }], ceoKw: ['nguyễn duy hưng'], q: '"Nguyễn Duy Hưng" SSI when:90d', lang: 'vi' },
+  VCI: { accounts: [], ceoKw: ['tô hải', 'nguyễn thanh phượng'], q: '("Tô Hải" OR "Nguyễn Thanh Phượng") Vietcap when:90d', lang: 'vi' },
+  HPG: { accounts: [], ceoKw: ['trần đình long', 'nguyễn việt thắng'], q: '"Trần Đình Long" "Hòa Phát" when:60d', lang: 'vi' },
+  MWG: { accounts: [], ceoKw: ['nguyễn đức tài'], q: '"Nguyễn Đức Tài" ("Thế Giới Di Động" OR "Bách Hóa Xanh" OR MWG) when:60d', lang: 'vi' },
+  VNM: { accounts: [{ h: 'VinamilkVN', name: 'Vinamilk', role: 'Kênh X chính thức' }], ceoKw: ['mai kiều liên'], q: '"Mai Kiều Liên" Vinamilk when:90d', lang: 'vi' },
+  MSN: { accounts: [{ h: 'MasanGroup', name: 'Masan Group', role: 'Kênh X chính thức' }], ceoKw: ['nguyễn đăng quang', 'danny le'], q: '("Nguyễn Đăng Quang" OR "Danny Le") Masan when:90d', lang: 'vi' },
+  VHM: { accounts: [], ceoKw: ['phạm thiếu hoa', 'nguyễn thu hằng'], q: '("Phạm Thiếu Hoa" OR "Nguyễn Thu Hằng") Vinhomes when:90d', lang: 'vi' },
+  VRE: { accounts: [], ceoKw: ['trần mai hoa'], q: '("Trần Mai Hoa" OR "Phạm Thị Thu Hiền") "Vincom Retail" when:90d', lang: 'vi' },
+  NVL: { accounts: [], ceoKw: ['bùi thành nhơn'], q: '"Bùi Thành Nhơn" Novaland when:90d', lang: 'vi' },
+  KDH: { accounts: [], ceoKw: ['mai trần thanh trang', 'khang điền'], q: '"Khang Điền" ("chủ tịch" OR "lãnh đạo" OR "đại hội cổ đông") when:90d', lang: 'vi' },
+  NLG: { accounts: [], ceoKw: ['nguyễn xuân quang'], q: '"Nguyễn Xuân Quang" "Nam Long" when:90d', lang: 'vi' },
+  PDR: { accounts: [], ceoKw: ['nguyễn văn đạt', 'bùi quang anh vũ'], q: '("Nguyễn Văn Đạt" OR "Bùi Quang Anh Vũ") "Phát Đạt" when:90d', lang: 'vi' },
+  DIG: { accounts: [], ceoKw: ['nguyễn hùng cường', 'nguyễn quang tín'], q: '("Nguyễn Hùng Cường" OR "Nguyễn Quang Tín") "DIC Corp" when:90d', lang: 'vi' },
+  DXG: { accounts: [], ceoKw: ['lương trí thìn'], q: '"Lương Trí Thìn" "Đất Xanh" when:90d', lang: 'vi' },
+  KBC: { accounts: [], ceoKw: ['đặng thành tâm'], q: '"Đặng Thành Tâm" "Kinh Bắc" when:90d', lang: 'vi' },
+  BCM: { accounts: [], ceoKw: ['nguyễn văn hùng', 'phạm ngọc thuận'], q: '("Nguyễn Văn Hùng" OR "Phạm Ngọc Thuận") Becamex when:90d', lang: 'vi' },
+  IDC: { accounts: [], ceoKw: ['đặng chính trung', 'lê bá thọ'], q: '("Đặng Chính Trung" OR "Lê Bá Thọ") IDICO when:90d', lang: 'vi' },
+  SZC: { accounts: [], ceoKw: ['phạm anh tuấn', 'sonadezi châu đức'], q: '"Sonadezi Châu Đức" ("chủ tịch" OR "lãnh đạo" OR "kế hoạch") when:90d', lang: 'vi' },
+  GAS: { accounts: [], ceoKw: ['phạm văn phong', 'nguyễn thanh bình'], q: '("Phạm Văn Phong" OR "Nguyễn Thanh Bình") "PV Gas" when:90d', lang: 'vi' },
+};
+
+const xProfileCache = new Map(); // handle -> { at, name, avatar, followers, bio }
+const xFeedCache = new Map();    // `${kind}:${sym}` -> { at, items }
+
+function fmtCompactCount(n) {
+  if (n == null || !Number.isFinite(n) || n <= 0) return '';
+  if (n >= 1e6) return (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'M';
+  if (n >= 1e3) return (n / 1e3).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'K';
+  return String(Math.round(n));
+}
+
+function resolveXConfig(kind, sym, opts = {}) {
+  const s = (sym || '').toUpperCase();
+  const base = kind === 'crypto' ? X_CRYPTO_MAP[s] : X_STOCK_MAP[s];
+  if (base) return base;
+  const accts = [];
+  if (opts.cgTwitter) accts.push({ h: opts.cgTwitter.replace(/^@/, ''), name: opts.name || s, role: 'Kênh X chính thức' });
+  const nm = opts.name || s;
+  const isVn = kind === 'vn';
+  return {
+    accounts: accts,
+    ceoKw: [nm.toLowerCase(), s.toLowerCase()],
+    q: isVn ? `"${nm}" ("chủ tịch" OR "CEO" OR "phát biểu") when:90d` : `"${nm}" (CEO OR founder OR X OR posted) when:30d`,
+    lang: isVn ? 'vi' : 'en',
+  };
+}
+
+function getServerXPosts(kind, sym) {
+  const s = (sym || '').toUpperCase();
+  if (kind === 'crypto') return D?.crypto?.x_posts?.[s] || [];
+  if (kind === 'ev') return D?.ev_ai?.x_posts?.[s] || [];
+  return D?.vn_stocks?.x_posts?.[s] || [];
+}
+
+function matchLivePoolForCeo(kind, ceoKw) {
+  if (!ceoKw?.length) return [];
+  const pool = (live.liveNews || []).filter((n) => kind === 'crypto' ? n.cat === 'crypto' : kind === 'ev' ? n.cat === 'ev' : (n.cat === 'vn' || n.cat === 're'));
+  return pool.filter((n) => {
+    const t = (n.title || '').toLowerCase();
+    return ceoKw.some((w) => w && w.length >= 3 && t.includes(w));
+  }).map((n) => ({
+    kind: 'ceo_news',
+    handle: '',
+    author: n.source || 'Tin thị trường',
+    title: n.title,
+    url: n.url,
+    date: n.date,
+    lang: n.lang || 'vi',
+  }));
+}
+
+function dedupXItems(items) {
+  const seen = new Set(), out = [];
+  for (const it of items || []) {
+    const k = (it.title || '').trim().toLowerCase().slice(0, 68);
+    if (!k || !it.url || seen.has(k)) continue;
+    seen.add(k);
+    out.push({ ...it, ts: Date.parse(it.date || '') || 0 });
+  }
+  out.sort((a, b) => {
+    if (a.kind !== b.kind && Math.abs(b.ts - a.ts) < 14 * 86400e3) return a.kind === 'x_post' ? -1 : 1;
+    return b.ts - a.ts;
+  });
+  return out.slice(0, 6);
+}
+
+function renderXAccountsHtml(accounts) {
+  if (!accounts?.length) return '';
+  return `<div class="x-acct-bar">${accounts.map((a) => {
+    const liveP = xProfileCache.get(a.h.toLowerCase());
+    const av = liveP?.avatar || '';
+    const fol = fmtCompactCount(liveP?.followers);
+    return `<a class="x-acct-card" href="https://x.com/${enc(a.h)}" target="_blank" rel="noopener" title="Mở trang X của ${esc(a.name)} (@${esc(a.h)})">
+      ${av ? `<img class="x-av" src="${esc(av)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'"><span class="x-av-fb" style="display:none">𝕏</span>` : '<span class="x-av-fb">𝕏</span>'}
+      <div class="x-acct-info">
+        <div class="x-acct-name">${esc(liveP?.name || a.name)}</div>
+        <div class="x-acct-meta">@${esc(a.h)} · ${esc(a.role)}${fol ? ` · <span class="x-fol">${fol} flw</span>` : ''}</div>
+      </div>
+    </a>`;
+  }).join('')}</div>`;
+}
+
+function renderXTweetsHtml(items, cfg, sym, name) {
+  if (!items?.length) {
+    const primaryH = cfg.accounts?.[0]?.h;
+    const fbUrl = primaryH
+      ? `https://x.com/${enc(primaryH)}`
+      : `https://x.com/search?q=${enc(name || sym)}&f=live`;
+    const fbLbl = primaryH ? `Mở trực tiếp @${primaryH} trên 𝕏 ↗` : `Tìm bài đăng mới nhất trên 𝕏 ↗`;
+    return `<div class="empty" style="padding:10px 6px">Chưa tải được bài đăng trực tiếp lúc này (X giới hạn tần suất). <a href="${esc(fbUrl)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">${esc(fbLbl)}</a></div>`;
+  }
+  return `<div class="x-tweet-list">${items.map((it) => {
+    const isPost = it.kind === 'x_post';
+    const isFresh = it.ts > 0 && (Date.now() - it.ts) < 24 * 3600e3;
+    const st = it.stats;
+    const statsParts = [];
+    if (st?.likes) statsParts.push(`♥ ${fmtCompactCount(st.likes)}`);
+    if (st?.shares) statsParts.push(`↻ ${fmtCompactCount(st.shares)}`);
+    if (st?.comments) statsParts.push(`💬 ${fmtCompactCount(st.comments)}`);
+    if (st?.views) statsParts.push(`👁 ${fmtCompactCount(st.views)}`);
+    return `<div class="x-tweet">
+      <div class="x-tweet-hd">
+        <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="x-badge ${isPost ? '' : 'ceo'}">${isPost ? '𝕏 BÀI ĐĂNG X' : '𝕏 PHÁT NGÔN CEO'}</span>
+          <b>${esc(it.handle ? '@' + it.handle : (it.author || ''))}</b>
+          ${isPost && it.author && it.author !== '@' + it.handle ? `<span>${esc(it.author)}</span>` : ''}
+          ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
+        </span>
+        <span>${it.date ? relDate(it.date) : ''}</span>
+      </div>
+      <a class="x-tweet-txt" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+      <div class="x-tweet-ft">
+        <span class="x-tweet-stats">${statsParts.length ? statsParts.join(' &nbsp;·&nbsp; ') : (isPost ? 'Bài đăng gốc trên X' : `Nguồn: ${esc(it.author || 'Truyền thông')}`)}</span>
+        <a class="x-tweet-link" href="${esc(it.url)}" target="_blank" rel="noopener">${isPost ? 'Xem bài gốc trên 𝕏 ↗' : 'Đọc chi tiết ↗'}</a>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function renderXFeedBoxHtml(kind, sym, opts = {}) {
+  const prefix = opts.prefix || (kind === 'crypto' ? 'crX' : 'stX');
+  const cfg = resolveXConfig(kind, sym, opts);
+  const cacheKey = `${kind}:${(sym || '').toUpperCase()}`;
+  const cached = xFeedCache.get(cacheKey);
+  const seed = dedupXItems([...(cached?.items || []), ...getServerXPosts(kind, sym), ...matchLivePoolForCeo(kind, cfg.ceoKw)]);
+  const stampTxt = cached?.at ? hms(cached.at) : (live.newsAt ? hms(live.newsAt) : '');
+  const titleTxt = kind === 'vn'
+    ? `𝕏 Mạng xã hội X &amp; Phát ngôn mới nhất của Lãnh đạo ${esc(sym)}`
+    : `𝕏 Bài đăng mới nhất của CEO / Nhà sáng lập ${esc(sym)} trên X`;
+  const xSearchUrl = cfg.accounts?.[0]?.h
+    ? `https://x.com/${enc(cfg.accounts[0].h)}`
+    : `https://x.com/search?q=${enc(opts.name || sym)}&f=live`;
+
+  return `<div class="cr-box x-feed-box">
+    <h3>
+      <span>${titleTxt}</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="live-news-pill" id="${prefix}Stamp"><i class="ldot"></i>LIVE${stampTxt ? ' · ' + stampTxt : ''}</span>
+        <a href="${esc(xSearchUrl)}" target="_blank" rel="noopener" class="btn-sm" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">Mở 𝕏 ↗</a>
+        <button type="button" class="btn-sm" id="${prefix}RefBtn" style="padding:3px 8px;font-size:11px;text-transform:none;letter-spacing:0">↻ Cập nhật X</button>
+      </span>
+    </h3>
+    <div id="${prefix}Accts">${renderXAccountsHtml(cfg.accounts)}</div>
+    <div id="${prefix}List">${renderXTweetsHtml(seed, cfg, sym, opts.name)}</div>
+  </div>`;
+}
+
+async function fetchFxProfileLive(handle) {
+  if (!handle) return null;
+  const k = handle.toLowerCase();
+  const c = xProfileCache.get(k);
+  if (c && Date.now() - c.at < 900e3) return c;
+  try {
+    const r = await fetch(`https://api.fxtwitter.com/${encodeURIComponent(handle)}`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const u = j?.user;
+    if (!u?.screen_name) return null;
+    const prof = { at: Date.now(), name: u.name || handle, avatar: u.avatar_url || '', followers: u.followers || null, bio: u.description || '' };
+    xProfileCache.set(k, prof);
+    return prof;
+  } catch { return null; }
+}
+
+async function fetchXHandleLive(handle, limit = 5) {
+  if (!handle) return [];
+  try {
+    const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent('https://x.com/' + handle)}`, { cache: 'no-store' });
+    if (!r.ok) return [];
+    const j = await r.json();
+    if (j?.status !== 'ok' || !Array.isArray(j.items)) return [];
+    const author = (j.feed?.title || '').replace(/\s*\(@[^)]+\)\s*$/, '').trim() || ('@' + handle);
+    const avatar = j.feed?.image || '';
+    const followers = j.feed?.stats?.followers || null;
+    if (avatar || followers) {
+      xProfileCache.set(handle.toLowerCase(), { at: Date.now(), name: author, avatar, followers });
+    }
+    return j.items.slice(0, limit).map((it) => {
+      const clean = decHtml(String(it.description || it.title || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+      const text = clean.length > 260 ? clean.slice(0, 257) + '…' : clean;
+      const link = String(it.link || '').replace(/^https?:\/\/(?:xcancel\.com|nitter\.[^/]+)\//i, 'https://x.com/');
+      return {
+        kind: 'x_post',
+        handle,
+        author,
+        avatar,
+        followers,
+        title: text || decHtml(it.title || ''),
+        url: link || `https://x.com/${handle}`,
+        date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
+        stats: it.stats ? { likes: it.stats.likes || 0, shares: it.stats.shares || 0, comments: it.stats.comments || 0, views: it.stats.views || 0 } : null,
+      };
+    }).filter((x) => x.title && x.url);
+  } catch { return []; }
+}
+
+async function hydrateXFeedLive(kind, sym, prefix, opts = {}) {
+  const s = (sym || '').toUpperCase();
+  const cfg = resolveXConfig(kind, s, opts);
+  const cacheKey = `${kind}:${s}`;
+  const isStillOpen = () => kind === 'crypto'
+    ? (!$('#cryptoInfoModal').hidden && (activeCryptoModalKey || '').endsWith('|' + s))
+    : (!$('#stockInfoModal').hidden && stockModalState.sym === s);
+
+  const cached = xFeedCache.get(cacheKey);
+  const needFetch = opts.force || !cached || (Date.now() - cached.at > 60e3);
+
+  // 1) Đồng bộ avatar & followers LIVE từ FxTwitter (CORS open)
+  const handles = (cfg.accounts || []).map((a) => a.h).slice(0, 3);
+  const fxPromise = Promise.all(handles.map((h) => fetchFxProfileLive(h))).then(() => {
+    if (isStillOpen()) {
+      const aEl = $('#' + prefix + 'Accts');
+      if (aEl) aEl.innerHTML = renderXAccountsHtml(cfg.accounts);
+    }
+  }).catch(() => {});
+
+  if (!needFetch) { await fxPromise; return; }
+
+  // 2) Kéo bài đăng X thật trực tiếp từ rss2json(https://x.com/<handle>) cho tối đa 2 tài khoản chính
+  const postLists = await Promise.all(handles.slice(0, 2).map((h) => fetchXHandleLive(h, 4)));
+  const directPosts = postLists.flat();
+
+  // 3) Nếu chưa đủ bài đăng trực tiếp -> bổ sung tin CEO/phát ngôn trên X qua Google News RSS
+  let ceoNews = [];
+  if (directPosts.length < 3 && cfg.q) {
+    const isVi = cfg.lang === 'vi';
+    const g = await fetchCoinRss(cfg.q, isVi ? 'vi' : 'en-US', isVi ? 'VN' : 'US', isVi ? 'VN:vi' : 'US:en', isVi ? 'vi' : 'en');
+    ceoNews = g.map((it) => ({
+      kind: 'ceo_news',
+      handle: handles[0] || '',
+      author: it.source || 'Tin CEO / X',
+      title: it.title,
+      url: it.url,
+      date: it.date,
+      lang: it.lang,
+    }));
+  }
+
+  const merged = dedupXItems([
+    ...directPosts,
+    ...ceoNews,
+    ...getServerXPosts(kind, s),
+    ...matchLivePoolForCeo(kind, cfg.ceoKw),
+  ]);
+  xFeedCache.set(cacheKey, { at: Date.now(), items: merged });
+
+  await fxPromise;
+  if (isStillOpen()) {
+    const aEl = $('#' + prefix + 'Accts');
+    if (aEl) aEl.innerHTML = renderXAccountsHtml(cfg.accounts);
+    const lEl = $('#' + prefix + 'List');
+    if (lEl) lEl.innerHTML = renderXTweetsHtml(merged, cfg, s, opts.name);
+    const stEl = $('#' + prefix + 'Stamp');
+    if (stEl) stEl.innerHTML = `<i class="ldot"></i>LIVE · ${hms(new Date())}`;
+  }
+}
+
 function dedupStockNews(items) {
   const seen = new Set(), out = [];
   for (const n of items || []) {
@@ -3784,6 +4139,8 @@ function renderStockModalContent(stock, market) {
       </div>
     </div>
 
+    ${renderXFeedBoxHtml(isVn ? 'vn' : 'ev', sym, { name: stock.name, prefix: 'stX' })}
+
     <div class="cr-box">
       <h3>
         <span>📰 Tin tức &amp; Công bố thông tin riêng của ${esc(sym)}</span>
@@ -3796,6 +4153,15 @@ function renderStockModalContent(stock, market) {
     </div>
   `;
 
+  const xBtn = $('#stXRefBtn');
+  if (xBtn) {
+    xBtn.onclick = async () => {
+      xBtn.disabled = true; xBtn.textContent = '…';
+      await hydrateXFeedLive(isVn ? 'vn' : 'ev', sym, 'stX', { name: stock.name, force: true });
+      xBtn.disabled = false; xBtn.textContent = '↻ Cập nhật X';
+      showToast(`Đã cập nhật bài đăng X / CEO mới nhất cho ${sym}`);
+    };
+  }
   const refBtn = $('#stModalNewsRef');
   if (refBtn) {
     refBtn.onclick = async () => {
@@ -3921,6 +4287,9 @@ async function hydrateStockLive(stock, market, force = false) {
       }
     })());
   }
+
+  // 4) LIVE bài đăng X & phát ngôn mới nhất của CEO / Lãnh đạo
+  tasks.push(hydrateXFeedLive(isVn ? 'vn' : 'ev', sym, 'stX', { name: stock.name, force }));
 
   await Promise.allSettled(tasks);
 }
@@ -5063,6 +5432,7 @@ function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
         <p class="cr-prose">${esc(prof.risk)}</p>
       </div>
     </div>
+    ${renderXFeedBoxHtml('crypto', sym, { name: coin.name || sym, cgTwitter: cg?.links?.twitter_screen_name || '', prefix: 'crX' })}
     <div class="cr-box">
       <h3>
         <span>📰 Tin tức thị trường mới nhất về ${esc(sym)}</span>
@@ -5080,6 +5450,15 @@ function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
 
   const jumpTab = $('#crModalJumpTab');
   if (jumpTab) jumpTab.onclick = (e) => { e.preventDefault(); closeCryptoModal(); switchTab('crypto'); };
+  const xBtn = $('#crXRefBtn');
+  if (xBtn) {
+    xBtn.onclick = async () => {
+      xBtn.disabled = true; xBtn.textContent = '…';
+      await hydrateXFeedLive('crypto', sym, 'crX', { name: coin.name || sym, cgTwitter: cg?.links?.twitter_screen_name || '', force: true });
+      xBtn.disabled = false; xBtn.textContent = '↻ Cập nhật X';
+      showToast(`Đã cập nhật bài đăng X của nhà sáng lập ${sym}`);
+    };
+  }
   const refBtn = $('#crModalNewsRefresh');
   if (refBtn) {
     refBtn.onclick = async () => {
@@ -5193,7 +5572,8 @@ async function hydrateCoinLive(coin, forceNews = false) {
     const curNews = dedupCoinNews([...poolNews, ...(coinNewsCache.get(sym)?.items || []), ...seedNews]);
     renderCryptoModalContent(coin, cg, wikiText, curNews, !newsFresh);
   }
-  const freshNews = await newsPromise;
+  const xPromise = hydrateXFeedLive('crypto', sym, 'crX', { name: coin.name || sym, cgTwitter: cg?.links?.twitter_screen_name || '', force: forceNews });
+  const [freshNews] = await Promise.all([newsPromise, xPromise]);
   if (activeCryptoModalKey === modalKey && !$('#cryptoInfoModal').hidden) {
     renderCryptoNewsItems(freshNews, sym, false);
     const stEl = $('#crModalNewsStamp');

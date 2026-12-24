@@ -452,8 +452,25 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
     if (i + 4 < list.length) await sleep(250);
   }
 
-  console.log(`✓ Crypto: BTC $${btc?.price_usd?.toLocaleString('en-US') ?? '?'} (${btc?.change_24h ?? '?'}%), ${coins.length} coin theo dõi, ${trending.length} coin trending, ${news_vi.length} tin chung, ${Object.keys(coin_news).length} mã có tin riêng` + (fng ? `, F&G ${fng.value} (${fng.label})` : ''));
-  return { btc, global: globalData, fng, coins, trending, news_vi, coin_news };
+  const CRYPTO_X_SPECS = {
+    BTC: { handles: ['michael_saylor', 'jack'], q: '("Michael Saylor" OR "Jack Dorsey") Bitcoin (X OR posted OR tweet OR says) when:14d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    ETH: { handles: ['VitalikButerin', 'ethereum'], q: '"Vitalik Buterin" (X OR Ethereum OR posted OR says) when:14d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    SOL: { handles: ['aeyakovenko', 'solana'], q: '("Anatoly Yakovenko" OR "Raj Gokal") Solana (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    BNB: { handles: ['cz_binance', 'heyibinance'], q: '("Changpeng Zhao" OR "CZ") (X OR BNB OR Binance OR posted) when:14d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    XRP: { handles: ['bgarlinghouse', 'JoelKatz'], q: '("Brad Garlinghouse" OR "David Schwartz") (XRP OR Ripple) (X OR posted OR says) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    TAO: { handles: ['opentensor', 'const_reborn'], q: '("Jacob Steeves" OR "Bittensor" OR "OpenTensor") (X OR founder OR says) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    FET: { handles: ['HMsheikh4', 'Fetch_ai'], q: '("Humayun Sheikh" OR "Ben Goertzel") ("Fetch.ai" OR "ASI Alliance") when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    RENDER: { handles: ['JulesUrbach', 'rendernetwork'], q: '"Jules Urbach" ("Render Network" OR OTOY OR AI) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    NEAR: { handles: ['ilblackdragon', 'NEARProtocol'], q: '"Illia Polosukhin" ("NEAR Protocol" OR AI OR X) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    IOTX: { handles: ['raullen', 'iotex_io'], q: '"Raullen Chai" (IoTeX OR DePIN OR AI) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    DIMO: { handles: ['DIMO_Network', 'andychatham'], q: '("Andy Chatham" OR "Alex Rawitz" OR "DIMO Network") (DePIN OR vehicle) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    PEAQ: { handles: ['peaq', 'tillwendler'], q: '("Till Wendler" OR "Max Thake" OR "peaq") DePIN when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    VET: { handles: ['sunshinelu24', 'vechainofficial'], q: '"Sunny Lu" (VeChain OR VET OR X) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+  };
+  const x_posts = await collectXMap(CRYPTO_X_SPECS, prevCrypto?.x_posts || {}, 4);
+
+  console.log(`✓ Crypto: BTC $${btc?.price_usd?.toLocaleString('en-US') ?? '?'} (${btc?.change_24h ?? '?'}%), ${coins.length} coin theo dõi, ${trending.length} coin trending, ${news_vi.length} tin chung, ${Object.keys(coin_news).length} mã có tin riêng, ${Object.keys(x_posts).length} mã có tin X/CEO` + (fng ? `, F&G ${fng.value} (${fng.label})` : ''));
+  return { btc, global: globalData, fng, coins, trending, news_vi, coin_news, x_posts };
 }
 
 // ---------- Google News RSS: tin tức nóng thị trường Xe điện & AI ----------
@@ -479,6 +496,91 @@ async function googleNews(query, hl, gl, ceid, limit = 10) {
       date: xmlTag(m[1], 'pubDate'),
     });
     if (out.length >= limit) break;
+  }
+  return out;
+}
+
+// ---------- Thu thập bài đăng X (Twitter) & phát ngôn mới nhất của CEO / Nhà sáng lập ----------
+function stripHtmlText(html) {
+  return xmlDec(String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+}
+
+async function fetchXFeedServer(handle, limit = 4) {
+  if (!handle) return [];
+  try {
+    const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent('https://x.com/' + handle)}`, {
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(6500),
+    });
+    if (!r.ok) return [];
+    const j = await r.json();
+    if (j?.status !== 'ok' || !Array.isArray(j.items)) return [];
+    const author = (j.feed?.title || '').replace(/\s*\(@[^)]+\)\s*$/, '').trim() || ('@' + handle);
+    const avatar = j.feed?.image || '';
+    const followers = j.feed?.stats?.followers || null;
+    return j.items.slice(0, limit).map((it) => {
+      const raw = stripHtmlText(it.description || it.title || '');
+      const text = raw.length > 260 ? raw.slice(0, 257) + '…' : raw;
+      const link = String(it.link || '').replace(/^https?:\/\/(?:xcancel\.com|nitter\.[^/]+)\//i, 'https://x.com/');
+      return {
+        kind: 'x_post',
+        handle,
+        author,
+        avatar,
+        followers,
+        title: text || it.title || '',
+        url: link || `https://x.com/${handle}`,
+        date: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : '',
+        stats: it.stats ? { likes: it.stats.likes || 0, shares: it.stats.shares || 0, comments: it.stats.comments || 0, views: it.stats.views || 0 } : null,
+      };
+    }).filter((x) => x.title && x.url);
+  } catch { return []; }
+}
+
+async function collectXMap(specs, prevMap = {}, chunkSize = 4) {
+  const out = { ...(prevMap || {}) };
+  const entries = Object.entries(specs || {});
+  for (let i = 0; i < entries.length; i += chunkSize) {
+    const chunk = entries.slice(i, i + chunkSize);
+    await Promise.all(chunk.map(async ([sym, spec]) => {
+      const collected = [];
+      for (const h of (spec.handles || []).slice(0, 2)) {
+        const posts = await fetchXFeedServer(h, 4);
+        if (posts.length) {
+          collected.push(...posts);
+          if (collected.length >= 4) break;
+        }
+      }
+      if (collected.length < 3 && spec.q) {
+        try {
+          const g = await googleNews(spec.q, spec.hl || 'en-US', spec.gl || 'US', spec.ceid || 'US:en', 4);
+          for (const it of g) {
+            collected.push({
+              kind: 'ceo_news',
+              handle: spec.handles?.[0] || '',
+              author: it.source || 'Tin CEO / X',
+              title: it.title,
+              url: it.url,
+              date: it.date,
+              lang: (spec.hl || '').startsWith('vi') ? 'vi' : 'en',
+            });
+          }
+        } catch {}
+      }
+      if (collected.length) {
+        const seen = new Set();
+        const dedup = [];
+        for (const it of collected) {
+          const k = fold(it.title || '').slice(0, 64);
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          dedup.push(it);
+        }
+        dedup.sort((a, b) => (Date.parse(b.date || '') || 0) - (Date.parse(a.date || '') || 0));
+        out[sym] = dedup.slice(0, 6);
+      }
+    }));
+    if (i + chunkSize < entries.length) await sleep(220);
   }
   return out;
 }
@@ -583,8 +685,22 @@ async function collectEvAi(cfgStocks, usdVnd, btc, prevEvAi, errors) {
     if (i + 4 < list.length) await sleep(220);
   }
 
-  console.log(`✓ Thị trường Xe điện & AI: ${stocks.length} mã cổ phiếu, ${newsVn.length} tin EV VN, ${newsAi.length} tin EV AI, ${Object.keys(stock_news).length} mã có tin riêng`);
-  return { stocks, news_vn: newsVn, news_ai: newsAi, hot_topics: hotTopics, stock_news, stock_hiring };
+  const EV_X_SPECS = {
+    TSLA: { handles: ['elonmusk', 'Tesla'], q: '"Elon Musk" Tesla (X OR posted OR tweet OR Robotaxi OR Optimus) when:14d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    VFS: { handles: ['VinFastofficial', 'VinFastUS'], q: '("Phạm Nhật Vượng" OR "Lê Thị Thu Thủy") VinFast when:60d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    BYDDY: { handles: ['BYDCompany', 'BYD_Global'], q: '("Wang Chuanfu" OR "BYD") (X OR CEO OR says OR announces) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    XPEV: { handles: ['XPengMotors', 'HeXiaopeng'], q: '"He Xiaopeng" XPeng (AI OR EV OR X OR says) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    LI: { handles: ['LiAutoOfficial'], q: '"Li Xiang" "Li Auto" (EV OR AI OR says) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    NIO: { handles: ['NIOGlobal'], q: '"William Li" NIO (EV OR "battery swap" OR says) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    RIVN: { handles: ['RJScaringe', 'Rivian'], q: '"RJ Scaringe" Rivian (X OR says OR R2 OR EV) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    NVDA: { handles: ['nvidia', 'NVIDIAAI'], q: '"Jensen Huang" NVIDIA (AI OR X OR says OR keynote) when:14d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    MBLY: { handles: ['Mobileye'], q: '"Amnon Shashua" Mobileye (autonomous OR AI OR says) when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    QS: { handles: ['QuantumScapeCo'], q: '("Siva Sivaram" OR "Jagdeep Singh") QuantumScape when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+  };
+  const x_posts = await collectXMap(EV_X_SPECS, prevEvAi?.x_posts || {}, 4);
+
+  console.log(`✓ Thị trường Xe điện & AI: ${stocks.length} mã cổ phiếu, ${newsVn.length} tin EV VN, ${newsAi.length} tin EV AI, ${Object.keys(stock_news).length} mã có tin riêng, ${Object.keys(x_posts).length} mã có tin X/CEO`);
+  return { stocks, news_vn: newsVn, news_ai: newsAi, hot_topics: hotTopics, stock_news, stock_hiring, x_posts };
 }
 
 // ---------- Thị trường Chứng khoán Việt Nam (VNDirect + dự phòng Yahoo *.VN + tin CKVN) ----------
@@ -767,9 +883,42 @@ async function collectVnStocks(cfgStocks, usdVnd, btc, prevVn, errors) {
     if (i + 6 < list.length) await sleep(200);
   }
 
+  const VN_X_SPECS = {
+    VIC: { handles: ['VinFastofficial'], q: '"Phạm Nhật Vượng" (Vingroup OR VinFast OR phát biểu OR chia sẻ) when:60d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    FPT: { handles: ['FPT_Software', 'FPT_Corp'], q: '("Trương Gia Bình" OR "Nguyễn Văn Khoa") FPT when:60d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    CMG: { handles: ['CMCCorporation'], q: '"Nguyễn Trung Chính" CMC when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    GEX: { handles: [], q: '("Nguyễn Văn Tuấn" OR "Nguyễn Trọng Hiền") Gelex when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    VCB: { handles: ['Vietcombank'], q: '"Nguyễn Thanh Tùng" Vietcombank when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    BID: { handles: [], q: '"Phan Đức Tú" BIDV when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    CTG: { handles: [], q: '"Trần Minh Bình" VietinBank when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    TCB: { handles: ['TechcombankVN'], q: '("Hồ Hùng Anh" OR "Jens Lottner") Techcombank when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    MBB: { handles: ['MBBank_Official'], q: '("Lưu Trung Thái" OR "Phạm Như Ánh") MBBank when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    VPB: { handles: [], q: '("Ngô Chí Dũng" OR "Nguyễn Đức Vinh") VPBank when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    SSI: { handles: ['SSI_Securities'], q: '"Nguyễn Duy Hưng" SSI when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    VCI: { handles: [], q: '("Tô Hải" OR "Nguyễn Thanh Phượng") Vietcap when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    HPG: { handles: [], q: '"Trần Đình Long" "Hòa Phát" when:60d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    MWG: { handles: [], q: '"Nguyễn Đức Tài" ("Thế Giới Di Động" OR "Bách Hóa Xanh" OR MWG) when:60d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    VNM: { handles: ['VinamilkVN'], q: '"Mai Kiều Liên" Vinamilk when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    MSN: { handles: ['MasanGroup'], q: '("Nguyễn Đăng Quang" OR "Danny Le") Masan when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    VHM: { handles: [], q: '("Phạm Thiếu Hoa" OR "Nguyễn Thu Hằng") Vinhomes when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    VRE: { handles: [], q: '("Trần Mai Hoa" OR "Phạm Thị Thu Hiền") "Vincom Retail" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    NVL: { handles: [], q: '"Bùi Thành Nhơn" Novaland when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    KDH: { handles: [], q: '"Khang Điền" ("chủ tịch" OR "lãnh đạo" OR "đại hội cổ đông" OR KDH) when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    NLG: { handles: [], q: '"Nguyễn Xuân Quang" "Nam Long" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    PDR: { handles: [], q: '("Nguyễn Văn Đạt" OR "Bùi Quang Anh Vũ") "Phát Đạt" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    DIG: { handles: [], q: '("Nguyễn Hùng Cường" OR "Nguyễn Quang Tín") "DIC Corp" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    DXG: { handles: [], q: '"Lương Trí Thìn" "Đất Xanh" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    KBC: { handles: [], q: '"Đặng Thành Tâm" "Kinh Bắc" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    BCM: { handles: [], q: '("Nguyễn Văn Hùng" OR "Phạm Ngọc Thuận") Becamex when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    IDC: { handles: [], q: '("Đặng Chính Trung" OR "Lê Bá Thọ") IDICO when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    SZC: { handles: [], q: '"Sonadezi Châu Đức" ("chủ tịch" OR "lãnh đạo" OR "kế hoạch" OR SZC) when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+    GAS: { handles: [], q: '("Phạm Văn Phong" OR "Nguyễn Thanh Bình") "PV Gas" when:90d', hl: 'vi', gl: 'VN', ceid: 'VN:vi' },
+  };
+  const x_posts = await collectXMap(VN_X_SPECS, prevVn?.x_posts || {}, 6);
+
   const vni = indices.find((x) => x.symbol === 'VNINDEX');
-  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN, ${newsRe.length} tin BĐS VN, ${Object.keys(stock_news).length} mã có tin DN`);
-  return { indices, stocks, news, news_re: newsRe, stock_news, stock_hiring };
+  console.log(`✓ Chứng khoán VN: VN-Index ${vni?.value ?? '?'} (${vni?.change_24h ?? '?'}%), ${indices.length} chỉ số, ${stocks.length} mã CP, ${news.length} tin CKVN, ${newsRe.length} tin BĐS VN, ${Object.keys(stock_news).length} mã có tin DN, ${Object.keys(x_posts).length} mã có tin X/CEO`);
+  return { indices, stocks, news, news_re: newsRe, stock_news, stock_hiring, x_posts };
 }
 
 // ---------- Vàng (Việt Nam vs Thế giới) & Dầu (WTI / Brent & Xăng dầu VN) ----------
