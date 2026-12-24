@@ -823,6 +823,15 @@
     .toast-wrap{bottom:calc(74px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:none}
   }
   @media (max-width:640px){.hide-m{display:none}.pname{max-width:190px}.spark{width:46px;height:18px}}
+
+  /* iOS PWA Safe-Area: chừa chỗ cho tai thỏ / Dynamic Island / thanh Home → không bị tràn viền */
+  html{background:var(--bg)}
+  .topbar{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0a08;pointer-events:none;z-index:-1}
+  #login{padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+  .modal:not(.sheet-backdrop){padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:calc(8px + env(safe-area-inset-left,0px));padding-right:calc(8px + env(safe-area-inset-right,0px))}
+  .modal:not(.sheet-backdrop) .modal-card,.modal:not(.sheet-backdrop) .cmd-card{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 20px)}
+  .bnav{padding-left:calc(4px + env(safe-area-inset-left,0px));padding-right:calc(4px + env(safe-area-inset-right,0px))}
 </style>
 </head>
 <body>

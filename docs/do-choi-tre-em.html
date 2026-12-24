@@ -274,6 +274,13 @@
     .fgrid,.res-grid,.lot-box{grid-template-columns:1fr}
     .sticky-col th:nth-child(2),.sticky-col td:nth-child(2){max-width:185px}
   }
+
+  /* iOS PWA Safe-Area: chừa chỗ cho tai thỏ / Dynamic Island / thanh Home → không bị tràn viền */
+  html{background:var(--bg)}
+  .topbar{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0a08;pointer-events:none;z-index:-1}
+  .toast-wrap,.toast{margin-bottom:env(safe-area-inset-bottom,0px)}
+  body{padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
