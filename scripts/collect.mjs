@@ -537,8 +537,64 @@ async function fetchXFeedServer(handle, limit = 4) {
   } catch { return []; }
 }
 
+const VI_DIACRITIC_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+function needsViTr(text) {
+  const s = String(text || '').trim();
+  if (!s || VI_DIACRITIC_RE.test(s)) return false;
+  return (s.match(/[A-Za-z]/g) || []).length >= 4;
+}
+function polishViFinance(vi) {
+  return String(vi || '')
+    .replace(/khôi phục qua mạng xã hội|khôi phục xã hội/gi, 'khôi phục ví qua người tin cậy (Social Recovery)')
+    .replace(/trừu tượng hóa tài khoản/gi, 'tài khoản ví thông minh (Account Abstraction)')
+    .replace(/\bAA riêng tư(?=$|[\s.,:;!?)\]])/gi, 'ví thông minh riêng tư (Private AA)')
+    .replace(/bằng chứng không có kiến thức|chứng minh không kiến thức|không kiến thức/gi, 'bằng chứng không tiết lộ (Zero-Knowledge / ZK)')
+    .replace(/mã thông báo/gi, 'token')
+    .replace(/mùa đông chí/gi, 'Đông chí')
+    .replace(/thị trường bò/gi, 'thị trường tăng giá (Bull)')
+    .replace(/thị trường gấu/gi, 'thị trường giảm giá (Bear)')
+    .replace(/chữ ký đơn/gi, 'ví 1 chữ ký (singlesig)')
+    .replace(/chữ ký nhiều chữ ký|nhiều chữ ký|đa chữ ký/gi, 'ví đa chữ ký (multisig)')
+    .replace(/(?:giao thức\s+)?(?:làm xáo trộn|làm rối mã)/gi, 'giao thức mã hóa ẩn logic (obfuscation)')
+    .replace(/hậu lượng tử|sau lượng tử/gi, 'chống máy tính lượng tử (Post-Quantum)')
+    .replace(/công ty nhàm chán/gi, 'The Boring Company')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+async function translateEnToViServer(text) {
+  if (!needsViTr(text)) return '';
+  const q = String(text).slice(0, 420);
+  try {
+    const r = await fetch(`https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=vi&q=${encodeURIComponent(q)}`, {
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(5500),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const raw = Array.isArray(j) ? (Array.isArray(j[0]) ? j[0][0] : j[0]) : '';
+      if (raw && typeof raw === 'string' && raw.trim() !== q.trim()) return polishViFinance(raw);
+    }
+  } catch {}
+  try {
+    const r = await fetch(`https://api.mymemory.translated.net/get?langpair=en|vi&q=${encodeURIComponent(q)}`, {
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(5500),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      const raw = j?.responseData?.translatedText || '';
+      if (raw && !/MYMEMORY WARNING/i.test(raw) && raw.trim() !== q.trim()) return polishViFinance(raw);
+    }
+  } catch {}
+  return '';
+}
+
 async function collectXMap(specs, prevMap = {}, chunkSize = 4) {
   const out = { ...(prevMap || {}) };
+  const prevTr = new Map();
+  for (const arr of Object.values(prevMap || {})) {
+    for (const it of arr || []) if (it?.title && it?.title_vi) prevTr.set(it.title, it.title_vi);
+  }
   const entries = Object.entries(specs || {});
   for (let i = 0; i < entries.length; i += chunkSize) {
     const chunk = entries.slice(i, i + chunkSize);
@@ -577,7 +633,14 @@ async function collectXMap(specs, prevMap = {}, chunkSize = 4) {
           dedup.push(it);
         }
         dedup.sort((a, b) => (Date.parse(b.date || '') || 0) - (Date.parse(a.date || '') || 0));
-        out[sym] = dedup.slice(0, 6);
+        const top = dedup.slice(0, 6);
+        await Promise.all(top.map(async (it) => {
+          if (!needsViTr(it.title)) return;
+          if (prevTr.has(it.title)) { it.title_vi = prevTr.get(it.title); return; }
+          const vi = await translateEnToViServer(it.title);
+          if (vi) { it.title_vi = vi; prevTr.set(it.title, vi); }
+        }));
+        out[sym] = top;
       }
     }));
     if (i + chunkSize < entries.length) await sleep(220);

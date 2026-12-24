@@ -669,6 +669,25 @@
   .x-tweet-stats{display:inline-flex;flex-wrap:wrap;gap:10px}
   .x-tweet-link{font:600 11px/1 var(--font-sans);color:var(--accent);text-decoration:none}
   .x-tweet-link:hover{text-decoration:underline}
+  .tr-badge{display:inline-flex;align-items:center;gap:3px;font:700 9.5px/1 var(--font-sans);padding:2.5px 6px;border-radius:4px;background:var(--up-soft);color:var(--up);border:1px solid color-mix(in srgb,var(--up) 35%,transparent)}
+  .tr-orig-btn{
+    border:1px solid var(--line-strong);background:transparent;color:var(--muted);
+    font:600 10.5px/1 var(--font-sans);padding:3px 7px;border-radius:4px;cursor:pointer;transition:.12s;
+  }
+  .tr-orig-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .tr-orig-box{
+    margin-top:6px;padding:7px 9px;border-radius:var(--radius-sm);
+    background:var(--panel);border:1px dashed var(--line-strong);
+    font-size:11.5px;line-height:1.48;color:var(--muted);word-break:break-word;
+  }
+  .tr-orig-box[hidden]{display:none !important}
+  .tr-gloss{
+    margin-top:7px;padding:7px 9px;border-radius:var(--radius-sm);
+    background:var(--accent-soft);border-left:2px solid var(--accent);
+    font-size:11.5px;line-height:1.45;color:var(--ink-2);
+  }
+  .tr-gloss b{color:var(--accent)}
+  .tr-loading{font-size:11px;color:var(--muted);font-style:italic;margin-left:6px}
 
   /* Command Palette / Global Search */
   .cmd-card{
@@ -2094,15 +2113,20 @@ function renderLiveNews() {
   if (stampEl) stampEl.textContent = live.newsAt ? `– cập nhật LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật mỗi 90 giây';
   listEl.innerHTML = shown.length ? shown.map((n) => {
     const isFresh = n.ts > 0 && (Date.now() - n.ts) < 2 * 3600e3;
+    const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, false);
     return `<div class="lnews-it">
-      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      ${tr.linkHtml}
+      ${tr.extraHtml}
       <div class="meta">
         <span class="tag ${n.cat === 'crypto' || n.cat === 're' ? 'btc' : n.cat === 'ev' ? 'ai' : ''}">${esc(n.catLabel || '')}</span>
+        ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
         ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
         ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}
+        ${tr.origBtnHtml}
       </div>
     </div>`;
   }).join('') : '<div class="empty">Đang tải tin nóng thị trường…</div>';
+  autoTranslateContainer(listEl);
 }
 
 function getAllTrackableItems() {
@@ -3485,13 +3509,16 @@ function renderEvNews() {
   const renderNewsCol = (title, items) => `<div><h3 style="font-size:13px;margin:0 0 8px;color:var(--muted)">${title}</h3>` +
     (items?.length ? items.map((n) => {
       const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
+      const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, false);
       return `<div class="news-it">
-        <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-        <div class="meta">${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+        ${tr.linkHtml}
+        ${tr.extraHtml}
+        <div class="meta">${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span> ' : ''}${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)} ${tr.origBtnHtml}</div>
       </div>`;
     }).join('') : '<div class="empty">Chưa có tin mới</div>') + '</div>';
   el.innerHTML = renderNewsCol('🇻🇳 Xe điện Việt Nam & Toàn cầu', vnItems)
     + renderNewsCol('🤖 Xe điện AI, Tự lái & Công nghệ Pin (LIVE)', aiItems);
+  autoTranslateContainer(el);
   const st = $('#evNewsLiveStamp');
   if (st) st.innerHTML = `<i class="ldot"></i>LIVE${live.newsAt ? ' · ' + hms(live.newsAt) : ''}`;
   const btn = $('#evNewsRefreshBtn');
@@ -3752,6 +3779,208 @@ function renderXAccountsHtml(accounts) {
   }).join('')}</div>`;
 }
 
+// ---------- Dịch thuật chuyên ngành Tài chính / Crypto / AI sang Tiếng Việt + Giải thích thuật ngữ ----------
+const TR_STORAGE_KEY = 'radar_tr_vi_v1';
+const VI_DIACRITIC_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const trCache = new Map();
+const trInflight = new Map();
+try {
+  const savedTr = JSON.parse(localStorage.getItem(TR_STORAGE_KEY) || '{}');
+  for (const [k, v] of Object.entries(savedTr)) if (typeof v === 'string' && v) trCache.set(k, v);
+} catch {}
+
+function saveTrCache() {
+  try {
+    const entries = [...trCache.entries()].slice(-260);
+    localStorage.setItem(TR_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {}
+}
+
+function needsViTr(text) {
+  const s = String(text || '').trim();
+  if (!s || VI_DIACRITIC_RE.test(s)) return false;
+  return (s.match(/[A-Za-z]/g) || []).length >= 4;
+}
+
+function polishViFinance(vi) {
+  return String(vi || '')
+    .replace(/khôi phục qua mạng xã hội|khôi phục xã hội/gi, 'khôi phục ví qua người tin cậy (Social Recovery)')
+    .replace(/trừu tượng hóa tài khoản/gi, 'tài khoản ví thông minh (Account Abstraction)')
+    .replace(/\bAA riêng tư(?=$|[\s.,:;!?)\]])/gi, 'ví thông minh riêng tư (Private AA)')
+    .replace(/bằng chứng không có kiến thức|chứng minh không kiến thức|không kiến thức/gi, 'bằng chứng không tiết lộ (Zero-Knowledge / ZK)')
+    .replace(/mã thông báo/gi, 'token')
+    .replace(/mùa đông chí/gi, 'Đông chí')
+    .replace(/thị trường bò/gi, 'thị trường tăng giá (Bull)')
+    .replace(/thị trường gấu/gi, 'thị trường giảm giá (Bear)')
+    .replace(/chữ ký đơn/gi, 'ví 1 chữ ký (singlesig)')
+    .replace(/chữ ký nhiều chữ ký|nhiều chữ ký|đa chữ ký/gi, 'ví đa chữ ký (multisig)')
+    .replace(/(?:giao thức\s+)?(?:làm xáo trộn|làm rối mã)/gi, 'giao thức mã hóa ẩn logic (obfuscation)')
+    .replace(/hậu lượng tử|sau lượng tử/gi, 'chống máy tính lượng tử (Post-Quantum)')
+    .replace(/công ty nhàm chán/gi, 'The Boring Company')
+    .replace(/đặt cược tiền điện tử|đặt cược ETH|đặt cược SOL/gi, (m) => m.replace(/đặt cược/i, 'staking (khóa coin nhận lãi)'))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const TECH_GLOSSARY = [
+  [/\b(?:private\s+)?AA\b|account abstraction/i, 'AA (Account Abstraction)', 'Biến ví crypto thành ví thông minh (tự trả phí gas, khôi phục ví không cần ghi nhớ 12 từ khóa)'],
+  [/\bmultisig\b/i, 'Multisig', 'Ví đa chữ ký — cần nhiều người/thiết bị cùng ký duyệt mới chuyển được tiền'],
+  [/\bsinglesig\b/i, 'Singlesig', 'Ví 1 chữ ký — chỉ dùng 1 khóa cá nhân duy nhất'],
+  [/social recovery|guardians?\b/i, 'Social Recovery / Guardian', 'Cơ chế nhờ nhóm người/thiết bị tin cậy bảo vệ và khôi phục ví khi mất khóa'],
+  [/\bPQ[A-Z]*\b|post[- ]quantum|quantum\b|lattice|sphincs/i, 'Chống lượng tử (Post-Quantum)', 'Công nghệ mật mã thế hệ mới bảo vệ ví trước nguy cơ máy tính lượng tử bẻ khóa'],
+  [/\bzk[- ]?(?:snark|stark|evm|rollup|proof)?\b|zero[- ]knowledge|obfuscation/i, 'ZK / Mật mã ẩn danh', 'Chứng minh giao dịch hợp lệ mà không làm lộ số dư hay thông tin riêng tư'],
+  [/\b(?:L2|layer\s*2|rollup)s?\b/i, 'Layer 2 (L2)', 'Mạng lớp 2 xây trên nền tảng chính giúp giao dịch nhanh hơn và phí rẻ hơn nhiều'],
+  [/\b(?:re)?staking\b|\bstaked\b/i, 'Staking', 'Khóa coin vào mạng lưới để góp phần bảo mật và nhận phần thưởng lãi suất'],
+  [/\bETF\b/i, 'ETF giao ngay', 'Quỹ hoán đổi danh mục trên sàn chứng khoán giúp dòng tiền tổ chức dễ dàng mua tài sản'],
+  [/\bDePIN\b/i, 'DePIN', 'Mạng hạ tầng vật lý phi tập trung (kết nối xe cộ, GPU, cảm biến ngoài đời thực với blockchain)'],
+  [/\bsubnet/i, 'Subnet', 'Mạng con chuyên biệt xử lý từng tác vụ AI (như dịch thuật, tạo ảnh, phân tích tài chính)'],
+  [/\bFSD\b|full self[- ]driving/i, 'FSD', 'Hệ thống phần mềm lái tự động hoàn toàn bằng AI của Tesla'],
+  [/\brobotaxi\b|\bcybercab\b/i, 'Robotaxi / Cybercab', 'Đội xe taxi tự lái không người lái dùng AI của Tesla'],
+  [/\boptimus\b/i, 'Optimus', 'Robot hình người tích hợp AI đang được Tesla phát triển cho nhà máy và đời sống'],
+  [/\bblackwell\b|\brubin\b|\bcuda\b/i, 'Blackwell / CUDA', 'Thế hệ siêu chip AI và hệ sinh thái phần mềm độc quyền giúp NVIDIA thống trị ngành AI'],
+  [/solid[- ]state/i, 'Pin thể rắn (Solid-State)', 'Công nghệ pin EV thế hệ mới dùng chất điện phân rắn: sạc siêu nhanh, mật độ cao, khó cháy nổ'],
+  [/\bRWA\b|real[- ]world asset/i, 'RWA', 'Số hóa tài sản thực (trái phiếu, bất động sản, vàng) đưa lên giao dịch trên blockchain'],
+  [/\bTVL\b/i, 'TVL', 'Tổng giá trị tài sản đang được khóa trong giao thức (thước đo sức hút dòng tiền)'],
+  [/\bFDV\b/i, 'FDV', 'Vốn hóa pha loãng hoàn toàn (giá hiện tại × tổng nguồn cung tối đa của đồng coin)'],
+  [/\bliquidat/i, 'Thanh lý (Liquidation)', 'Lệnh đòn bẩy (Future/Margin) bị sàn tự động đóng do giá đi ngược chiều chạm ngưỡng cháy'],
+  [/\bhalving\b/i, 'Halving', 'Sự kiện giảm một nửa phần thưởng đào coin mới, làm giảm nguồn cung phát hành ra thị trường'],
+  [/\bstablecoin\b|\bUSDT\b|\bUSDC\b/i, 'Stablecoin', 'Đồng tiền số neo giá 1:1 theo USD dùng làm tiền trú ẩn và giao dịch'],
+  [/\b(?:fed|fomc|cpi|powell)\b/i, 'Fed / CPI', 'Cục Dự trữ Liên bang Mỹ & chỉ số lạm phát — yếu tố quyết định lãi suất và dòng tiền toàn cầu'],
+];
+
+function renderGlossaryHtml(origText) {
+  if (!origText) return '';
+  const hits = [];
+  for (const [re, term, desc] of TECH_GLOSSARY) {
+    if (re.test(origText)) {
+      hits.push(`<b>${esc(term)}:</b> ${esc(desc)}`);
+      if (hits.length >= 2) break;
+    }
+  }
+  return hits.length ? `<div class="tr-gloss">💡 <b>Giải thích nhanh:</b> ${hits.join(' · ')}</div>` : '';
+}
+
+async function translateToViLive(text) {
+  const s = String(text || '').trim();
+  if (!needsViTr(s)) return s;
+  if (trCache.has(s)) return trCache.get(s);
+  if (trInflight.has(s)) return trInflight.get(s);
+
+  const q = s.slice(0, 440);
+  const p = (async () => {
+    // 1) Google Clients5 (CORS *, chất lượng dịch tự nhiên cao nhất)
+    try {
+      const r = await fetch(`https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=vi&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        const raw = Array.isArray(j) ? (Array.isArray(j[0]) ? j[0][0] : j[0]) : '';
+        if (raw && typeof raw === 'string' && raw.trim() !== q.trim()) {
+          const out = polishViFinance(raw);
+          trCache.set(s, out); saveTrCache();
+          return out;
+        }
+      }
+    } catch {}
+    // 2) Google Translate GTX (CORS * trên mạng người dùng)
+    try {
+      const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        const raw = Array.isArray(j?.[0]) ? j[0].map((x) => x?.[0] || '').join('') : '';
+        if (raw && raw.trim() !== q.trim()) {
+          const out = polishViFinance(raw);
+          trCache.set(s, out); saveTrCache();
+          return out;
+        }
+      }
+    } catch {}
+    // 3) MyMemory API (CORS *, dự phòng tin cậy)
+    try {
+      const r = await fetch(`https://api.mymemory.translated.net/get?langpair=en|vi&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+      if (r.ok) {
+        const j = await r.json();
+        const raw = j?.responseData?.translatedText || '';
+        if (raw && !/MYMEMORY WARNING/i.test(raw) && raw.trim() !== q.trim()) {
+          const out = polishViFinance(raw);
+          trCache.set(s, out); saveTrCache();
+          return out;
+        }
+      }
+    } catch {}
+    return '';
+  })().finally(() => trInflight.delete(s));
+
+  trInflight.set(s, p);
+  return p;
+}
+
+function getCachedVi(origText, serverVi) {
+  if (serverVi && !needsViTr(serverVi)) {
+    const out = polishViFinance(serverVi);
+    if (origText) trCache.set(origText.trim(), out);
+    return out;
+  }
+  const s = String(origText || '').trim();
+  return trCache.get(s) || '';
+}
+
+function renderTranslatableBlock(origText, url, linkCls, serverVi, showGlossary = true) {
+  const orig = String(origText || '').trim();
+  const needTr = needsViTr(orig);
+  const vi = needTr ? getCachedVi(orig, serverVi) : '';
+  const display = vi || orig;
+  const gloss = (needTr && showGlossary) ? renderGlossaryHtml(orig) : '';
+  const attr = (needTr && !vi) ? ` data-tr-orig="${esc(orig)}"` : '';
+  return {
+    needTr,
+    isTranslated: !!vi,
+    linkHtml: `<a class="${linkCls}" href="${esc(url)}" target="_blank" rel="noopener"${attr}>${esc(display)}</a>${(needTr && !vi) ? '<span class="tr-loading">Đang dịch sang tiếng Việt…</span>' : ''}`,
+    origBtnHtml: needTr ? `<button type="button" class="tr-orig-btn" data-toggle-orig="1">Bản gốc EN ▾</button>` : '',
+    extraHtml: `${gloss}${needTr ? `<div class="tr-orig-box" hidden><b>Bản gốc (EN):</b> ${esc(orig)}</div>` : ''}`,
+  };
+}
+
+async function autoTranslateContainer(rootEl) {
+  if (!rootEl) return;
+  const nodes = [...rootEl.querySelectorAll('a[data-tr-orig]')];
+  if (!nodes.length) return;
+  for (let i = 0; i < nodes.length; i += 4) {
+    const batch = nodes.slice(i, i + 4);
+    await Promise.all(batch.map(async (a) => {
+      const orig = a.getAttribute('data-tr-orig') || '';
+      a.removeAttribute('data-tr-orig');
+      const vi = await translateToViLive(orig);
+      const loader = a.nextElementSibling;
+      if (loader && loader.classList.contains('tr-loading')) loader.remove();
+      if (vi && a.isConnected) {
+        a.textContent = vi;
+        const card = a.closest('.x-tweet, .news-it, .lnews-it');
+        if (card && !card.querySelector('.tr-badge')) {
+          const hd = card.querySelector('.x-tweet-hd > span, .cr-news-meta, .meta');
+          if (hd) {
+            const b = document.createElement('span');
+            b.className = 'tr-badge';
+            b.textContent = '🇻🇳 Đã dịch';
+            hd.appendChild(b);
+          }
+        }
+      }
+    }));
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-toggle-orig]');
+  if (!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const card = btn.closest('.x-tweet, .news-it, .lnews-it');
+  const box = card?.querySelector('.tr-orig-box');
+  if (!box) return;
+  box.hidden = !box.hidden;
+  btn.textContent = box.hidden ? 'Bản gốc EN ▾' : 'Ẩn bản gốc ▴';
+});
+
 function renderXTweetsHtml(items, cfg, sym, name) {
   if (!items?.length) {
     const primaryH = cfg.accounts?.[0]?.h;
@@ -3770,20 +3999,26 @@ function renderXTweetsHtml(items, cfg, sym, name) {
     if (st?.shares) statsParts.push(`↻ ${fmtCompactCount(st.shares)}`);
     if (st?.comments) statsParts.push(`💬 ${fmtCompactCount(st.comments)}`);
     if (st?.views) statsParts.push(`👁 ${fmtCompactCount(st.views)}`);
+    const tr = renderTranslatableBlock(it.title, it.url, 'x-tweet-txt', it.title_vi, true);
     return `<div class="x-tweet">
       <div class="x-tweet-hd">
         <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span class="x-badge ${isPost ? '' : 'ceo'}">${isPost ? '𝕏 BÀI ĐĂNG X' : '𝕏 PHÁT NGÔN CEO'}</span>
           <b>${esc(it.handle ? '@' + it.handle : (it.author || ''))}</b>
           ${isPost && it.author && it.author !== '@' + it.handle ? `<span>${esc(it.author)}</span>` : ''}
+          ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
           ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
         </span>
         <span>${it.date ? relDate(it.date) : ''}</span>
       </div>
-      <a class="x-tweet-txt" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+      ${tr.linkHtml}
+      ${tr.extraHtml}
       <div class="x-tweet-ft">
         <span class="x-tweet-stats">${statsParts.length ? statsParts.join(' &nbsp;·&nbsp; ') : (isPost ? 'Bài đăng gốc trên X' : `Nguồn: ${esc(it.author || 'Truyền thông')}`)}</span>
-        <a class="x-tweet-link" href="${esc(it.url)}" target="_blank" rel="noopener">${isPost ? 'Xem bài gốc trên 𝕏 ↗' : 'Đọc chi tiết ↗'}</a>
+        <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${tr.origBtnHtml}
+          <a class="x-tweet-link" href="${esc(it.url)}" target="_blank" rel="noopener">${isPost ? 'Xem bài gốc trên 𝕏 ↗' : 'Đọc chi tiết ↗'}</a>
+        </span>
       </div>
     </div>`;
   }).join('')}</div>`;
@@ -3921,7 +4156,10 @@ async function hydrateXFeedLive(kind, sym, prefix, opts = {}) {
     const aEl = $('#' + prefix + 'Accts');
     if (aEl) aEl.innerHTML = renderXAccountsHtml(cfg.accounts);
     const lEl = $('#' + prefix + 'List');
-    if (lEl) lEl.innerHTML = renderXTweetsHtml(merged, cfg, s, opts.name);
+    if (lEl) {
+      lEl.innerHTML = renderXTweetsHtml(merged, cfg, s, opts.name);
+      autoTranslateContainer(lEl);
+    }
     const stEl = $('#' + prefix + 'Stamp');
     if (stEl) stEl.innerHTML = `<i class="ldot"></i>LIVE · ${hms(new Date())}`;
   }
@@ -3947,12 +4185,16 @@ function renderStockNewsListHtml(items, emptyText, fallbackUrl, fallbackLabel) {
     const kindBadge = n.kind === 'report' ? '<span class="tag ai">BÁO CÁO PT</span>'
       : n.kind === 'disclosure' ? '<span class="tag btc">CÔNG BỐ TT</span>'
       : n.lang === 'en' ? '<span class="tag ai">QUỐC TẾ</span>' : '<span class="tag">TIẾNG VIỆT</span>';
+    const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, true);
     return `<div class="news-it">
-      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      ${tr.linkHtml}
+      ${tr.extraHtml}
       <div class="cr-news-meta">
         ${kindBadge}
+        ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
         ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
         <span>${esc(n.source || 'Tin thị trường')}${n.date ? ' · ' + relDate(n.date) : ''}</span>
+        ${tr.origBtnHtml}
       </div>
     </div>`;
   }).join('');
@@ -4171,6 +4413,7 @@ function renderStockModalContent(stock, market) {
       showToast(`Đã cập nhật tin LIVE mới nhất cho ${sym}`);
     };
   }
+  autoTranslateContainer($('#stModalBody'));
 }
 
 function matchLiveNewsForStock(sym, name, matchKw, isVn) {
@@ -4264,7 +4507,10 @@ async function hydrateStockLive(stock, market, force = false) {
       if (stockModalState.sym === sym && !$('#stockInfoModal').hidden) {
         const listEl = $('#stModalNewsList');
         const gUrl = `https://news.google.com/search?q=${enc(isVn ? `${stock.name || sym} OR "cổ phiếu ${sym}"` : `${stock.name || sym} OR ${sym} stock`)}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}`;
-        if (listEl) listEl.innerHTML = renderStockNewsListHtml(merged, `Chưa có tin mới trực tiếp cho ${sym}.`, gUrl, 'Xem trên Google News ↗');
+        if (listEl) {
+          listEl.innerHTML = renderStockNewsListHtml(merged, `Chưa có tin mới trực tiếp cho ${sym}.`, gUrl, 'Xem trên Google News ↗');
+          autoTranslateContainer(listEl);
+        }
         const stEl = $('#stModalNewsStamp');
         if (stEl) stEl.innerHTML = `<i class="ldot"></i>LIVE · ${hms(new Date())}`;
       }
@@ -4283,7 +4529,10 @@ async function hydrateStockLive(stock, market, force = false) {
       if (stockModalState.sym === sym && !$('#stockInfoModal').hidden) {
         const hEl = $('#stModalHiringList');
         const gHUrl = `https://news.google.com/search?q=${enc(hq)}&hl=${isVn ? 'vi' : 'en-US'}&gl=${isVn ? 'VN' : 'US'}`;
-        if (hEl) hEl.innerHTML = renderStockNewsListHtml(mergedH, 'Chưa có bài báo tuyển dụng gần đây — anh bấm các nút cổng việc làm phía trên để xem vị trí đang mở ngay.', gHUrl, 'Tìm trên Google News ↗');
+        if (hEl) {
+          hEl.innerHTML = renderStockNewsListHtml(mergedH, 'Chưa có bài báo tuyển dụng gần đây — anh bấm các nút cổng việc làm phía trên để xem vị trí đang mở ngay.', gHUrl, 'Tìm trên Google News ↗');
+          autoTranslateContainer(hEl);
+        }
       }
     })());
   }
@@ -5250,12 +5499,15 @@ function renderCryptoMarketNews() {
   dedup.sort((a, b) => b.ts - a.ts);
   el.innerHTML = dedup.length ? dedup.slice(0, 10).map((n) => {
     const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
+    const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, false);
     return `
     <div class="lnews-it">
-      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-      <div class="meta"><span class="tag btc">${n.lang === 'en' ? '🌐 Crypto QT' : '🇻🇳 Crypto VN'}</span> ${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</div>
+      ${tr.linkHtml}
+      ${tr.extraHtml}
+      <div class="meta"><span class="tag btc">${n.lang === 'en' ? '🌐 Crypto QT' : '🇻🇳 Crypto VN'}</span> ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span> ' : ''}${isFresh ? '<span class="tag up">MỚI</span> ' : ''}${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)} ${tr.origBtnHtml}</div>
     </div>`;
   }).join('') : '<div class="meta">Đang tự động cập nhật tin nóng Crypto… bấm <b>↻ Tin mới</b> hoặc bấm từng mã ở bảng trên để đọc tin riêng của mã đó.</div>';
+  autoTranslateContainer(el);
 }
 
 // ========== MODAL HỒ SƠ CHUYÊN SÂU CRYPTO (LIVE METADATA + TIN TỨC RIÊNG) ==========
@@ -5291,14 +5543,21 @@ function renderCryptoNewsItems(items, sym, loading = false) {
     el.innerHTML = `<div class="meta">Chưa có tin tức nóng gần đây cho <b>${esc(sym)}</b>. Anh có thể bấm tìm trực tiếp trên Google News phía trên.</div>`;
     return;
   }
-  el.innerHTML = items.slice(0, 8).map((n) => `
+  el.innerHTML = items.slice(0, 8).map((n) => {
+    const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, true);
+    return `
     <div class="lnews-it">
-      <a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+      ${tr.linkHtml}
+      ${tr.extraHtml}
       <div class="cr-news-meta">
         <span class="tag ${n.lang === 'vi' ? 'up' : 'ai'}">${n.lang === 'vi' ? '🇻🇳 Báo Việt' : '🌐 Quốc tế'}</span>
+        ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
         <span>${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}</span>
+        ${tr.origBtnHtml}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
+  autoTranslateContainer(el);
 }
 
 function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
@@ -5469,6 +5728,7 @@ function renderCryptoModalContent(coin, cg, wikiText, newsItems, newsLoading) {
       showToast(`Đã cập nhật tin tức LIVE mới nhất cho ${sym}`);
     };
   }
+  autoTranslateContainer($('#crModalBody'));
 }
 
 function matchLiveNewsForCoin(coin) {
