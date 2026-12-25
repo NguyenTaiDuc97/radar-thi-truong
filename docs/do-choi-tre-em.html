@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Bảng giá đầy đủ & Phân tích so sánh giá bán TMĐT Việt Nam với giá sỉ tận xưởng 1688 Trung Quốc ngành Đồ chơi & Quần áo Trẻ em.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -281,6 +281,11 @@
   .topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0a08;pointer-events:none;z-index:-1}
   .toast-wrap,.toast{margin-bottom:env(safe-area-inset-bottom,0px)}
   body{padding-bottom:env(safe-area-inset-bottom,0px)}
+
+  /* Khóa zoom kiểu app native: không tự phóng to khi chạm ô nhập, không double-tap/pinch zoom, không tràn ngang */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+  body{overflow-x:hidden;overflow-x:clip;max-width:100vw}
+  @media (max-width:760px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important}}
 </style>
 </head>
 <body>
@@ -1123,6 +1128,14 @@ loadSkuIntoCalc('t1');
 renderSaved();
 hydrateStatic1688Links();
 bindEvents();
+</script>
+<script>
+/* Khóa zoom trên iOS (Safari/PWA bỏ qua user-scalable=no) – vẫn cho phép pinch trong bản đồ Leaflet */
+(function(){
+  var inMap=function(e){return e.target&&e.target.closest&&e.target.closest('.leaflet-container')};
+  ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){if(!inMap(e))e.preventDefault()},{passive:false})});
+  document.addEventListener('touchmove',function(e){if(e.touches.length>1&&!inMap(e))e.preventDefault()},{passive:false});
+})();
 </script>
 </body>
 </html>
