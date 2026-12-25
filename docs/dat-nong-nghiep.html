@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Radar Đất Nông Nghiệp Đồng Nai, BR-VT cũ & Đông Nam Bộ (2026) – Bản đồ vệ tinh chi tiết từng huyện/xã, dò giá CLN, LUC, BHK, RSX, NTS, đo diện tích trực tiếp & dự toán phí lên thổ cư 2026.">
+<meta name="description" content="Radar Đất Nông Nghiệp Đồng Nai, BR-VT cũ, Đông Nam Bộ và An Giang – bản đồ vệ tinh, giá đất nông nghiệp tham khảo, đo diện tích và tra cứu quy hoạch.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0c0b09" id="metaTheme">
-<title>Radar Đất Nông Nghiệp – Đồng Nai · BR-VT · Đông Nam Bộ (2026)</title>
+<title>Radar Đất Nông Nghiệp – Đồng Nai · BR-VT · ĐNB · An Giang</title>
 <meta name="apple-mobile-web-app-title" content="FinRadar">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -390,8 +390,8 @@
     <a class="brand" href="./index.html" title="Quay về FinRadar Pro">
       <img class="brand-mark" src="apple-touch-icon.png" alt="FinRadar" style="border-radius:8px">
       <div class="brand-text">
-        <h1>Đất NN Đồng Nai · BR-VT · ĐNB</h1>
-        <div class="brand-sub">Chuyên sâu 36 cụm huyện/xã · CLN · LUC · BHK · RSX · NTS · Bảng giá đất 2026</div>
+        <h1>Đất NN Đồng Nai · BR-VT · ĐNB · An Giang</h1>
+        <div class="brand-sub">49 cụm tham khảo · CLN · LUC · BHK · RSX · NTS · bản đồ &amp; định giá</div>
       </div>
     </a>
     <div class="hdr-actions">
@@ -426,17 +426,17 @@
     </div>
   </div>
 
-  <!-- KHÔNG GIAN CHÍNH: BẢN ĐỒ VỆ TINH ĐÔNG NAM BỘ + DÒ GIÁ CHI TIẾT -->
+  <!-- KHÔNG GIAN CHÍNH: BẢN ĐỒ VỆ TINH ĐÔNG NAM BỘ & AN GIANG + DÒ GIÁ -->
   <div class="gis-grid">
-    <!-- TRÁI: BẢN ĐỒ VỆ TINH ĐỒNG NAI · BR-VT · LÂN CẬN ĐNB -->
+    <!-- TRÁI: BẢN ĐỒ VỆ TINH ĐỒNG NAI · BR-VT · LÂN CẬN ĐNB · AN GIANG -->
     <div class="panel" style="margin-bottom:0">
       <h2>
-        <span class="h2-title">🗺️ Bản đồ vệ tinh Đồng Nai · BR-VT · Đông Nam Bộ <span class="sub">– chạm điểm bất kỳ để dò giá &amp; soi quy hoạch</span></span>
+        <span class="h2-title">🗺️ Bản đồ vệ tinh Đồng Nai · BR-VT · ĐNB · An Giang <span class="sub">– chạm điểm để dò giá tham khảo &amp; soi quy hoạch</span></span>
       </h2>
 
       <div class="map-tools">
         <form class="search-box" id="geoForm">
-          <input type="search" id="geoInput" placeholder="Tìm xã/huyện, GPS hoặc VN-2000 (VD: Hòa Hội, 10.63, 107.41 hoặc 463086, 1176024)…">
+          <input type="search" id="geoInput" placeholder="Tìm xã/huyện, GPS hoặc VN-2000 (VD: Hòa Hội, Long Xuyên, Rạch Giá, 10.63, 107.41)…">
           <button type="submit" class="btn-sm btn-primary" id="geoBtn">🔍 Tìm</button>
         </form>
         <button type="button" class="btn-sm" id="btnMyLoc" title="Định vị GPS chỗ anh đang đứng">📍 Vị trí tôi</button>
@@ -444,7 +444,7 @@
         <button type="button" class="btn-sm" id="btnResetMap" title="Thu gọn toàn vùng Đông Nam Bộ">🧭 Toàn ĐNB</button>
       </div>
 
-      <!-- Phím tắt bay nhanh tới các điểm nóng Đồng Nai & BR-VT -->
+      <!-- Phím tắt bay nhanh tới các cụm tham khảo -->
       <div class="quick-fly" id="quickFly">
         <button type="button" class="qf-btn" data-fly="lt_binhson">✈️ SB Long Thành</button>
         <button type="button" class="qf-btn" data-fly="cd_suoinghe">🌿 Châu Đức (Suối Nghệ)</button>
@@ -455,6 +455,7 @@
         <button type="button" class="qf-btn" data-fly="cm_lamsan">🌳 Cẩm Mỹ (ĐT765)</button>
         <button type="button" class="qf-btn" data-fly="xl_xuanphu">🍊 Xuân Lộc</button>
         <button type="button" class="qf-btn" data-fly="vc_trian">⛰️ Hồ Trị An</button>
+        <button type="button" class="qf-btn" data-fly="ag_longxuyen">🌾 An Giang · Long Xuyên</button>
       </div>
 
       <!-- 6 lớp bản đồ nền -->
@@ -485,6 +486,7 @@
             <label for="vnMeridian">Kinh tuyến trục (Múi chiếu chuẩn tỉnh)</label>
             <select id="vnMeridian">
               <option value="107.75|0.9999" selected>Đồng Nai · BR-VT cũ · Lâm Đồng (107°45' · 3°)</option>
+              <option value="104.75|0.9999">An Giang (cũ) (104°45' · 3°)</option>
               <option value="105.75|0.9999">TP.HCM · Bình Dương cũ · Long An (105°45' · 3°)</option>
               <option value="106.25|0.9999">Bình Phước cũ (106°15' · 3°)</option>
               <option value="105.50|0.9999">Tây Ninh (105°30' · 3°)</option>
@@ -624,7 +626,7 @@
             <span><i class="leg-dot" style="background:#f97316"></i>1 – 2tr/m²</span>
             <span><i class="leg-dot" style="background:#e35d5b"></i>&gt; 2tr/m²</span>
           </div>
-          <div class="meta" id="mapZoomMeta">Zoom 9/22 · 36 cụm huyện/xã Đồng Nai · BR-VT · ĐNB</div>
+          <div class="meta" id="mapZoomMeta">Zoom 9/22 · 49 cụm tham khảo · Đồng Nai · BR-VT · ĐNB · An Giang</div>
         </div>
       </div>
 
@@ -653,7 +655,7 @@
 
       <div class="form-grid">
         <div class="field full">
-          <label for="calcZone">Cụm huyện / xã tham chiếu (36 khu vực ĐNB)</label>
+          <label for="calcZone">Cụm huyện / xã tham chiếu (ĐNB &amp; An Giang mới)</label>
           <select id="calcZone"></select>
         </div>
         <div class="field">
@@ -707,25 +709,26 @@
     </div>
   </div>
 
-  <!-- BẢNG GIÁ CHI TIẾT 36 CỤM HUYỆN / XÃ ĐỒNG NAI · BR-VT · LÂN CẬN ĐNB -->
+  <!-- BẢNG GIÁ THAM KHẢO 44 CỤM HUYỆN / XÃ -->
   <div class="panel">
     <h2>
-      <span class="h2-title">📊 Bảng dò giá chi tiết 36 cụm huyện/xã Đồng Nai · BR-VT · Lân cận ĐNB (2026) <span class="sub">– bấm dòng bất kỳ để bay bản đồ tới đúng xã/huyện</span></span>
+      <span class="h2-title">📊 Bảng dò giá tham khảo 49 cụm huyện/xã · Đồng Nai · BR-VT · ĐNB · An Giang mới <span class="sub">– bấm dòng để bay tới khu vực</span></span>
     </h2>
     <div class="filters">
       <div class="code-bar" id="regionFilter" style="margin-bottom:0">
-        <button type="button" class="chip on" data-reg="all">Tất cả (36)</button>
+        <button type="button" class="chip on" data-reg="all">Tất cả (49)</button>
         <button type="button" class="chip" data-reg="Đồng Nai">Đồng Nai (14)</button>
         <button type="button" class="chip" data-reg="BR-VT cũ">BR-VT cũ / HCM mới (10)</button>
         <button type="button" class="chip" data-reg="Lân cận ĐNB">Lân cận Đông Nam Bộ (12)</button>
+        <button type="button" class="chip" data-reg="An Giang">An Giang mới (13)</button>
       </div>
-      <input type="search" id="tableSearch" placeholder="Tìm nhanh huyện, xã, đường… (VD: Suối Nghệ, Bàu Cạn, Lâm San, Tóc Tiên, ĐT765)" style="flex:1;min-width:210px">
+      <input type="search" id="tableSearch" placeholder="Tìm huyện/xã… (VD: Suối Nghệ, Lâm San, Long Xuyên, Rạch Giá, Phú Quốc)" style="flex:1;min-width:210px">
     </div>
     <div class="scroll">
       <table id="landTable"></table>
     </div>
     <div class="meta" style="margin-top:9px">
-      ⚠️ <b>Lưu ý thực địa Đồng Nai &amp; BR-VT (2026):</b> <i>Giá Nhà nước 2026</i> tham khảo NQ 28/2025 (Đồng Nai) và Bảng giá đất 2026 TP.HCM khu vực BR-VT cũ (áp dụng từ 01/01/2026). <i>Giá thị trường</i> là khung giao dịch phổ biến đất có sổ đỏ riêng, đường ô tô tới đất (VT2) — lô có sẵn 100–300m² thổ cư, mặt tiền ĐT765 / ĐT769 / Mỹ Xuân–Ngãi Giao / QL56 hoặc phủ hồng ONT sẽ cao hơn 30–60%.
+      ⚠️ <b>Lưu ý về dữ liệu:</b> Giá thị trường ở các cụm Đồng Nai, BR-VT và lân cận là khung tham khảo; các cụm An Giang (gồm địa danh An Giang và Kiên Giang trước sáp nhập) là ước tính sơ bộ để sàng lọc, chưa thay thế giao dịch so sánh hay thẩm định. Cột giá Nhà nước và dự toán chuyển mục đích của An Giang để trống đến khi có bảng giá địa phương được xác minh. Giá thực tế thay đổi theo vị trí, đường, pháp lý, quy hoạch, thủy lợi và nguy cơ ngập/sạt lở; cần đối chiếu hồ sơ chính thức trước khi giao dịch.
     </div>
   </div>
 
@@ -839,7 +842,7 @@ const LAND_CODES = {
   },
 };
 
-// ========== CƠ SỞ DỮ LIỆU CHUYÊN SÂU 36 CỤM HUYỆN / XÃ ĐỒNG NAI · BR-VT CŨ · LÂN CẬN ĐNB (2026) ==========
+// ========== CƠ SỞ DỮ LIỆU THAM KHẢO 49 CỤM ĐỒNG NAI · BR-VT · ĐNB · AN GIANG ==========
 // Đơn vị giá: nghìn đồng / m² (VD: 650 = 650.000 đ/m² = 650 tr/sào 1.000m² = 6,5 tỷ/ha)
 const LAND_ZONES = [
   // ===== 1. ĐỒNG NAI (14 cụm chi tiết huyện/xã) =====
@@ -883,6 +886,21 @@ const LAND_ZONES = [
   { id: 'bt_hamtan', name: 'Hàm Tân · La Gi (giáp Xuyên Mộc & Xuân Lộc)', reg: 'Lân cận ĐNB', xa: 'Sơn Mỹ, Tân Thắng, Tân Phúc, Tân Minh, Tân Tiến', lat: 10.692, lng: 107.685, clnGov: 120, ontGov: 1450, clnMin: 180, clnMax: 850, hot: 'Sát ranh BR-VT & Đồng Nai, KCN Sơn Mỹ & cao tốc Phan Thiết', note: 'Đi từ Hồ Tràm / Xuyên Mộc qua chỉ 15–20 phút! Đất vườn Tân Thắng – Sơn Mỹ còn rất mềm 180–650 tr/sào, gần biển cao hơn.' },
   { id: 'ld_dahuoai', name: 'Đạ Huoai · Đạ Tẻh (giáp Tân Phú Đồng Nai)', reg: 'Lân cận ĐNB', xa: 'Mađaguôi, Hà Lâm, Đạ Oai, Đạ Tồn, Đạ Ploa', lat: 11.412, lng: 107.568, clnGov: 125, ontGov: 1300, clnMin: 220, clnMax: 780, hot: 'Thủ phủ sầu riêng Đạ Huoai & cửa ngõ cao tốc đi Bảo Lộc', note: 'Qua đèo Chuối từ Tân Phú Đồng Nai là tới ngay; vườn sầu riêng Đạ Huoai thu hoạch tốt giá 350–780 tr/sào.' },
   { id: 'la_benluc', name: 'Bến Lức · Đức Hòa (giáp Tây TP.HCM)', reg: 'Lân cận ĐNB', xa: 'Lương Hòa, Thạnh Lợi, Đức Hòa Hạ, Hựu Thạnh', lat: 10.768, lng: 106.458, clnGov: 260, ontGov: 3400, clnMin: 750, clnMax: 2800, hot: 'Cao tốc Bến Lức – Long Thành nối thẳng Đồng Nai & Vành đai 3', note: 'Kết nối trực tiếp sang Nhơn Trạch – Long Thành qua cao tốc Bến Lức – Long Thành.' },
+
+  // ===== 4. AN GIANG MỚI (địa danh An Giang và Kiên Giang cũ; khung giá sơ bộ) =====
+  { id: 'ag_longxuyen', name: 'Long Xuyên · Mỹ Hòa Hưng', reg: 'An Giang', xa: 'Mỹ Hòa Hưng, Mỹ Khánh, Mỹ Hòa, Mỹ Thạnh', lat: 10.405, lng: 105.365, clnGov: null, ontGov: null, clnMin: 450, clnMax: 1600, hot: 'Vành đai ven đô Long Xuyên · QL91 · cù lao Mỹ Hòa Hưng', note: 'Khung CLN sơ bộ 450k–1,6tr/m²; phân hóa mạnh theo đường, vị trí ven đô và vườn cây. Kiểm tra bờ bao, đường đi và hành lang sông.' },
+  { id: 'ag_chauthanh', name: 'Châu Thành · Cần Đăng · Vĩnh Bình', reg: 'An Giang', xa: 'Cần Đăng, Vĩnh Bình, Bình Thạnh, An Châu', lat: 10.452, lng: 105.205, clnGov: null, ontGov: null, clnMin: 250, clnMax: 900, hot: 'Vườn cây và đất nông nghiệp dọc các trục kết nối Long Xuyên', note: 'Khung CLN sơ bộ 250k–900k/m²; đất xa đường lớn có thể thấp hơn. Cần xác minh lối đi hợp pháp, thoát nước và ranh quy hoạch.' },
+  { id: 'ag_chomoi', name: 'Chợ Mới · Mỹ Luông · Long Điền', reg: 'An Giang', xa: 'Mỹ Luông, Long Điền, Hội An, Kiến An', lat: 10.535, lng: 105.405, clnGov: null, ontGov: null, clnMin: 300, clnMax: 1200, hot: 'Cù lao giữa sông Tiền · vùng vườn và nông nghiệp lâu năm', note: 'Khung CLN sơ bộ 300k–1,2tr/m²; phụ thuộc lớn vào đường ô tô, bờ bao và vị trí cù lao. Kiểm tra nguy cơ ngập, sạt lở trước khi xem đất.' },
+  { id: 'ag_thoaison', name: 'Thoại Sơn · Núi Sập · Vọng Thê', reg: 'An Giang', xa: 'Núi Sập, Vọng Thê, Thoại Giang, Phú Hòa', lat: 10.263, lng: 105.258, clnGov: null, ontGov: null, clnMin: 180, clnMax: 700, hot: 'Vùng nông nghiệp quanh Núi Sập · kênh rạch và ruộng lúa', note: 'Khung CLN sơ bộ 180k–700k/m²; loại đất, mặt đường và mùa nước ảnh hưởng lớn đến khả năng sử dụng.' },
+  { id: 'ag_chaudoc', name: 'Châu Đốc · Vĩnh Ngươn · Vĩnh Tế', reg: 'An Giang', xa: 'Vĩnh Ngươn, Vĩnh Tế, Châu Phú A, Châu Phú B', lat: 10.694, lng: 105.112, clnGov: null, ontGov: null, clnMin: 350, clnMax: 1400, hot: 'Vành đai nông nghiệp quanh đô thị Châu Đốc · kết nối QL91', note: 'Khung CLN sơ bộ 350k–1,4tr/m²; đất gần đô thị và trục du lịch biến động mạnh. Soát hành lang biên giới, kênh và quy hoạch.' },
+  { id: 'ag_triton', name: 'Tri Tôn · Tịnh Biên · Núi Cấm', reg: 'An Giang', xa: 'Tri Tôn, Núi Tô, An Tức, An Cư, Văn Giáo', lat: 10.424, lng: 104.989, clnGov: null, ontGov: null, clnMin: 120, clnMax: 600, hot: 'Vùng chân núi · vườn cây · du lịch sinh thái', note: 'Khung CLN sơ bộ 120k–600k/m²; địa hình, đường vào, nguồn nước và ranh giới đất rừng cần kiểm tra kỹ.' },
+  { id: 'ag_anphu', name: 'An Phú · Tân Châu · Phú Tân', reg: 'An Giang', xa: 'Long Bình, Vĩnh Xương, Tân Châu, Phú Mỹ, Chợ Vàm', lat: 10.812, lng: 105.182, clnGov: null, ontGov: null, clnMin: 150, clnMax: 750, hot: 'Vùng biên giới và nông nghiệp dọc sông Hậu · sông Tiền', note: 'Khung CLN sơ bộ 150k–750k/m²; ưu tiên kiểm tra đê/bờ bao, hành lang sông và giấy tờ đất khu vực biên giới.' },
+  { id: 'ag_chauphu', name: 'Châu Phú · Cái Dầu · Bình Mỹ', reg: 'An Giang', xa: 'Cái Dầu, Bình Long, Bình Mỹ, Hòa Lạc', lat: 10.573, lng: 105.223, clnGov: null, ontGov: null, clnMin: 180, clnMax: 800, hot: 'Vùng lúa, vườn và thủy sản dọc QL91 · sông Hậu', note: 'Khung CLN sơ bộ 180k–800k/m²; cần xác minh mục đích sử dụng, hệ thống thủy lợi, cao độ nền và nguy cơ ngập.' },
+  { id: 'ag_rachgia', name: 'Rạch Giá · Tắc Cậu · Châu Thành', reg: 'An Giang', xa: 'Rạch Giá, Bình An, Mong Thọ, Tắc Cậu', lat: 9.982, lng: 105.095, clnGov: null, ontGov: null, clnMin: 350, clnMax: 1500, hot: 'Vành đai nông nghiệp ven đô Rạch Giá · QL80', note: 'Địa danh Kiên Giang cũ. Khung CLN sơ bộ 350k–1,5tr/m²; chênh lệch lớn giữa ven đô và đất nông nghiệp xa trục chính. Kiểm tra ngập, thoát nước và quy hoạch.' },
+  { id: 'ag_hatien', name: 'Hà Tiên · Kiên Lương · Hòn Chông', reg: 'An Giang', xa: 'Hà Tiên, Kiên Lương, Bình An, Hòn Chông', lat: 10.382, lng: 104.486, clnGov: null, ontGov: null, clnMin: 180, clnMax: 1000, hot: 'Vùng ven biển, núi đá vôi và cửa ngõ biên giới', note: 'Địa danh Kiên Giang cũ. Khung CLN sơ bộ 180k–1tr/m²; phải kiểm tra quy hoạch ven biển, hành lang bảo vệ, đất rừng/núi đá và hạn chế khu vực biên giới.' },
+  { id: 'ag_phuquoc', name: 'Phú Quốc · Dương Đông · Cửa Dương', reg: 'An Giang', xa: 'Dương Đông, Cửa Dương, Hàm Ninh, Cửa Cạn', lat: 10.245, lng: 103.963, clnGov: null, ontGov: null, clnMin: 250, clnMax: 2500, hot: 'Đảo Phú Quốc · vùng nông nghiệp xen khu du lịch và rừng', note: 'Địa danh Kiên Giang cũ. Khung CLN sơ bộ rất rộng 250k–2,5tr/m², chỉ để sàng lọc; tuyệt đối xác minh quy hoạch, đất rừng/khu bảo tồn, hành lang biển và pháp lý thửa trước khi giao dịch.' },
+  { id: 'ag_hondat', name: 'Hòn Đất · Sóc Sơn · Mỹ Lâm', reg: 'An Giang', xa: 'Hòn Đất, Mỹ Lâm, Mỹ Hiệp Sơn, Sóc Sơn', lat: 10.177, lng: 104.988, clnGov: null, ontGov: null, clnMin: 120, clnMax: 650, hot: 'Vùng lúa, vườn và nông nghiệp ven biển Tây', note: 'Địa danh Kiên Giang cũ. Khung CLN sơ bộ 120k–650k/m²; rà soát bờ bao, mặn/ngọt, ngập theo mùa và lối vào hợp pháp.' },
+  { id: 'ag_vinhthuan', name: 'Vĩnh Thuận · U Minh Thượng', reg: 'An Giang', xa: 'Vĩnh Thuận, Vĩnh Bình Bắc, Minh Thuận, An Minh Bắc', lat: 9.527, lng: 105.259, clnGov: null, ontGov: null, clnMin: 100, clnMax: 520, hot: 'Vùng nông nghiệp thấp trũng · kênh rạch và rừng U Minh Thượng', note: 'Địa danh Kiên Giang cũ. Khung CLN sơ bộ 100k–520k/m²; cần khảo sát cao độ, mùa nước, độ mặn và khu vực bảo tồn/rừng.' },
 ];
 
 // ========== TRẠNG THÁI ỨNG DỤNG ==========
@@ -1122,7 +1140,7 @@ function initMap() {
   switchLayer('hybrid');
   const syncZoomMeta = () => {
     const el = $('#mapZoomMeta');
-    if (el && map) el.textContent = `Zoom ${map.getZoom()}/22 · 36 cụm huyện/xã Đồng Nai · BR-VT · ĐNB`;
+    if (el && map) el.textContent = `Zoom ${map.getZoom()}/22 · ${LAND_ZONES.length} cụm tham khảo · Đồng Nai · BR-VT · ĐNB · An Giang`;
   };
   map.on('zoomend', syncZoomMeta);
   syncZoomMeta();
@@ -1133,7 +1151,7 @@ function initMap() {
     switchLayer(b.dataset.layer);
   };
 
-  // Gắn 36 cụm huyện/xã lên bản đồ
+  // Gắn các cụm tham khảo lên bản đồ
   for (const z of LAND_ZONES) {
     const mid = (z.clnMin + z.clnMax) / 2;
     const col = zoneColor(mid);
@@ -1162,15 +1180,15 @@ function initMap() {
 function buildZonePopup(z) {
   const c = LAND_CODES[activeCode];
   const lo = z.clnMin * c.mult, hi = z.clnMax * c.mult;
-  const qhSlug = z.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : z.reg === 'Đồng Nai' ? 'dong-nai' : 'tp-ho-chi-minh';
+  const qhSlug = z.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : z.reg === 'Đồng Nai' ? 'dong-nai' : z.reg === 'An Giang' ? 'an-giang' : 'tp-ho-chi-minh';
   return `
     <div class="pop-title">${esc(z.name)}</div>
     <div class="meta"><b>Xã trọng điểm:</b> ${esc(z.xa)}</div>
     <div class="pop-grid">
       <div><b>${c.code} Thị trường:</b><br>${fmtVndM2(lo)} – ${fmtVndM2(hi)}</div>
-      <div><b>CLN Nhà nước 2026:</b><br>${fmtVndM2(z.clnGov)}</div>
+      <div><b>CLN Nhà nước (nếu có):</b><br>${fmtVndM2(z.clnGov)}</div>
       <div><b>1 Sào (1.000m²):</b><br>${fmtTy(lo * 1e6)} – ${fmtTy(hi * 1e6)}</div>
-      <div><b>ONT Nhà nước 2026:</b><br>${fmtVndM2(z.ontGov)}</div>
+      <div><b>ONT Nhà nước (nếu có):</b><br>${fmtVndM2(z.ontGov)}</div>
     </div>
     <div class="meta">${esc(z.note)}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
@@ -1188,7 +1206,7 @@ function dropInspectPin(lat, lng, title) {
   }).addTo(map);
 
   selectZone(zone.id, false);
-  const qhSlug = zone.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : zone.reg === 'Đồng Nai' ? 'dong-nai' : 'tp-ho-chi-minh';
+  const qhSlug = zone.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : zone.reg === 'Đồng Nai' ? 'dong-nai' : zone.reg === 'An Giang' ? 'an-giang' : 'tp-ho-chi-minh';
   const vp = getSelectedVnParams();
   const vn = wgs84ToVn2000(lat, lng, vp.lon0, vp.k0, vp.use7);
   const vnText = `${vn.northing.toFixed(2)}, ${vn.easting.toFixed(2)}`;
@@ -1198,11 +1216,16 @@ function dropInspectPin(lat, lng, title) {
   $('#pinTitle').textContent = title;
   $('#pinCoords').innerHTML = `GPS: ${lat.toFixed(6)}, ${lng.toFixed(6)} &nbsp;·&nbsp; VN-2000 (${vp.lon0}°): X ${vn.northing.toFixed(2)} · Y ${vn.easting.toFixed(2)}`;
   $('#pinNearest').textContent = `Gần ${zone.name} (~${km.toFixed(1)} km)`;
-  $('#pinNote').innerHTML = `<b>Xã lân cận:</b> ${esc(zone.xa)}. Đã nạp mặt bằng giá sang máy tính bên phải. ${zone.reg === 'Đồng Nai' ? 'Tra quy hoạch chính thống Đồng Nai qua app <b>DNAI.LIS</b> hoặc Guland:' : 'Khu vực BR-VT / Bình Dương (TP.HCM mới) tra trực tiếp trên cổng <b>gisxaydung.tphcm.gov.vn</b> hoặc Guland:'}`;
+  const planningNote = zone.reg === 'Đồng Nai'
+    ? 'Tra quy hoạch Đồng Nai qua app <b>DNAI.LIS</b> hoặc Guland:'
+    : zone.reg === 'An Giang'
+      ? 'Giá hiển thị là khung sơ bộ; kiểm tra quy hoạch, bảng giá đất và hồ sơ tại cơ quan địa phương trước khi giao dịch:'
+      : 'Khu vực BR-VT / Bình Dương (TP.HCM mới) tra trên cổng <b>gisxaydung.tphcm.gov.vn</b> hoặc Guland:';
+  $('#pinNote').innerHTML = `<b>Xã lân cận:</b> ${esc(zone.xa)}. Đã nạp khung giá tham khảo sang máy tính bên phải. ${planningNote}`;
   $('#pinLinks').innerHTML = `
     <a class="btn-sm btn-primary" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Vệ tinh Google ↗</a>
     ${isHcmMerged ? `<a class="btn-sm" id="btnOpenHcmPortal" href="https://gisxaydung.tphcm.gov.vn/" target="_blank" rel="noopener" title="Cổng tra cứu quy hoạch TP.HCM mới (gồm BR-VT & Bình Dương cũ)">🏛️ Cổng QH TP.HCM mới ↗</a>` : ''}
-    <a class="btn-sm" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi QH Guland (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : 'ĐNB'}) ↗</a>
+    <a class="btn-sm" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi QH Guland (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : zone.reg === 'An Giang' ? 'An Giang' : 'ĐNB'}) ↗</a>
     <a class="btn-sm" href="https://guland.vn/ban-do-gia/${qhSlug}" target="_blank" rel="noopener">📋 Bảng giá đất 2026 ↗</a>
     <button type="button" class="btn-sm" id="btnCopyCoord">📋 Copy GPS</button>
     <button type="button" class="btn-sm" id="btnCopyVn2000">📐 Copy VN-2000</button>`;
@@ -1306,7 +1329,7 @@ $('#btnMyLoc').onclick = () => {
   );
 };
 
-// Tìm kiếm địa điểm (xã/huyện/đường ở Đồng Nai, BR-VT, ĐNB) hoặc dán GPS / VN-2000
+// Tìm kiếm địa điểm toàn quốc (ưu tiên ĐNB và An Giang) hoặc dán GPS / VN-2000
 $('#geoForm').onsubmit = async (e) => {
   e.preventDefault();
   const q = $('#geoInput').value.trim();
@@ -1337,8 +1360,8 @@ $('#geoForm').onsubmit = async (e) => {
   const btn = $('#geoBtn');
   btn.disabled = true; btn.textContent = '…';
   try {
-    // Giới hạn ưu tiên vùng Đông Nam Bộ (viewbox Đồng Nai / BR-VT / HCM / Bình Phước / Bình Dương)
-    const vb = '106.0,12.1,107.9,10.2';
+    // Viewbox bao phủ Đông Nam Bộ và An Giang; bounded=0 vẫn cho phép tìm mọi nơi ở Việt Nam.
+    const vb = '103.2,12.2,108.1,8.2';
     const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=vn&viewbox=${vb}&bounded=0&limit=1&q=${encodeURIComponent(q + ', Việt Nam')}`);
     const arr = r.ok ? await r.json() : [];
     if (arr.length) {
@@ -2138,7 +2161,7 @@ $('#codeBar').onclick = (e) => {
 };
 
 function populateZoneSelect() {
-  const groups = ['Đồng Nai', 'BR-VT cũ', 'Lân cận ĐNB'];
+  const groups = ['Đồng Nai', 'BR-VT cũ', 'Lân cận ĐNB', 'An Giang'];
   $('#calcZone').innerHTML = groups.map((g) => {
     const items = LAND_ZONES.filter((z) => z.reg === g);
     return `<optgroup label="${esc(g)}">${items.map((z) => `<option value="${z.id}" ${z.id === activeZoneId ? 'selected' : ''}>${esc(z.name)} (CLN ${fmtVndM2(z.clnMin)}–${fmtVndM2(z.clnMax)})</option>`).join('')}</optgroup>`;
@@ -2171,8 +2194,10 @@ function computeValuation() {
   const maxM2k = z.clnMax * c.mult * posMult * stMult;
   const midM2k = (minM2k + maxM2k) / 2;
 
-  const govMult = activeCode === 'ONT' ? 1 : c.mult;
-  const govM2k = activeCode === 'ONT' ? z.ontGov : Math.max(30, Math.round(z.clnGov * govMult));
+  const govBase = activeCode === 'ONT' ? z.ontGov : z.clnGov;
+  const govM2k = Number.isFinite(govBase)
+    ? activeCode === 'ONT' ? govBase : Math.max(30, Math.round(govBase * c.mult))
+    : null;
 
   const totalMinVnd = minM2k * 1000 * totalM2;
   const totalMaxVnd = maxM2k * 1000 * totalM2;
@@ -2213,26 +2238,29 @@ function renderValuation() {
       <div class="val-cell"><div class="k">Đơn giá thị trường / m²</div><div class="v">${fmtVndM2(v.minM2k)} – ${fmtVndM2(v.maxM2k)}</div></div>
       <div class="val-cell"><div class="k">Đơn giá / Sào (1.000m²)</div><div class="v">${fmtTy(v.minM2k * 1e6)} – ${fmtTy(v.maxM2k * 1e6)}</div></div>
       <div class="val-cell"><div class="k">Đơn giá / Mẫu (10.000m²)</div><div class="v">${fmtTy(v.minM2k * 1e7)} – ${fmtTy(v.maxM2k * 1e7)}</div></div>
-      <div class="val-cell"><div class="k">Giá Nhà nước 2026 (${v.c.code})</div><div class="v">${fmtVndM2(v.govM2k)} <span class="meta">(TT ×${(v.midM2k / v.govM2k).toFixed(1)})</span></div></div>
+      <div class="val-cell"><div class="k">Giá Nhà nước (${v.c.code})</div><div class="v">${fmtVndM2(v.govM2k)} <span class="meta">${Number.isFinite(v.govM2k) ? `(TT ×${(v.midM2k / v.govM2k).toFixed(1)})` : '(chưa xác minh)'}</span></div></div>
     </div>
     ${askHtml}`;
 
   // Dự toán phí chuyển mục đích lên thổ cư ONT theo NQ 254/2025/QH15 & NĐ 50/2026
   const ontM2 = Math.max(0, parseFloat($('#calcOntArea').value) || 0);
   const baseCode = activeCode === 'ONT' ? 'CLN' : activeCode;
-  const baseGov = activeCode === 'ONT' ? v.z.clnGov : v.govM2k;
-  const diffM2 = Math.max(0, (v.z.ontGov - baseGov) * 1000);
-  const fee30 = diffM2 * ontM2 * 0.30;
-  const fee100 = diffM2 * ontM2;
-  const regTax = v.z.ontGov * 1000 * ontM2 * 0.005;
-
-  $('#convBox').innerHTML = `
+  if (!Number.isFinite(v.z.clnGov) || !Number.isFinite(v.z.ontGov)) {
+    $('#convBox').innerHTML = `<h3>🧾 Dự toán phí chuyển mục đích</h3><div class="meta">Chưa có bảng giá đất Nhà nước đã xác minh cho khu vực này nên không hiển thị con số dự toán. Vui lòng kiểm tra bảng giá và hạn mức hiện hành tại địa phương; khung giá thị trường phía trên chỉ dùng để tham khảo.</div>`;
+  } else {
+    const baseGov = activeCode === 'ONT' ? v.z.clnGov : v.govM2k;
+    const diffM2 = Math.max(0, (v.z.ontGov - baseGov) * 1000);
+    const fee30 = diffM2 * ontM2 * 0.30;
+    const fee100 = diffM2 * ontM2;
+    const regTax = v.z.ontGov * 1000 * ontM2 * 0.005;
+    $('#convBox').innerHTML = `
     <h3><span>🧾 Dự toán phí chuyển ${baseCode} → Thổ cư (ONT) 2026</span><span class="tag up">NQ 254/2025/QH15</span></h3>
     <div class="meta" style="margin-bottom:6px">Chênh lệch Bảng giá đất 2026 tại <b>${esc(v.z.name)}</b>: ONT (${fmtVndM2(v.z.ontGov)}) − ${baseCode} (${fmtVndM2(baseGov)}) = <b>${fmtVndM2(v.z.ontGov - baseGov)}</b> cho <b>${ontM2.toLocaleString('vi-VN')} m²</b>:</div>
     <div class="conv-row"><span>1. Đất vườn cùng thửa có nhà ở (trong hạn mức – nộp <b>30%</b>)</span><b class="pos">${fmtTy(fee30)}</b></div>
     <div class="conv-row"><span>2. Thửa đất nông nghiệp tách riêng (nộp <b>100%</b> chênh lệch)</span><b>${fmtTy(fee100)}</b></div>
     <div class="conv-row"><span>Lệ phí trước bạ dự kiến (0,5% giá ONT) + đo đạc</span><b>~${fmtTy(regTax + 5e6)}</b></div>
-    <div class="meta" style="margin-top:5px">💡 Lưu ý ĐNB: kiểm tra kỹ thửa đất có nằm trong vùng <b>phủ hồng quy hoạch đất ở</b> và tiếp giáp đường giao thông theo bản đồ địa chính trước khi đặt cọc.</div>`;
+    <div class="meta" style="margin-top:5px">💡 Kiểm tra kỹ thửa đất có nằm trong vùng <b>quy hoạch đất ở</b> và tiếp giáp đường giao thông theo bản đồ địa chính trước khi đặt cọc.</div>`;
+  }
 }
 
 ['#calcZone', '#calcPos', '#calcStatus', '#calcArea', '#calcUnit', '#calcAsk', '#calcOntArea'].forEach((sel) => {
@@ -2242,7 +2270,7 @@ function renderValuation() {
   });
 });
 
-// ========== BẢNG SO SÁNH 36 CỤM HUYỆN / XÃ ĐÔNG NAM BỘ ==========
+// ========== BẢNG SO SÁNH CỤM THAM KHẢO ĐÔNG NAM BỘ & AN GIANG ==========
 function renderTable() {
   const q = ($('#tableSearch').value || '').trim().toLowerCase();
   const c = LAND_CODES[activeCode];
