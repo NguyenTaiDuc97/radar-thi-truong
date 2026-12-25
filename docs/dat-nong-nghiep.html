@@ -381,6 +381,14 @@
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
   body{overflow-x:hidden;overflow-x:clip;max-width:100vw}
   @media (max-width:760px){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important}}
+  .lc-bar{margin:0 0 9px;padding:9px 11px;background:var(--panel-2);border:1px solid var(--accent);border-radius:var(--radius-sm);display:flex;flex-direction:column;gap:7px}
+  .lc-bar[hidden]{display:none}
+  .lc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+  .lc-pills{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--ink-2)}
+  .lc-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:3px;background:var(--panel);border:1px solid var(--line)}
+  .lc-pill i{width:10px;height:10px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.22)}
+  .pin-land-badge{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--line-strong);font-size:12.5px}
+  .pin-land-dot{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -439,11 +447,31 @@
           <input type="search" id="geoInput" placeholder="Tìm xã/huyện, GPS hoặc VN-2000 (VD: Hòa Hội, Long Xuyên, Rạch Giá, 10.63, 107.41)…">
           <button type="submit" class="btn-sm btn-primary" id="geoBtn">🔍 Tìm</button>
         </form>
-        <button type="button" class="btn-sm" id="btnMyLoc" title="Định vị GPS chỗ anh đang đứng">📍 Vị trí tôi</button>
-        <button type="button" class="btn-sm btn-primary" id="btnGpsZoning" title="Tự lấy GPS hiện tại và mở thẳng bản đồ màu QH 2030 để xem chỗ anh đứng là đất gì (ONT, CLN, LUC...)">🎯 Soi màu đất chỗ tôi ↗</button>
+        <button type="button" class="btn-sm btn-primary" id="btnMyLoc" title="Định vị GPS hiện tại, tự bật lớp màu đất LIVE & báo loại đất anh đang đứng">📍 Vị trí tôi</button>
+        <button type="button" class="btn-sm" id="btnLiveLandCover" title="Phủ trực tiếp lớp màu phân loại đất vệ tinh 10m (Hồng: Dân cư ONT, Vàng: Lúa LUC, Cam: Cây lâu năm CLN, Xanh: Nước NTS) ngay trên bản đồ">🎨 Màu đất LIVE (10m)</button>
         <button type="button" class="btn-sm" id="btnMeasure" title="Chấm 3 góc trở lên trên ảnh vệ tinh để đo diện tích thửa đất">📐 Đo diện tích</button>
         <button type="button" class="btn-sm" id="btnResetMap" title="Thu gọn toàn vùng Đông Nam Bộ">🧭 Toàn ĐNB</button>
         <button type="button" class="btn-sm" id="btnFocusAG" title="Bay thẳng tới toàn vùng An Giang mới">🌾 Toàn An Giang</button>
+      </div>
+
+      <!-- Thanh điều chỉnh lớp Màu đất LIVE 10m trực tiếp trên bản đồ -->
+      <div class="lc-bar" id="lcBar" hidden>
+        <div class="lc-top">
+          <b>🛰️ Lớp màu hiện trạng đất LIVE (Vệ tinh Sentinel-2 · 10m)</b>
+          <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:160px;max-width:260px">
+            <span class="meta">Độ mờ:</span>
+            <input type="range" id="lcOpacity" min="15" max="95" value="65" style="flex:1;accent-color:var(--accent)">
+            <b id="lcOpacityVal" style="font-family:var(--font-mono);min-width:34px;text-align:right">65%</b>
+          </div>
+        </div>
+        <div class="lc-pills">
+          <span class="lc-pill"><i style="background:#ff94c2"></i>Hồng: Dân cư (ONT/ODT)</span>
+          <span class="lc-pill"><i style="background:#fff078"></i>Vàng: Lúa/Hoa màu (LUC)</span>
+          <span class="lc-pill"><i style="background:#f5c27a"></i>Cam: Cây lâu năm/Rừng (CLN/RSX)</span>
+          <span class="lc-pill"><i style="background:#73dfff"></i>Xanh biển: Nước/Ao (NTS)</span>
+          <span class="lc-pill"><i style="background:#aaeb91"></i>Xanh lá: Cỏ bụi (BHK)</span>
+          <span class="lc-pill"><i style="background:#d8d2c8"></i>Xám: Đất trống/San lấp</span>
+        </div>
       </div>
 
       <!-- Phím tắt bay nhanh tới các cụm tham khảo -->
@@ -653,6 +681,7 @@
           </div>
           <span class="tag gold" id="pinNearest"></span>
         </div>
+        <div id="pinLandType" style="margin-top:7px"></div>
         <div class="meta" id="pinNote" style="margin-top:5px"></div>
         <div class="ext-links" id="pinLinks"></div>
       </div>
@@ -1237,11 +1266,13 @@ function dropInspectPin(lat, lng, title) {
       ? 'Giá hiển thị là khung sơ bộ; kiểm tra quy hoạch, bảng giá đất và hồ sơ tại cơ quan địa phương trước khi giao dịch:'
       : 'Khu vực BR-VT / Bình Dương (TP.HCM mới) tra trên cổng <b>gisxaydung.tphcm.gov.vn</b> hoặc Guland:';
   $('#pinNote').innerHTML = `<b>Xã lân cận:</b> ${esc(zone.xa)}. Đã nạp khung giá tham khảo sang máy tính bên phải. ${planningNote}`;
+  $('#pinLandType').innerHTML = `<div class="pin-land-badge"><span class="pin-land-dot" style="background:var(--accent)"></span><span>⏳ Đang phân tích loại đất hiện trạng (vệ tinh 10m) &amp; địa chỉ…</span></div>`;
+  identifyLandCoverLive(lat, lng);
   $('#pinLinks').innerHTML = `
-    <a class="btn-sm btn-primary" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Vệ tinh Google ↗</a>
+    <a class="btn-sm btn-primary" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Đối chiếu QH 2030 (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : zone.reg === 'An Giang' ? 'An Giang' : 'ĐNB'}) ↗</a>
+    <a class="btn-sm" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Vệ tinh Google ↗</a>
     ${isHcmMerged ? `<a class="btn-sm" id="btnOpenHcmPortal" href="https://gisxaydung.tphcm.gov.vn/" target="_blank" rel="noopener" title="Cổng tra cứu quy hoạch TP.HCM mới (gồm BR-VT & Bình Dương cũ)">🏛️ Cổng QH TP.HCM mới ↗</a>` : ''}
     ${zone.reg === 'An Giang' ? `<a class="btn-sm" href="https://sxd.angiang.gov.vn/quy-hoach-kien-truc" target="_blank" rel="noopener" title="Cổng thông tin Quy hoạch – Kiến trúc Sở Xây dựng tỉnh An Giang">🏛️ Sở XD An Giang ↗</a>` : ''}
-    <a class="btn-sm" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi QH Guland (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : zone.reg === 'An Giang' ? 'An Giang' : 'ĐNB'}) ↗</a>
     <a class="btn-sm" href="https://guland.vn/${zone.reg === 'An Giang' ? 'bang-gia-dat' : 'ban-do-gia'}/${qhSlug}" target="_blank" rel="noopener">📋 Bảng giá đất 2026 ↗</a>
     <button type="button" class="btn-sm" id="btnCopyCoord">📋 Copy GPS</button>
     <button type="button" class="btn-sm" id="btnCopyVn2000">📐 Copy VN-2000</button>`;
@@ -1257,6 +1288,101 @@ function dropInspectPin(lat, lng, title) {
       navigator.clipboard?.writeText(vnText).catch(() => {});
       showToast('Đã copy sẵn tọa độ VN-2000 để anh dán vào Cổng QH TP.HCM mới');
     };
+  }
+}
+
+// ========== LỚP MÀU HIỆN TRẠNG ĐẤT LIVE 10M (SENTINEL-2 AI) TRỰC TIẾP TRÊN BẢN ĐỒ ==========
+const LC_CLASSES = {
+  1:  { name: 'Mặt nước · Sông rạch · Ao nuôi thủy sản', code: 'NTS / SON', color: '#73dfff' },
+  2:  { name: 'Cây lâu năm · Vườn cây ăn trái · Rừng', code: 'CLN / RSX', color: '#f5c27a' },
+  4:  { name: 'Đất ngập nước · Bãi bồi ven sông', code: 'NTS / Đất ngập', color: '#84d8c0' },
+  5:  { name: 'Đất trồng lúa · Hoa màu hằng năm', code: 'LUC / BHK', color: '#fff078' },
+  7:  { name: 'Khu dân cư · Nhà ở · Hạ tầng xây dựng', code: 'ONT / ODT', color: '#ff94c2' },
+  8:  { name: 'Đất trống · Đang san lấp · Bãi đất', code: 'Đất trống / San lấp', color: '#d8d2c8' },
+  11: { name: 'Cây bụi thấp · Cỏ · Đất nông nghiệp chưa canh tác', code: 'BHK / BCS', color: '#aaeb91' },
+};
+const LC_RENDER_RULE = encodeURIComponent(JSON.stringify({
+  rasterFunction: 'Colormap',
+  rasterFunctionArguments: {
+    Colormap: [[1, 115, 223, 255], [2, 245, 194, 122], [4, 132, 216, 192], [5, 255, 240, 120], [7, 255, 148, 194], [8, 216, 210, 200], [11, 170, 235, 145]],
+  },
+}));
+let lcLayer = null;
+let lcOn = false;
+let identifyReqSeq = 0;
+
+function createEsriLandCoverLayer(opacity = 0.65) {
+  const EsriLC = L.TileLayer.extend({
+    getTileUrl(coords) {
+      const n = Math.pow(2, coords.z);
+      const R = 20037508.342789244;
+      const step = (2 * R) / n;
+      const minX = -R + coords.x * step;
+      const maxX = minX + step;
+      const maxY = R - coords.y * step;
+      const minY = maxY - step;
+      return `https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/exportImage?bbox=${minX.toFixed(2)},${minY.toFixed(2)},${maxX.toFixed(2)},${maxY.toFixed(2)}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&f=image&renderingRule=${LC_RENDER_RULE}`;
+    },
+  });
+  return new EsriLC('', { maxNativeZoom: 15, maxZoom: 22, opacity, zIndex: 420, attribution: '© Esri / Impact Observatory Sentinel-2 10m' });
+}
+
+function toggleLiveLandCover(forceState) {
+  if (!map) return;
+  const next = typeof forceState === 'boolean' ? forceState : !lcOn;
+  lcOn = next;
+  const op = (Number($('#lcOpacity')?.value) || 65) / 100;
+  if (lcOn) {
+    if (!lcLayer) lcLayer = createEsriLandCoverLayer(op);
+    else lcLayer.setOpacity(op);
+    if (!map.hasLayer(lcLayer)) lcLayer.addTo(map);
+  } else if (lcLayer && map.hasLayer(lcLayer)) {
+    map.removeLayer(lcLayer);
+  }
+  $('#btnLiveLandCover')?.classList.toggle('on', lcOn);
+  $('#lcBar').hidden = !lcOn;
+}
+
+$('#btnLiveLandCover')?.addEventListener('click', () => {
+  toggleLiveLandCover();
+  showToast(lcOn ? 'Đã bật lớp Màu đất LIVE 10m trên bản đồ' : 'Đã tắt lớp Màu đất LIVE');
+});
+$('#lcOpacity')?.addEventListener('input', (e) => {
+  const v = Number(e.target.value) || 65;
+  $('#lcOpacityVal').textContent = v + '%';
+  if (lcLayer) lcLayer.setOpacity(v / 100);
+});
+
+async function identifyLandCoverLive(lat, lng) {
+  const seq = ++identifyReqSeq;
+  const box = $('#pinLandType');
+  if (!box) return;
+  const geom = encodeURIComponent(JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } }));
+  const lcUrl = `https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/identify?geometry=${geom}&geometryType=esriGeometryPoint&returnGeometry=false&returnCatalogItems=false&f=json`;
+  const revUrl = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=14&accept-language=vi`;
+  const [lcRes, revRes] = await Promise.allSettled([
+    fetch(lcUrl).then((r) => (r.ok ? r.json() : null)),
+    fetch(revUrl).then((r) => (r.ok ? r.json() : null)),
+  ]);
+  if (seq !== identifyReqSeq) return;
+  const val = Number(lcRes.status === 'fulfilled' ? lcRes.value?.value : NaN);
+  const cls = LC_CLASSES[val] || null;
+  const addr = revRes.status === 'fulfilled' ? revRes.value?.address : null;
+  const placeParts = [addr?.village || addr?.suburb || addr?.town || addr?.hamlet, addr?.county || addr?.city_district || addr?.city, addr?.state].filter(Boolean);
+  const placeText = placeParts.length ? placeParts.join(', ') : '';
+  if (cls) {
+    box.innerHTML = `<div class="pin-land-badge">
+      <span class="pin-land-dot" style="background:${cls.color}"></span>
+      <div style="flex:1;min-width:180px">
+        <b>Hiện trạng vệ tinh 10m: ${esc(cls.name)}</b> <span class="tag gold">${esc(cls.code)}</span>
+        ${placeText ? `<div class="meta" style="margin-top:2px">📍 ${esc(placeText)}</div>` : ''}
+        <div class="meta" style="margin-top:2px">Màu hiện trạng thực tế từ vệ tinh Sentinel-2. Để xem quy hoạch chuyển mục đích 2030 (phủ hồng ONT), bấm <b>Đối chiếu QH 2030</b> bên dưới.</div>
+      </div>
+    </div>`;
+  } else {
+    box.innerHTML = placeText
+      ? `<div class="pin-land-badge"><span class="pin-land-dot" style="background:var(--accent)"></span><span>📍 <b>${esc(placeText)}</b> · Chạm <b>Đối chiếu QH 2030</b> bên dưới để xem loại đất quy hoạch.</span></div>`
+      : '';
   }
 }
 
@@ -1305,8 +1431,8 @@ function clearMeasure() {
   measurePts = [];
   measureMarkers.forEach((m) => map?.removeLayer(m));
   measureMarkers = [];
-  if (measurePoly) { map?.removeLayer(measurePoly); measurePoly = null; }
-  if (measureLine) { map?.removeLayer(measureLine); measureLine = null; }
+  if (measurePoly) { map.removeLayer(measurePoly); measurePoly = null; }
+  if (measureLine) { map.removeLayer(measureLine); measureLine = null; }
   updateMeasureVisual();
 }
 
@@ -1350,24 +1476,6 @@ function zoneToQhSlug(zone) {
   if (id.startsWith('la_')) return 'long-an';
   return 'tp-ho-chi-minh';
 }
-function vietSlug(s) {
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')
-    .replace(/^(tinh|thanh pho|tp\.?)\s+/i, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-async function resolveQhSlugForCoord(lat, lng) {
-  const { zone, km } = findNearestZone(lat, lng);
-  if (km <= 65) return zoneToQhSlug(zone);
-  try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=8&accept-language=vi`);
-    if (r.ok) {
-      const j = await r.json();
-      const st = j?.address?.state || j?.address?.city || j?.address?.province || '';
-      const sl = vietSlug(st);
-      if (sl) return sl === 'ho-chi-minh' ? 'tp-ho-chi-minh' : sl;
-    }
-  } catch {}
-  return zoneToQhSlug(zone);
-}
 function openLiveZoningMap() {
   const c = pinnedCoord || (map ? { lat: map.getCenter().lat, lng: map.getCenter().lng } : { lat: 10.65, lng: 107.23 });
   const { zone } = findNearestZone(c.lat, c.lng);
@@ -1382,47 +1490,45 @@ $('#btnSwitchToOverlay')?.addEventListener('click', () => {
   $('#overlayPanel').hidden = false;
   $$('#qhToolBtns button[data-drawer]').forEach((b) => b.classList.toggle('on', b.dataset.drawer === 'overlayPanel'));
 });
-$('#btnGpsZoning')?.addEventListener('click', () => {
-  if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
-  const btn = $('#btnGpsZoning');
-  btn.disabled = true; btn.textContent = '⏳ Đang lấy GPS…';
-  // Mở sẵn tab đồng bộ ngay lúc bấm để Safari/iPhone không chặn popup sau khi có GPS
-  const win = window.open('about:blank', '_blank');
-  showToast('Đang lấy tọa độ GPS chính xác của anh…');
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
-      map?.flyTo([lat, lng], 17, { duration: 0.9 });
-      dropInspectPin(lat, lng, `📍 Vị trí anh đang đứng (±${Math.round(accuracy || 0)}m)`);
-      const slug = await resolveQhSlugForCoord(lat, lng);
-      const url = `https://guland.vn/soi-quy-hoach/${slug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}`;
-      btn.disabled = false; btn.textContent = '🎯 Soi màu đất chỗ tôi ↗';
-      if (win && !win.closed) {
-        win.location.href = url;
-      } else {
-        window.location.href = url;
-      }
-    },
-    () => {
-      try { if (win && !win.closed) win.close(); } catch {}
-      btn.disabled = false; btn.textContent = '🎯 Soi màu đất chỗ tôi ↗';
-      showToast('Không lấy được GPS — anh vào Cài đặt iPhone → Quyền riêng tư → Định vị → bật cho Safari nhé');
-    },
-    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-  );
-});
-$('#btnMyLoc').onclick = () => {
-  if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
-  showToast('Đang xác định vị trí GPS của anh…');
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
-      map?.flyTo([lat, lng], 16, { duration: 1.0 });
-      dropInspectPin(lat, lng, `📍 Vị trí GPS hiện tại (±${Math.round(accuracy || 0)}m)`);
-    },
-    () => showToast('Không lấy được GPS — hãy bật quyền vị trí cho trình duyệt'),
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
+
+// Định vị GPS thông minh 2 tầng (fix triệt để lỗi GPS trên iPhone PWA / trong nhà)
+function getSmartGps() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject({ code: 0 });
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      (err) => {
+        if (err && err.code === 1) return reject(err);
+        // Nếu GPS vệ tinh trong nhà bị timeout/yếu → tự chuyển sang định vị Wi-Fi/4G nhanh
+        navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000, maximumAge: 180000 });
+      },
+      { enableHighAccuracy: true, timeout: 7000, maximumAge: 30000 }
+    );
+  });
+}
+
+$('#btnMyLoc').onclick = async () => {
+  const btn = $('#btnMyLoc');
+  btn.disabled = true; btn.textContent = '⏳ Đang định vị…';
+  showToast('Đang lấy tọa độ GPS hiện tại của anh…');
+  try {
+    const pos = await getSmartGps();
+    const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+    toggleLiveLandCover(true);
+    map?.flyTo([lat, lng], 16, { duration: 1.0 });
+    dropInspectPin(lat, lng, `📍 Vị trí anh đang đứng (±${Math.round(accuracy || 0)}m)`);
+    if (pinMarker) pinMarker.setStyle({ fillColor: '#3b82f6', color: '#ffffff', radius: 9, weight: 3 });
+    showToast('Đã định vị + bật lớp màu đất LIVE 10m ngay chỗ anh đứng!');
+    setTimeout(() => $('#pinCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 500);
+  } catch (err) {
+    if (err?.code === 1) {
+      showToast('iPhone đang chặn định vị: vào Cài đặt → Quyền riêng tư & Bảo mật → Dịch vụ định vị → Trang web Safari → chọn "Khi dùng ứng dụng" rồi mở lại app');
+    } else {
+      showToast('Chưa bắt được sóng GPS (do ở trong nhà) — anh bấm lại "Vị trí tôi" sau vài giây hoặc ra gần cửa sổ nhé');
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = '📍 Vị trí tôi';
+  }
 };
 
 // Tìm kiếm địa điểm toàn quốc (ưu tiên ĐNB và An Giang) hoặc dán GPS / VN-2000
