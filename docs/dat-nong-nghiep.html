@@ -475,6 +475,7 @@
 
       <!-- Thanh công cụ Soi Quy Hoạch & Địa chính VN-2000 -->
       <div class="map-tools" id="qhToolBtns" style="margin-bottom:9px">
+        <button type="button" class="btn-sm btn-primary" id="btnOpenLiveQh" title="Mở thẳng bản đồ có lớp màu Quy hoạch 2030 (hồng ONT, cam CLN, vàng LUC...) tại đúng vị trí anh đang xem">🧭 Mở bản đồ màu QH 2030 ↗</button>
         <button type="button" class="btn-sm" data-drawer="vn2000Panel" title="Nhập tọa độ góc ranh VN-2000 từ Sổ đỏ hoặc MicroStation để vẽ ranh lên vệ tinh & so sánh địa chính vs hiện trạng">📌 Vẽ ranh VN-2000</button>
         <button type="button" class="btn-sm" data-drawer="overlayPanel" title="Chồng file bản đồ quy hoạch PDF, ảnh chụp, KML/KMZ, GeoJSON hoặc link tile lên bản đồ vệ tinh">🗂️ Chồng QH (PDF / Ảnh / KML)</button>
         <button type="button" class="btn-sm" data-drawer="qhLegendPanel" title="Tra cứu nhanh bảng mã màu quy hoạch sử dụng đất chuẩn Thông tư 08/2024">🎨 Bảng màu QH</button>
@@ -604,7 +605,14 @@
           <b>🎨 Bảng mã màu Quy hoạch sử dụng đất (chuẩn Thông tư 08/2024/TT-BTNMT)</b>
           <button type="button" class="btn-sm" data-close-drawer="qhLegendPanel">✕ Đóng</button>
         </div>
-        <div class="meta">Chạm từng ô màu để xem ý nghĩa &amp; lưu ý pháp lý khi đối chiếu bản đồ quy hoạch (PDF/Guland/Cổng Sở Xây dựng):</div>
+        <div class="meta" style="margin-bottom:8px;padding:8px 10px;background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:3px">
+          💡 <b>Lưu ý:</b> 6 lớp bản đồ trên (<i>Google, Bing, Esri, Đường phố, Địa hình</i>) chỉ là <b>ảnh vệ tinh nền</b> nên không hiện màu quy hoạch. Để xem <b>màu hồng ONT, cam CLN, vàng LUC, xanh RSX</b> đúng chỗ đang đứng trên bản đồ, anh bấm nút bên dưới (hoặc nạp file PDF/ảnh QH vào <b>Chồng QH</b>):
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">
+            <button type="button" class="btn-sm btn-primary" id="btnOpenLiveQhLegend">🧭 Xem bản đồ màu QH 2030 tại điểm đang xem (Guland) ↗</button>
+            <button type="button" class="btn-sm" id="btnSwitchToOverlay">🗂️ Chồng file PDF / Ảnh QH lên bản đồ</button>
+          </div>
+        </div>
+        <div class="meta">Chạm từng ô màu để xem ý nghĩa &amp; lưu ý pháp lý khi đối chiếu:</div>
         <div class="qh-swatch-grid" id="qhSwatchGrid"></div>
         <div class="qh-legend-detail" id="qhLegendDetail"></div>
       </div>
@@ -1327,6 +1335,20 @@ $('#btnFocusAG').onclick = () => {
   selectZone('ag_longxuyen', false);
   showToast('Đã bay tới toàn vùng An Giang mới (13 cụm khu vực)');
 };
+function openLiveZoningMap() {
+  const c = pinnedCoord || (map ? { lat: map.getCenter().lat, lng: map.getCenter().lng } : { lat: 10.65, lng: 107.23 });
+  const { zone } = findNearestZone(c.lat, c.lng);
+  const slug = zone.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : zone.reg === 'Đồng Nai' ? 'dong-nai' : zone.reg === 'An Giang' ? 'an-giang' : 'tp-ho-chi-minh';
+  const url = `https://guland.vn/soi-quy-hoach/${slug}?lat=${c.lat.toFixed(6)}&lng=${c.lng.toFixed(6)}`;
+  window.open(url, '_blank', 'noopener');
+}
+$('#btnOpenLiveQh')?.addEventListener('click', openLiveZoningMap);
+$('#btnOpenLiveQhLegend')?.addEventListener('click', openLiveZoningMap);
+$('#btnSwitchToOverlay')?.addEventListener('click', () => {
+  $('#qhLegendPanel').hidden = true;
+  $('#overlayPanel').hidden = false;
+  $$('#qhToolBtns button[data-drawer]').forEach((b) => b.classList.toggle('on', b.dataset.drawer === 'overlayPanel'));
+});
 $('#btnMyLoc').onclick = () => {
   if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
   showToast('Đang xác định vị trí GPS của anh…');
