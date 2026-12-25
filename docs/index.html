@@ -1587,21 +1587,16 @@ const RAW_DATA_URL = (() => {
 async function fetchLatestPayload() {
   lastCheckAt = Date.now();
   const load = async (url) => {
-    const r = await fetch(url + (url.includes('?') ? '&' : '?') + Date.now(), { cache: 'no-store' });
+    const r = await fetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   };
-  const [locRes, rawRes] = await Promise.allSettled([load('data.json'), load(RAW_DATA_URL)]);
-  const loc = locRes.status === 'fulfilled' ? locRes.value : null;
-  const raw = rawRes.status === 'fulfilled' ? rawRes.value : null;
-  if (!loc && !raw) throw new Error('Không đọc được data.json');
-  if (!loc) return raw;
-  if (!raw) return loc;
-  const tLoc = Date.parse(loc.updated_at || '') || 0;
-  const tRaw = Date.parse(raw.updated_at || '') || 0;
-  if (tRaw > tLoc) return raw;
-  if (tLoc > tRaw) return loc;
-  return tLoc === 0 ? raw : loc;
+  try {
+    return await load('data.json');
+  } catch (localError) {
+    try { return await load(RAW_DATA_URL); }
+    catch { throw localError; }
+  }
 }
 
 // ---------- Đăng nhập & Giải mã AES-GCM (giữ nguyên tương thích 100%) ----------
