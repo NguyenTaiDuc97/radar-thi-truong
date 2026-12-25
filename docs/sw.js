@@ -1,5 +1,5 @@
 // Serve cached pages immediately when available, refresh them in the background, and fall back offline.
-const CACHE = 'radar-tt-v32';
+const CACHE = 'radar-tt-v33';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png']).catch(() => {})));

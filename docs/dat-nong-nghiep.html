@@ -442,6 +442,7 @@
         <button type="button" class="btn-sm" id="btnMyLoc" title="Định vị GPS chỗ anh đang đứng">📍 Vị trí tôi</button>
         <button type="button" class="btn-sm" id="btnMeasure" title="Chấm 3 góc trở lên trên ảnh vệ tinh để đo diện tích thửa đất">📐 Đo diện tích</button>
         <button type="button" class="btn-sm" id="btnResetMap" title="Thu gọn toàn vùng Đông Nam Bộ">🧭 Toàn ĐNB</button>
+        <button type="button" class="btn-sm" id="btnFocusAG" title="Bay thẳng tới toàn vùng An Giang mới">🌾 Toàn An Giang</button>
       </div>
 
       <!-- Phím tắt bay nhanh tới các cụm tham khảo -->
@@ -455,7 +456,11 @@
         <button type="button" class="qf-btn" data-fly="cm_lamsan">🌳 Cẩm Mỹ (ĐT765)</button>
         <button type="button" class="qf-btn" data-fly="xl_xuanphu">🍊 Xuân Lộc</button>
         <button type="button" class="qf-btn" data-fly="vc_trian">⛰️ Hồ Trị An</button>
-        <button type="button" class="qf-btn" data-fly="ag_longxuyen">🌾 An Giang · Long Xuyên</button>
+        <button type="button" class="qf-btn" data-fly="ag_longxuyen">🌾 Long Xuyên (AG)</button>
+        <button type="button" class="qf-btn" data-fly="ag_chaudoc">⛰️ Châu Đốc</button>
+        <button type="button" class="qf-btn" data-fly="ag_triton">🌴 Tri Tôn / Tịnh Biên</button>
+        <button type="button" class="qf-btn" data-fly="ag_rachgia">🌊 Rạch Giá / Hà Tiên</button>
+        <button type="button" class="qf-btn" data-fly="ag_phuquoc">🏝️ Phú Quốc</button>
       </div>
 
       <!-- 6 lớp bản đồ nền -->
@@ -682,10 +687,11 @@
           <input type="number" id="calcArea" value="1000" min="1" step="any">
         </div>
         <div class="field">
-          <label for="calcUnit">Đơn vị diện tích (chuẩn ĐNB)</label>
+          <label for="calcUnit">Đơn vị diện tích (ĐNB &amp; An Giang)</label>
           <select id="calcUnit">
             <option value="1" selected>m² (mét vuông)</option>
-            <option value="1000">Sào Đông Nam Bộ (1.000 m²)</option>
+            <option value="1000">Sào ĐNB / Công nhỏ miền Tây (1.000 m²)</option>
+            <option value="1296">Công tầm cắt An Giang / miền Tây (1.296 m²)</option>
             <option value="10000">Mẫu / Héc-ta (10.000 m²)</option>
           </select>
         </div>
@@ -1225,8 +1231,9 @@ function dropInspectPin(lat, lng, title) {
   $('#pinLinks').innerHTML = `
     <a class="btn-sm btn-primary" href="https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&t=k" target="_blank" rel="noopener">🛰️ Vệ tinh Google ↗</a>
     ${isHcmMerged ? `<a class="btn-sm" id="btnOpenHcmPortal" href="https://gisxaydung.tphcm.gov.vn/" target="_blank" rel="noopener" title="Cổng tra cứu quy hoạch TP.HCM mới (gồm BR-VT & Bình Dương cũ)">🏛️ Cổng QH TP.HCM mới ↗</a>` : ''}
+    ${zone.reg === 'An Giang' ? `<a class="btn-sm" href="https://sxd.angiang.gov.vn/quy-hoach-kien-truc" target="_blank" rel="noopener" title="Cổng thông tin Quy hoạch – Kiến trúc Sở Xây dựng tỉnh An Giang">🏛️ Sở XD An Giang ↗</a>` : ''}
     <a class="btn-sm" href="https://guland.vn/soi-quy-hoach/${qhSlug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Soi QH Guland (${zone.reg === 'BR-VT cũ' ? 'BR-VT' : zone.reg === 'Đồng Nai' ? 'Đồng Nai' : zone.reg === 'An Giang' ? 'An Giang' : 'ĐNB'}) ↗</a>
-    <a class="btn-sm" href="https://guland.vn/ban-do-gia/${qhSlug}" target="_blank" rel="noopener">📋 Bảng giá đất 2026 ↗</a>
+    <a class="btn-sm" href="https://guland.vn/${zone.reg === 'An Giang' ? 'bang-gia-dat' : 'ban-do-gia'}/${qhSlug}" target="_blank" rel="noopener">📋 Bảng giá đất 2026 ↗</a>
     <button type="button" class="btn-sm" id="btnCopyCoord">📋 Copy GPS</button>
     <button type="button" class="btn-sm" id="btnCopyVn2000">📐 Copy VN-2000</button>`;
   $('#btnCopyCoord').onclick = () => {
@@ -1314,6 +1321,11 @@ $('#btnApplyArea').onclick = () => {
 };
 $('#btnResetMap').onclick = () => {
   map?.flyTo(DNB_CENTER, DNB_ZOOM, { duration: 0.9 });
+};
+$('#btnFocusAG').onclick = () => {
+  map?.flyTo([10.35, 105.05], 8, { duration: 0.95 });
+  selectZone('ag_longxuyen', false);
+  showToast('Đã bay tới toàn vùng An Giang mới (13 cụm khu vực)');
 };
 $('#btnMyLoc').onclick = () => {
   if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
@@ -2327,6 +2339,7 @@ $('#regionFilter').onclick = (e) => {
   activeRegion = b.dataset.reg;
   $$('#regionFilter button').forEach((x) => x.classList.toggle('on', x === b));
   renderTable();
+  if (activeRegion === 'An Giang' && map) map.flyTo([10.35, 105.05], 8, { duration: 0.9 });
 };
 $('#tableSearch').oninput = () => renderTable();
 
@@ -2422,7 +2435,7 @@ async function loadLandNews() {
   const btn = $('#btnRefreshLandNews');
   btn.disabled = true; btn.textContent = '…';
   try {
-    const q = '("bảng giá đất 2026" OR "đất nông nghiệp" OR "cây lâu năm" OR "lên thổ cư" OR "quy hoạch") ("Đồng Nai" OR "Bà Rịa" OR "Vũng Tàu" OR "Châu Đức" OR "Long Thành" OR "Phú Mỹ" OR "Bình Phước") when:21d';
+    const q = '("bảng giá đất 2026" OR "đất nông nghiệp" OR "cây lâu năm" OR "lên thổ cư" OR "quy hoạch") ("An Giang" OR "Long Xuyên" OR "Châu Đốc" OR "Phú Quốc" OR "Đồng Nai" OR "Bà Rịa" OR "Vũng Tàu" OR "Châu Đức" OR "Long Thành") when:21d';
     const rss = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=vi&gl=VN&ceid=VN:vi`;
     const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rss)}`, { cache: 'no-store' });
     const j = r.ok ? await r.json() : null;
