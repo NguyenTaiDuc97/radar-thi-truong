@@ -440,6 +440,7 @@
           <button type="submit" class="btn-sm btn-primary" id="geoBtn">🔍 Tìm</button>
         </form>
         <button type="button" class="btn-sm" id="btnMyLoc" title="Định vị GPS chỗ anh đang đứng">📍 Vị trí tôi</button>
+        <button type="button" class="btn-sm btn-primary" id="btnGpsZoning" title="Tự lấy GPS hiện tại và mở thẳng bản đồ màu QH 2030 để xem chỗ anh đứng là đất gì (ONT, CLN, LUC...)">🎯 Soi màu đất chỗ tôi ↗</button>
         <button type="button" class="btn-sm" id="btnMeasure" title="Chấm 3 góc trở lên trên ảnh vệ tinh để đo diện tích thửa đất">📐 Đo diện tích</button>
         <button type="button" class="btn-sm" id="btnResetMap" title="Thu gọn toàn vùng Đông Nam Bộ">🧭 Toàn ĐNB</button>
         <button type="button" class="btn-sm" id="btnFocusAG" title="Bay thẳng tới toàn vùng An Giang mới">🌾 Toàn An Giang</button>
@@ -1335,10 +1336,42 @@ $('#btnFocusAG').onclick = () => {
   selectZone('ag_longxuyen', false);
   showToast('Đã bay tới toàn vùng An Giang mới (13 cụm khu vực)');
 };
+function zoneToQhSlug(zone) {
+  if (!zone) return 'an-giang';
+  if (zone.reg === 'BR-VT cũ') return 'ba-ria-vung-tau';
+  if (zone.reg === 'Đồng Nai') return 'dong-nai';
+  if (zone.reg === 'An Giang') return 'an-giang';
+  const id = zone.id || '';
+  if (id.startsWith('bp_')) return 'binh-phuoc';
+  if (id.startsWith('bd_')) return 'binh-duong';
+  if (id.startsWith('tn_')) return 'tay-ninh';
+  if (id.startsWith('bt_')) return 'binh-thuan';
+  if (id.startsWith('ld_')) return 'lam-dong';
+  if (id.startsWith('la_')) return 'long-an';
+  return 'tp-ho-chi-minh';
+}
+function vietSlug(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')
+    .replace(/^(tinh|thanh pho|tp\.?)\s+/i, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+async function resolveQhSlugForCoord(lat, lng) {
+  const { zone, km } = findNearestZone(lat, lng);
+  if (km <= 65) return zoneToQhSlug(zone);
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=8&accept-language=vi`);
+    if (r.ok) {
+      const j = await r.json();
+      const st = j?.address?.state || j?.address?.city || j?.address?.province || '';
+      const sl = vietSlug(st);
+      if (sl) return sl === 'ho-chi-minh' ? 'tp-ho-chi-minh' : sl;
+    }
+  } catch {}
+  return zoneToQhSlug(zone);
+}
 function openLiveZoningMap() {
   const c = pinnedCoord || (map ? { lat: map.getCenter().lat, lng: map.getCenter().lng } : { lat: 10.65, lng: 107.23 });
   const { zone } = findNearestZone(c.lat, c.lng);
-  const slug = zone.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : zone.reg === 'Đồng Nai' ? 'dong-nai' : zone.reg === 'An Giang' ? 'an-giang' : 'tp-ho-chi-minh';
+  const slug = zoneToQhSlug(zone);
   const url = `https://guland.vn/soi-quy-hoach/${slug}?lat=${c.lat.toFixed(6)}&lng=${c.lng.toFixed(6)}`;
   window.open(url, '_blank', 'noopener');
 }
@@ -1349,14 +1382,43 @@ $('#btnSwitchToOverlay')?.addEventListener('click', () => {
   $('#overlayPanel').hidden = false;
   $$('#qhToolBtns button[data-drawer]').forEach((b) => b.classList.toggle('on', b.dataset.drawer === 'overlayPanel'));
 });
+$('#btnGpsZoning')?.addEventListener('click', () => {
+  if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
+  const btn = $('#btnGpsZoning');
+  btn.disabled = true; btn.textContent = '⏳ Đang lấy GPS…';
+  // Mở sẵn tab đồng bộ ngay lúc bấm để Safari/iPhone không chặn popup sau khi có GPS
+  const win = window.open('about:blank', '_blank');
+  showToast('Đang lấy tọa độ GPS chính xác của anh…');
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+      map?.flyTo([lat, lng], 17, { duration: 0.9 });
+      dropInspectPin(lat, lng, `📍 Vị trí anh đang đứng (±${Math.round(accuracy || 0)}m)`);
+      const slug = await resolveQhSlugForCoord(lat, lng);
+      const url = `https://guland.vn/soi-quy-hoach/${slug}?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}`;
+      btn.disabled = false; btn.textContent = '🎯 Soi màu đất chỗ tôi ↗';
+      if (win && !win.closed) {
+        win.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+    },
+    () => {
+      try { if (win && !win.closed) win.close(); } catch {}
+      btn.disabled = false; btn.textContent = '🎯 Soi màu đất chỗ tôi ↗';
+      showToast('Không lấy được GPS — anh vào Cài đặt iPhone → Quyền riêng tư → Định vị → bật cho Safari nhé');
+    },
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+  );
+});
 $('#btnMyLoc').onclick = () => {
   if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ định vị GPS'); return; }
   showToast('Đang xác định vị trí GPS của anh…');
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const { latitude: lat, longitude: lng } = pos.coords;
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
       map?.flyTo([lat, lng], 16, { duration: 1.0 });
-      dropInspectPin(lat, lng, '📍 Vị trí GPS hiện tại của anh');
+      dropInspectPin(lat, lng, `📍 Vị trí GPS hiện tại (±${Math.round(accuracy || 0)}m)`);
     },
     () => showToast('Không lấy được GPS — hãy bật quyền vị trí cho trình duyệt'),
     { enableHighAccuracy: true, timeout: 10000 }
