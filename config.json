@@ -121,6 +121,7 @@
     { "id": "solana", "symbol": "SOL", "name": "Solana", "group": "Top Coin" },
     { "id": "binancecoin", "symbol": "BNB", "name": "BNB", "group": "Top Coin" },
     { "id": "ripple", "symbol": "XRP", "name": "XRP", "group": "Top Coin" },
+    { "id": "chainlink", "symbol": "LINK", "name": "Chainlink", "group": "Oracle & DeFi" },
     { "id": "bittensor", "symbol": "TAO", "name": "Bittensor", "group": "AI Hot" },
     { "id": "fetch-ai", "symbol": "FET", "name": "Artificial Superintelligence", "group": "AI Hot" },
     { "id": "render-token", "symbol": "RENDER", "name": "Render", "group": "AI Hot" },
