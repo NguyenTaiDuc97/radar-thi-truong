@@ -454,24 +454,31 @@
         <button type="button" class="btn-sm" id="btnFocusAG" title="Bay thẳng tới toàn vùng An Giang mới">🌾 Toàn An Giang</button>
       </div>
 
-      <!-- Thanh điều chỉnh lớp Màu đất LIVE 10m trực tiếp trên bản đồ -->
+      <!-- Thanh điều chỉnh lớp Màu đất LIVE 10m + Công trình Nhà nước / Tiện ích trực tiếp trên bản đồ -->
       <div class="lc-bar" id="lcBar" hidden>
         <div class="lc-top">
-          <b>🛰️ Lớp màu hiện trạng đất LIVE (Vệ tinh Sentinel-2 · 10m)</b>
+          <b>🛰️ Lớp màu đất LIVE (Vệ tinh 10m + Công trình công cộng)</b>
           <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:160px;max-width:260px">
             <span class="meta">Độ mờ:</span>
-            <input type="range" id="lcOpacity" min="15" max="95" value="65" style="flex:1;accent-color:var(--accent)">
-            <b id="lcOpacityVal" style="font-family:var(--font-mono);min-width:34px;text-align:right">65%</b>
+            <input type="range" id="lcOpacity" min="15" max="95" value="58" style="flex:1;accent-color:var(--accent)">
+            <b id="lcOpacityVal" style="font-family:var(--font-mono);min-width:34px;text-align:right">58%</b>
           </div>
         </div>
         <div class="lc-pills">
-          <span class="lc-pill"><i style="background:#ff94c2"></i>Hồng: Dân cư (ONT/ODT)</span>
-          <span class="lc-pill"><i style="background:#fff078"></i>Vàng: Lúa/Hoa màu (LUC)</span>
-          <span class="lc-pill"><i style="background:#f5c27a"></i>Cam: Cây lâu năm/Rừng (CLN/RSX)</span>
-          <span class="lc-pill"><i style="background:#73dfff"></i>Xanh biển: Nước/Ao (NTS)</span>
-          <span class="lc-pill"><i style="background:#aaeb91"></i>Xanh lá: Cỏ bụi (BHK)</span>
-          <span class="lc-pill"><i style="background:#d8d2c8"></i>Xám: Đất trống/San lấp</span>
+          <span class="lc-pill"><i style="background:#ff94c2"></i>Dân cư (ONT/ODT)</span>
+          <span class="lc-pill"><i style="background:#fff078"></i>Lúa/Hoa màu (LUC)</span>
+          <span class="lc-pill"><i style="background:#f5c27a"></i>Cây lâu năm (CLN)</span>
+          <span class="lc-pill"><i style="background:#73dfff"></i>Nước/Ao (NTS)</span>
+          <span class="lc-pill"><i style="background:#e11d48"></i>🏛️ Cơ quan/UBND (TSC)</span>
+          <span class="lc-pill"><i style="background:#dc2626"></i>🚔 Công an/QP (CAN)</span>
+          <span class="lc-pill"><i style="background:#f43f5e"></i>🏥 Y tế (DYT)</span>
+          <span class="lc-pill"><i style="background:#f59e0b"></i>🏫 Trường học (DGD)</span>
+          <span class="lc-pill"><i style="background:#a855f7"></i>🛕 Chùa/Nhà thờ (TON)</span>
+          <span class="lc-pill"><i style="background:#c084fc"></i>🏭 KCN/Xưởng (SKC)</span>
+          <span class="lc-pill"><i style="background:#fb923c"></i>🏪 Chợ/TMD (TMD)</span>
+          <span class="lc-pill"><i style="background:#9ca3af"></i>⚰️ Nghĩa trang (NTD)</span>
         </div>
+        <div class="meta" id="lcPoiStatus">💡 Phóng to bản đồ (Zoom ≥ 13) để tự hiện thêm vị trí &amp; vùng màu UBND, Công an, Y tế, Trường học, Chùa, Chợ, KCN…</div>
       </div>
 
       <!-- Phím tắt bay nhanh tới các cụm tham khảo -->
@@ -1250,7 +1257,12 @@ function dropInspectPin(lat, lng, title) {
   }).addTo(map);
 
   selectZone(zone.id, false);
-  const qhSlug = zone.reg === 'BR-VT cũ' ? 'ba-ria-vung-tau' : zone.reg === 'Đồng Nai' ? 'dong-nai' : zone.reg === 'An Giang' ? 'an-giang' : 'tp-ho-chi-minh';
+  const merSel = $('#vnMeridian');
+  if (merSel) {
+    if (zone.reg === 'An Giang') merSel.value = '104.75|0.9999';
+    else if (zone.reg === 'Đồng Nai' || zone.reg === 'BR-VT cũ') merSel.value = '107.75|0.9999';
+  }
+  const qhSlug = zoneToQhSlug(zone);
   const vp = getSelectedVnParams();
   const vn = wgs84ToVn2000(lat, lng, vp.lon0, vp.k0, vp.use7);
   const vnText = `${vn.northing.toFixed(2)}, ${vn.easting.toFixed(2)}`;
@@ -1308,10 +1320,91 @@ const LC_RENDER_RULE = encodeURIComponent(JSON.stringify({
   },
 }));
 let lcLayer = null;
+let lcPoiGroup = null;
+let lcPoiTimer = null;
+let lcPoiReqSeq = 0;
+let lcPoiBound = false;
 let lcOn = false;
 let identifyReqSeq = 0;
 
-function createEsriLandCoverLayer(opacity = 0.65) {
+function classifyOsmFacility(tags = {}) {
+  const am = tags.amenity || '', lu = tags.landuse || '', off = tags.office || '', mil = tags.military || '';
+  if (am === 'police' || mil || lu === 'military') return { code: mil || lu === 'military' ? 'CQP' : 'CAN', icon: '🚔', label: mil ? 'Đất Quốc phòng' : 'Công an / An ninh', color: '#dc2626' };
+  if (am === 'townhall' || am === 'courthouse' || am === 'public_building' || off === 'government') return { code: 'TSC', icon: '🏛️', label: 'Trụ sở cơ quan / UBND', color: '#e11d48' };
+  if (am === 'hospital' || am === 'clinic' || am === 'doctors' || am === 'health_post') return { code: 'DYT', icon: '🏥', label: 'Đất Y tế / Bệnh viện', color: '#f43f5e' };
+  if (am === 'school' || am === 'college' || am === 'university' || am === 'kindergarten') return { code: 'DGD', icon: '🏫', label: 'Đất Giáo dục / Trường học', color: '#f59e0b' };
+  if (am === 'place_of_worship' || lu === 'religious') return { code: 'TON', icon: '🛕', label: 'Đất Tôn giáo (Chùa / Nhà thờ)', color: '#a855f7' };
+  if (am === 'grave_yard' || lu === 'cemetery') return { code: 'NTD', icon: '⚰️', label: 'Đất Nghĩa trang', color: '#9ca3af' };
+  if (lu === 'industrial') return { code: 'SKC', icon: '🏭', label: 'Đất Công nghiệp / KCN', color: '#c084fc' };
+  if (am === 'marketplace' || lu === 'commercial' || lu === 'retail') return { code: 'TMD', icon: '🏪', label: 'Thương mại / Chợ', color: '#fb923c' };
+  return null;
+}
+
+async function loadLiveOsmFacilities() {
+  if (!lcOn || !map) return;
+  const st = $('#lcPoiStatus');
+  if (!lcPoiGroup) lcPoiGroup = L.layerGroup().addTo(map);
+  if (map.getZoom() < 13) {
+    lcPoiGroup.clearLayers();
+    if (st) st.textContent = '💡 Phóng to bản đồ (Zoom ≥ 13) để tự hiện thêm UBND (TSC), Công an (CAN), Y tế (DYT), Trường học (DGD), Chùa (TON), Chợ (TMD), KCN (SKC)…';
+    return;
+  }
+  const b = map.getBounds();
+  const s = b.getSouth().toFixed(4), w = b.getWest().toFixed(4), n = b.getNorth().toFixed(4), e = b.getEast().toFixed(4);
+  const seq = ++lcPoiReqSeq;
+  if (st) st.textContent = '⏳ Đang tải lớp công trình Nhà nước, Trường học, Y tế, Chùa, Công an, KCN trong khung nhìn…';
+  const query = `[out:json][timeout:12];(
+    nwr["amenity"~"^(townhall|police|hospital|clinic|doctors|school|college|university|kindergarten|place_of_worship|marketplace|grave_yard|courthouse)$"](${s},${w},${n},${e});
+    nwr["office"="government"](${s},${w},${n},${e});
+    way["landuse"~"^(industrial|commercial|retail|cemetery|military|religious)$"](${s},${w},${n},${e});
+    nwr["military"](${s},${w},${n},${e});
+  );out center geom 140;`;
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+  ];
+  let data = null;
+  for (const ep of endpoints) {
+    try {
+      const r = await fetch(ep, { method: 'POST', body: 'data=' + encodeURIComponent(query) });
+      if (r.ok) { data = await r.json(); break; }
+    } catch {}
+  }
+  if (seq !== lcPoiReqSeq || !lcOn) return;
+  lcPoiGroup.clearLayers();
+  const els = data?.elements || [];
+  let drawn = 0;
+  for (const el of els) {
+    const info = classifyOsmFacility(el.tags);
+    if (!info) continue;
+    const title = el.tags?.name || info.label;
+    const popHtml = `<div class="pop-title">${info.icon} ${esc(title)}</div><div class="meta"><span class="tag gold">${info.code}</span> ${esc(info.label)}</div>`;
+    if (el.type === 'way' && Array.isArray(el.geometry) && el.geometry.length >= 3) {
+      const pts = el.geometry.map((p) => [p.lat, p.lon]);
+      L.polygon(pts, { color: info.color, weight: 2, fillColor: info.color, fillOpacity: 0.45 })
+        .bindPopup(popHtml).bindTooltip(`${info.icon} ${info.code}: ${title}`, { direction: 'top' }).addTo(lcPoiGroup);
+      drawn++;
+    } else {
+      const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+      if (lat == null || lng == null) continue;
+      L.circleMarker([lat, lng], { radius: 7, fillColor: info.color, color: '#ffffff', weight: 2, fillOpacity: 0.95 })
+        .bindPopup(popHtml).bindTooltip(`${info.icon} ${info.code}: ${title}`, { direction: 'top' }).addTo(lcPoiGroup);
+      drawn++;
+    }
+  }
+  if (st) {
+    st.textContent = drawn
+      ? `✅ Đã hiển thị ${drawn} công trình công cộng & khu chức năng (TSC, CAN, DYT, DGD, TON, TMD, SKC, NTD) trong khung nhìn — chạm từng điểm/vùng để xem tên.`
+      : 'ℹ️ Khu vực này trên bản đồ mở chưa có công trình công cộng (hoặc thuần ruộng/vườn). Bấm "Mở bản đồ màu QH 2030" để đối chiếu quy hoạch pháp lý.';
+  }
+}
+
+function scheduleOsmFacilities() {
+  clearTimeout(lcPoiTimer);
+  lcPoiTimer = setTimeout(loadLiveOsmFacilities, 450);
+}
+
+function createEsriLandCoverLayer(opacity = 0.58) {
   const EsriLC = L.TileLayer.extend({
     getTileUrl(coords) {
       const n = Math.pow(2, coords.z);
@@ -1331,13 +1424,19 @@ function toggleLiveLandCover(forceState) {
   if (!map) return;
   const next = typeof forceState === 'boolean' ? forceState : !lcOn;
   lcOn = next;
-  const op = (Number($('#lcOpacity')?.value) || 65) / 100;
+  const op = (Number($('#lcOpacity')?.value) || 58) / 100;
   if (lcOn) {
     if (!lcLayer) lcLayer = createEsriLandCoverLayer(op);
     else lcLayer.setOpacity(op);
     if (!map.hasLayer(lcLayer)) lcLayer.addTo(map);
-  } else if (lcLayer && map.hasLayer(lcLayer)) {
-    map.removeLayer(lcLayer);
+    if (!lcPoiBound) {
+      lcPoiBound = true;
+      map.on('moveend zoomend', () => { if (lcOn) scheduleOsmFacilities(); });
+    }
+    scheduleOsmFacilities();
+  } else {
+    if (lcLayer && map.hasLayer(lcLayer)) map.removeLayer(lcLayer);
+    if (lcPoiGroup) lcPoiGroup.clearLayers();
   }
   $('#btnLiveLandCover')?.classList.toggle('on', lcOn);
   $('#lcBar').hidden = !lcOn;
@@ -1345,10 +1444,10 @@ function toggleLiveLandCover(forceState) {
 
 $('#btnLiveLandCover')?.addEventListener('click', () => {
   toggleLiveLandCover();
-  showToast(lcOn ? 'Đã bật lớp Màu đất LIVE 10m trên bản đồ' : 'Đã tắt lớp Màu đất LIVE');
+  showToast(lcOn ? 'Đã bật lớp Màu đất LIVE + Công trình công cộng trên bản đồ' : 'Đã tắt lớp Màu đất LIVE');
 });
 $('#lcOpacity')?.addEventListener('input', (e) => {
-  const v = Number(e.target.value) || 65;
+  const v = Number(e.target.value) || 58;
   $('#lcOpacityVal').textContent = v + '%';
   if (lcLayer) lcLayer.setOpacity(v / 100);
 });
