@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#090807" id="metaTheme">
 <title>FinRadar – Private Market Terminal</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preload" href="data.json" as="fetch" crossorigin>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -506,6 +507,23 @@
   .quick-card:hover{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
   .quick-card b{display:block;font-family:var(--font-serif);font-size:15.5px;font-weight:600}
   .quick-card span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .quick-settings{margin:8px 0;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius)}
+  .quick-setting{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .quick-setting:last-child{border-bottom:0}
+  .quick-setting-actions{display:flex;gap:5px;flex:none}
+  .quick-setting-actions button{font:500 10px var(--font-sans)}
+  .quick-pinned{border-left:3px solid var(--accent)}
+  .market-freshness{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);font:500 10px/1.5 var(--font-mono);color:var(--muted)}
+  .market-freshness b{color:var(--ink-2)}
+  .freshness-item{padding-left:8px;border-left:1px solid var(--line-strong)}
+  .freshness-stale{color:var(--warn)}
+  .alert-form{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(110px,.7fr) minmax(130px,.8fr) auto;gap:7px;align-items:center;margin:10px 0}
+  .alert-form select,.alert-form input{min-width:0;width:100%;padding:8px 9px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--panel);color:var(--ink);font:12px var(--font-sans)}
+  .alert-list{display:grid;gap:6px}
+  .alert-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);background:var(--panel-2);border-radius:var(--radius);font-size:11px}
+  .alert-row small{display:block;color:var(--muted);font-size:10px}
+  .alert-actions{display:flex;gap:5px;flex:none}
+  .alert-actions button{font:500 10px var(--font-sans)}
 
   /* Watchlist grid */
   .watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
@@ -778,6 +796,9 @@
     .icon-btn{min-width:32px;height:32px;padding:0 7px}
     .icon-btn .btn-lbl{display:none}
     .wrap{padding:12px 10px calc(82px + env(safe-area-inset-bottom))}
+    .alert-form{grid-template-columns:1fr 1fr}
+    .alert-form select:first-child{grid-column:1/-1}
+    .market-freshness{font-size:9px}
     .tabs-bar{display:none}
     .bnav{
       position:fixed;left:0;right:0;bottom:0;z-index:45;
@@ -1034,9 +1055,31 @@
 
   <!-- Top Interactive KPI Strip (chỉ hiển thị trên Tổng quan) -->
   <div class="tiles" id="tiles" hidden></div>
+  <div class="market-freshness" id="marketFreshness"></div>
 
   <!-- Tóm tắt Danh mục mini trên Tổng quan (chỉ hiện khi có tài sản) -->
   <div id="overviewPf" hidden></div>
+
+  <div class="sec" id="secAlerts" hidden>
+    <div class="panel">
+      <h2>
+        <span class="h2-title">🔔 Cảnh báo giá <span class="sub" id="alertCount">– chỉ theo dõi khi app đang mở</span></span>
+        <button type="button" class="btn-sm" id="alertToggleBtn" aria-expanded="false">+ Tạo cảnh báo</button>
+      </h2>
+      <form class="alert-form" id="alertForm" hidden>
+        <select id="alertAsset" required aria-label="Chọn tài sản cảnh báo"></select>
+        <select id="alertDirection" aria-label="Điều kiện giá"><option value="above">Khi giá lên trên</option><option value="below">Khi giá xuống dưới</option></select>
+        <input type="number" id="alertTarget" min="0.00000001" step="any" required placeholder="Mốc giá (VNĐ)">
+        <button type="submit" class="btn-sm btn-primary">Lưu cảnh báo</button>
+      </form>
+      <div class="alert-list" id="alertList"></div>
+      <div class="meta" style="margin-top:8px">Cần bật LIVE và giữ app đang mở để kiểm tra. Không gửi thông báo nền khi app đã đóng.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn-sm" id="alertLiveBtn" hidden>Bật LIVE để theo dõi</button>
+        <button type="button" class="btn-sm" id="alertNotifyBtn">Cho phép thông báo trên màn hình</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Danh sách mã đang ghim ⭐ (chỉ hiện trên Tổng quan khi có mã ghim) -->
   <div class="sec" id="secWatchlist" hidden>
@@ -1065,9 +1108,10 @@
       <div class="cmp" id="pfTiles"></div>
       <div class="pf-grid">
         <div>
+          <div class="meta" style="margin:-4px 0 8px">Nhập số lượng và giá vốn trung bình mỗi đơn vị. Thêm cùng tài sản nhiều lần sẽ tự cộng dồn giá vốn bình quân.</div>
           <form class="pf-form" id="pfForm">
             <select id="pfAsset" required aria-label="Chọn tài sản"></select>
-            <input type="number" id="pfQty" step="any" min="0" placeholder="Số lượng" required>
+            <input type="number" id="pfQty" step="any" min="0.00000001" placeholder="Số lượng" required>
             <input type="number" id="pfCost" step="any" min="0" placeholder="Giá vốn (VNĐ/đv)" required>
             <div class="pf-form-actions">
               <button type="submit" class="btn-sm btn-primary" id="pfSubmitBtn" style="justify-content:center;padding:9px 14px;flex:1">+ Thêm</button>
@@ -1125,7 +1169,8 @@
       <div class="arena" id="overviewArena" style="margin-bottom:0"></div>
     </div>
     <div class="panel">
-      <h2><span class="h2-title">🧭 Khám phá nhanh từng thị trường <span class="sub">– bấm để mở bảng chi tiết, biểu đồ &amp; tin nóng</span></span></h2>
+      <h2><span class="h2-title">🧭 Khám phá nhanh từng thị trường <span class="sub">– bấm để mở bảng chi tiết, biểu đồ &amp; tin nóng</span></span><button type="button" class="btn-sm" id="quickSettingsBtn" aria-expanded="false">⚙ Tùy chỉnh</button></h2>
+      <div class="quick-settings" id="quickSettings" hidden></div>
       <div class="quick-grid" id="overviewQuick"></div>
     </div>
   </div>
@@ -1583,18 +1628,28 @@ const RAW_DATA_URL = (() => {
   if (m && repo) return `https://raw.githubusercontent.com/${m[1]}/${repo}/main/docs/data.json`;
   return 'https://raw.githubusercontent.com/NguyenTaiDuc97/radar-thi-truong/main/docs/data.json';
 })();
+const DATA_CACHE_KEY = 'radar_payload_v1';
+async function cachePayload(payload) {
+  try { await idbOp('readwrite', (store) => store.put(payload, DATA_CACHE_KEY)); } catch {}
+}
 
-async function fetchLatestPayload() {
+async function fetchLatestPayload(cacheMode = 'no-cache') {
   lastCheckAt = Date.now();
   const load = async (url) => {
-    const r = await fetch(url, { cache: 'no-cache' });
+    const r = await fetch(url, { cache: cacheMode });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   };
   try {
-    return await load('data.json');
+    const payload = await load('data.json');
+    void cachePayload(payload);
+    return payload;
   } catch (localError) {
-    try { return await load(RAW_DATA_URL); }
+    try {
+      const payload = await load(RAW_DATA_URL);
+      void cachePayload(payload);
+      return payload;
+    }
     catch { throw localError; }
   }
 }
@@ -1660,14 +1715,38 @@ function bindAutoRefresh() {
   if (autoRefreshBound) return;
   autoRefreshBound = true;
   setInterval(() => { if (document.visibilityState === 'visible') refreshData(); }, 15 * 60e3);
+  setInterval(() => { if (document.visibilityState === 'visible') renderDataFreshness(); }, 30e3);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && Date.now() - lastCheckAt > 5 * 60e3) refreshData();
   });
 }
 
 async function start() {
+  const [cached, saved] = await Promise.all([
+    idbOp('readonly', (store) => store.get(DATA_CACHE_KEY)).catch(() => null),
+    (async () => {
+      try {
+        const session = JSON.parse(sessionStorage.getItem(KEY_STORE) || 'null');
+        if (session) return session;
+      } catch {}
+      return await recall();
+    })(),
+  ]);
+  if (cached) {
+    currentSalt = cached.salt || '';
+    const d = await tryDecrypt(cached, saved);
+    if (d) {
+      activeCreds = saved;
+      D = d;
+      bindAutoRefresh();
+      init();
+      void refreshData();
+      return;
+    }
+  }
+
   let enc;
-  try { enc = await fetchLatestPayload(); }
+  try { enc = await fetchLatestPayload('default'); }
   catch {
     $('#skeleton').hidden = true;
     $('#updated').innerHTML = '';
@@ -1677,7 +1756,6 @@ async function start() {
   currentSalt = enc.salt || '';
   if (!enc.encrypted) { D = enc; bindAutoRefresh(); return init(); }
 
-  const saved = JSON.parse(sessionStorage.getItem(KEY_STORE) || 'null') || await recall();
   if (saved) {
     const d = await tryDecrypt(enc, saved);
     if (d) { activeCreds = saved; D = d; bindAutoRefresh(); return init(); }
@@ -1710,6 +1788,7 @@ function init() {
   const t = new Date(D.updated_at);
   const stampText = t.toLocaleString('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
   $('#dataStamp').textContent = 'Cập nhật gốc: ' + stampText;
+  renderDataFreshness();
 
   $('#updated').innerHTML =
     `<button type="button" class="search-trigger" id="searchTrigger" title="Tìm nhanh toàn app (Ctrl+K hoặc /)">${SVG_SEARCH}<span>Tìm nhanh…</span><kbd>/</kbd></button>`
@@ -1725,9 +1804,10 @@ function init() {
   $('#liveBtn').onclick = () => {
     live.on = !live.on;
     localStorage.setItem('radar_live', live.on ? '1' : '0');
-    if (live.on) { startLiveFeeds(true); showToast('Đã bật cập nhật giá LIVE'); }
+    if (live.on) { resetPriceAlertBaselines(); startLiveFeeds(true); showToast('Đã bật cập nhật giá LIVE'); }
     else { stopLiveFeeds(); showToast('Đã tạm tắt cập nhật LIVE'); }
     updateLiveBadge();
+    renderPriceAlerts();
   };
   $('#refreshBtn').onclick = async () => {
     const b = $('#refreshBtn');
@@ -1795,6 +1875,7 @@ function init() {
   fillKw(); renderP();
 
   applyTab(false);
+  resetPriceAlertBaselines();
   bindLiveLifecycle();
   if (live.on) startLiveFeeds(false);
   updateLiveBadge();
@@ -1831,6 +1912,82 @@ function bindGlobalInteractions() {
   $('#sheetSearchBtn').onclick = () => { $('#moreSheet').hidden = true; openSearchModal(); };
   $('#moreSheet').onclick = (e) => { if (e.target === $('#moreSheet')) $('#moreSheet').hidden = true; };
   $('#watchAddBtn').onclick = openSearchModal;
+  $('#quickSettingsBtn').onclick = () => {
+    const settings = $('#quickSettings');
+    settings.hidden = !settings.hidden;
+    $('#quickSettingsBtn').setAttribute('aria-expanded', String(!settings.hidden));
+  };
+  $('#quickSettings').onclick = (e) => {
+    const button = e.target.closest('button[data-quick-action]');
+    if (!button) return;
+    const { quickKey: key, quickAction: action } = button.dataset;
+    const list = action === 'pin' ? quickPrefs.pinned : quickPrefs.hidden;
+    quickPrefs[action === 'pin' ? 'pinned' : 'hidden'] = list.includes(key)
+      ? list.filter((item) => item !== key)
+      : [...list, key];
+    saveQuickPrefs();
+    renderOverviewExtra();
+  };
+  $('#alertToggleBtn').onclick = () => {
+    const form = $('#alertForm');
+    form.hidden = !form.hidden;
+    $('#alertToggleBtn').setAttribute('aria-expanded', String(!form.hidden));
+    if (!form.hidden) $('#alertAsset').focus();
+  };
+  $('#alertAsset').onchange = () => {
+    const asset = getAssetCatalog().find((item) => item.id === $('#alertAsset').value);
+    if (asset?.priceVnd > 0) $('#alertTarget').value = asset.priceVnd;
+  };
+  $('#alertForm').onsubmit = (e) => {
+    e.preventDefault();
+    const asset = getAssetCatalog().find((item) => item.id === $('#alertAsset').value);
+    const target = Number($('#alertTarget').value);
+    if (!asset || !(asset.priceVnd > 0) || !(target > 0)) {
+      showToast('Chưa có giá hợp lệ cho tài sản này');
+      return;
+    }
+    priceAlerts.push({
+      id: crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      assetId: asset.id,
+      direction: $('#alertDirection').value,
+      target,
+      enabled: true,
+      lastPrice: asset.priceVnd,
+    });
+    savePriceAlerts();
+    renderPriceAlerts();
+    $('#alertForm').hidden = true;
+    $('#alertToggleBtn').setAttribute('aria-expanded', 'false');
+    showToast('Đã lưu cảnh báo. Bật LIVE và giữ app đang mở để theo dõi.');
+  };
+  $('#alertList').onclick = (e) => {
+    const button = e.target.closest('button[data-alert-action]');
+    if (!button) return;
+    const alert = priceAlerts.find((item) => item.id === button.dataset.alertId);
+    if (!alert) return;
+    if (button.dataset.alertAction === 'remove') priceAlerts = priceAlerts.filter((item) => item !== alert);
+    else {
+      alert.enabled = !alert.enabled;
+      alert.triggeredAt = null;
+      if (alert.enabled) alert.lastPrice = getAssetCatalog().find((item) => item.id === alert.assetId)?.priceVnd;
+    }
+    savePriceAlerts();
+    renderPriceAlerts();
+  };
+  $('#alertLiveBtn').onclick = () => {
+    if (live.on) return;
+    live.on = true;
+    localStorage.setItem('radar_live', '1');
+    resetPriceAlertBaselines();
+    startLiveFeeds(true);
+    updateLiveBadge();
+    renderPriceAlerts();
+  };
+  $('#alertNotifyBtn').onclick = async () => {
+    if (!('Notification' in window)) { showToast('Trình duyệt này không hỗ trợ thông báo hệ thống'); return; }
+    const permission = await Notification.requestPermission();
+    showToast(permission === 'granted' ? 'Đã cho phép thông báo khi app đang mở' : 'Chưa được cấp quyền thông báo');
+  };
 
   // Event delegation toàn cục cho nút nhảy tab, ghim Watchlist ⭐
   document.addEventListener('click', (e) => {
@@ -2197,6 +2354,108 @@ function renderWatchlist() {
   }).join('');
 }
 
+const QUICK_PREF_KEY = 'radar_overview_prefs_v1';
+let quickPrefs = { hidden: [], pinned: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem(QUICK_PREF_KEY) || '{}');
+  quickPrefs.hidden = Array.isArray(saved.hidden) ? saved.hidden : [];
+  quickPrefs.pinned = Array.isArray(saved.pinned) ? saved.pinned : [];
+} catch {}
+function saveQuickPrefs() {
+  try { localStorage.setItem(QUICK_PREF_KEY, JSON.stringify(quickPrefs)); }
+  catch { showToast('Không lưu được tùy chỉnh trên thiết bị này'); }
+}
+
+const ALERT_KEY = 'radar_price_alerts_v1';
+let priceAlerts = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(ALERT_KEY) || '[]');
+  if (Array.isArray(saved)) priceAlerts = saved.filter((a) =>
+    a && typeof a.id === 'string' && typeof a.assetId === 'string'
+    && (a.direction === 'above' || a.direction === 'below')
+    && Number.isFinite(Number(a.target)) && Number(a.target) > 0
+  ).map((a) => ({ ...a, target: Number(a.target), enabled: a.enabled !== false }));
+} catch {}
+let priceAlertsBound = false;
+function savePriceAlerts() {
+  try { localStorage.setItem(ALERT_KEY, JSON.stringify(priceAlerts)); }
+  catch { showToast('Không lưu được cảnh báo trên thiết bị này'); }
+}
+function renderPriceAlerts() {
+  const select = $('#alertAsset');
+  const list = $('#alertList');
+  if (!select || !list || !D) return;
+  const assets = getAssetCatalog();
+  const previous = select.value;
+  select.innerHTML = assets.map((a) => `<option value="${esc(a.id)}">${esc(a.label)} · ${money(a.priceVnd)}</option>`).join('');
+  if (assets.some((a) => a.id === previous)) select.value = previous;
+  const byId = new Map(assets.map((a) => [a.id, a]));
+  const active = priceAlerts.filter((a) => a.enabled).length;
+  $('#alertCount').textContent = `${active} đang bật · chỉ theo dõi khi app mở`;
+  $('#alertLiveBtn').hidden = !priceAlerts.some((a) => a.enabled) || live.on;
+  list.innerHTML = priceAlerts.length ? priceAlerts.map((a) => {
+    const asset = byId.get(a.assetId);
+    const price = asset ? `Hiện tại ${money(asset.priceVnd)}` : 'Tài sản không còn trong dữ liệu';
+    const stateText = a.triggeredAt ? `Đã chạm ${new Date(a.triggeredAt).toLocaleString('vi-VN')}` : (a.enabled ? 'Đang theo dõi' : 'Đang tắt');
+    return `<div class="alert-row"><div><b>${esc(asset?.label || a.assetId)} ${a.direction === 'above' ? '≥' : '≤'} ${money(a.target)}</b><small>${price} · ${stateText}</small></div><div class="alert-actions"><button type="button" class="btn-sm" data-alert-action="toggle" data-alert-id="${esc(a.id)}">${a.enabled ? 'Tắt' : 'Bật lại'}</button><button type="button" class="btn-sm" data-alert-action="remove" data-alert-id="${esc(a.id)}" aria-label="Xóa cảnh báo">Xóa</button></div></div>`;
+  }).join('') : '<div class="meta">Chưa có cảnh báo. Chọn tài sản và đặt mốc giá để bắt đầu.</div>';
+}
+function resetPriceAlertBaselines() {
+  const byId = new Map(getAssetCatalog().map((a) => [a.id, a]));
+  let changed = false;
+  for (const alert of priceAlerts) {
+    const price = Number(byId.get(alert.assetId)?.priceVnd);
+    if (alert.enabled && price > 0) { alert.lastPrice = price; changed = true; }
+  }
+  if (changed) savePriceAlerts();
+}
+function checkPriceAlerts() {
+  if (!D || !live.on || document.visibilityState === 'hidden') return;
+  const byId = new Map(getAssetCatalog().map((a) => [a.id, a]));
+  let changed = false;
+  for (const alert of priceAlerts) {
+    if (!alert.enabled) continue;
+    const asset = byId.get(alert.assetId);
+    const price = Number(asset?.priceVnd);
+    if (!(price > 0)) continue;
+    const previous = Number(alert.lastPrice);
+    const crossed = Number.isFinite(previous) && (alert.direction === 'above'
+      ? previous < alert.target && price >= alert.target
+      : previous > alert.target && price <= alert.target);
+    alert.lastPrice = price;
+    if (!crossed) continue;
+    alert.enabled = false;
+    alert.triggeredAt = new Date().toISOString();
+    changed = true;
+    const message = `${asset.label}: ${money(price)} đã ${alert.direction === 'above' ? 'lên trên' : 'xuống dưới'} mốc ${money(alert.target)}`;
+    showToast('🔔 ' + message);
+    if ('Notification' in window && Notification.permission === 'granted' && document.visibilityState === 'visible') {
+      const notification = new Notification('FinRadar · Cảnh báo giá', { body: message, tag: `radar-alert-${alert.id}` });
+      notification.onclick = () => { window.focus(); notification.close(); };
+    }
+  }
+  if (changed) {
+    savePriceAlerts();
+    renderPriceAlerts();
+  }
+}
+function renderDataFreshness() {
+  const el = $('#marketFreshness');
+  if (!el || !D) return;
+  const updatedAt = Date.parse(D.updated_at || '');
+  const ageHours = updatedAt ? (Date.now() - updatedAt) / 36e5 : Infinity;
+  const stamp = updatedAt ? new Date(updatedAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : 'không rõ';
+  const snapshot = ageHours > 24 ? `<span class="freshness-stale">Snapshot gốc: ${esc(stamp)} · đã quá 24h</span>` : `<span>Snapshot gốc: ${esc(stamp)}</span>`;
+  const stream = (label, at, source) => {
+    if (!at) return `<span class="freshness-item">${label}: ${live.on ? 'đang kết nối' : 'LIVE tắt'}</span>`;
+    const ageMinutes = Math.max(0, Math.floor((Date.now() - new Date(at).getTime()) / 60000));
+    const ageText = ageMinutes < 1 ? 'vừa xong' : `${ageMinutes} phút trước`;
+    const stale = live.on && ageMinutes > 5;
+    return `<span class="freshness-item${stale ? ' freshness-stale' : ''}">${label}: ${hms(at)} · ${ageText} · ${live.on ? 'LIVE' : 'LIVE tắt'} · ${source}</span>`;
+  };
+  el.innerHTML = `<b>ĐỘ MỚI</b>${snapshot}${stream('Crypto', live.cryptoAt, 'Binance/CoinGecko')}${stream('CKVN', live.vnAt, 'VNDIRECT')}${stream('Vàng/Dầu', live.comAt, 'CafeF/CNBC/XAU')}`;
+}
+
 function renderOverviewExtra() {
   if (!D) return;
   renderLiveNews();
@@ -2209,20 +2468,30 @@ function renderOverviewExtra() {
   const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX');
   const btc = D.crypto?.btc;
   const cards = [
-    ['com', '🥇 Vàng & Dầu', sjc?.sell_vnd ? `SJC ${trLuong(sjc.sell_vnd)} · ${(D.commodities?.oil || []).length} loại dầu` : 'So sánh Vàng VN/TG & Xăng dầu'],
-    ['vn', '🇻🇳 Chứng khoán & BĐS VN', vni?.value ? `VN-Index ${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} · ${(D.vn_stocks?.stocks || []).length} mã` : 'Bảng giá & tin nóng CKVN'],
-    ['./dat-nong-nghiep.html', '🗺️ Đất NN Đồng Nai · BR-VT', '36 cụm xã ĐNB · Dò giá CLN, soi vệ tinh & phí lên thổ cư 2026'],
-    ['./khach-hang-fb.html', '🎯 Radar Khách Hàng FB', 'Phân tích tệp khách FB cá nhân · 100% bảo mật tại máy'],
-    ['ev', '⚡ Xe điện & AI', `${(D.ev_ai?.stocks || []).length} mã đầu ngành · ${(D.ev_ai?.hot_topics || []).length} chủ đề nóng`],
-    ['crypto', '₿ Crypto vs BTC', btc?.price_usd ? `BTC ${usd(btc.price_usd)} · ${(D.crypto?.coins || []).length} coin` : 'Theo dõi coin AI/DePIN vs BTC'],
-    ['ecom', '🛒 TMĐT & Nguồn TQ', `${(D.keywords || []).length} từ khóa · ${fmt((D.all || []).length)} sản phẩm VN`],
-    ['./ai.html', '✨ AI đáng thử', 'Công cụ AI miễn phí · Hướng dẫn · AI & crypto'],
-    ['pf', '💼 Danh mục cá nhân', pfItems.length ? `${pfItems.length} khoản đang theo dõi LIVE` : 'Thêm tài sản để tính lời/lỗ LIVE'],
+    { key: 'com', tab: 'com', title: '🥇 Vàng & Dầu', sub: sjc?.sell_vnd ? `SJC ${trLuong(sjc.sell_vnd)} · ${(D.commodities?.oil || []).length} loại dầu` : 'So sánh Vàng VN/TG & Xăng dầu' },
+    { key: 'vn', tab: 'vn', title: '🇻🇳 Chứng khoán & BĐS VN', sub: vni?.value ? `VN-Index ${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} · ${(D.vn_stocks?.stocks || []).length} mã` : 'Bảng giá & tin nóng CKVN' },
+    { key: 'dat-nn', href: './dat-nong-nghiep.html', title: '🗺️ Đất NN Đồng Nai · BR-VT', sub: '36 cụm xã ĐNB · Dò giá CLN, soi vệ tinh & phí lên thổ cư 2026' },
+    { key: 'khach-fb', href: './khach-hang-fb.html', title: '🎯 Radar Khách Hàng FB', sub: 'Phân tích tệp khách FB cá nhân · 100% bảo mật tại máy' },
+    { key: 'ev', tab: 'ev', title: '⚡ Xe điện & AI', sub: `${(D.ev_ai?.stocks || []).length} mã đầu ngành · ${(D.ev_ai?.hot_topics || []).length} chủ đề nóng` },
+    { key: 'crypto', tab: 'crypto', title: '₿ Crypto vs BTC', sub: btc?.price_usd ? `BTC ${usd(btc.price_usd)} · ${(D.crypto?.coins || []).length} coin` : 'Theo dõi coin AI/DePIN vs BTC' },
+    { key: 'ecom', tab: 'ecom', title: '🛒 TMĐT & Nguồn TQ', sub: `${(D.keywords || []).length} từ khóa · ${fmt((D.all || []).length)} sản phẩm VN` },
+    { key: 'ai', href: './ai.html', title: '✨ AI đáng thử', sub: 'Công cụ AI miễn phí · Hướng dẫn · AI & crypto' },
+    { key: 'pf', tab: 'pf', title: '💼 Danh mục cá nhân', sub: pfItems.length ? `${pfItems.length} khoản đang theo dõi LIVE` : 'Thêm tài sản để tính lời/lỗ LIVE' },
   ];
-  $('#overviewQuick').innerHTML = cards.map(([tab, title, sub]) => tab.startsWith('./')
-    ? `<a class="quick-card" href="${tab}" style="text-decoration:none;border-color:var(--accent)"><div><b>${title}</b><span>${esc(sub)}</span></div>${SVG_CHEVRON}</a>`
-    : `<button type="button" class="quick-card" data-jump="${tab}"><div><b>${title}</b><span>${esc(sub)}</span></div>${SVG_CHEVRON}</button>`
-  ).join('');
+  const visible = cards.filter((card) => !quickPrefs.hidden.includes(card.key)).sort((a, b) =>
+    Number(quickPrefs.pinned.includes(b.key)) - Number(quickPrefs.pinned.includes(a.key))
+  );
+  $('#overviewQuick').innerHTML = visible.map((card) => {
+    const cls = `quick-card${quickPrefs.pinned.includes(card.key) ? ' quick-pinned' : ''}`;
+    return card.href
+      ? `<a class="${cls}" href="${card.href}" style="text-decoration:none;border-color:var(--accent)"><div><b>${card.title}</b><span>${esc(card.sub)}</span></div>${SVG_CHEVRON}</a>`
+      : `<button type="button" class="${cls}" data-jump="${card.tab}"><div><b>${card.title}</b><span>${esc(card.sub)}</span></div>${SVG_CHEVRON}</button>`;
+  }).join('') || '<div class="meta">Anh đang ẩn tất cả lối tắt. Bấm “Tùy chỉnh” để hiện lại.</div>';
+  $('#quickSettings').innerHTML = cards.map((card) => {
+    const hidden = quickPrefs.hidden.includes(card.key), pinned = quickPrefs.pinned.includes(card.key);
+    return `<div class="quick-setting"><span>${card.title}</span><span class="quick-setting-actions"><button type="button" class="btn-sm" data-quick-action="pin" data-quick-key="${card.key}">${pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}</button><button type="button" class="btn-sm" data-quick-action="hide" data-quick-key="${card.key}">${hidden ? 'Hiện' : 'Ẩn'}</button></span></div>`;
+  }).join('');
+  renderPriceAlerts();
 }
 
 function applyTab(renderStale = true) {
@@ -2248,6 +2517,7 @@ function applyTab(renderStale = true) {
   // Tab Tổng quan gọn gàng (Executive Summary) thay vì đổ toàn bộ 6 tab vào 1 trang
   $('#tiles').hidden = (t !== 'all');
   $('#overviewPf').hidden = (t !== 'all') || !pfItems.length;
+  $('#secAlerts').hidden = (t !== 'all');
   $('#secWatchlist').hidden = (t !== 'all') || !watchSet.size;
   $('#secCompare').hidden = !hasCmp || (t !== 'all');
   $('#secMacro').hidden = !hasMacro || (t !== 'all' && t !== 'com');
@@ -6947,6 +7217,7 @@ const decHtml = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g,
 
 function updateLiveBadge() {
   const btn = $('#liveBtn'), txt = $('#liveTxt'), tm = $('#liveTime');
+  renderDataFreshness();
   if (!btn || !txt) return;
   btn.classList.toggle('off', !live.on);
   if (!live.on) {
@@ -7058,6 +7329,8 @@ function scheduleLiveFlush() {
     if (!D || document.visibilityState === 'hidden') return;
     const doCrypto = live.dirtyCrypto, doVn = live.dirtyVn, doCom = live.dirtyCom, doEv = live.dirtyEv;
     live.dirtyCrypto = live.dirtyVn = live.dirtyCom = live.dirtyEv = false;
+    checkPriceAlerts();
+    renderDataFreshness();
     if (!doCrypto && !doVn && !doCom && !doEv) return;
 
     recalcAllVsBtc();
@@ -7522,7 +7795,7 @@ function bindLiveLifecycle() {
   document.addEventListener('visibilitychange', () => {
     if (!live.on) return;
     if (document.visibilityState === 'hidden') stopLiveFeeds();
-    else startLiveFeeds(true);
+    else { resetPriceAlertBaselines(); startLiveFeeds(true); }
   });
 }
 
@@ -8202,7 +8475,9 @@ function renderPortfolio() {
     if (prevVal && cat.some((a) => a.id === prevVal)) sel.value = prevVal;
     const syncHint = () => {
       const a = cat.find((x) => x.id === sel.value);
-      $('#pfHint').textContent = a ? `Giá thị trường hiện tại: ${money(a.priceVnd)} / ${a.unit} (nhập giá vốn mua vào theo VNĐ / ${a.unit})` : '';
+      $('#pfHint').innerHTML = a
+        ? `Giá hiện tại: <b>${money(a.priceVnd)}</b> / ${esc(a.unit)} · Giá vốn là giá mua trung bình <button type="button" class="btn-sm" data-use-market-price="${esc(a.id)}" style="margin-left:5px">Dùng giá hiện tại</button>`
+        : '';
       if (a && !$('#pfCost').value) $('#pfCost').placeholder = `Giá vốn (~${fmt(a.priceVnd)})`;
     };
     sel.onchange = () => { if (pfEditIdx < 0) $('#pfCost').value = ''; syncHint(); };
@@ -8215,6 +8490,15 @@ function renderPortfolio() {
     pfBound = true;
     $('#pfPrivacyBtn').onclick = togglePrivacy;
     $('#pfCancelEditBtn').onclick = resetPfForm;
+    $('#pfHint').onclick = (e) => {
+      const button = e.target.closest('button[data-use-market-price]');
+      if (!button) return;
+      const asset = getAssetCatalog().find((item) => item.id === button.dataset.useMarketPrice);
+      if (!asset || !(asset.priceVnd > 0)) return;
+      $('#pfCost').value = Math.round(asset.priceVnd);
+      showToast('Đã điền giá thị trường làm giá vốn tham khảo');
+      $('#pfQty').focus();
+    };
     $('#pfForm').onsubmit = (e) => {
       e.preventDefault();
       const id = $('#pfAsset').value;
@@ -8248,7 +8532,7 @@ function renderPortfolio() {
     $('#pfBackupBtn').onclick = () => {
       const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), items: pfItems }, null, 2)], { type: 'application/json' });
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `radar-danh-muc-${D?.date || 'backup'}.json` });
-      a.click(); URL.revokeObjectURL(a.href);
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       showToast('Đã tải xuống file sao lưu JSON');
     };
     $('#pfRestoreBtn').onclick = () => $('#pfFile').click();
@@ -8258,7 +8542,15 @@ function renderPortfolio() {
         const j = JSON.parse(await f.text());
         const arr = Array.isArray(j) ? j : j.items;
         if (Array.isArray(arr)) {
-          pfItems = arr.filter((x) => x?.id && x.qty > 0);
+          const validItems = arr.filter((x) => typeof x?.id === 'string'
+            && Number.isFinite(Number(x.qty)) && Number(x.qty) > 0
+            && Number.isFinite(Number(x.cost)) && Number(x.cost) >= 0
+          ).map((x) => ({ id: x.id, qty: Number(x.qty), cost: Math.round(Number(x.cost)) }));
+          if (pfItems.length && !confirm(`Khôi phục ${validItems.length} khoản sẽ thay thế danh mục hiện tại gồm ${pfItems.length} khoản. Tiếp tục?`)) {
+            e.target.value = '';
+            return;
+          }
+          pfItems = validItems;
           savePf();
           renderPortfolioLive();
           renderOverviewPortfolio();

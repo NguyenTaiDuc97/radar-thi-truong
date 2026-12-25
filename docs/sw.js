@@ -1,5 +1,5 @@
-// Service Worker nhẹ cho PWA: luôn lấy HTML mới nhất (cache: 'no-cache') để không bao giờ kẹt bản giao diện cũ
-const CACHE = 'radar-tt-v31';
+// Serve cached pages immediately when available, refresh them in the background, and fall back offline.
+const CACHE = 'radar-tt-v32';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png']).catch(() => {})));
@@ -12,9 +12,26 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || u.pathname.endsWith('data.json')) return;
   const isDoc = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
+  if (isDoc) {
+    const cachedPage = caches.match(e.request);
+    const freshPage = fetch(new Request(e.request.url, { cache: 'no-cache' })).then(async (r) => {
+      if (r.ok) await caches.open(CACHE).then((c) => c.put(e.request, r.clone()));
+      return r;
+    });
+    e.waitUntil(freshPage.then(() => {}).catch(() => {}));
+    e.respondWith((async () => {
+      const cached = await cachedPage;
+      if (cached) {
+        freshPage.catch(() => {});
+        return cached;
+      }
+      return freshPage.catch(() => caches.match(e.request));
+    })());
+    return;
+  }
   e.respondWith(
-    fetch(isDoc ? new Request(e.request.url, { cache: 'no-cache' }) : e.request).then((r) => {
-      if (r.ok && !isDoc) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); }
+    fetch(e.request).then((r) => {
+      if (r.ok) { const cp = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, cp)); }
       return r;
     }).catch(() => caches.match(e.request))
   );
