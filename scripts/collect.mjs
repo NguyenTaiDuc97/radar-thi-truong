@@ -265,7 +265,7 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
   const ids = [...new Set(['bitcoin', ...list.map((c) => c.id)])].join(',');
   let marketRows = [];
   try {
-    marketRows = await getJSON(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&price_change_percentage=24h,7d,30d,1y`);
+    marketRows = await getJSON(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${encodeURIComponent(ids)}&per_page=100&price_change_percentage=24h,7d,30d,1y`);
   } catch (e) {
     errors.push('Crypto CoinGecko: ' + e.message);
   }
@@ -434,8 +434,8 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
     VET: { q: '("VeChain" OR "VET crypto" OR "VeBetterDAO") when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
   };
   const coin_news = { ...(prevCrypto?.coin_news || {}) };
-  for (let i = 0; i < list.length; i += 4) {
-    const chunk = list.slice(i, i + 4);
+  for (let i = 0; i < list.length; i += 6) {
+    const chunk = list.slice(i, i + 6);
     await Promise.all(chunk.map(async (cfg) => {
       const sym = (cfg.symbol || '').toUpperCase();
       if (!sym) return;
@@ -449,7 +449,7 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
         errors.push(`Crypto News ${sym}: ${e.message}`);
       }
     }));
-    if (i + 4 < list.length) await sleep(250);
+    if (i + 6 < list.length) await sleep(160);
   }
 
   const CRYPTO_X_SPECS = {
@@ -458,6 +458,16 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
     SOL: { handles: ['aeyakovenko', 'solana'], q: '("Anatoly Yakovenko" OR "Raj Gokal") Solana (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
     BNB: { handles: ['cz_binance', 'heyibinance'], q: '("Changpeng Zhao" OR "CZ") (X OR BNB OR Binance OR posted) when:14d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
     XRP: { handles: ['bgarlinghouse', 'JoelKatz'], q: '("Brad Garlinghouse" OR "David Schwartz") (XRP OR Ripple) (X OR posted OR says) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    LINK: { handles: ['SergeyNazarov', 'chainlink'], q: '"Sergey Nazarov" Chainlink (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    TRX: { handles: ['justinsuntron', 'trondao'], q: '"Justin Sun" TRON (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    DOGE: { handles: ['elonmusk', 'dogecoin'], q: '"Elon Musk" Dogecoin (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    ADA: { handles: ['IOHK_Charles', 'Cardano'], q: '"Charles Hoskinson" Cardano (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    AVAX: { handles: ['el33th4xor', 'avax'], q: '"Emin Gün Sirer" Avalanche (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    SUI: { handles: ['EmanAbio', 'SuiNetwork'], q: '("Evan Cheng" OR "Adeniyi Abiodun") Sui (X OR crypto) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    HYPE: { handles: ['chameleon_jeff', 'HyperliquidX'], q: '"Jeff Yan" Hyperliquid (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    UNI: { handles: ['haydenzadams', 'Uniswap'], q: '"Hayden Adams" Uniswap (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    AAVE: { handles: ['StaniKulechov', 'aave'], q: '"Stani Kulechov" Aave (X OR says OR posted) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
+    WLD: { handles: ['sama', 'worldcoin'], q: '"Sam Altman" (Worldcoin OR World) (X OR says) when:30d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
     TAO: { handles: ['opentensor', 'const_reborn'], q: '("Jacob Steeves" OR "Bittensor" OR "OpenTensor") (X OR founder OR says) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
     FET: { handles: ['HMsheikh4', 'Fetch_ai'], q: '("Humayun Sheikh" OR "Ben Goertzel") ("Fetch.ai" OR "ASI Alliance") when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
     RENDER: { handles: ['JulesUrbach', 'rendernetwork'], q: '"Jules Urbach" ("Render Network" OR OTOY OR AI) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
@@ -467,7 +477,7 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
     PEAQ: { handles: ['peaq', 'tillwendler'], q: '("Till Wendler" OR "Max Thake" OR "peaq") DePIN when:90d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
     VET: { handles: ['sunshinelu24', 'vechainofficial'], q: '"Sunny Lu" (VeChain OR VET OR X) when:60d', hl: 'en-US', gl: 'US', ceid: 'US:en' },
   };
-  const x_posts = await collectXMap(CRYPTO_X_SPECS, prevCrypto?.x_posts || {}, 4);
+  const x_posts = await collectXMap(CRYPTO_X_SPECS, prevCrypto?.x_posts || {}, 6);
 
   console.log(`✓ Crypto: BTC $${btc?.price_usd?.toLocaleString('en-US') ?? '?'} (${btc?.change_24h ?? '?'}%), ${coins.length} coin theo dõi, ${trending.length} coin trending, ${news_vi.length} tin chung, ${Object.keys(coin_news).length} mã có tin riêng, ${Object.keys(x_posts).length} mã có tin X/CEO` + (fng ? `, F&G ${fng.value} (${fng.label})` : ''));
   return { btc, global: globalData, fng, coins, trending, news_vi, coin_news, x_posts };
