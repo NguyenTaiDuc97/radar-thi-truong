@@ -167,7 +167,23 @@
     .toast-wrap{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:min(360px,calc(100vw - 28px))}
     .toast{background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-left:3px solid var(--accent);padding:9px 12px;border-radius:var(--radius);font-size:12.5px;box-shadow:var(--shadow)}
 
-    @media(max-width:920px){.two-col,.radar-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.api-drawer{grid-template-columns:1fr}}
+    /* === VISION UPLOAD & DUAL-AI ARENA === */
+    .img-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;background:var(--panel-2);border:1px solid var(--accent);border-radius:var(--radius-sm)}
+    .img-preview[hidden]{display:none}
+    .img-preview img{width:54px;height:54px;object-fit:cover;border-radius:4px;border:1px solid var(--line-strong);flex:none}
+    .msg-img{display:block;max-width:210px;max-height:170px;border-radius:5px;margin-bottom:6px;border:1px solid rgba(255,255,255,.22);object-fit:cover}
+    .arena-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+    .arena-card{padding:14px;border-radius:var(--radius);background:var(--panel-2);border:1px solid var(--line-strong);display:flex;flex-direction:column;gap:8px}
+    .arena-card.bull{border-top:3px solid var(--up)}
+    .arena-card.bear{border-top:3px solid var(--hot)}
+    .arena-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.05em}
+    .arena-card.bull .arena-hd{color:var(--up)}
+    .arena-card.bear .arena-hd{color:var(--hot)}
+    .arena-body{font-size:13px;line-height:1.58;color:var(--ink)}
+    .arena-body ul{margin:5px 0 5px 18px;padding:0}
+    .arena-body p{margin:0 0 6px}.arena-body p:last-child{margin-bottom:0}
+
+    @media(max-width:920px){.two-col,.radar-grid,.arena-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.api-drawer{grid-template-columns:1fr}}
     @media(max-width:640px){
       .topbar-in{padding:8px 11px;gap:8px}
       .brand img{width:28px;height:28px}
@@ -207,7 +223,8 @@
     </div>
 
     <nav class="nav" aria-label="Điều hướng nhanh">
-      <a href="#copilot">🧠 Trợ lý AI FinRadar</a>
+      <a href="#copilot">🧠 Trợ lý AI + 📸 Soi Ảnh</a>
+      <a href="#arena">⚔️ Đấu trường 2 AI</a>
       <a href="#launcher">🎯 Bệ phóng Đa-AI</a>
       <a href="#radar">📡 Radar Trend LIVE</a>
       <a href="#tools">🧰 AI ít đại trà</a>
@@ -215,12 +232,12 @@
       <a href="#crypto">⛓️ AI × Crypto</a>
     </nav>
 
-    <!-- ========== 1. TRỢ LÝ AI CÁ NHÂN CHẠY NGAY TRONG FINRADAR ========== -->
+    <!-- ========== 1. TRỢ LÝ AI CÁ NHÂN + SOI ẢNH THỰC ĐỊA NGAY TRONG FINRADAR ========== -->
     <section id="copilot">
       <div class="section-head">
         <div>
-          <h2>🧠 Trợ lý AI Cá Nhân FinRadar</h2>
-          <p class="section-note">Đọc trực tiếp dữ liệu từ app của anh · Hỗ trợ bấm 🎙️ nói tiếng Việt · Chạy ngay không cần Key (hoặc gắn Gemini/OpenRouter Key miễn phí để phân tích sâu).</p>
+          <h2>🧠 Trợ lý AI Cá Nhân &amp; 📸 Soi Ảnh Thực Địa</h2>
+          <p class="section-note">Đọc dữ liệu app FinRadar · Bấm 📷 chụp/gửi ảnh Sổ đỏ, hàng 1688, biểu đồ nến · Bấm 🎙️ nói tiếng Việt.</p>
         </div>
         <button type="button" class="btn sm" id="btnToggleApi">⚙️ Cấu hình API Key</button>
       </div>
@@ -230,7 +247,7 @@
           <div class="ctx-strip" id="ctxStrip">
             <span class="ctx-pill" id="ctxMarket">⏳ Đang đồng bộ thị trường…</span>
             <span class="ctx-pill" id="ctxLand">🗺️ 0 lô đất đã lưu</span>
-            <span class="ctx-pill ok">🚗 VinFast CS271126</span>
+            <span class="ctx-pill ok">📸 Vision Sổ đỏ/1688</span>
             <span class="ctx-pill" id="ctxMode">⚡ Chế độ: Phân tích tại máy</span>
           </div>
           <button type="button" class="btn sm" id="btnClearChat" title="Xóa lịch sử chat">🗑️ Làm mới</button>
@@ -241,9 +258,9 @@
           <div class="field">
             <label for="aiProvider">Nhà cung cấp AI</label>
             <select id="aiProvider">
-              <option value="gemini">Google Gemini 2.5 Flash (Khuyên dùng · Có free)</option>
+              <option value="gemini">Google Gemini 2.5 Flash (Khuyên dùng · Vision Free)</option>
               <option value="openrouter">OpenRouter (Nhiều model free: DeepSeek/Qwen/Llama)</option>
-              <option value="openai">OpenAI (GPT-4o-mini)</option>
+              <option value="openai">OpenAI (GPT-4o-mini Vision)</option>
             </select>
           </div>
           <div class="field">
@@ -267,17 +284,70 @@
 
         <div class="chat-box" id="chatBox">
           <div class="msg ai">
-            <div class="ai-hd"><span>FinRadar AI Copilot</span><span class="tag gold">Sẵn sàng</span></div>
+            <div class="ai-hd"><span>FinRadar AI Copilot · Vision Ready</span><span class="tag gold">Sẵn sàng</span></div>
             <p>Chào anh! Em đã kết nối sẵn dữ liệu <b>Sổ tay Đất NN</b>, <b>Bảng giá VinFast</b> và <b>thị trường FinRadar</b> trên máy anh.</p>
-            <p>Anh bấm 1 nút hỏi nhanh phía trên, gõ câu hỏi, hoặc bấm <b>🎙️ Mic</b> nói tiếng Việt luôn nha. <i>(Gắn thêm Gemini API Key miễn phí ở nút <b>⚙️ Cấu hình API Key</b> để em phân tích chuyên sâu mọi câu hỏi tự do!)</i></p>
+            <p>Anh có thể bấm <b>📷</b> chụp/chọn ảnh <b>Sổ đỏ (bóc tọa độ VN-2000)</b>, <b>mẫu hàng 1688</b>, hoặc <b>biểu đồ nến</b> để em soi trực tiếp, hoặc bấm <b>🎙️ Mic</b> nói tiếng Việt luôn nha!</p>
+          </div>
+        </div>
+
+        <!-- Thanh xem trước ảnh đã đính kèm + 3 nút soi nhanh 1 chạm -->
+        <div class="img-preview" id="imgPreviewBar" hidden>
+          <img id="imgPreviewThumb" alt="Ảnh đính kèm">
+          <div style="flex:1;min-width:160px;display:flex;flex-direction:column;gap:5px">
+            <div style="font-size:12px;font-weight:600">📸 Đã gắn ảnh thực địa — chọn lệnh soi nhanh hoặc gõ câu hỏi:</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap" id="imgPresets">
+              <button type="button" class="btn sm primary" data-vp="sodo">📜 Bóc Sổ đỏ &amp; VN-2000</button>
+              <button type="button" class="btn sm" data-vp="1688">📦 Tìm xưởng 1688 từ ảnh</button>
+              <button type="button" class="btn sm" data-vp="chart">📈 Soi biểu đồ / Báo giá</button>
+              <button type="button" class="btn sm danger" id="btnRemoveImg">✕ Gỡ ảnh</button>
+            </div>
           </div>
         </div>
 
         <form class="chat-form" id="chatForm">
+          <input type="file" id="chatImgInput" accept="image/*" hidden>
+          <button type="button" class="btn" id="btnImg" title="Chụp ảnh hoặc chọn ảnh Sổ đỏ, hàng 1688, biểu đồ để AI soi">📷</button>
           <button type="button" class="btn mic-btn" id="btnMic" title="Nói bằng giọng nói tiếng Việt">🎙️</button>
-          <textarea class="chat-input" id="chatInput" rows="1" placeholder="Hỏi gì cũng được (VD: So sánh 2 lô đất anh vừa lưu, hoặc soạn tin chốt sale VF 3)…"></textarea>
+          <textarea class="chat-input" id="chatInput" rows="1" placeholder="Hỏi gì cũng được hoặc bấm 📷 gửi ảnh Sổ đỏ / hàng 1688…"></textarea>
           <button type="submit" class="btn primary" id="btnSend">Gửi ↑</button>
         </form>
+      </div>
+    </section>
+
+    <!-- ========== 2. ĐẤU TRƯỜNG 2 GÓC NHÌN SONG SONG (BÀN VÀO vs BÀN RA) ========== -->
+    <section id="arena">
+      <div class="section-head">
+        <div>
+          <h2>⚔️ Đấu Trường 2 AI Song Song <span class="tag gold">Bàn Vào vs Bàn Ra</span></h2>
+          <p class="section-note">Nhập 1 kèo sắp xuống tiền (đất, cổ phiếu, coin, lô hàng 1688) → 2 chuyên gia AI tranh luận song song để anh thấy cả cơ hội lẫn bẫy ẩn.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="tpl-chips" id="arenaPresets">
+          <button type="button" class="btn sm" data-ap="land">🗺️ Kèo đất CLN 1,5 tỷ</button>
+          <button type="button" class="btn sm" data-ap="crypto">₿ Kèo vào lệnh Crypto AI</button>
+          <button type="button" class="btn sm" data-ap="1688">📦 Kèo nhập lô hàng 1688</button>
+          <button type="button" class="btn sm" data-ap="stock">📈 Kèo cổ phiếu BĐS / EV</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="flex:1;min-width:220px">
+            <label for="arenaInput">Mô tả kèo anh đang cân nhắc xuống tiền</label>
+            <textarea id="arenaInput" rows="2" placeholder="VD: Đang xem lô đất CLN 1.200m² gần Long Xuyên, đường xe hơi, chủ chào 1,35 tỷ, chưa có thổ cư…"></textarea>
+          </div>
+          <button type="button" class="btn primary" id="btnRunArena" style="height:42px;padding:0 16px">⚔️ Mở Đấu Trường</button>
+        </div>
+
+        <div class="arena-grid" id="arenaGrid">
+          <div class="arena-card bull">
+            <div class="arena-hd"><span>🟢 Chuyên gia Cơ Hội (Bàn Vào)</span><span class="tag up">Tấn công</span></div>
+            <div class="arena-body" id="arenaBull"><p class="section-note" style="margin:0">Phân tích biên lợi nhuận, động lực tăng giá, điểm ngon để xuống tiền sẽ hiện ở đây.</p></div>
+          </div>
+          <div class="arena-card bear">
+            <div class="arena-hd"><span>🔴 Chuyên gia Soi Bẫy (Bàn Ra)</span><span class="tag warn">Phòng thủ</span></div>
+            <div class="arena-body" id="arenaBear"><p class="section-note" style="margin:0">Bóc tách rủi ro ẩn, bẫy pháp lý/quy hoạch, chi phí chìm để anh tránh mất tiền oan sẽ hiện ở đây.</p></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -533,21 +603,88 @@
         .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>').replace(/<\/ul>\s*<ul>/g, '')
         .replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
     }
-    function appendMsg(role, htmlOrText, metaLabel = '') {
+    function appendMsg(role, htmlOrText, metaLabel = '', imgDataUrl = '') {
       const box = $('#chatBox');
       const div = document.createElement('div');
       div.className = 'msg ' + role;
       if (role === 'ai') {
         div.innerHTML = `<div class="ai-hd"><span>${esc(metaLabel || 'FinRadar AI')}</span></div><div><p>${mdLite(htmlOrText)}</p></div>`;
       } else {
-        div.textContent = htmlOrText;
+        if (imgDataUrl) {
+          const im = document.createElement('img');
+          im.src = imgDataUrl; im.className = 'msg-img'; im.alt = 'Ảnh đính kèm';
+          div.appendChild(im);
+        }
+        const sp = document.createElement('div');
+        sp.textContent = htmlOrText;
+        div.appendChild(sp);
       }
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       return div;
     }
 
-    function localSmartReply(q) {
+    // ===== 1. XỬ LÝ ẢNH THỰC ĐỊA (VISION UPLOAD + NÉN NHANH TRÊN MÁY) =====
+    let pendingImg = null; // { dataUrl, base64, mime }
+    function clearPendingImg() {
+      pendingImg = null;
+      $('#imgPreviewBar').hidden = true;
+      $('#chatImgInput').value = '';
+    }
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = cv.toDataURL('image/jpeg', 0.84);
+            resolve({ dataUrl, base64: dataUrl.split(',')[1], mime: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    $('#btnImg').onclick = () => $('#chatImgInput').click();
+    $('#btnRemoveImg').onclick = clearPendingImg;
+    $('#chatImgInput').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        pendingImg = await compressImageFile(f);
+        $('#imgPreviewThumb').src = pendingImg.dataUrl;
+        $('#imgPreviewBar').hidden = false;
+        showToast('📸 Đã nạp ảnh — bấm chọn lệnh soi nhanh hoặc gõ câu hỏi!');
+      } catch {
+        showToast('Không đọc được file ảnh này — anh thử chụp lại nhé');
+      }
+    };
+    const VISION_PRESETS = {
+      sodo: 'Hãy đọc kỹ ảnh Sổ đỏ / bản đồ quy hoạch này giúp anh: 1) Trích xuất rõ diện tích, loại đất (CLN/ONT/LUC...), số tờ/số thửa và toàn bộ bảng tọa độ góc ranh VN-2000 (X, Y từng dòng để anh copy dán vẽ ranh); 2) Chỉ ra các điểm cần kiểm tra kỹ về pháp lý, lối đi hoặc quy hoạch.',
+      1688: 'Hãy phân tích sản phẩm trong ảnh này: 1) Đây là mặt hàng gì, chất liệu/công năng nổi bật; 2) Gợi ý 5 từ khóa tiếng Trung chuẩn nhất để anh tìm đúng xưởng gốc trên 1688; 3) Đánh giá nhanh tiềm năng bán trên Shopee/TikTok Shop VN và điểm cần tránh khi nhập hàng.',
+      chart: 'Hãy phân tích ảnh biểu đồ / bảng báo giá này cho anh: 1) Tóm tắt ngắn gọn các con số & xu hướng chính; 2) Chỉ ra điểm mạnh/cơ hội và điểm rủi ro cần cảnh giác nhất; 3) Đề xuất hành động cụ thể tiếp theo.',
+    };
+    $('#imgPresets').onclick = (e) => {
+      const b = e.target.closest('button[data-vp]');
+      if (!b) return;
+      askCopilot(VISION_PRESETS[b.dataset.vp]);
+    };
+
+    function localSmartReply(q, hasImg = false) {
+      if (hasImg) {
+        return `Em đã nhận được **ảnh thực địa** của anh!\n- Để AI **đọc trực tiếp chữ/tọa độ Sổ đỏ, nhận diện hàng 1688 hoặc soi biểu đồ trong ảnh**, anh cần gắn **Google Gemini API Key miễn phí** (1 lần duy nhất, lưu ngay trong máy anh):\n  1. Bấm nút **⚙️ Cấu hình API Key** phía trên.\n  2. Lấy key miễn phí trong 30 giây tại **aistudio.google.com/apikey** rồi dán vào.\n  3. Gửi lại ảnh này — Gemini 2.5 Flash Vision sẽ bóc sạch tọa độ VN-2000 & phân tích ảnh tức thì cho anh!`;
+      }
       const low = q.toLowerCase();
       if (low.includes('thị trường') || low.includes('vàng') || low.includes('btc') || low.includes('tóm tắt')) {
         if (!marketData) return 'Hiện chưa đọc được dữ liệu thị trường trong phiên này. Anh bấm **← Trang chính** đăng nhập 1 lần rồi quay lại đây là em đọc trực tiếp Vàng SJC, BTC, VN-Index và top mã tăng/giảm giúp anh ngay!\n\nHoặc gắn **Gemini API Key miễn phí** (nút ⚙️ phía trên) để em phân tích mọi câu hỏi tự do.';
@@ -573,15 +710,17 @@
       if (low.includes('1688') || low.includes('hàng') || low.includes('xưởng')) {
         return `**Gợi ý 3 ngách 1688 biên lãi tốt dễ đánh trên Shopee/TikTok Shop:**\n- **Phụ kiện xe điện & ô tô (VF3/VF5):** thảm sàn TPE, bơm lốp mini không dây, camera hành trình mini — từ khóa 1688: \`汽车无线充气泵\`, \`车载吸尘器\`.\n- **Đồ chơi giáo dục & bé:** bảng vẽ LCD, bộ xếp hình nam châm — từ khóa 1688: \`磁力片积木\`, \`儿童液晶画板\`.\n- **Đồ điện tử AI / Smart Home mini:** đèn cảm biến, mạch ESP32/AI camera — từ khóa 1688: \`ESP32开发板\`, \`AI智能语音模块\`.\n\n👉 Anh bấm **🎯 Bệ phóng Đa-AI** bên dưới chọn mẫu **Soi nguồn 1688** rồi bắn sang **Qwen** để dịch & lọc xưởng siêu chuẩn!`;
       }
-      return `Em đã nhận câu hỏi: *"${q}"*.\n\nHiện anh đang ở **Chế độ tại máy (chưa gắn API Key)** nên em chỉ trả lời tự động các mẫu phân tích dữ liệu FinRadar (Thị trường, Đất NN, VinFast, 1688).\n- Để chat tự do thông minh như ChatGPT/Gemini ngay trong khung này: bấm **⚙️ Cấu hình API Key** phía trên và dán **Gemini API Key miễn phí** (lấy trong 30 giây tại *aistudio.google.com/apikey*).\n- Hoặc em đã chép sẵn câu hỏi này xuống **🎯 Bệ phóng Đa-AI** bên dưới để anh bắn 1 chạm sang ChatGPT / Claude / Perplexity / Qwen!`;
+      return `Em đã nhận câu hỏi: *"${q}"*.\n\nHiện anh đang ở **Chế độ tại máy (chưa gắn API Key)** nên em chỉ trả lời tự động các mẫu phân tích dữ liệu FinRadar (Thị trường, Đất NN, VinFast, 1688).\n- Để chat tự do & soi ảnh thông minh như ChatGPT/Gemini ngay trong khung này: bấm **⚙️ Cấu hình API Key** phía trên và dán **Gemini API Key miễn phí** (lấy trong 30 giây tại *aistudio.google.com/apikey*).\n- Hoặc em đã chép sẵn câu hỏi này xuống **🎯 Bệ phóng Đa-AI** bên dưới để anh bắn 1 chạm sang ChatGPT / Claude / Perplexity / Qwen!`;
     }
 
-    async function callLiveAi(userText) {
-      const sys = `Bạn là Trợ lý AI Cá Nhân cấp cao trong ứng dụng FinRadar Pro của anh Đức (tại Việt Nam). Xưng "em", gọi "anh". Trả lời tiếng Việt tự nhiên, sắc bén, thực chiến, ngắn gọn có gạch đầu dòng rõ ràng. Dữ liệu ngữ cảnh thực tế từ app của anh:\n${buildContextSummary()}`;
+    async function callLiveAi(userText, img = null, customSys = null, useHistory = true) {
+      const sys = customSys || `Bạn là Trợ lý AI Cá Nhân cấp cao trong ứng dụng FinRadar Pro của anh Đức (tại Việt Nam). Xưng "em", gọi "anh". Trả lời tiếng Việt tự nhiên, sắc bén, thực chiến, ngắn gọn có gạch đầu dòng rõ ràng. Dữ liệu ngữ cảnh thực tế từ app của anh:\n${buildContextSummary()}`;
       const { provider, key } = aiCfg;
       if (provider === 'gemini') {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-        const contents = [...chatHistory.slice(-6), { role: 'user', parts: [{ text: userText }] }];
+        const userParts = [{ text: userText }];
+        if (img) userParts.push({ inlineData: { mimeType: img.mime, data: img.base64 } });
+        const contents = [...(useHistory ? chatHistory.slice(-6) : []), { role: 'user', parts: userParts }];
         const r = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -590,13 +729,20 @@
         const j = await r.json();
         if (!r.ok) throw new Error(j?.error?.message || 'Lỗi kết nối Gemini API');
         const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || 'Không có phản hồi.';
-        chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
-        return { text: out, label: 'Gemini 2.5 Flash · LIVE' };
+        if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
+        return { text: out, label: img ? 'Gemini 2.5 Vision · LIVE' : 'Gemini 2.5 Flash · LIVE' };
       }
       const isOR = provider === 'openrouter';
       const url = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
       const model = isOR ? 'google/gemini-2.0-flash-exp:free' : 'gpt-4o-mini';
-      const msgs = [{ role: 'system', content: sys }, ...chatHistory.slice(-6).map((m) => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.parts[0].text })), { role: 'user', content: userText }];
+      const userContent = img
+        ? [{ type: 'text', text: userText }, { type: 'image_url', image_url: { url: img.dataUrl } }]
+        : userText;
+      const msgs = [
+        { role: 'system', content: sys },
+        ...(useHistory ? chatHistory.slice(-6).map((m) => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.parts[0].text })) : []),
+        { role: 'user', content: userContent },
+      ];
       const r = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -605,27 +751,29 @@
       const j = await r.json();
       if (!r.ok) throw new Error(j?.error?.message || 'Lỗi kết nối API');
       const out = j?.choices?.[0]?.message?.content || 'Không có phản hồi.';
-      chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
+      if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
       return { text: out, label: isOR ? 'OpenRouter · LIVE' : 'GPT-4o-mini · LIVE' };
     }
 
     async function askCopilot(text) {
-      const q = (text || '').trim();
-      if (!q) return;
-      appendMsg('user', q);
+      const img = pendingImg;
+      const q = (text || '').trim() || (img ? 'Hãy phân tích chi tiết hình ảnh này giúp anh.' : '');
+      if (!q && !img) return;
+      appendMsg('user', q, '', img?.dataUrl || '');
+      if (img) clearPendingImg();
       $('#launcherPrompt').value = q;
       const btn = $('#btnSend');
       btn.disabled = true; btn.textContent = '…';
       if (!aiCfg.key) {
         setTimeout(() => {
-          appendMsg('ai', localSmartReply(q), 'FinRadar AI · Tại máy');
+          appendMsg('ai', localSmartReply(q, Boolean(img)), 'FinRadar AI · Tại máy');
           btn.disabled = false; btn.textContent = 'Gửi ↑';
         }, 260);
         return;
       }
-      const thinking = appendMsg('ai', '⏳ Đang phân tích dữ liệu FinRadar & trả lời anh…', 'Đang suy luận');
+      const thinking = appendMsg('ai', img ? '📸 Đang soi ảnh & phân tích chi tiết cho anh…' : '⏳ Đang phân tích dữ liệu FinRadar & trả lời anh…', 'Đang suy luận');
       try {
-        const res = await callLiveAi(q);
+        const res = await callLiveAi(q, img);
         thinking.innerHTML = `<div class="ai-hd"><span>${esc(res.label)}</span></div><div><p>${mdLite(res.text)}</p></div>`;
       } catch (e) {
         thinking.innerHTML = `<div class="ai-hd"><span style="color:var(--hot)">Lỗi API Key</span></div><div><p>Không gọi được AI (${esc(e.message)}). Anh kiểm tra lại API Key ở nút <b>⚙️ Cấu hình API Key</b> nhé.</p></div>`;
@@ -634,6 +782,78 @@
         $('#chatBox').scrollTop = $('#chatBox').scrollHeight;
       }
     }
+
+    // ===== 2. ĐẤU TRƯỜNG 2 AI SONG SONG (BÀN VÀO vs BÀN RA) =====
+    const ARENA_PRESETS = {
+      land: 'Đang xem 1 lô đất CLN 1.200m² đường bê tông xe hơi, chủ chào 1,35 tỷ (tại Đồng Nai / An Giang), chưa có thổ cư nhưng môi giới nói phủ hồng 2030. Có nên xuống cọc không?',
+      crypto: 'Đang muốn giải ngân 30% vốn vào nhóm Coin AI (FET, RENDER, TAO) ở vùng giá hiện tại để giữ 3–6 tháng. Kèo này ổn không?',
+      1688: 'Tính nhập 1 lô 150 sản phẩm phụ kiện xe điện / đồ chơi trẻ em từ 1688 vốn về tay ~18 triệu để bán Shopee & TikTok Shop giá gấp 2,2 lần. Có nên đánh không?',
+      stock: 'Đang cân nhắc mua tích sản cổ phiếu BĐS / EV (NVDA, TSLA hoặc VHM, DIG) trong nhịp rung lắc hiện tại. Nên vào ngay hay đợi?',
+    };
+    $('#arenaPresets').onclick = (e) => {
+      const b = e.target.closest('button[data-ap]');
+      if (!b) return;
+      $('#arenaInput').value = ARENA_PRESETS[b.dataset.ap];
+      runArenaBattle();
+    };
+
+    function localArenaFallback(deal) {
+      const low = deal.toLowerCase();
+      if (/đất|sổ|cln|luc|ont|sào|công|an giang|đồng nai|châu đức/.test(low)) {
+        return {
+          bull: '**Cơ hội kiếm tiền:**\n- Đất CLN diện tích trên 1.000m² đường ô tô luôn có thanh khoản tốt hơn đất hẻm sâu.\n- Nếu đúng phủ hồng ONT theo quy hoạch 2030 & áp dụng NQ 254 (giảm 70% phí lên thổ cư cùng thửa), biên tăng giá khi ra sổ thổ cư có thể đạt 25–45%.\n- Có thể thương lượng ép giá chủ đất 8–12% nếu thanh toán công chứng nhanh.',
+          bear: '**Bẫy ẩn cần soi trước khi cọc:**\n- **Tuyệt đối không tin lời môi giới nói miệng "phủ hồng"** — bắt buộc tự check trên bản đồ QH 2030 & Sở Xây dựng / Phòng TNMT.\n- Kiểm tra kỹ **đường đi có hiển thị trên sổ đỏ không** (tránh đất dính lối đi chung hoặc đường tự mở).\n- Tính trước chi phí san lấp, hàng rào, thuế phí chuyển mục đích tách thửa (nộp 100% chênh lệch nếu không có nhà ở sẵn).',
+        };
+      }
+      if (/1688|nhập|xưởng|shopee|tiktok|sỉ|hàng/.test(low)) {
+        return {
+          bull: '**Cơ hội kiếm tiền:**\n- Biên giá bán gấp 2,2× giá vốn là ngưỡng khỏe để gánh phí sàn (12–15%) + quảng cáo (15–20%) mà vẫn giữ lãi ròng 20–30%.\n- Nhập test lô nhỏ (~18 triệu) giúp quay vòng vốn nhanh và kiểm chứng sức mua thực tế trước khi đánh container.',
+          bear: '**Bẫy ẩn cần soi trước khi xuống tiền:**\n- **Phí sàn + hoàn hàng (bom hàng) + phí vận chuyển cồng kềnh** thường ăn mòn 28–38% doanh thu nếu không tính kỹ từ đầu.\n- Kiểm tra đối thủ Shopee/TikTok có đang bán phá giá trực tiếp từ kho Trung Quốc (hàng quốc tế) hay không.\n- Test trước 20–30 cái mẫu để kiểm lỗi chất lượng, tránh ôm 150 cái dính hàng lỗi.',
+        };
+      }
+      return {
+        bull: '**Cơ hội tăng trưởng:**\n- Kèo đúng sóng dòng tiền lớn (AI / Hạ tầng / Tài sản số) có biên độ tăng nhanh khi thị trường đồng thuận.\n- Chia vốn giải ngân thành 2–3 nhịp (DCA) giúp giá vốn đẹp và giữ tâm lý vững khi rung lắc.',
+        bear: '**Rủi ro & bẫy cần phòng thủ:**\n- Rủi ro lớn nhất là **FOMO mua đúng đỉnh ngắn hạn** khi tin tốt đã ra hết trên báo chí.\n- Tuyệt đối đặt trước mức cắt lỗ (Stop-loss) và không dùng margin/đòn bẩy cao ở vùng biến động mạnh.\n- *Gắn Gemini API Key miễn phí ở nút ⚙️ phía trên để 2 AI tranh luận trực tiếp chi tiết từng con số cho đúng kèo của anh!*',
+      };
+    }
+
+    async function runArenaBattle() {
+      const deal = ($('#arenaInput').value || '').trim();
+      if (!deal) { showToast('Anh nhập mô tả kèo hoặc bấm 1 nút mẫu phía trên nhé!'); return; }
+      const btn = $('#btnRunArena');
+      btn.disabled = true; btn.textContent = '⏳ Đang tranh luận…';
+      $('#arenaBull').innerHTML = '<p class="section-note">⏳ Chuyên gia Cơ Hội đang phân tích điểm ngon…</p>';
+      $('#arenaBear').innerHTML = '<p class="section-note">⏳ Chuyên gia Soi Bẫy đang rà soát rủi ro ẩn…</p>';
+
+      if (!aiCfg.key) {
+        setTimeout(() => {
+          const fb = localArenaFallback(deal);
+          $('#arenaBull').innerHTML = `<p>${mdLite(fb.bull)}</p>`;
+          $('#arenaBear').innerHTML = `<p>${mdLite(fb.bear)}</p>`;
+          btn.disabled = false; btn.textContent = '⚔️ Mở Đấu Trường';
+        }, 320);
+        return;
+      }
+
+      const ctx = buildContextSummary();
+      const sysBull = `Bạn là CHUYÊN GIA CƠ HỘI (Bàn Vào) trong FinRadar Pro. Gọi người dùng là "anh", xưng "em". Chỉ tập trung phân tích: 1) Điểm ngon & lợi thế lớn nhất của kèo; 2) Biên lợi nhuận / động lực tăng giá; 3) Chiến lược tối ưu để kiếm tiền nếu xuống tiền. Ngắn gọn, 4 gạch đầu dòng sắc bén bằng tiếng Việt.\nNgữ cảnh: ${ctx}`;
+      const sysBear = `Bạn là CHUYÊN GIA SOI BẪY & PHẢN BIỆN (Bàn Ra) cực kỳ khó tính trong FinRadar Pro. Gọi người dùng là "anh", xưng "em". Nhiệm vụ duy nhất là BẢO VỆ TÚI TIỀN cho anh: bóc tách mọi rủi ro ẩn, bẫy pháp lý/quy hoạch/thanh khoản, chi phí chìm, và đưa ra 2 điều kiện BẮT BUỘC kiểm tra trước khi xuống tiền. Ngắn gọn, 4 gạch đầu dòng thẳng thắn bằng tiếng Việt.\nNgữ cảnh: ${ctx}`;
+      try {
+        const [rBull, rBear] = await Promise.all([
+          callLiveAi(deal, null, sysBull, false),
+          callLiveAi(deal, null, sysBear, false),
+        ]);
+        $('#arenaBull').innerHTML = `<p>${mdLite(rBull.text)}</p>`;
+        $('#arenaBear').innerHTML = `<p>${mdLite(rBear.text)}</p>`;
+      } catch (e) {
+        const fb = localArenaFallback(deal);
+        $('#arenaBull').innerHTML = `<p>${mdLite(fb.bull)}</p>`;
+        $('#arenaBear').innerHTML = `<p>${mdLite(fb.bear)}</p><p class="section-note" style="color:var(--hot)">(API lỗi: ${esc(e.message)} — đang hiển thị bản phân tích tại máy)</p>`;
+      } finally {
+        btn.disabled = false; btn.textContent = '⚔️ Mở Đấu Trường';
+      }
+    }
+    $('#btnRunArena').onclick = runArenaBattle;
 
     $('#chatForm').onsubmit = (e) => {
       e.preventDefault();
