@@ -497,7 +497,9 @@ function calcPart(p, prm = getParams()) {
   return { cnBaseVnd, shipVnd, otherImportVnd, landedCn, sellPrice, platFee, netProfitCn, marginPct, netProfitVn, betterSource, saveDiff };
 }
 
-// Kéo tỷ giá CNY → VND LIVE
+// ========== ĐỒNG BỘ GIÁ THỊ TRƯỜNG VN & TỪ KHÓA HOT SHOPEE LIVE ==========
+let liveMarket = null;
+
 async function fetchLiveFx() {
   const btn = $('#btnRefreshFx');
   btn.disabled = true; btn.textContent = '…';
@@ -506,19 +508,50 @@ async function fetchLiveFx() {
     const j = r.ok ? await r.json() : null;
     const rate = j?.rates?.VND;
     if (rate && rate > 2500 && rate < 6000) {
-      // Cộng nhẹ ~2% biên tỷ giá thanh toán tệ ngoài thị trường (Alipay/Order)
       const marketRate = Math.round((rate * 1.02) / 10) * 10;
       $('#inpFx').value = marketRate;
       $('#kpiFx').textContent = marketRate.toLocaleString('vi-VN') + ' ₫';
-      $('#kpiFxSub').textContent = `Gốc ngân hàng ${Math.round(rate).toLocaleString('vi-VN')}₫ (+2% tỷ giá tệ order) · LIVE`;
+      $('#kpiFxSub').textContent = `Gốc ${Math.round(rate).toLocaleString('vi-VN')}₫ (+2% tệ order) · LIVE ${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
       renderAll();
       return;
     }
     throw 0;
   } catch {
-    $('#kpiFxSub').textContent = 'Dùng tỷ giá mặc định 3.620₫/¥ (anh tự chỉnh tay nếu cần)';
+    $('#kpiFxSub').textContent = 'Tỷ giá mặc định 3.620₫/¥ (anh tự chỉnh tay nếu cần)';
   } finally {
     btn.disabled = false; btn.textContent = '↻ Tỷ giá LIVE';
+  }
+}
+
+async function loadLiveMarketPrices() {
+  const urls = [
+    'https://raw.githubusercontent.com/NguyenTaiDuc97/radar-thi-truong/main/docs/phu-tung-live.json?t=' + Date.now(),
+    './phu-tung-live.json?t=' + Date.now(),
+  ];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && j.items) {
+        liveMarket = j;
+        for (const p of PARTS) {
+          const lv = j.items[p.id];
+          if (!lv) continue;
+          if (lv.vn_mid > 0) p.vnRetailLive = lv.vn_mid;
+          if (lv.vn_min > 0) p.vnMinLive = lv.vn_min;
+          if (lv.vn_max > 0) p.vnMaxLive = lv.vn_max;
+          p.liveShops = lv.shops || 0;
+          p.liveHints = lv.hints || [];
+          p.sampleUrl = lv.sample_url || '';
+          if (lv.vn_mid > 0) p.vnRetail = Math.round(lv.vn_mid / 1000) * 1000;
+        }
+        const stamp = j.updated_at ? new Date(j.updated_at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : 'LIVE';
+        $('#kpiModeNote').textContent = `Đã đồng bộ giá LIVE VN (${j.live_count || 30} SKU · ${stamp})`;
+        renderAll();
+        return;
+      }
+    } catch {}
   }
 }
 
@@ -530,9 +563,11 @@ function renderKpis() {
   const sCount = PARTS.filter((p) => p.tier === 'S').length;
   $('#kpiAvgMargin').textContent = avgM.toFixed(1) + '%';
   $('#kpiAvgMargin').className = 'v ' + (avgM >= 22 ? 'pos' : 'neg');
-  $('#kpiModeNote').textContent = channel === 'wholesale'
-    ? 'Chế độ BÁN SỈ THỢ (0% phí sàn) · So vốn nhập 1688'
-    : `Chế độ BÁN LẺ (đã trừ ${(prm.platPct * 100).toFixed(0)}% phí sàn + ship TQ)`;
+  if (!liveMarket) {
+    $('#kpiModeNote').textContent = channel === 'wholesale'
+      ? 'Chế độ BÁN SỈ THỢ (0% phí sàn) · So vốn nhập 1688'
+      : `Chế độ BÁN LẺ (đã trừ ${(prm.platPct * 100).toFixed(0)}% phí sàn + ship TQ)`;
+  }
   $('#kpiTopCount').textContent = `${sCount} món Hạng S`;
 }
 
@@ -541,7 +576,7 @@ function renderHotGrid() {
   const list = PARTS
     .filter((p) => (activeHotBrand === 'all' || p.brand === activeHotBrand) && (p.tier === 'S' || p.tier === 'A+'))
     .map((p) => ({ p, c: calcPart(p, prm) }))
-    .sort((a, b) => (a.p.tier === 'S' ? 0 : 1) - (b.p.tier === 'S' ? 0 : 1) || b.c.marginPct - a.c.marginPct)
+    .sort((a, b) => (a.p.tier === 'S' ? 0 : 1) - (b.p.tier === 'S' ? 0 : 1) || (b.p.liveShops || 0) - (a.p.liveShops || 0) || b.c.marginPct - a.c.marginPct)
     .slice(0, 9);
 
   $('#hotGrid').innerHTML = list.map(({ p, c }) => {
@@ -556,13 +591,14 @@ function renderHotGrid() {
       </div>
       <b>${esc(p.name)}</b>
       <div class="meta">Dùng chung: <b>${esc(p.models)}</b> · ${esc(p.cycle)}</div>
+      ${p.liveHints?.length ? `<div class="meta" style="color:var(--accent)">🔎 Shopee hot: ${esc(p.liveHints.slice(0, 2).join(' · '))}</div>` : ''}
       <div class="hot-nums">
         <div><div class="k">Vốn về tay TQ</div><div class="v">${fmtK(c.landedCn)}</div></div>
         <div><div class="k">Sỉ nội địa VN</div><div class="v">${fmtK(p.vnBuy)}</div></div>
-        <div><div class="k">${channel === 'wholesale' ? 'Bán sỉ thợ' : 'Bán lẻ cuối'}</div><div class="v pos">${fmtK(c.sellPrice)}</div></div>
+        <div><div class="k">${channel === 'wholesale' ? 'Bán sỉ thợ' : 'Bán lẻ LIVE'}</div><div class="v pos">${fmtK(c.sellPrice)}</div></div>
       </div>
       <div class="meta" style="display:flex;justify-content:space-between;gap:6px">
-        <span>Nhập test: <b>${esc(p.moq)}</b></span>
+        <span>Nhập test: <b>${esc(p.moq)}</b>${p.liveShops ? ` · ${p.liveShops} shop VN` : ''}</span>
         <span class="${c.betterSource === 'TQ' ? 'pos' : 'neg'}">${c.betterSource === 'TQ' ? `Nhập 1688 rẻ hơn ${fmtK(c.saveDiff)}` : `Lấy sỉ VN rẻ hơn ${fmtK(-c.saveDiff)}`}</span>
       </div>
     </div>`;
@@ -613,19 +649,21 @@ function renderTable() {
         <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px;flex-wrap:wrap">
           <span class="tag ${bCls}">${p.brand}</span>
           <span class="tag">${p.cat}</span>
+          ${p.vnRetailLive ? '<span class="tag up">● LIVE VN</span>' : ''}
         </div>
         <b>${esc(p.name)}</b>
         <div class="meta">${esc(p.models)}</div>
+        ${p.liveHints?.length ? `<div class="meta" style="color:var(--accent)">🔎 ${esc(p.liveHints.slice(0, 2).join(' · '))}</div>` : ''}
       </td>
       <td>
         <span class="tag ${p.tier === 'S' ? 'gold' : 'up'}">${p.tier === 'S' ? '🔥 Hạng S' : 'Hạng ' + p.tier}</span>
         <div class="meta" style="margin-top:3px">${esc(p.risk)}</div>
-        <div class="meta">MOQ: <b>${esc(p.moq)}</b></div>
+        <div class="meta">MOQ: <b>${esc(p.moq)}</b>${p.liveShops ? ` · ${p.liveShops} shop` : ''}</div>
       </td>
       <td class="num">
         <div>Sỉ VN: <b>${fmtK(p.vnBuy)}</b></div>
         <div class="meta">Sỉ thợ: ${fmtK(p.vnWholesale)}</div>
-        <div class="meta">Lẻ VN: ${fmtK(p.vnRetail)}</div>
+        <div class="meta">Lẻ VN: ${fmtK(p.vnRetail)}${p.vnMinLive && p.vnMaxLive ? ` (${fmtK(p.vnMinLive)}–${fmtK(p.vnMaxLive)})` : ''}</div>
       </td>
       <td class="num">
         <b>¥${p.cnYuan}</b>
@@ -793,12 +831,20 @@ $('#searchInp').oninput = renderTable;
 $('#btnRefreshFx').onclick = fetchLiveFx;
 $('#btnRefreshNews').onclick = loadNews;
 
-// Init
+// Init + Tự động cập nhật LIVE mỗi 5 phút
 populateCalcSelect();
 selectSkuForCalc(PARTS[0].id, false);
 renderAll();
 fetchLiveFx();
+loadLiveMarketPrices();
 loadNews();
+$('#btnRefreshFx').onclick = () => { fetchLiveFx(); loadLiveMarketPrices(); showToast('Đang đồng bộ tỷ giá CNY & giá thị trường VN LIVE…'); };
+setInterval(() => {
+  if (document.visibilityState === 'visible') {
+    fetchLiveFx();
+    loadLiveMarketPrices();
+  }
+}, 5 * 60e3);
 </script>
 <script>
   /* Khóa zoom kiểu app native trên iOS */

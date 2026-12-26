@@ -1798,6 +1798,92 @@ async function main() {
   // Xóa lịch sử cũ hơn 60 ngày cho repo gọn
   for (const f of fs.readdirSync(HIST_DIR)) if (daysBetween(f.slice(0, 10), today) > 60) fs.unlinkSync(path.join(HIST_DIR, f));
 
+// ---------- Phụ tùng xe máy Honda · Yamaha · VinFast LIVE (Websosanh + Shopee Hints + Tỷ giá CNY) ----------
+const MOTO_PARTS_LIVE_SPECS = [
+  { id: 'hd_bothang_dia', q: 'bố thắng đĩa trước wave vision', base: 95000 },
+  { id: 'hd_bothang_dum', q: 'bố thắng đùm sau wave vision', base: 85000 },
+  { id: 'hd_locgio_vision', q: 'lọc gió vision air blade', base: 85000 },
+  { id: 'hd_curoa_bando', q: 'dây curoa bando vision air blade', base: 340000 },
+  { id: 'hd_binoi_kepp', q: 'bi nồi vision air blade', base: 135000 },
+  { id: 'hd_nsd_wave', q: 'nhông sên dĩa wave 428h', base: 295000 },
+  { id: 'hd_bugi_ngk', q: 'bugi ngk xe máy honda', base: 90000 },
+  { id: 'hd_acquy_5a', q: 'bình ắc quy xe máy vision 12v', base: 420000 },
+  { id: 'hd_phuoc_sau', q: 'phuộc sau xe wave air blade', base: 690000 },
+  { id: 'hd_den_led', q: 'đèn bi cầu mini h4 xe máy', base: 235000 },
+  { id: 'hd_bomxang_fi', q: 'mô tơ bơm xăng vision air blade', base: 390000 },
+  { id: 'hd_smartkey_vo', q: 'ốp khóa smartkey honda', base: 139000 },
+  { id: 'ym_nsd_sirius', q: 'nhông sên dĩa sirius jupiter', base: 299000 },
+  { id: 'ym_nsd_ex155', q: 'nhông sên dĩa exciter 155', base: 540000 },
+  { id: 'ym_bothang_ex', q: 'bố thắng đĩa exciter sirius', base: 95000 },
+  { id: 'ym_locgio_grande', q: 'lọc gió grande janus nvx', base: 115000 },
+  { id: 'ym_curoa_ym', q: 'dây curoa grande janus nvx', base: 380000 },
+  { id: 'ym_boc_noi_ex', q: 'bố nồi exciter 150 155', base: 310000 },
+  { id: 'ym_daycon_ex', q: 'dây côn exciter 150 155', base: 120000 },
+  { id: 'ym_giamxoc_mono', q: 'phuộc sau exciter 150 155', base: 980000 },
+  { id: 'ym_guong_cnc', q: 'gương chiếu hậu cnc xe máy', base: 175000 },
+  { id: 'vf_maphanh_ev', q: 'má phanh xe máy điện vinfast', base: 120000 },
+  { id: 'vf_sac_lfp', q: 'sạc xe máy điện vinfast 400w', base: 790000 },
+  { id: 'vf_tayga_ev', q: 'tay ga xe máy điện vinfast', base: 195000 },
+  { id: 'vf_ic_controller', q: 'ic điều tốc xe máy điện 72v', base: 950000 },
+  { id: 'vf_lop_ev', q: 'lốp không săm 90/90-12 xe điện', base: 495000 },
+  { id: 'vf_tham_san', q: 'thảm lót sàn xe điện vinfast evo200', base: 169000 },
+  { id: 'vf_baga_thung', q: 'baga sau xe máy điện vinfast', base: 290000 },
+  { id: 'vf_doidien_12v', q: 'cục đổi nguồn 72v sang 12v xe điện', base: 155000 },
+  { id: 'vf_kinh_chan_gio', q: 'kính chắn gió xe điện vinfast evo200', base: 325000 },
+];
+
+async function collectMotoPartsLive(errors) {
+  const outPath = path.join(ROOT, 'docs', 'phu-tung-live.json');
+  let prev = null;
+  try { if (fs.existsSync(outPath)) prev = JSON.parse(fs.readFileSync(outPath, 'utf8')); } catch {}
+  let cnyBank = prev?.cny_vnd_bank || 3550;
+  try {
+    const fx = await getJSON('https://open.er-api.com/v6/latest/CNY');
+    if (fx?.rates?.VND > 2500 && fx?.rates?.VND < 6000) cnyBank = Math.round(fx.rates.VND);
+  } catch (e) { errors.push('CNY FX: ' + e.message); }
+  const cnyOrder = Math.round((cnyBank * 1.02) / 10) * 10;
+
+  const items = { ...(prev?.items || {}) };
+  let liveOk = 0;
+  for (let i = 0; i < MOTO_PARTS_LIVE_SPECS.length; i += 6) {
+    const chunk = MOTO_PARTS_LIVE_SPECS.slice(i, i + 6);
+    await Promise.all(chunk.map(async (sp) => {
+      try {
+        const [wsRes, shRes] = await Promise.allSettled([websosanh(sp.q), shopeeHints(sp.q)]);
+        const ws = wsRes.status === 'fulfilled' ? wsRes.value : [];
+        const hints = shRes.status === 'fulfilled' ? shRes.value : [];
+        // Lọc giá ngoại lai (tránh dính cả chiếc xe hoặc ốc vít lẻ)
+        const loBound = sp.base * 0.35, hiBound = sp.base * 2.8;
+        const prices = ws.map((x) => x.price).filter((p) => p >= loBound && p <= hiBound).sort((a, b) => a - b);
+        const shops = ws.reduce((a, x) => a + (x.merchants || 1), 0);
+        if (prices.length || hints.length) {
+          const mid = prices.length ? prices[Math.floor(prices.length / 2)] : (items[sp.id]?.vn_mid || null);
+          items[sp.id] = {
+            vn_min: prices.length ? prices[0] : (items[sp.id]?.vn_min || null),
+            vn_mid: mid,
+            vn_max: prices.length ? prices[prices.length - 1] : (items[sp.id]?.vn_max || null),
+            shops: shops || items[sp.id]?.shops || 0,
+            hints: hints.length ? hints.slice(0, 5) : (items[sp.id]?.hints || []),
+            sample_url: ws[0]?.url || items[sp.id]?.sample_url || '',
+          };
+          liveOk++;
+        }
+      } catch {}
+    }));
+    if (i + 6 < MOTO_PARTS_LIVE_SPECS.length) await sleep(200);
+  }
+  const payload = {
+    updated_at: new Date().toISOString(),
+    cny_vnd_bank: cnyBank,
+    cny_vnd_order: cnyOrder,
+    live_count: liveOk,
+    items,
+  };
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, JSON.stringify(payload));
+  console.log(`✓ Phụ tùng xe máy LIVE: CNY ${cnyBank}₫ (order ${cnyOrder}₫), cập nhật ${liveOk}/${MOTO_PARTS_LIVE_SPECS.length} mã`);
+}
+
   const out = {
     updated_at: new Date().toISOString(),
     date: today,
@@ -1817,6 +1903,7 @@ async function main() {
     compare_multi,
     errors,
   };
+  await collectMotoPartsLive(errors);
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(USER && PASS ? await encrypt(out) : out));
   if (!(USER && PASS)) console.log('⚠️  Chưa đặt DASHBOARD_USER/DASHBOARD_PASSWORD: data.json KHÔNG mã hóa (chỉ dùng trên máy).');
