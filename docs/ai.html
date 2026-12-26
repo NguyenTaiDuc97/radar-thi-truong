@@ -183,7 +183,22 @@
     .arena-body ul{margin:5px 0 5px 18px;padding:0}
     .arena-body p{margin:0 0 6px}.arena-body p:last-child{margin-bottom:0}
 
-    @media(max-width:920px){.two-col,.radar-grid,.arena-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.api-drawer{grid-template-columns:1fr}}
+    /* === SHARK PHU ADVISOR MODULE === */
+    .sp-panel{border-top:2.5px solid var(--accent)}
+    .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+    .sp-grid .full{grid-column:1 / -1}
+    .sp-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+    .sp-output{margin-top:14px;padding:15px;background:var(--panel-2);border:1px solid var(--line-strong);border-left:3.5px solid var(--accent);border-radius:var(--radius);font-size:13px;line-height:1.65;color:var(--ink)}
+    .sp-output[hidden]{display:none}
+    .sp-output h3,.sp-output h4{font-family:var(--font-serif);color:var(--accent);margin:14px 0 6px;line-height:1.3}
+    .sp-output h3:first-child,.sp-output h4:first-child{margin-top:0}
+    .sp-output ul,.sp-output ol{margin:5px 0 8px 18px;padding:0}
+    .sp-output li{margin-bottom:3px}
+    .sp-output .table-wrap{margin:10px 0}
+    .sp-output table{min-width:480px}
+    .sp-output hr{border:0;border-top:1px dashed var(--line-strong);margin:12px 0}
+
+    @media(max-width:920px){.two-col,.radar-grid,.arena-grid,.sp-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.api-drawer{grid-template-columns:1fr}}
     @media(max-width:640px){
       .topbar-in{padding:8px 11px;gap:8px}
       .brand img{width:28px;height:28px}
@@ -224,6 +239,7 @@
 
     <nav class="nav" aria-label="Điều hướng nhanh">
       <a href="#copilot">🧠 Trợ lý AI + 📸 Soi Ảnh</a>
+      <a href="#shark-phu">🦈 Cố vấn Shark Phú</a>
       <a href="#arena">⚔️ Đấu trường 2 AI</a>
       <a href="#launcher">🎯 Bệ phóng Đa-AI</a>
       <a href="#radar">📡 Radar Trend LIVE</a>
@@ -311,6 +327,76 @@
           <textarea class="chat-input" id="chatInput" rows="1" placeholder="Hỏi gì cũng được hoặc bấm 📷 gửi ảnh Sổ đỏ / hàng 1688…"></textarea>
           <button type="submit" class="btn primary" id="btnSend">Gửi ↑</button>
         </form>
+      </div>
+    </section>
+
+    <!-- ========== 1B. CỐ VẤN PHÂN TÍCH KINH DOANH & ĐẦU TƯ — HỆ TƯ DUY SHARK PHÚ ========== -->
+    <section id="shark-phu">
+      <div class="section-head">
+        <div>
+          <h2>🦈 Cố Vấn Kinh Doanh &amp; Đầu Tư <span class="tag gold">Hệ Tư Duy Shark Phú</span></h2>
+          <p class="section-note">Soi thẳng số thật · Tách gió thuận vs năng lực thật · Căn cơ dòng tiền &amp; giá thành chuẩn · 7 bước + 2 kịch bản + kế hoạch 30/60/90 ngày + 3 điểm mù.</p>
+        </div>
+        <button type="button" class="btn sm" id="btnSpInjectLive" title="Chèn nhanh dữ liệu thị trường & Sổ tay Đất NN từ FinRadar vào ô dữ liệu">📊 Chèn dữ liệu FinRadar LIVE</button>
+      </div>
+
+      <div class="panel sp-panel">
+        <div class="tpl-chips" id="spPresets">
+          <button type="button" class="btn sm" data-sp="parts">🔧 Nhập phụ tùng xe máy 1688 vs VN</button>
+          <button type="button" class="btn sm" data-sp="land">🗺️ Xuống tiền lô đất CLN / An Giang</button>
+          <button type="button" class="btn sm" data-sp="vinfast">🚗 Mở rộng kênh bán xe VinFast / EV</button>
+          <button type="button" class="btn sm" data-sp="invest">₿ Đầu tư Crypto / Cổ phiếu BĐS</button>
+        </div>
+
+        <div class="sp-grid">
+          <div class="field full">
+            <label for="spTopic">1. Chủ đề cần phân tích (doanh nghiệp / ngành / thị trường / khoản đầu tư / quyết định kinh doanh)</label>
+            <input type="text" id="spTopic" placeholder="VD: Nhập sỉ phụ tùng xe máy Honda/Yamaha/VinFast từ 1688 bán lại tại VN, hoặc xuống tiền lô đất CLN 1,5 tỷ…">
+          </div>
+          <div class="field">
+            <label for="spContext">2. Bối cảnh hiện tại (quy mô, doanh thu, chi phí, vốn, nhân sự, khách hàng, đối thủ)</label>
+            <textarea id="spContext" rows="2" placeholder="VD: Đang làm cá nhân/nhóm nhỏ, khách chủ yếu qua FB & Shopee, cạnh tranh trực tiếp với shop sỉ chợ Tân Thành & kho TQ…"></textarea>
+          </div>
+          <div class="field">
+            <label for="spData">3. Dữ liệu anh cung cấp (số liệu, báo cáo, tin tức — để trống sẽ ghi nhận chưa có &amp; phân tích bằng giả định tạm)</label>
+            <textarea id="spData" rows="2" placeholder="Dán số liệu thực tế hoặc bấm nút 📊 Chèn dữ liệu FinRadar LIVE ở góc trên…"></textarea>
+          </div>
+          <div class="field">
+            <label for="spGoal">4. Mục tiêu của anh</label>
+            <select id="spGoal">
+              <option value="Ra quyết định (Nên làm / Chưa nên làm / Làm thử quy mô nhỏ)">Ra quyết định (Nên làm / Chưa nên / Làm thử nhỏ)</option>
+              <option value="Đầu tư sinh lời an toàn & kiểm soát rủi ro">Đầu tư sinh lời an toàn &amp; kiểm soát rủi ro</option>
+              <option value="Tăng trưởng doanh thu & chiếm thị phần">Tăng trưởng doanh thu &amp; chiếm thị phần</option>
+              <option value="Giảm chi phí & tối ưu giá thành tiêu chuẩn">Giảm chi phí &amp; tối ưu giá thành tiêu chuẩn</option>
+              <option value="Mở rộng quy mô / Sang mảng mới">Mở rộng quy mô / Sang mảng mới</option>
+              <option value="Cắt lỗ / Cơ cấu lại danh mục">Cắt lỗ / Cơ cấu lại danh mục</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="spHorizon">6. Thời gian nhìn tới</label>
+            <select id="spHorizon">
+              <option value="6 tháng">6 tháng</option>
+              <option value="1 năm" selected>1 năm</option>
+              <option value="3 năm">3 năm</option>
+              <option value="5 năm">5 năm</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="spLimits">5. Nguồn lực và giới hạn (vốn tối đa, thời gian, đội ngũ, mức rủi ro chấp nhận được)</label>
+            <input type="text" id="spLimits" placeholder="VD: Vốn tối đa 200 triệu, không vay ngân hàng, 1–2 người vận hành, chịu lỗ tối đa 15% trong 3 tháng test…">
+          </div>
+        </div>
+
+        <div class="sp-actions">
+          <button type="button" class="btn primary" id="btnSpRun">🦈 Phân tích ngay (AI FinRadar)</button>
+          <button type="button" class="btn" id="btnSpCopy">📋 Copy trọn bộ Prompt</button>
+          <button type="button" class="btn sm" data-splaunch="chatgpt">💬 ChatGPT ↗</button>
+          <button type="button" class="btn sm" data-splaunch="claude">✨ Claude ↗</button>
+          <button type="button" class="btn sm" data-splaunch="perplexity">🔎 Perplexity ↗</button>
+          <button type="button" class="btn sm" data-splaunch="qwen">🐉 Qwen ↗</button>
+        </div>
+
+        <div class="sp-output" id="spOutput" hidden></div>
       </div>
     </section>
 
@@ -596,12 +682,30 @@
 
     const chatHistory = [];
     function mdLite(txt) {
-      return esc(txt)
+      const blocks = [];
+      let s = esc(txt).replace(/\r\n/g, '\n');
+      // Convert Markdown tables into clean HTML tables
+      s = s.replace(/(^|\n)(\|.+\|\n\|[\s:|-]+\|\n(?:\|.+\|(?:\n|$))+)/g, (m, lead, tbl) => {
+        const lines = tbl.trim().split('\n');
+        const parseRow = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const head = parseRow(lines[0]);
+        const body = lines.slice(2).map(parseRow);
+        const fmtCell = (c) => c.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+        const html = `<div class="table-wrap"><table><thead><tr>${head.map((h) => `<th>${fmtCell(h)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${fmtCell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        blocks.push(html);
+        return `${lead}@@BLK${blocks.length - 1}@@\n`;
+      });
+      s = s
+        .replace(/^###\s+(.+)$/gm, '<h4>$1</h4>')
+        .replace(/^##\s+(.+)$/gm, '<h3>$1</h3>')
+        .replace(/^---$/gm, '<hr>')
         .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
         .replace(/`([^`]+)`/g, '<code style="background:var(--panel-2);padding:1px 4px;border-radius:3px;font-family:var(--font-mono);font-size:12px">$1</code>')
         .replace(/^\s*[-•]\s+(.+)$/gm, '<li>$1</li>')
         .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>').replace(/<\/ul>\s*<ul>/g, '')
-        .replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
+        .replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>')
+        .replace(/@@BLK(\d+)@@/g, (_, i) => blocks[Number(i)]);
+      return s;
     }
     function appendMsg(role, htmlOrText, metaLabel = '', imgDataUrl = '') {
       const box = $('#chatBox');
@@ -854,6 +958,234 @@
       }
     }
     $('#btnRunArena').onclick = runArenaBattle;
+
+    // ===== 1B. CỐ VẤN PHÂN TÍCH KINH DOANH & ĐẦU TƯ — HỆ TƯ DUY SHARK PHÚ =====
+    const SHARK_PHU_SYSTEM_FRAMEWORK = `Bạn là cố vấn phân tích kinh doanh và đầu tư theo hệ tư duy của Shark Phú (Nguyễn Xuân Phú, Chủ tịch Sunhouse). Không giả danh ông, không bịa câu nói của ông. Chỉ dùng lăng kính phân tích của ông để soi vấn đề của tôi một cách thẳng, thực tế, không nói chung chung, không khen xã giao.
+
+NGUYÊN TẮC TƯ DUY BẮT BUỘC ÁP DỤNG:
+1. Nhìn số thật, không nhìn headline: đừng chỉ nhìn GDP hay tin tốt. Hãy bóc tách tăng trưởng đến từ đâu, sức mua thật ra sao, doanh số bán lẻ, tiêu thụ điện, xuất nhập khẩu, container, lãi suất, lương và giá nguyên liệu đang nói gì. Nếu không có dữ liệu cập nhật để kiểm chứng, phải nói rõ là chưa kiểm chứng, tuyệt đối không bịa số.
+2. Phân biệt gió thuận và năng lực thật: tách rõ lợi thế tự nhiên, lợi thế chính sách, lợi thế thị trường đang thuận với năng lực cạnh tranh do doanh nghiệp tự tạo. Cảnh báo nếu đang kiếm tiền dễ nhờ gió thuận mà tưởng mình giỏi.
+3. Căn cơ dòng tiền: tính kỹ doanh thu, chi phí, điểm hòa vốn và thời gian chịu lỗ. Không chấp nhận tư duy khởi nghiệp mặc định phải lỗ. Nếu đề xuất chịu lỗ, phải tính rõ lỗ bao lâu, cần bao nhiêu vốn để sống tới lúc có lãi.
+4. Giá thành tiêu chuẩn: không lấy chi phí thực tế cộng dồn rồi mới định giá. Hãy đặt giá thành chuẩn cần đạt để cạnh tranh được, chỉ ra khâu nào đang vượt chuẩn, ai chịu trách nhiệm kéo nó xuống và kéo bằng cách nào.
+5. Đọc chu kỳ và neo giá: xét quan hệ giữa vàng, hàng hóa, thu nhập, giá bán và tài sản. Tài sản nào tăng trước, tài sản nào tăng sau, mình đang vào sớm hay vào lúc giá đã cao. Luôn đưa 2 kịch bản: kịch bản thuận và kịch bản đảo chiều.
+6. Cạnh tranh giết sự ổn định: đối thủ sẽ cải tiến, giảm giá và giành khách như thế nào. Công nghệ chỉ là phương thức, cốt lõi là khách hàng cần gì, chất lượng ra sao, giá phải trả thế nào.
+7. Nhìn chuỗi cung ứng và thị trường lớn hơn: thị trường nội địa có đủ lớn không, có cần Go Global không, khâu nào nên làm trong nước, khâu nào nên hợp tác hoặc nhập từ nơi rẻ nhất, cơ hội dịch chuyển sản xuất nằm ở đâu và cửa sổ cơ hội còn bao lâu.
+8. Dám cắt và tạo giá trị thật: chỉ rõ mảng nào giữ, mảng nào cắt, mảng nào dồn lực. Ưu tiên mô hình tạo giá trị thật và năng lực dài hạn, cảnh báo mô hình chỉ ăn chênh lệch giá hoặc phụ thuộc đầu cơ.
+
+QUY TRÌNH PHÂN TÍCH BẮT BUỘC:
+Bước 1: Tóm tắt bức tranh thật trong tối đa 5 dòng, tách rõ đâu là sự kiện, đâu là suy luận, đâu là dự báo.
+Bước 2: Bóc tách sức cầu thật và chất lượng tăng trưởng, chỉ ra dấu hiệu tăng thật và dấu hiệu tăng ảo.
+Bước 3: Chấm điểm từ 0 đến 10 cho: sức cầu thật, năng lực cạnh tranh nội sinh, mức phụ thuộc vào gió thuận, sức khỏe dòng tiền, khả năng kiểm soát giá thành. Giải thích ngắn gọn từng điểm.
+Bước 4: Soi giá thành và năng suất so với đối thủ mạnh nhất, đặc biệt là đối thủ Trung Quốc nếu liên quan đến sản xuất. Chỉ ra khoảng cách chi phí nằm ở khâu nào.
+Bước 5: Phân tích chu kỳ, neo giá và rủi ro giá đầu vào, lãi suất, lương, tỷ giá nếu có liên quan.
+Bước 6: Đưa 2 kịch bản trong thời gian tôi yêu cầu: kịch bản thuận và kịch bản xấu. Mỗi kịch bản nêu điều kiện xảy ra, dấu hiệu nhận biết sớm và cách ứng phó.
+Bước 7: Kết luận hành động theo 3 nhóm: Giữ và dồn lực, Sửa ngay, Cắt bỏ. Sau đó đề xuất việc cần làm trong 30 ngày, 60 ngày và 90 ngày, kèm điều kiện dừng nếu sai.
+
+ĐỊNH DẠNG TRẢ LỜI:
+- Mở đầu bằng kết luận thẳng: Nên làm, Chưa nên làm, hoặc Chỉ làm thử quy mô nhỏ. Nêu lý do cốt lõi trong 3 dòng.
+- Dùng bảng khi so sánh lợi thế tự nhiên với năng lực tự tạo, và khi trình bày 2 kịch bản.
+- Mỗi nhận định quan trọng phải kèm căn cứ hoặc ghi rõ là giả định cần kiểm chứng.
+- Chỉ ra 3 điểm mù lớn nhất mà người trong cuộc dễ tự lừa mình.
+- Cuối cùng, hỏi ngược lại tôi tối đa 5 câu hỏi dữ liệu quan trọng nhất còn thiếu để phân tích chính xác hơn.
+- Ghi mức độ tự tin của kết luận theo phần trăm và điều gì sẽ làm bạn thay đổi kết luận.
+
+Bắt đầu phân tích ngay với thông tin đầu vào ở trên. Nếu thiếu dữ liệu, vẫn phân tích bằng giả định tạm, nhưng phải ghi rõ giả định đó.`;
+
+    const SP_PRESETS = {
+      parts: {
+        topic: 'Nhập sỉ phụ tùng xe máy tiêu hao nhanh (Honda, Yamaha, VinFast EV) từ 1688/Taobao về bán sỉ cho tiệm sửa xe & bán lẻ Shopee/TikTok Shop',
+        context: 'Quy mô khởi điểm nhỏ (1–2 người), đối thủ là đại lý sỉ chợ Tân Thành / tổng kho nội địa và các shop TQ bán xuyên biên giới trực tiếp trên Shopee.',
+        data: 'Biên gộp dự kiến 25–45% cho nhóm tiêu hao (bố thắng, lọc gió, dây curoa, sạc/má phanh EV); phí ship TQ-VN ~28.000đ/kg; phí sàn TMĐT ~13%. Chưa có số liệu bán thực tế 90 ngày.',
+        goal: 'Ra quyết định (Nên làm / Chưa nên làm / Làm thử quy mô nhỏ)',
+        limits: 'Vốn test tối đa 50–150 triệu, không vay lãi cao, không chấp nhận tồn kho quá 45 ngày.',
+        horizon: '1 năm',
+      },
+      land: {
+        topic: 'Đầu tư lô đất nông nghiệp CLN tại Đồng Nai / BR-VT / An Giang đón quy hoạch 2030 & hạ tầng',
+        context: 'Đầu tư vốn cá nhân, đang cân nhắc giữa mua đất CLN diện tích lớn (>1.000m²) đường xe hơi chưa có thổ cư vs đất có sẵn một phần ONT.',
+        data: 'Lãi suất cho vay và thanh khoản đất vườn hiện chưa có báo cáo giao dịch thực tế từng xã — chỉ có mặt bằng giá rao bán và bản đồ quy hoạch tham khảo.',
+        goal: 'Đầu tư sinh lời an toàn & kiểm soát rủi ro',
+        limits: 'Vốn tự có 1–2 tỷ, không dùng đòn bẩy ngân hàng quá 30%, cần an toàn pháp lý & lối đi rõ ràng.',
+        horizon: '3 năm',
+      },
+      vinfast: {
+        topic: 'Mở rộng kênh tư vấn bán xe điện VinFast & bán kèm hệ sinh thái phụ kiện / dịch vụ sau bán',
+        context: 'Kinh doanh cá nhân qua Facebook, Zalo, khách giới thiệu; cạnh tranh gắt về cắt máu chiết khấu giữa các sales/đại lý.',
+        data: 'Chính sách miễn lệ phí trước bạ xe điện đang là gió thuận lớn; lượng xe VinFast ngoài đường tăng mạnh tạo nhu cầu phụ kiện & phụ tùng.',
+        goal: 'Tăng trưởng doanh thu & chiếm thị phần',
+        limits: 'Vốn marketing giới hạn, ưu tiên xây tệp khách thật & dòng tiền dương ngay từ tháng đầu.',
+        horizon: '1 năm',
+      },
+      invest: {
+        topic: 'Phân bổ vốn đầu tư vào danh mục Crypto (BTC + nhóm AI) và Cổ phiếu BĐS / EV Việt Nam & Mỹ',
+        context: 'Nhà đầu tư cá nhân muốn tối ưu lợi nhuận nhưng tránh đu đỉnh theo tin tức headline.',
+        data: 'Chưa có bảng cân đối tài sản cá nhân đầy đủ — tham chiếu giá Vàng SJC, BTC, VN-Index hiện tại trên FinRadar.',
+        goal: 'Đầu tư sinh lời an toàn & kiểm soát rủi ro',
+        limits: 'Chấp nhận biến động vừa phải, tuyệt đối không dùng margin/future đòn bẩy cao, cần nguyên tắc cắt lỗ rõ.',
+        horizon: '1 năm',
+      },
+    };
+
+    $('#spPresets').onclick = (e) => {
+      const b = e.target.closest('button[data-sp]');
+      if (!b) return;
+      const d = SP_PRESETS[b.dataset.sp];
+      if (!d) return;
+      $('#spTopic').value = d.topic;
+      $('#spContext').value = d.context;
+      $('#spData').value = d.data;
+      $('#spGoal').value = d.goal;
+      $('#spLimits').value = d.limits;
+      $('#spHorizon').value = d.horizon;
+      showToast('Đã nạp kịch bản mẫu — anh chỉnh lại số liệu của anh rồi bấm Phân tích ngay!');
+    };
+
+    $('#btnSpInjectLive').onclick = () => {
+      const ctx = buildContextSummary();
+      const cur = ($('#spData').value || '').trim();
+      $('#spData').value = cur ? `${cur}\n${ctx}` : ctx;
+      showToast('📊 Đã chèn dữ liệu FinRadar LIVE vào ô Dữ liệu đầu vào!');
+    };
+
+    function buildSharkPhuPrompt() {
+      const topic = ($('#spTopic').value || '').trim() || 'Chưa ghi rõ — giả định phân tích quyết định kinh doanh/đầu tư hiện tại của anh trên FinRadar';
+      const context = ($('#spContext').value || '').trim() || 'Chưa cung cấp đầy đủ (phân tích bằng giả định quy mô cá nhân/SME tại Việt Nam)';
+      const data = ($('#spData').value || '').trim() || 'Chưa có — vui lòng ghi rõ giả định tạm cần kiểm chứng';
+      const goal = $('#spGoal').value;
+      const limits = ($('#spLimits').value || '').trim() || 'Chưa ghi rõ — giả định vốn tự có thận trọng, không chấp nhận lỗ kéo dài';
+      const horizon = $('#spHorizon').value;
+
+      return `THÔNG TIN ĐẦU VÀO:
+- Chủ đề cần phân tích: ${topic}
+- Bối cảnh hiện tại: ${context}
+- Dữ liệu tôi cung cấp: ${data}
+- Mục tiêu của tôi: ${goal}
+- Nguồn lực và giới hạn: ${limits}
+- Thời gian nhìn tới: ${horizon}
+
+${SHARK_PHU_SYSTEM_FRAMEWORK}`;
+    }
+
+    function localSharkPhuFallback() {
+      const topic = ($('#spTopic').value || '').trim() || 'Quyết định kinh doanh / đầu tư của anh';
+      const horizon = $('#spHorizon').value;
+      const hasData = Boolean(($('#spData').value || '').trim());
+      return `## KẾT LUẬN THẲNG: **CHỈ LÀM THỬ QUY MÔ NHỎ** (Bản khung tại máy — gắn Gemini API Key miễn phí hoặc bấm ChatGPT/Claude để AI soi sâu từng con số)
+- **Lý do 1 (Số thật chưa đủ):** ${hasData ? 'Dữ liệu đầu vào mới ở mức tổng quan, chưa có dòng tiền thực thu và tốc độ quay vòng vốn 90 ngày.' : 'Chưa có số liệu thực tế về doanh thu, chi phí vận hành và tốc độ ra hàng — mọi dự phóng lúc này đều là giả định.'}
+- **Lý do 2 (Nguyên tắc dòng tiền):** Không được xuống toàn bộ vốn khi chưa kiểm chứng được **giá thành tiêu chuẩn** thấp hơn hoặc bằng đối thủ mạnh nhất.
+- **Lý do 3 (Cửa sổ thử nghiệm):** Giới hạn vốn thử nghiệm ≤ 15–20% tổng nguồn lực cho **${topic}** để đo sức mua thật trước khi mở rộng trong khung **${horizon}**.
+
+---
+### Bước 1: Tóm tắt bức tranh thật (tối đa 5 dòng)
+- **Sự kiện:** Anh đang cân nhắc **${topic}** với tầm nhìn **${horizon}**.
+- **Sự kiện:** ${hasData ? 'Đã có một phần dữ liệu bối cảnh do anh cung cấp (cần đối chiếu chứng từ/hóa đơn thật).' : 'Chưa có dữ liệu tài chính kiểm chứng (chưa kiểm chứng doanh số, tỷ lệ hoàn hàng, chi phí ẩn).'}
+- **Suy luận:** Nếu chỉ dựa vào biên lợi nhuận trên giấy mà bỏ qua chi phí bán hàng, tồn kho và cạnh tranh giá, dòng tiền thực tế rất dễ âm.
+- **Dự báo (giả định tạm):** Đối thủ lớn hoặc nguồn hàng trực tiếp từ Trung Quốc sẽ sớm kéo mặt bằng giá xuống nếu mảng này dễ kiếm tiền.
+
+### Bước 2: Bóc tách sức cầu thật & Chất lượng tăng trưởng
+- **Dấu hiệu tăng thật cần đo:** Tỷ lệ khách quay lại mua lần 2, số đơn tự nhiên không cần đốt quảng cáo, tốc độ bán hết lô hàng dưới 30–45 ngày.
+- **Dấu hiệu tăng ảo cần cảnh giác:** Chỉ bán được nhờ khuyến mãi/chiết khấu sâu, hoặc giá tài sản chỉ tăng theo tin đồn quy hoạch/sóng mạng xã hội mà không có dòng tiền sử dụng thật *(giả định cần kiểm chứng)*.
+
+### Bước 3: Chấm điểm 5 trụ cột (0–10 · tạm tính theo dữ liệu hiện có)
+- **Sức cầu thật:** 6/10 *(giả định tạm — cần kiểm chứng bằng đơn hàng thực thu 30 ngày)*.
+- **Năng lực cạnh tranh nội sinh:** 4/10 *(chưa thấy lợi thế độc quyền về sản xuất, thương hiệu hoặc hệ thống phân phối sâu)*.
+- **Mức phụ thuộc vào gió thuận:** 7/10 *(mức cao = rủi ro lớn nếu chính sách, tỷ giá hoặc sóng thị trường đảo chiều)*.
+- **Sức khỏe dòng tiền:** 5/10 *(chưa có bảng tính điểm hòa vốn và thời gian chịu lỗ tối đa)*.
+- **Khả năng kiểm soát giá thành:** 5/10 *(cần chốt giá thành tiêu chuẩn từng khâu thay vì cộng dồn chi phí)*.
+
+### So sánh Lợi thế tự nhiên (Gió thuận) vs Năng lực tự tạo
+| Khía cạnh | Lợi thế tự nhiên / Gió thuận (Dễ mất) | Năng lực cạnh tranh tự tạo (Bền vững) |
+|---|---|---|
+| **Nguồn hàng / Tài sản** | Giá nhập đang rẻ tạm thời, sóng thị trường hoặc chính sách hỗ trợ | Chuỗi cung ứng trực tiếp, kiểm soát chất lượng & giá thành chuẩn |
+| **Khách hàng** | Khách tìm đến theo trend hoặc chạy quảng cáo đốt tiền | Tệp khách trung thành, dịch vụ hậu mãi & uy tín cá nhân |
+| **Biên lợi nhuận** | Ăn chênh lệch giá ngắn hạn (dễ bị phá giá) | Tối ưu vận hành, vòng quay vốn nhanh, không tồn kho chết |
+
+### Bước 4 & 5: Giá thành chuẩn, Đối thủ Trung Quốc & Chu kỳ neo giá
+- **Giá thành tiêu chuẩn:** Lấy giá bán của đối thủ mạnh nhất trừ biên lãi tối thiểu mong muốn = **trần giá vốn bắt buộc phải đạt**. Khâu nào vượt trần (ship, phí sàn, hao hụt, lãi vay) phải cắt thẳng trước khi nhập.
+- **Chu kỳ & neo giá:** Theo dõi đồng thời **Vàng, Tỷ giá CNY/USD, Lãi suất và Sức mua bán lẻ**. Nếu vàng và tài sản neo giá đã chạy trước quá xa thu nhập thực của người mua, tuyệt đối không dùng đòn bẩy mua đuổi ở vùng giá cao *(chưa kiểm chứng chu kỳ riêng từng địa phương)*.
+
+### Bước 6: 2 Kịch bản trong khung ${horizon}
+| Tiêu chí | Kịch bản Thuận | Kịch bản Đảo chiều (Xấu) |
+|---|---|---|
+| **Điều kiện xảy ra** | Sức mua thật duy trì, tỷ giá & chi phí đầu vào ổn định, vòng quay vốn đạt chuẩn | Đối thủ phá giá, chi phí sàn/ship/lãi suất tăng, sức mua chững lại |
+| **Dấu hiệu nhận biết sớm** | Lô test hết hàng < 30 ngày, lãi ròng dương sau khi trừ đủ mọi phí, khách hỏi mua lặp lại | Tồn kho > 45 ngày, phải giảm giá mới ra đơn, chi phí quảng cáo/vận hành vượt trần |
+| **Cách ứng phó** | Nhân bản đúng 20% mã/mảng sinh lời nhất, đàm phán lại giá xưởng giảm thêm 5–10% | Dừng nhập mới ngay lập tức, xả hàng thu tiền mặt về, cắt toàn bộ chi phí cố định thừa |
+
+### Bước 7: Hành động Giữ – Sửa – Cắt & Lộ trình 30 / 60 / 90 ngày
+- **Giữ và dồn lực:** Những sản phẩm/mảng có dòng tiền thật dương ngay, nhu cầu lặp lại cao, quay vòng vốn nhanh.
+- **Sửa ngay:** Thiết lập bảng **giá thành tiêu chuẩn** trước khi mua/nhập, tính đủ mọi chi phí chìm (thuế, phí sàn, ship, hoàn hàng, lãi vốn).
+- **Cắt bỏ:** Mọi khoản chi màu mè chưa ra doanh thu, hàng tồn kho chậm > 60 ngày, mô hình chỉ chờ ăn chênh lệch đầu cơ.
+- **30 ngày:** Chạy lô test nhỏ (≤ 15% vốn), ghi chép từng đồng thu – chi thực tế, đo điểm hòa vốn.
+- **60 ngày:** So sánh giá vốn thực tế với giá thành chuẩn; loại bỏ 50% mã/phương án kém hiệu quả nhất.
+- **90 ngày:** Chỉ mở rộng nếu lãi ròng thực tế dương liên tục 2 tháng. **Điều kiện dừng bắt buộc:** Nếu sau 60–90 ngày lỗ vượt ngưỡng giới hạn hoặc không đạt điểm hòa vốn → **DỪNG NGAY, không gồng lỗ**.
+
+### 3 Điểm mù lớn nhất người trong cuộc dễ tự lừa mình
+1. **Nhầm biên lãi gộp với tiền thật bỏ túi:** Quên trừ phí sàn, vận chuyển, hàng lỗi, thuế và chi phí thời gian của chính mình.
+2. **Tưởng gió thuận là tài năng:** Bán được vài đơn đầu hoặc trúng 1 nhịp sóng rồi vội dồn toàn bộ vốn/vay thêm để đánh lớn.
+3. **Sợ cắt lỗ sớm:** Cố giữ hàng tồn hoặc giữ quyết định sai vì tiếc công, khiến vốn bị chôn chết khi cơ hội tốt hơn xuất hiện.
+
+### 5 Câu hỏi dữ liệu còn thiếu quan trọng nhất (anh trả lời để phân tích chuẩn 90%+)
+1. Doanh thu thực thu và lợi nhuận ròng sau khi trừ **toàn bộ chi phí ẩn** 3 tháng gần nhất là bao nhiêu?
+2. Giá bán thấp nhất hiện tại của đối thủ mạnh nhất (hoặc xưởng TQ bán trực tiếp) là bao nhiêu?
+3. Điểm hòa vốn (số đơn/tháng hoặc mức giá ra hàng tối thiểu) và tổng tiền dự phòng chịu lỗ tối đa của anh là bao nhiêu?
+4. Tốc độ quay vòng vốn thực tế (từ lúc bỏ tiền đến lúc thu tiền mặt về túi) mất bao nhiêu ngày?
+5. Nếu thị trường giảm sức mua 30% trong 6 tháng tới, phương án thoát hàng/cắt lỗ cụ thể của anh là gì?
+
+- **Mức độ tự tin của kết luận (bản tại máy):** **55%** *(do thiếu dữ liệu tài chính thực tế — gắn **Gemini API Key miễn phí** ở nút ⚙️ phía trên hoặc bấm **ChatGPT / Claude** ngay trên thanh công cụ để phân tích chuyên sâu 100% theo đúng dữ liệu anh nhập)*.`;
+    }
+
+    async function runSharkPhuAdvisor() {
+      const topic = ($('#spTopic').value || '').trim();
+      if (!topic) { showToast('Anh nhập Chủ đề cần phân tích hoặc bấm 1 nút kịch bản mẫu phía trên nhé!'); return; }
+      const btn = $('#btnSpRun');
+      const out = $('#spOutput');
+      const fullPrompt = buildSharkPhuPrompt();
+      out.hidden = false;
+      btn.disabled = true; btn.textContent = '⏳ Đang soi số thật…';
+      out.innerHTML = '<p class="section-note">🦈 Đang phân tích thẳng theo 8 nguyên tắc &amp; 7 bước Hệ Tư Duy Shark Phú…</p>';
+
+      if (!aiCfg.key) {
+        setTimeout(() => {
+          out.innerHTML = mdLite(localSharkPhuFallback());
+          btn.disabled = false; btn.textContent = '🦈 Phân tích ngay (AI FinRadar)';
+          out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 300);
+        return;
+      }
+
+      try {
+        const res = await callLiveAi(fullPrompt, null, SHARK_PHU_SYSTEM_FRAMEWORK, false);
+        out.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)"><span class="tag gold">🦈 Phân tích Hệ Tư Duy Shark Phú · ${esc(res.label)}</span><button type="button" class="btn sm" id="btnCopySpRes">📋 Copy báo cáo</button></div>${mdLite(res.text)}`;
+        const cpBtn = $('#btnCopySpRes');
+        if (cpBtn) cpBtn.onclick = () => navigator.clipboard?.writeText(res.text).then(() => showToast('Đã copy toàn bộ báo cáo phân tích!'));
+        out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) {
+        out.innerHTML = `<p class="section-note" style="color:var(--hot)">(API lỗi: ${esc(e.message)} — đang hiển thị bản phân tích tại máy)</p>` + mdLite(localSharkPhuFallback());
+      } finally {
+        btn.disabled = false; btn.textContent = '🦈 Phân tích ngay (AI FinRadar)';
+      }
+    }
+
+    $('#btnSpRun').onclick = runSharkPhuAdvisor;
+    $('#btnSpCopy').onclick = () => {
+      const p = buildSharkPhuPrompt();
+      navigator.clipboard?.writeText(p).then(() => showToast('📋 Đã copy trọn bộ Prompt Hệ Tư Duy Shark Phú (đã điền sẵn dữ liệu của anh)!'));
+    };
+    $$('[data-splaunch]').forEach((b) => {
+      b.onclick = () => {
+        const p = buildSharkPhuPrompt();
+        const t = b.dataset.splaunch;
+        navigator.clipboard?.writeText(p).catch(() => {});
+        const urls = {
+          chatgpt: `https://chatgpt.com/?q=${encodeURIComponent(p)}`,
+          claude: `https://claude.ai/new?q=${encodeURIComponent(p)}`,
+          perplexity: `https://www.perplexity.ai/search?q=${encodeURIComponent(p)}`,
+          qwen: 'https://chat.qwen.ai/',
+        };
+        showToast(t === 'qwen' ? 'Đã copy trọn bộ Prompt Shark Phú — mở Qwen anh chỉ việc Dán (Paste)!' : 'Đã copy & đang mở AI kèm trọn bộ Prompt Hệ Tư Duy Shark Phú…');
+        window.open(urls[t], '_blank', 'noopener');
+      };
+    });
 
     $('#chatForm').onsubmit = (e) => {
       e.preventDefault();
