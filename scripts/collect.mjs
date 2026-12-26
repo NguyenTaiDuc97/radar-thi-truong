@@ -1852,19 +1852,29 @@ async function collectMotoPartsLive(errors) {
         const [wsRes, shRes] = await Promise.allSettled([websosanh(sp.q), shopeeHints(sp.q)]);
         const ws = wsRes.status === 'fulfilled' ? wsRes.value : [];
         const hints = shRes.status === 'fulfilled' ? shRes.value : [];
-        // Lọc giá ngoại lai (tránh dính cả chiếc xe hoặc ốc vít lẻ)
+        // Lọc giá ngoại lai (tránh dính cả chiếc xe hoặc ốc vít lẻ) và sắp xếp giá rẻ nhất lên đầu
         const loBound = sp.base * 0.35, hiBound = sp.base * 2.8;
-        const prices = ws.map((x) => x.price).filter((p) => p >= loBound && p <= hiBound).sort((a, b) => a - b);
+        const valid = ws.filter((x) => x.price >= loBound && x.price <= hiBound).sort((a, b) => a.price - b.price);
+        const prices = valid.map((x) => x.price);
         const shops = ws.reduce((a, x) => a + (x.merchants || 1), 0);
         if (prices.length || hints.length) {
           const mid = prices.length ? prices[Math.floor(prices.length / 2)] : (items[sp.id]?.vn_mid || null);
+          const vnOffers = valid.slice(0, 3).map((x) => ({
+            price: x.price,
+            seller: x.seller || 'Shop VN',
+            name: (x.name || '').slice(0, 90),
+            url: x.url || '',
+          })).filter((x) => x.url);
+          const bestVn = vnOffers[0] || items[sp.id]?.best_vn || null;
           items[sp.id] = {
             vn_min: prices.length ? prices[0] : (items[sp.id]?.vn_min || null),
             vn_mid: mid,
             vn_max: prices.length ? prices[prices.length - 1] : (items[sp.id]?.vn_max || null),
             shops: shops || items[sp.id]?.shops || 0,
             hints: hints.length ? hints.slice(0, 5) : (items[sp.id]?.hints || []),
-            sample_url: ws[0]?.url || items[sp.id]?.sample_url || '',
+            best_vn: bestVn,
+            vn_offers: vnOffers.length ? vnOffers : (items[sp.id]?.vn_offers || []),
+            sample_url: bestVn?.url || ws[0]?.url || items[sp.id]?.sample_url || '',
           };
           liveOk++;
         }

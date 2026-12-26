@@ -146,6 +146,11 @@
   .src-btns{display:flex;gap:4px;flex-wrap:wrap}
   .src-btn{padding:3px 6px;border-radius:3px;border:1px solid var(--line-strong);background:var(--panel-2);color:var(--ink-2);font:600 10.5px/1.2 var(--font-mono);cursor:pointer;white-space:nowrap}
   .src-btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+  .src-btn.best{background:var(--up);border-color:var(--up);color:#fff;font-weight:700}
+  .src-btn.best:hover{filter:brightness(1.08);color:#fff}
+  .src-btn.live{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .best-rec{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:3px;background:var(--up-soft);border:1px solid color-mix(in srgb,var(--up) 35%,transparent);font-size:11px}
+  .best-rec b{font-size:11.5px;color:var(--up)}
 
   .news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
   .news-it{padding:10px 12px;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius-sm)}
@@ -543,16 +548,41 @@ async function loadLiveMarketPrices() {
           if (lv.vn_max > 0) p.vnMaxLive = lv.vn_max;
           p.liveShops = lv.shops || 0;
           p.liveHints = lv.hints || [];
-          p.sampleUrl = lv.sample_url || '';
+          p.bestVn = lv.best_vn || null;
+          p.vnOffers = lv.vn_offers || [];
+          p.sampleUrl = lv.best_vn?.url || lv.sample_url || '';
           if (lv.vn_mid > 0) p.vnRetail = Math.round(lv.vn_mid / 1000) * 1000;
         }
         const stamp = j.updated_at ? new Date(j.updated_at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : 'LIVE';
-        $('#kpiModeNote').textContent = `Đã đồng bộ giá LIVE VN (${j.live_count || 30} SKU · ${stamp})`;
+        $('#kpiModeNote').textContent = `Đã đồng bộ giá & link mua LIVE VN (${j.live_count || 30} SKU · ${stamp})`;
         renderAll();
         return;
       }
     } catch {}
   }
+}
+
+function buildBuyLinks(p, c) {
+  const vnQ = `${p.name} ${p.brand}`.replace(/\([^)]*\)/g, '').trim();
+  const u1688 = `https://s.1688.com/selloffer/offer_search.htm?keywords=${encodeURIComponent(p.zh)}&sortType=va_rmb_price&descendOrder=false`;
+  const uTb = `https://s.taobao.com/search?q=${encodeURIComponent(p.zh)}&sort=price-asc`;
+  const uShopee = `https://shopee.vn/search?keyword=${encodeURIComponent(vnQ)}&sortBy=sales`;
+  const uLazada = `https://www.lazada.vn/catalog/?q=${encodeURIComponent(vnQ)}&sort=priceasc`;
+  const bestVn = p.bestVn && p.bestVn.url ? p.bestVn : null;
+  const vnLiveUrl = bestVn ? bestVn.url : uShopee;
+
+  const opts = [
+    { key: '1688', price: c.landedCn, label: 'Nhập 1688 (về tay)', shortLabel: 'Nhập 1688', url: u1688 },
+    { key: 'vn_si', price: p.vnBuy, label: 'Lấy sỉ nội địa VN', shortLabel: 'Sỉ VN', url: vnLiveUrl },
+  ];
+  if (bestVn && bestVn.price > 0) {
+    opts.push({ key: 'vn_live', price: bestVn.price, label: `Mua online VN (${bestVn.seller})`, shortLabel: 'Shop VN LIVE', url: bestVn.url });
+  }
+  opts.sort((a, b) => a.price - b.price);
+  const best = opts[0];
+  const second = opts[1];
+  const saveVnd = Math.max(0, (second?.price || 0) - best.price);
+  return { u1688, uTb, uShopee, uLazada, bestVn, best, saveVnd };
 }
 
 function renderKpis() {
@@ -581,6 +611,7 @@ function renderHotGrid() {
 
   $('#hotGrid').innerHTML = list.map(({ p, c }) => {
     const bCls = p.brand === 'Honda' ? 'honda' : p.brand === 'Yamaha' ? 'yamaha' : 'vinfast';
+    const lk = buildBuyLinks(p, c);
     return `<div class="hot-card" data-pick="${p.id}">
       <div class="htop">
         <div>
@@ -597,14 +628,21 @@ function renderHotGrid() {
         <div><div class="k">Sỉ nội địa VN</div><div class="v">${fmtK(p.vnBuy)}</div></div>
         <div><div class="k">${channel === 'wholesale' ? 'Bán sỉ thợ' : 'Bán lẻ LIVE'}</div><div class="v pos">${fmtK(c.sellPrice)}</div></div>
       </div>
-      <div class="meta" style="display:flex;justify-content:space-between;gap:6px">
-        <span>Nhập test: <b>${esc(p.moq)}</b>${p.liveShops ? ` · ${p.liveShops} shop VN` : ''}</span>
-        <span class="${c.betterSource === 'TQ' ? 'pos' : 'neg'}">${c.betterSource === 'TQ' ? `Nhập 1688 rẻ hơn ${fmtK(c.saveDiff)}` : `Lấy sỉ VN rẻ hơn ${fmtK(-c.saveDiff)}`}</span>
+      <div class="best-rec">
+        <span>🏆 Đề xuất: <b>${esc(lk.best.shortLabel)} (${fmtK(lk.best.price)})</b>${lk.saveVnd >= 1000 ? ` · Rẻ hơn ${fmtK(lk.saveVnd)}` : ''}</span>
+        <a class="src-btn best" href="${lk.best.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Mua giá tốt ↗</a>
+      </div>
+      <div class="src-btns" style="margin-top:2px">
+        ${lk.bestVn ? `<a class="src-btn live" href="${lk.bestVn.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">VN rẻ nhất ${fmtK(lk.bestVn.price)} ↗</a>` : ''}
+        <a class="src-btn" href="${lk.u1688}" target="_blank" rel="noopener" onclick="event.stopPropagation()">1688↑</a>
+        <a class="src-btn" href="${lk.uShopee}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Shopee</a>
+        <span class="meta" style="margin-left:auto">MOQ ${esc(p.moq)}${p.liveShops ? ` · ${p.liveShops} shop` : ''}</span>
       </div>
     </div>`;
   }).join('');
 
   $('#hotGrid').onclick = (e) => {
+    if (e.target.closest('a,button')) return;
     const card = e.target.closest('[data-pick]');
     if (!card) return;
     selectSkuForCalc(card.dataset.pick, true);
@@ -639,11 +677,10 @@ function renderTable() {
     ${th('Tổng vốn TQ về tay', 'landedCn', 'num')}
     ${th(channel === 'wholesale' ? 'Bán sỉ cuối' : 'Bán lẻ cuối', 'sellPrice', 'num')}
     ${th('Lãi ròng / Biên %', 'marginPct', 'num')}
-    <th>Nguồn 1688 / Taobao</th>
+    <th>Link mua ONLINE · Đề xuất tốt nhất</th>
   </tr></thead><tbody>` + (rows.length ? rows.map(({ p, c }) => {
     const bCls = p.brand === 'Honda' ? 'honda' : p.brand === 'Yamaha' ? 'yamaha' : 'vinfast';
-    const u1688 = `https://s.1688.com/selloffer/offer_search.htm?keywords=${encodeURIComponent(p.zh)}`;
-    const uTb = `https://s.taobao.com/search?q=${encodeURIComponent(p.zh)}`;
+    const lk = buildBuyLinks(p, c);
     return `<tr data-id="${p.id}" class="${p.id === selectedId ? 'sel' : ''}">
       <td>
         <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px;flex-wrap:wrap">
@@ -685,12 +722,17 @@ function renderTable() {
         <div class="meta ${c.marginPct >= 22 ? 'pos' : 'neg'}">${c.marginPct.toFixed(1)}%</div>
       </td>
       <td>
-        <div class="src-btns">
-          <a class="src-btn" href="${u1688}" target="_blank" rel="noopener" onclick="event.stopPropagation()">1688 ↗</a>
-          <a class="src-btn" href="${uTb}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Taobao ↗</a>
-          <button type="button" class="src-btn" data-copy="${esc(p.zh)}">📋 Copy TQ</button>
+        <div class="src-btns" style="margin-bottom:4px">
+          <a class="src-btn best" href="${lk.best.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(lk.best.label)}">🏆 ${esc(lk.best.shortLabel)} (${fmtK(lk.best.price)}) ↗</a>
         </div>
-        <div class="meta" style="margin-top:3px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.zh)}</div>
+        <div class="src-btns">
+          ${lk.bestVn ? `<a class="src-btn live" href="${lk.bestVn.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${esc(lk.bestVn.name || lk.bestVn.seller)}">VN LIVE ${fmtK(lk.bestVn.price)} ↗</a>` : ''}
+          <a class="src-btn" href="${lk.u1688}" target="_blank" rel="noopener" onclick="event.stopPropagation()">1688↑</a>
+          <a class="src-btn" href="${lk.uTb}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Taobao↑</a>
+          <a class="src-btn" href="${lk.uShopee}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Shopee</a>
+          <button type="button" class="src-btn" data-copy="${esc(p.zh)}">📋 TQ</button>
+        </div>
+        ${lk.bestVn ? `<div class="meta" style="margin-top:3px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Shop rẻ nhất VN: ${esc(lk.bestVn.seller)}</div>` : `<div class="meta" style="margin-top:3px;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.zh)}</div>`}
       </td>
     </tr>`;
   }).join('') : '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">Không tìm thấy phụ tùng phù hợp</td></tr>') + '</tbody>';
@@ -750,6 +792,10 @@ function renderBatchCalc() {
   const platFee = channel === 'wholesale' ? 0 : revenue * prm.platPct;
   const netProfit = revenue - totalCostCn - platFee;
   const roi = totalCostCn > 0 ? (netProfit / totalCostCn) * 100 : 0;
+  const lk = buildBuyLinks(p, { landedCn: unitCostCn });
+  const offersHtml = (p.vnOffers || []).slice(0, 3).map((o, idx) =>
+    `<a class="src-btn live" href="${o.url}" target="_blank" rel="noopener">#${idx + 1} VN ${fmtK(o.price)} · ${esc(o.seller.slice(0, 18))} ↗</a>`
+  ).join('');
 
   $('#calcRes').innerHTML = `
     <div style="font-weight:700;font-size:13.5px;color:var(--accent)">📦 Dự toán lô ${qty} bộ · ${esc(p.name)}</div>
@@ -759,7 +805,18 @@ function renderBatchCalc() {
     <div class="calc-row"><span><b>TỔNG VỐN NHẬP TQ VỀ TAY</b> (${fmtVnd(unitCostCn)}/bộ)</span><b style="color:var(--accent)">${fmtVnd(totalCostCn)}</b></div>
     <div class="calc-row"><span>So nếu lấy sỉ nội địa VN (${fmtK(p.vnBuy)}/bộ)</span><b class="${totalCostCn < totalCostVn ? 'pos' : 'neg'}">${fmtVnd(totalCostVn)} (${totalCostCn < totalCostVn ? 'TQ rẻ hơn ' + fmtVnd(totalCostVn - totalCostCn) : 'VN rẻ hơn ' + fmtVnd(totalCostCn - totalCostVn)})</b></div>
     <div class="calc-row"><span>Doanh thu bán ra (${fmtVnd(sell)}/bộ)${platFee ? ' · trừ phí sàn ' + fmtK(platFee) : ''}</span><b>${fmtVnd(revenue - platFee)}</b></div>
-    <div class="calc-row" style="font-size:14px"><span><b>LÃI RÒNG DỰ KIẾN CẢ LÔ</b></span><b class="${netProfit > 0 ? 'pos' : 'neg'}">${netProfit >= 0 ? '+' : ''}${fmtVnd(netProfit)} (ROI ${roi.toFixed(1)}%)</b></div>`;
+    <div class="calc-row" style="font-size:14px"><span><b>LÃI RÒNG DỰ KIẾN CẢ LÔ</b></span><b class="${netProfit > 0 ? 'pos' : 'neg'}">${netProfit >= 0 ? '+' : ''}${fmtVnd(netProfit)} (ROI ${roi.toFixed(1)}%)</b></div>
+    <div class="best-rec" style="margin-top:4px">
+      <span>🏆 <b>Đề xuất rẻ nhất:</b> ${esc(lk.best.label)} · <b>${fmtVnd(lk.best.price)}/bộ</b>${lk.saveVnd >= 1000 ? ` (tiết kiệm ${fmtK(lk.saveVnd)}/bộ)` : ''}</span>
+      <a class="src-btn best" href="${lk.best.url}" target="_blank" rel="noopener">Mở link mua giá tốt nhất ↗</a>
+    </div>
+    <div class="src-btns" style="margin-top:2px">
+      ${offersHtml}
+      <a class="src-btn" href="${lk.u1688}" target="_blank" rel="noopener">1688 (Giá thấp→cao) ↗</a>
+      <a class="src-btn" href="${lk.uTb}" target="_blank" rel="noopener">Taobao (Giá thấp→cao) ↗</a>
+      <a class="src-btn" href="${lk.uShopee}" target="_blank" rel="noopener">Shopee VN ↗</a>
+      <a class="src-btn" href="${lk.uLazada}" target="_blank" rel="noopener">Lazada VN ↗</a>
+    </div>`;
 }
 
 // ========== TIN NÓNG PHỤ TÙNG XE MÁY LIVE ==========
@@ -789,10 +846,11 @@ async function loadNews() {
 // Export CSV
 $('#btnExportCsv').onclick = () => {
   const prm = getParams();
-  const rows = [['Hang', 'Nhom', 'Hang Hot', 'Ten phu tung', 'Dong xe', 'Si noi dia VN', 'Ban si tho', 'Ban le cuoi', 'Gia 1688 (Te)', 'Can nang (kg)', 'Tong von TQ ve tay', 'Lai rong', 'Bien lai %', 'Tu khoa TQ']];
+  const rows = [['Hang', 'Nhom', 'Hang Hot', 'Ten phu tung', 'Dong xe', 'Si noi dia VN', 'Ban si tho', 'Ban le cuoi', 'Gia 1688 (Te)', 'Can nang (kg)', 'Tong von TQ ve tay', 'Lai rong', 'Bien lai %', 'De xuat re nhat', 'Link mua gia tot nhat', 'Tu khoa TQ']];
   for (const p of PARTS) {
     const c = calcPart(p, prm);
-    rows.push([p.brand, p.cat, p.tier, p.name, p.models, p.vnBuy, p.vnWholesale, p.vnRetail, p.cnYuan, p.kg, Math.round(c.landedCn), Math.round(c.netProfitCn), c.marginPct.toFixed(1) + '%', p.zh]);
+    const lk = buildBuyLinks(p, c);
+    rows.push([p.brand, p.cat, p.tier, p.name, p.models, p.vnBuy, p.vnWholesale, p.vnRetail, p.cnYuan, p.kg, Math.round(c.landedCn), Math.round(c.netProfitCn), c.marginPct.toFixed(1) + '%', lk.best.label, lk.best.url, p.zh]);
   }
   const csv = '\uFEFF' + rows.map((r) => r.map((x) => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
@@ -828,7 +886,7 @@ $('#hotBrandTabs').onclick = (e) => {
 };
 $('#catFilter').onchange = renderTable;
 $('#searchInp').oninput = renderTable;
-$('#btnRefreshFx').onclick = fetchLiveFx;
+$('#btnRefreshFx').onclick = () => { fetchLiveFx(); loadLiveMarketPrices(); showToast('Đang đồng bộ tỷ giá CNY, giá & link mua LIVE…'); };
 $('#btnRefreshNews').onclick = loadNews;
 
 // Init + Tự động cập nhật LIVE mỗi 5 phút
@@ -838,7 +896,6 @@ renderAll();
 fetchLiveFx();
 loadLiveMarketPrices();
 loadNews();
-$('#btnRefreshFx').onclick = () => { fetchLiveFx(); loadLiveMarketPrices(); showToast('Đang đồng bộ tỷ giá CNY & giá thị trường VN LIVE…'); };
 setInterval(() => {
   if (document.visibilityState === 'visible') {
     fetchLiveFx();
