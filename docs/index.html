@@ -997,6 +997,10 @@
         <svg class="ic-svg lg" style="color:var(--accent)" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="15" cy="9" r="3"/><path d="M5 17a7 7 0 0 1 14 0"/></svg>
         <div>Đồ chơi &amp; Bé 1688<small>So giá VN × Sỉ TQ</small></div>
       </a>
+      <a class="sheet-btn" href="./phu-tung-xe-may.html" style="text-decoration:none;border-color:var(--accent);background:var(--accent-soft)">
+        <svg class="ic-svg lg" style="color:var(--accent)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>
+        <div>Phụ tùng Xe máy<small>Honda · Yamaha · VF</small></div>
+      </a>
       <a class="sheet-btn" href="./ai.html" style="text-decoration:none;border-color:var(--accent);background:var(--accent-soft)">
         <svg class="ic-svg lg" style="color:var(--accent)" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/></svg>
         <div>AI đáng thử<small>Công cụ miễn phí &amp; crypto</small></div>
@@ -1059,6 +1063,7 @@
       <a class="tab" href="./khach-hang-fb.html" style="text-decoration:none;color:var(--accent)"><svg class="ic-svg sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Khách FB ↗</a>
       <a class="tab" href="./bang-gia-xe.html" style="text-decoration:none;color:var(--accent)"><svg class="ic-svg sm" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>Giá xe VF ↗</a>
       <a class="tab" href="./do-choi-tre-em.html" style="text-decoration:none;color:var(--accent)"><svg class="ic-svg sm" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="15" cy="9" r="3"/><path d="M5 17a7 7 0 0 1 14 0"/></svg>Đồ chơi/Bé ↗</a>
+      <a class="tab" href="./phu-tung-xe-may.html" style="text-decoration:none;color:var(--accent)">🏍️ Phụ tùng ↗</a>
       <a class="tab" href="./ai.html" style="text-decoration:none;color:var(--accent)">✦ AI dùng thử ↗</a>
     </nav>
     <div class="data-stamp data-stamp-desk" id="dataStamp"></div>
@@ -2642,6 +2647,7 @@ function renderOverviewExtra() {
     { key: 'ev', tab: 'ev', title: '⚡ Xe điện & AI', sub: `${(D.ev_ai?.stocks || []).length} mã đầu ngành · ${(D.ev_ai?.hot_topics || []).length} chủ đề nóng` },
     { key: 'crypto', tab: 'crypto', title: '₿ Crypto vs BTC', sub: btc?.price_usd ? `BTC ${usd(btc.price_usd)} · ${(D.crypto?.coins || []).length} coin` : 'Theo dõi coin AI/DePIN vs BTC' },
     { key: 'ecom', tab: 'ecom', title: '🛒 TMĐT & Nguồn TQ', sub: `${(D.keywords || []).length} từ khóa · ${fmt((D.all || []).length)} sản phẩm VN` },
+    { key: 'phu-tung', href: './phu-tung-xe-may.html', title: '🏍️ Phụ tùng Xe máy Sỉ·Lẻ', sub: 'Honda · Yamaha · VinFast × 1688/Taobao · Top hot không tồn kho' },
     { key: 'ai', href: './ai.html', title: '✨ AI đáng thử', sub: 'Công cụ AI miễn phí · Hướng dẫn · AI & crypto' },
     { key: 'pf', tab: 'pf', title: '💼 Danh mục cá nhân', sub: pfItems.length ? `${pfItems.length} khoản đang theo dõi LIVE` : 'Thêm tài sản để tính lời/lỗ LIVE' },
   ];
