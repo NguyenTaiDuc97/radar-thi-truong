@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FinRadar">
+<meta name="theme-color" content="#0c0b09" id="metaTheme">
+<title>Phòng Tác Chiến Cá Nhân (War Room 4-in-1) — FinRadar Pro</title>
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+<script>
+(() => {
+  const s = localStorage.getItem('radar_theme');
+  if (s === 'dark' || s === 'light') document.documentElement.dataset.theme = s;
+  const dark = s === 'dark' || (!s && matchMedia('(prefers-color-scheme:dark)').matches);
+  document.getElementById('metaTheme').content = dark ? '#0c0b09' : '#f5f0e6';
+})();
+</script>
+<style>
+  :root{
+    --font-serif:"Newsreader",Georgia,serif;
+    --font-sans:"Be Vietnam Pro",system-ui,-apple-system,sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,monospace;
+    --bg:#f5f0e6;--panel:#fcf9f2;--panel-2:#f1eadc;--ink:#181410;--ink-2:#3f372d;--muted:#6e6354;
+    --line:rgba(24,20,16,.11);--line-strong:rgba(24,20,16,.24);--soft:#ebe3d3;
+    --accent:#9a6d1f;--accent-hover:#7c5615;--accent-soft:rgba(154,109,31,.11);--accent-ink:#fffdf8;
+    --up:#157a51;--up-soft:rgba(21,122,81,.11);--warn:#b4690e;--warn-soft:rgba(180,105,14,.13);--hot:#c23b38;--hot-soft:rgba(194,59,56,.12);
+    --blue:#1d4ed8;--blue-soft:rgba(29,78,216,.10);
+    --glass:rgba(245,240,230,.93);--radius:6px;--radius-sm:4px;--shadow:0 1px 2px rgba(24,20,16,.05),0 6px 18px rgba(24,20,16,.035);
+  }
+  @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0c0b09;--panel:#14120f;--panel-2:#1b1814;--ink:#f3ede2;--ink-2:#cfc5b4;--muted:#938876;
+    --line:rgba(212,168,83,.14);--line-strong:rgba(212,168,83,.30);--soft:#201c16;
+    --accent:#d4a853;--accent-hover:#e5be6d;--accent-soft:rgba(212,168,83,.13);--accent-ink:#120f0a;
+    --up:#34c78a;--up-soft:rgba(52,199,138,.13);--warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);--hot:#e35d5b;--hot-soft:rgba(227,93,91,.14);
+    --blue:#60a5fa;--blue-soft:rgba(96,165,250,.14);
+    --glass:rgba(12,11,9,.92);--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0c0b09;--panel:#14120f;--panel-2:#1b1814;--ink:#f3ede2;--ink-2:#cfc5b4;--muted:#938876;
+    --line:rgba(212,168,83,.14);--line-strong:rgba(212,168,83,.30);--soft:#201c16;
+    --accent:#d4a853;--accent-hover:#e5be6d;--accent-soft:rgba(212,168,83,.13);--accent-ink:#120f0a;
+    --up:#34c78a;--up-soft:rgba(52,199,138,.13);--warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);--hot:#e35d5b;--hot-soft:rgba(227,93,91,.14);
+    --blue:#60a5fa;--blue-soft:rgba(96,165,250,.14);
+    --glass:rgba(12,11,9,.92);--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg)}
+  body{margin:0;overflow-x:hidden;overflow-x:clip;max-width:100vw;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));background:radial-gradient(1100px 380px at 50% -80px,rgba(212,168,83,.09),transparent 70%),var(--bg);color:var(--ink);font:14px/1.55 var(--font-sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+
+  .topbar{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line-strong)}
+  .topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0a08;pointer-events:none;z-index:-1}
+  .topbar-in{max-width:1360px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit}.brand:hover{text-decoration:none}
+  .brand img{width:34px;height:34px;border-radius:8px;border:1px solid var(--line-strong);flex:none}
+  .brand-title{font:700 19px/1.1 var(--font-serif);letter-spacing:-.01em;white-space:nowrap}
+  .brand-sub{font:600 9px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{display:flex;gap:6px;align-items:center;flex:none}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink-2);padding:7px 11px;border-radius:var(--radius-sm);font:600 12px/1.2 var(--font-sans);cursor:pointer;white-space:nowrap;transition:.14s}
+  .btn:hover{background:var(--soft);color:var(--ink);text-decoration:none}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn.up{background:var(--up);border-color:var(--up);color:#fff}
+  .btn.danger{border-color:rgba(227,93,91,.4);color:var(--hot)}
+  .btn.sm{padding:5px 9px;font-size:11px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+
+  .wrap{max-width:1360px;margin:0 auto;padding:14px 16px 40px}
+  .wr-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .wr-tab{padding:11px 12px;border-radius:var(--radius);border:1px solid var(--line-strong);background:var(--panel);color:var(--ink-2);text-align:left;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:2px}
+  .wr-tab b{font-size:13px;color:var(--ink)}
+  .wr-tab span{font-size:11px;color:var(--muted)}
+  .wr-tab.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 2.5px 0 var(--accent)}
+  .wr-tab.on b{color:var(--accent)}
+
+  .tab-pane{display:none}.tab-pane.on{display:block}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);margin-bottom:14px}
+  .panel.top-gold{border-top:2.5px solid var(--accent)}
+  .sec-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .sec-hd h2{font:700 19px/1.2 var(--font-serif);margin:0;display:flex;align-items:center;gap:7px}
+  .note{font-size:11.5px;color:var(--muted);margin:3px 0 0}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-top:2.5px solid var(--accent);border-radius:var(--radius);padding:12px 13px;box-shadow:var(--shadow)}
+  .kpi .k{font:700 9.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .kpi .v{font:700 20px/1.2 var(--font-mono);margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:11px;color:var(--muted);margin-top:3px}
+  .pos{color:var(--up)}.neg{color:var(--hot)}.gold{color:var(--accent)}
+
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:3px;font:700 10px/1.3 var(--font-mono);border:1px solid var(--line-strong);background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
+  .tag.up{background:var(--up-soft);color:var(--up);border-color:rgba(52,199,138,.35)}
+  .tag.hot{background:var(--hot-soft);color:var(--hot);border-color:rgba(227,93,91,.35)}
+  .tag.gold{background:var(--accent-soft);color:var(--accent);border-color:rgba(212,168,83,.4)}
+  .tag.blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(96,165,250,.35)}
+
+  .two-col{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+  .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .form-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .field label{display:block;font:700 10px/1.2 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel-2);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:8px 10px}
+  .field.full{grid-column:1 / -1}
+
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--radius-sm)}
+  table{width:100%;border-collapse:collapse;min-width:680px;background:var(--panel)}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);font-size:12.5px;text-align:left;vertical-align:top}
+  th{background:var(--panel-2);font:700 10px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);white-space:nowrap}
+  td.num,th.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* Allocation chart & bars */
+  .alloc-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .alloc-list{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
+  .alloc-row{display:flex;flex-direction:column;gap:3px}
+  .alloc-top{display:flex;justify-content:space-between;font-size:12px}
+  .bar-bg{height:7px;border-radius:99px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
+  .bar-fg{height:100%;border-radius:99px}
+
+  /* Briefing & Alerts */
+  .brief-box{background:var(--panel-2);border:1px solid var(--line-strong);border-left:3.5px solid var(--accent);border-radius:var(--radius-sm);padding:13px;font-size:13px;line-height:1.65;white-space:pre-line}
+  .alert-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);margin-bottom:7px;flex-wrap:wrap}
+  .alert-item.hit{border-color:var(--hot);background:var(--hot-soft)}
+
+  /* Quote Card Preview */
+  .quote-preview-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--panel-2);border:1px solid var(--line-strong);border-radius:var(--radius);padding:12px}
+  #quoteCanvas{max-width:100%;height:auto;border-radius:6px;box-shadow:var(--shadow);border:1px solid var(--line-strong)}
+
+  /* Deal Room sliders */
+  .slider-row{display:grid;grid-template-columns:1fr 140px 44px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .slider-row:last-child{border-bottom:0}
+  .score-ring{display:flex;align-items:center;gap:14px;padding:12px;border-radius:var(--radius);background:var(--panel-2);border:1px solid var(--line-strong)}
+  .score-num{font:700 34px/1 var(--font-mono);min-width:74px;text-align:center}
+
+  .privacy-blur .priv{filter:blur(7px);user-select:none}
+  .toast-wrap{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:min(360px,calc(100vw - 28px))}
+  .toast{background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-left:3px solid var(--accent);padding:9px 12px;border-radius:var(--radius);font-size:12.5px;box-shadow:var(--shadow)}
+
+  @media(max-width:980px){.wr-tabs,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col,.form-grid{grid-template-columns:1fr}}
+  @media(max-width:640px){
+    .topbar-in{padding:8px 11px}.brand img{width:28px;height:28px}.brand-title{font-size:16.5px}.brand-sub{max-width:140px;font-size:8px}
+    .wrap{padding:10px 10px 36px}.panel{padding:12px 11px}.form-grid-2{grid-template-columns:1fr}
+    .slider-row{grid-template-columns:1fr 110px 38px}
+    input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./index.html#all">
+      <img src="apple-touch-icon.png" alt="FinRadar">
+      <div style="min-width:0">
+        <div class="brand-title">War Room <span class="tag gold" style="font-size:9px;vertical-align:middle">4-IN-1</span></div>
+        <div class="brand-sub">Phòng Tác Chiến Tài Sản · Cảnh Báo · Chốt Sale · Thẩm Định Kèo</div>
+      </div>
+    </a>
+    <div class="top-actions">
+      <button type="button" class="btn sm" id="btnPrivacy" title="Ẩn / Hiện số tiền">👁️ Ẩn số</button>
+      <a class="btn sm" href="./ai.html#shark-phu">🦈 Shark Phú</a>
+      <a class="btn sm" href="./index.html#all">← FinRadar</a>
+      <button type="button" class="btn sm" id="themeBtn">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="wr-tabs" id="wrTabs">
+    <button type="button" class="wr-tab on" data-tab="networth"><b>💰 1. Tổng Tài Sản</b><span>Net Worth LIVE &amp; Tỷ trọng</span></button>
+    <button type="button" class="wr-tab" data-tab="alerts"><b>🔔 2. Báo Động &amp; 60s</b><span>Telegram Bot + Kèo chạm giá</span></button>
+    <button type="button" class="wr-tab" data-tab="sales"><b>📸 3. Báo Giá &amp; CRM</b><span>Xuất ảnh Zalo 5s + Nhắc khách</span></button>
+    <button type="button" class="wr-tab" data-tab="deals"><b>🏆 4. Sổ Kèo 0–100</b><span>Chấm điểm + Đối chiếu 30/60/90d</span></button>
+  </nav>
+
+  <!-- ==================== TAB 1: NET WORTH COMMAND ==================== -->
+  <section class="tab-pane on" id="pane-networth">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Tổng Tài Sản Ròng (Net Worth)</div><div class="v gold priv" id="nwTotal">0 ₫</div><div class="s" id="nwLiveStatus">Đang đồng bộ giá LIVE…</div></div>
+      <div class="kpi"><div class="k">Tổng Tài Sản / Công Nợ</div><div class="v priv" id="nwGross">0 ₫</div><div class="s priv" id="nwDebt">Nợ: 0 ₫</div></div>
+      <div class="kpi"><div class="k">Lãi / Lỗ Thực Tế (P&amp;L)</div><div class="v priv" id="nwPnl">0 ₫</div><div class="s" id="nwPnlPct">So với tổng vốn gốc</div></div>
+      <div class="kpi"><div class="k">Tỷ Lệ Thanh Khoản Nhanh</div><div class="v" id="nwLiquid">0%</div><div class="s" id="nwRiskHint">Tiền mặt + Vàng + CK/Coin</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel top-gold">
+        <div class="sec-hd">
+          <div>
+            <h2>📊 Cơ Cấu Tài Sản &amp; Cảnh Báo Rủi Ro</h2>
+            <p class="note">Tự động nhân giá LIVE (Vàng SJC, Crypto, Cổ phiếu) · Dữ liệu lưu 100% riêng trên máy anh.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm" id="btnSyncLand">🗺️ Kéo Sổ Đất NN</button>
+            <button type="button" class="btn sm primary" id="btnNwToShark">🦈 Soi cùng Shark Phú</button>
+          </div>
+        </div>
+        <div class="alloc-wrap">
+          <svg id="nwDonut" width="168" height="168" viewBox="0 0 168 168" style="flex:none"></svg>
+          <div class="alloc-list" id="nwAllocList"></div>
+        </div>
+        <div id="nwAdvice" style="margin-top:12px;padding:10px 12px;border-radius:4px;background:var(--panel-2);border-left:3px solid var(--accent);font-size:12.5px"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-hd">
+          <div>
+            <h2>➕ Thêm Tài Sản / Khoản Vốn / Nợ</h2>
+            <p class="note">Với Vàng, BTC/ETH/SOL, Cổ phiếu: chỉ cần nhập mã &amp; số lượng, app tự nhân giá LIVE.</p>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="nwCat">Nhóm tài sản</label>
+            <select id="nwCat">
+              <option value="cash">💵 Tiền mặt / Tiết kiệm</option>
+              <option value="gold">🥇 Vàng (SJC / Nhẫn — nhập lượng)</option>
+              <option value="crypto">₿ Crypto (BTC, ETH, SOL, BNB…)</option>
+              <option value="stock">📈 Cổ phiếu (VHM, NVDA, TSLA…)</option>
+              <option value="land">🗺️ Đất nông nghiệp / BĐS</option>
+              <option value="business">📦 Vốn hàng 1688 / Phụ tùng</option>
+              <option value="debt">🏦 Nợ vay / Công nợ (trừ Net Worth)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="nwName">Tên / Mã (VD: BTC, SJC, VHM, Lô CLN Long Thành)</label>
+            <input type="text" id="nwName" placeholder="VD: BTC hoặc SJC hoặc Tiền mặt Vietcombank">
+          </div>
+          <div class="field">
+            <label for="nwQty">Số lượng (lượng / coin / cp / hoặc 1 nếu nhập thẳng tiền)</label>
+            <input type="number" id="nwQty" value="1" step="any">
+          </div>
+          <div class="field">
+            <label for="nwUnitVnd">Đơn giá hiện tại (₫ — để trống tự lấy LIVE nếu là Coin/Vàng/CK)</label>
+            <input type="number" id="nwUnitVnd" placeholder="Tự động lấy LIVE hoặc nhập VNĐ">
+          </div>
+          <div class="field full">
+            <label for="nwCostVnd">Tổng vốn gốc đã bỏ ra (₫ — để tính Lãi/Lỗ thực tế)</label>
+            <input type="number" id="nwCostVnd" placeholder="VD: 150000000">
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="btnAddNw">💾 Lưu vào Sổ Cái</button>
+          <button type="button" class="btn sm" id="btnNwBackup">⬇️ Sao lưu JSON</button>
+          <button type="button" class="btn sm" id="btnNwRestore">⬆️ Khôi phục JSON</button>
+          <input type="file" id="nwRestoreFile" accept="application/json" hidden>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-hd"><h2>📋 Danh Mục Tài Sản Chi Tiết</h2><span class="note">Bấm ✕ để xóa khoản mục</span></div>
+      <div class="scroll"><table id="nwTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: ALERTS & 60s BRIEFING ==================== -->
+  <section class="tab-pane" id="pane-alerts">
+    <div class="two-col">
+      <div class="panel top-gold">
+        <div class="sec-hd">
+          <div>
+            <h2>🎯 Bản Tin Tướng Quân 60 Giây (LIVE)</h2>
+            <p class="note">Tóm gọn toàn bộ Vàng, BTC, VN-Index, Tỷ giá Tệ 1688, Top phụ tùng biên cao &amp; Net Worth của anh.</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm" id="btnRefreshBrief">↻ Cập nhật</button>
+            <button type="button" class="btn sm" id="btnCopyBrief">📋 Copy Zalo</button>
+            <button type="button" class="btn sm primary" id="btnSendTgBrief">✈️ Bắn Telegram</button>
+          </div>
+        </div>
+        <div class="brief-box" id="briefBox">Đang tổng hợp bản tin 60 giây…</div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-hd">
+          <div>
+            <h2>✈️ Kết Nối Telegram Bot 24/7</h2>
+            <p class="note">Dán Bot Token &amp; Chat ID (tạo miễn phí qua @BotFather trong 30s) để bắn bản tin &amp; báo động về điện thoại anh.</p>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field full"><label for="tgToken">Telegram Bot Token (chỉ lưu trong máy anh)</label><input type="password" id="tgToken" placeholder="123456789:AAH..."></div>
+          <div class="field full"><label for="tgChatId">Telegram Chat ID của anh</label><input type="text" id="tgChatId" placeholder="VD: 5123456789 (lấy qua @userinfobot)"></div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="btnSaveTg">💾 Lưu Cấu Hình</button>
+          <button type="button" class="btn" id="btnTestTg">🔔 Gửi Tin Nhắn Test</button>
+        </div>
+        <div class="note" style="margin-top:10px;line-height:1.55">
+          💡 <b>Muốn tự động bắn 6 lần/ngày kể cả khi tắt điện thoại?</b> Anh thêm 2 secret <code>TELEGRAM_BOT_TOKEN</code> và <code>TELEGRAM_CHAT_ID</code> vào GitHub Repo Settings → Secrets, workflow <code>update.yml</code> đã được gắn sẵn bộ gửi tự động!
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-hd">
+        <div>
+          <h2>🚨 Còi Báo Động Săn Kèo Chạm Ngưỡng</h2>
+          <p class="note">Tự động quét giá LIVE (BTC, Vàng SJC, VN-Index, Tỷ giá CNY 1688, Biên lãi phụ tùng) → báo đỏ &amp; bắn Telegram khi chạm ngưỡng.</p>
+        </div>
+        <button type="button" class="btn sm primary" id="btnCheckAlerts">🔎 Quét ngưỡng ngay</button>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="field">
+          <label for="alMetric">Chỉ số theo dõi</label>
+          <select id="alMetric">
+            <option value="BTC">₿ Bitcoin (USD)</option>
+            <option value="SJC">🥇 Vàng SJC bán ra (triệu ₫/lượng)</option>
+            <option value="VNI">📈 VN-Index (điểm)</option>
+            <option value="CNY">🇨🇳 Tỷ giá Tệ order 1688 (₫/¥)</option>
+            <option value="ETH">⟠ Ethereum (USD)</option>
+            <option value="SOL">◎ Solana (USD)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="alOp">Điều kiện báo động</label>
+          <select id="alOp">
+            <option value="lte">Giảm về dưới hoặc bằng (≤ · Vùng gom)</option>
+            <option value="gte">Tăng vượt trên hoặc bằng (≥ · Vùng chốt)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="alVal">Mốc giá mục tiêu</label>
+          <input type="number" id="alVal" step="any" placeholder="VD: 80000 hoặc 3520">
+        </div>
+        <div class="field full">
+          <label for="alNote">Lời nhắc hành động khi chạm mốc</label>
+          <input type="text" id="alNote" placeholder="VD: Giờ vàng nhập lô bố thắng & lọc gió 1688!">
+        </div>
+      </div>
+      <button type="button" class="btn primary" id="btnAddAlert" style="margin-bottom:12px">➕ Thêm Còi Báo Động</button>
+      <div id="alertsList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 5s QUOTE CARD + CRM MINI ==================== -->
+  <section class="tab-pane" id="pane-sales">
+    <div class="two-col">
+      <div class="panel top-gold">
+        <div class="sec-hd">
+          <div>
+            <h2>📸 Máy Xuất Ảnh Báo Giá Chốt Sale 5 Giây</h2>
+            <p class="note">Xuất ảnh sắc nét chuẩn Zalo / Facebook có sẵn tên &amp; SĐT của anh.</p>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn sm primary" id="qModeVf">🚗 Xe VinFast</button>
+            <button type="button" class="btn sm" id="qModeParts">🏍️ Sỉ Phụ Tùng</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2" style="margin-bottom:10px">
+          <div class="field"><label for="sellerName">Tên hiển thị của anh</label><input type="text" id="sellerName" value="Nguyễn Tài Đức · Tư Vấn Chuyên Nghiệp"></div>
+          <div class="field"><label for="sellerPhone">Hotline / Zalo</label><input type="text" id="sellerPhone" value="0377 312 801"></div>
+        </div>
+
+        <div id="qVfFields" class="form-grid-2">
+          <div class="field">
+            <label for="qVfModel">Dòng xe VinFast (CS271126)</label>
+            <select id="qVfModel"></select>
+          </div>
+          <div class="field">
+            <label for="qVfArea">Khu vực đăng ký biển số</label>
+            <select id="qVfArea">
+              <option value="1000000">Tỉnh (Đồng Nai / An Giang / BR-VT · Biển 1tr)</option>
+              <option value="20000000">TP.HCM / Hà Nội (Biển 20tr)</option>
+            </select>
+          </div>
+          <div class="field"><label for="qVfDiscount">Ưu đãi / Giảm thêm (triệu ₫)</label><input type="number" id="qVfDiscount" value="0" step="1"></div>
+          <div class="field"><label for="qVfDownPct">Trả trước (%)</label><input type="number" id="qVfDownPct" value="20" min="10" max="80"></div>
+          <div class="field full"><label for="qVfNote">Ghi chú tặng kèm gửi khách</label><input type="text" id="qVfNote" value="Miễn 100% lệ phí trước bạ · Tặng thảm sàn + phim cách nhiệt · Duyệt vay trong ngày"></div>
+        </div>
+
+        <div id="qPartsFields" style="display:none">
+          <div class="field" style="margin-bottom:8px">
+            <label for="qPartsTitle">Tiêu đề bảng báo giá sỉ</label>
+            <input type="text" id="qPartsTitle" value="BẢNG GIÁ SỈ PHỤ TÙNG XE MÁY (HONDA · YAMAHA · VINFAST)">
+          </div>
+          <div class="field" style="margin-bottom:8px">
+            <label for="qPartsText">Danh sách món &amp; giá (mỗi dòng: Tên món | Giá sỉ | Ghi chú — đã nạp sẵn 6 món bán chạy nhất)</label>
+            <textarea id="qPartsText" rows="6">Bố thắng đĩa trước Wave/Vision/AB | 48.000₫ | Hạng S · Quay vòng 20 ngày
+Lọc gió Vision / Air Blade / Lead | 42.000₫ | Hạng S · Thay mỗi 10.000km
+Dây curoa Bando Vision / AB | 195.000₫ | Hạng S · Lãi cao
+Nhông sên dĩa Wave/Dream 428H | 165.000₫ | Hạng S · Bán quanh năm
+Má phanh đĩa xe máy điện VinFast | 65.000₫ | Hạng S · Ít cạnh tranh
+Sạc xe máy điện VinFast LFP 400W | 520.000₫ | Bảo hành 6 tháng</textarea>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:7px;margin-top:11px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="btnGenQuote">🎨 Cập nhật Ảnh Báo Giá</button>
+          <button type="button" class="btn up" id="btnDownloadQuote">⬇️ Tải Ảnh PNG</button>
+          <button type="button" class="btn" id="btnShareQuote">📤 Chia sẻ Zalo / FB</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-hd"><h2>🖼️ Xem Trước Ảnh Gửi Khách</h2><span class="tag gold">HD 1080px</span></div>
+        <div class="quote-preview-wrap">
+          <canvas id="quoteCanvas" width="900" height="1060"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-hd">
+        <div>
+          <h2>🤝 CRM Mini — Chăm Khách Nóng &amp; Nhắc Lịch Tự Động</h2>
+          <p class="note">Tự tô đỏ khách đến hạn chăm hôm nay · Bấm 1 chạm mở thẳng Zalo hoặc Gọi điện.</p>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-bottom:10px">
+        <div class="field"><label for="crmName">Tên khách / Tiệm sửa xe</label><input type="text" id="crmName" placeholder="VD: Anh Hùng (Long Xuyên) hoặc Tiệm xe Tuấn"></div>
+        <div class="field"><label for="crmPhone">Số điện thoại / Zalo</label><input type="tel" id="crmPhone" placeholder="VD: 0909123456"></div>
+        <div class="field"><label for="crmInterest">Quan tâm mảng nào</label><input type="text" id="crmInterest" placeholder="VD: VinFast VF 5 Plus trả góp / Lô bố thắng Honda"></div>
+        <div class="field">
+          <label for="crmStage">Trạng thái</label>
+          <select id="crmStage">
+            <option value="🔥 Khách nóng">🔥 Khách nóng (sắp chốt)</option>
+            <option value="💬 Đang tư vấn">💬 Đang tư vấn</option>
+            <option value="✅ Đã chốt">✅ Đã chốt (chăm bán thêm)</option>
+            <option value="❄️ Hẹn sau">❄️ Hẹn dịp sau</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="crmCycle">Chu kỳ nhắc chăm lại</label>
+          <select id="crmCycle">
+            <option value="3">Sau 3 ngày (Khách xe nóng)</option>
+            <option value="7">Sau 7 ngày (Đang cân nhắc)</option>
+            <option value="30">Sau 30 ngày (Tiệm nhập phụ tùng)</option>
+            <option value="60">Sau 60 ngày (Khách cũ)</option>
+          </select>
+        </div>
+        <div class="field"><label for="crmNote">Ghi chú chốt sale</label><input type="text" id="crmNote" placeholder="VD: Thích màu trắng, chờ gom đủ 150tr trả trước"></div>
+      </div>
+      <button type="button" class="btn primary" id="btnAddCrm" style="margin-bottom:12px">➕ Lưu Khách vào CRM</button>
+      <div class="scroll"><table id="crmTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: DEAL ROOM 0-100 ==================== -->
+  <section class="tab-pane" id="pane-deals">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Tổng Kèo Đã Thẩm Định</div><div class="v" id="drCount">0</div><div class="s">Lưu lịch sử đối chiếu 30/60/90 ngày</div></div>
+      <div class="kpi"><div class="k">Tỷ Lệ Thắng (Win Rate)</div><div class="v pos" id="drWinRate">0%</div><div class="s">Trên các kèo đã đóng</div></div>
+      <div class="kpi"><div class="k">Tổng Lãi / Lỗ Đã Chốt</div><div class="v priv" id="drTotalPnl">0 ₫</div><div class="s">Tiền thật thu về / cắt lỗ</div></div>
+      <div class="kpi"><div class="k">Kèo Đến Hạn Soát 30d+</div><div class="v gold" id="drDue">0</div><div class="s">Cần kiểm tra thực tế vs dự tính</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel top-gold">
+        <div class="sec-hd">
+          <div>
+            <h2>🏆 Chấm Điểm Kèo 0–100 (Chuẩn Shark Phú)</h2>
+            <p class="note">Khóa trước điểm hòa vốn &amp; điều kiện cắt lỗ trước khi xuống tiền để không bao giờ mất tiền oan.</p>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field full"><label for="drName">Tên kèo sắp xuống tiền</label><input type="text" id="drName" placeholder="VD: Lô CLN 1.200m² Long Thành 1,4 tỷ / Lô 100 bộ bố thắng Vision 1688"></div>
+          <div class="field">
+            <label for="drType">Loại kèo</label>
+            <select id="drType">
+              <option value="Đất NN / BĐS">🗺️ Đất NN / BĐS</option>
+              <option value="Hàng 1688 / Phụ tùng">📦 Hàng 1688 / Phụ tùng</option>
+              <option value="Crypto / Cổ phiếu">₿ Crypto / Cổ phiếu</option>
+              <option value="Kinh doanh / Khác">💼 Kinh doanh / Khác</option>
+            </select>
+          </div>
+          <div class="field"><label for="drCapital">Vốn dự kiến xuống (₫)</label><input type="number" id="drCapital" placeholder="VD: 50000000"></div>
+          <div class="field"><label for="drTarget">Mục tiêu lãi / Điểm hòa vốn</label><input type="text" id="drTarget" placeholder="VD: Lãi 30% trong 45 ngày · Hòa vốn sau 60 bộ"></div>
+          <div class="field"><label for="drStop">Điều kiện DỪNG / CẮT LỖ bắt buộc</label><input type="text" id="drStop" placeholder="VD: Tồn > 45 ngày hoặc âm quá 15% là xả thu tiền"></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="slider-row"><span>1. Sức cầu thật &amp; thanh khoản ra hàng (0–20)</span><input type="range" id="sc1" min="0" max="20" value="14"><b id="sc1v">14</b></div>
+          <div class="slider-row"><span>2. Giá thành chuẩn / Giá mua rẻ hơn thị trường (0–20)</span><input type="range" id="sc2" min="0" max="20" value="15"><b id="sc2v">15</b></div>
+          <div class="slider-row"><span>3. Dòng tiền &amp; tốc độ quay vòng vốn (0–20)</span><input type="range" id="sc3" min="0" max="20" value="13"><b id="sc3v">13</b></div>
+          <div class="slider-row"><span>4. An toàn pháp lý / Ít rủi ro ẩn &amp; đối thủ phá giá (0–20)</span><input type="range" id="sc4" min="0" max="20" value="12"><b id="sc4v">12</b></div>
+          <div class="slider-row"><span>5. Năng lực kiểm soát của bản thân (không ăn may gió thuận) (0–20)</span><input type="range" id="sc5" min="0" max="20" value="14"><b id="sc5v">14</b></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-hd"><h2>⚖️ Phán Quyết Thẩm Định</h2></div>
+        <div class="score-ring" id="drVerdictBox">
+          <div class="score-num gold" id="drScoreNum">68</div>
+          <div>
+            <div id="drVerdictTag" class="tag gold">🟡 CHỈ LÀM THỬ QUY MÔ NHỎ</div>
+            <div id="drVerdictText" style="font-size:12.5px;margin-top:5px;color:var(--ink-2)"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="btnSaveDeal">💾 Lưu vào Sổ Kèo</button>
+          <button type="button" class="btn" id="btnDealToShark">🦈 Gửi sang Cố vấn Shark Phú</button>
+        </div>
+        <div class="note" style="margin-top:10px;line-height:1.55">
+          <b>Nguyên tắc Sổ Kèo:</b><br>
+          • <b>80–100 điểm:</b> Có thể giải ngân theo kế hoạch, vẫn giữ kỷ luật cắt lỗ.<br>
+          • <b>60–79 điểm:</b> Chỉ bỏ tối đa <b>15% vốn test</b> trong 30 ngày.<br>
+          • <b>Dưới 60 điểm:</b> <b>KHÔNG XUỐNG TIỀN</b> — giữ tiền mặt chờ kèo tốt hơn.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-hd"><h2>📒 Sổ Nhật Ký Kèo (Đối chiếu 30 / 60 / 90 ngày)</h2><span class="note">Bấm "Chốt kết quả" khi đóng kèo để cập nhật Win Rate thật</span></div>
+      <div class="scroll"><table id="dealsTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtVnd = (n) => Math.round(Number(n) || 0).toLocaleString('vi-VN') + ' ₫';
+const fmtTr = (n) => {
+  const v = Number(n) || 0;
+  if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(2) + ' tỷ';
+  if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + ' tr';
+  return Math.round(v).toLocaleString('vi-VN') + '₫';
+};
+function showToast(msg) {
+  const w = $('#toastWrap'); const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg; w.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.25s'; setTimeout(() => el.remove(), 260); }, 3200);
+}
+
+// Theme + Privacy
+function isDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; }
+function syncTheme() { const d = isDark(); $('#themeBtn').textContent = d ? '☀️' : '🌙'; $('#metaTheme').content = d ? '#0c0b09' : '#f5f0e6'; }
+syncTheme();
+$('#themeBtn').onclick = () => { const n = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; localStorage.setItem('radar_theme', n); syncTheme(); };
+$('#btnPrivacy').onclick = () => {
+  const on = document.body.classList.toggle('privacy-blur');
+  $('#btnPrivacy').textContent = on ? '👁️ Hiện số' : '👁️ Ẩn số';
+};
+
+// Tabs
+$('#wrTabs').onclick = (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  $$('#wrTabs .wr-tab').forEach((x) => x.classList.toggle('on', x === b));
+  $$('.tab-pane').forEach((p) => p.classList.toggle('on', p.id === 'pane-' + b.dataset.tab));
+  if (b.dataset.tab === 'sales') drawQuoteCard();
+};
+if (location.hash) {
+  const h = location.hash.slice(1);
+  const tb = $(`#wrTabs button[data-tab="${h}"]`);
+  if (tb) tb.click();
+}
+
+// ========== LIVE MARKET CONTEXT (data.json + phu-tung-live.json + CNY FX) ==========
+let marketData = null;
+let partsLive = null;
+let usdVnd = 25450;
+let cnyOrder = 3620;
+
+async function loadAllLive() {
+  // 1. Live CNY FX
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/CNY', { cache: 'no-store' });
+    const j = r.ok ? await r.json() : null;
+    if (j?.rates?.VND > 2500) cnyOrder = Math.round((j.rates.VND * 1.02) / 10) * 10;
+  } catch {}
+  // 2. Live phu-tung-live.json
+  for (const u of ['https://raw.githubusercontent.com/NguyenTaiDuc97/radar-thi-truong/main/docs/phu-tung-live.json?t=' + Date.now(), './phu-tung-live.json?t=' + Date.now()]) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (r.ok) { partsLive = await r.json(); if (partsLive?.cny_vnd_order) cnyOrder = partsLive.cny_vnd_order; break; }
+    } catch {}
+  }
+  // 3. Encrypted or plain data.json
+  try {
+    const pair = JSON.parse(sessionStorage.getItem('radar_key') || 'null');
+    const r = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) {
+      const enc = await r.json();
+      if (!enc.encrypted) marketData = enc;
+      else if (pair && pair.length === 2) {
+        const u8 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pair[0].trim().toLowerCase() + '\n' + pair[1].trim()), 'PBKDF2', false, ['deriveBits']);
+        const raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: u8(enc.salt), iterations: enc.iter, hash: 'SHA-256' }, base, 256);
+        const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(enc.iv) }, key, u8(enc.data));
+        marketData = JSON.parse(new TextDecoder().decode(pt));
+      }
+      if (marketData?.usd_vnd) usdVnd = marketData.usd_vnd;
+    }
+  } catch {}
+  // 4. Fallback live BTC/ETH/SOL from Binance if data.json not decrypted yet
+  if (!marketData) {
+    try {
+      const r = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT"]', { cache: 'no-store' });
+      if (r.ok) {
+        const arr = await r.json();
+        const coins = arr.map((x) => ({ symbol: x.symbol.replace('USDT', ''), price_usd: Number(x.lastPrice), change_24h_pct: Number(x.priceChangePercent) }));
+        marketData = { crypto: { btc: coins[0], coins }, usd_vnd: usdVnd, _binanceOnly: true };
+      }
+    } catch {}
+  }
+  renderNetWorth();
+  renderBriefing();
+  renderAlerts();
+}
+
+function lookupLiveUnitVnd(cat, name) {
+  const sym = (name || '').trim().toUpperCase();
+  if (cat === 'gold') {
+    const sjc = marketData?.commodities?.vn_gold?.sjc?.sell_vnd || marketData?.commodities?.gold?.sjc_vn?.sell_vnd;
+    if (sjc) return sjc;
+  }
+  if (cat === 'crypto') {
+    const c = (marketData?.crypto?.coins || []).find((x) => x.symbol?.toUpperCase() === sym) || (sym === 'BTC' ? marketData?.crypto?.btc : null);
+    if (c?.price_usd) return c.price_usd * usdVnd;
+  }
+  if (cat === 'stock') {
+    const vn = (marketData?.vn_stocks?.stocks || []).find((x) => x.symbol?.toUpperCase() === sym);
+    if (vn?.price_vnd) return vn.price_vnd;
+    const us = (marketData?.ev_ai?.stocks || []).find((x) => x.symbol?.toUpperCase() === sym);
+    if (us?.price_usd) return us.price_usd * usdVnd;
+  }
+  return null;
+}
+
+// ==================== 1. NET WORTH COMMAND ====================
+const NW_KEY = 'finradar_networth_v1';
+const CAT_META = {
+  cash: { label: 'Tiền mặt / NH', color: '#34c78a', liquid: true },
+  gold: { label: 'Vàng SJC / Nhẫn', color: '#d4a853', liquid: true },
+  crypto: { label: 'Crypto', color: '#f59e0b', liquid: true },
+  stock: { label: 'Cổ phiếu', color: '#60a5fa', liquid: true },
+  land: { label: 'Đất NN / BĐS', color: '#a78bfa', liquid: false },
+  business: { label: 'Vốn hàng 1688/PT', color: '#fb7185', liquid: false },
+  debt: { label: 'Nợ vay / Công nợ', color: '#e35d5b', liquid: false },
+};
+let nwItems = [];
+try { nwItems = JSON.parse(localStorage.getItem(NW_KEY) || '[]'); } catch {}
+function saveNw() { localStorage.setItem(NW_KEY, JSON.stringify(nwItems)); }
+
+function calcNwSummary() {
+  let gross = 0, debt = 0, totalCost = 0, liquid = 0;
+  const byCat = {};
+  const enriched = nwItems.map((it) => {
+    const liveUnit = lookupLiveUnitVnd(it.cat, it.name);
+    const unit = liveUnit || Number(it.unitVnd) || 0;
+    const val = unit * (Number(it.qty) || 1);
+    const cost = Number(it.costVnd) || val;
+    const pnl = it.cat === 'debt' ? 0 : val - cost;
+    if (it.cat === 'debt') debt += val;
+    else {
+      gross += val; totalCost += cost;
+      if (CAT_META[it.cat]?.liquid) liquid += val;
+      byCat[it.cat] = (byCat[it.cat] || 0) + val;
+    }
+    return { ...it, unit, val, cost, pnl, isLive: Boolean(liveUnit) };
+  });
+  const net = gross - debt;
+  const pnl = gross - totalCost;
+  const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+  const liqPct = gross > 0 ? (liquid / gross) * 100 : 0;
+  return { enriched, gross, debt, net, totalCost, pnl, pnlPct, liquid, liqPct, byCat };
+}
+
+function renderNetWorth() {
+  const s = calcNwSummary();
+  $('#nwTotal').textContent = fmtVnd(s.net);
+  $('#nwGross').textContent = fmtTr(s.gross);
+  $('#nwDebt').textContent = `Nợ: ${fmtTr(s.debt)}`;
+  $('#nwPnl').textContent = (s.pnl >= 0 ? '+' : '') + fmtTr(s.pnl);
+  $('#nwPnl').className = 'v priv ' + (s.pnl >= 0 ? 'pos' : 'neg');
+  $('#nwPnlPct').textContent = `${s.pnlPct >= 0 ? '+' : ''}${s.pnlPct.toFixed(1)}% so với vốn gốc`;
+  $('#nwLiquid').textContent = s.liqPct.toFixed(0) + '%';
+  $('#nwLiquid').className = 'v ' + (s.liqPct >= 25 ? 'pos' : 'neg');
+  $('#nwLiveStatus').textContent = marketData ? (marketData._binanceOnly ? 'LIVE Crypto (Binance) · Đăng nhập Trang chính để đọc Vàng/CK' : '● Đã nối giá LIVE Vàng · Crypto · CKVN') : 'Đang dùng giá anh tự nhập';
+
+  // Save compact summary for ai.html Copilot & Shark Phú
+  try {
+    localStorage.setItem('finradar_nw_summary_v1', JSON.stringify({
+      net: Math.round(s.net), gross: Math.round(s.gross), debt: Math.round(s.debt),
+      liqPct: Math.round(s.liqPct), byCat: s.byCat, count: nwItems.length, updatedAt: new Date().toISOString()
+    }));
+  } catch {}
+
+  // Donut SVG + bars
+  const cats = Object.entries(s.byCat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const svg = $('#nwDonut');
+  if (!cats.length) {
+    svg.innerHTML = `<circle cx="84" cy="84" r="62" fill="none" stroke="var(--line-strong)" stroke-width="22"/><text x="84" y="88" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--font-mono)">CHƯA CÓ DỮ LIỆU</text>`;
+    $('#nwAllocList').innerHTML = '<div class="note">Anh thêm tài sản bên phải hoặc bấm <b>🗺️ Kéo Sổ Đất NN</b> để dựng biểu đồ tỷ trọng tài sản ngay!</div>';
+  } else {
+    const r = 62, C = 2 * Math.PI * r;
+    let off = 0;
+    const segs = cats.map(([k, v]) => {
+      const pct = v / s.gross;
+      const len = pct * C;
+      const seg = `<circle cx="84" cy="84" r="${r}" fill="none" stroke="${CAT_META[k].color}" stroke-width="22" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 84 84)"/>`;
+      off += len;
+      return seg;
+    }).join('');
+    svg.innerHTML = segs + `<text x="84" y="80" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">TỶ TRỌNG</text><text x="84" y="98" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700" font-family="var(--font-mono)">${cats.length} nhóm</text>`;
+    $('#nwAllocList').innerHTML = cats.map(([k, v]) => {
+      const pct = (v / s.gross) * 100;
+      return `<div class="alloc-row"><div class="alloc-top"><span><b style="color:${CAT_META[k].color}">●</b> ${CAT_META[k].label}</span><span class="priv"><b>${fmtTr(v)}</b> (${pct.toFixed(1)}%)</span></div><div class="bar-bg"><div class="bar-fg" style="width:${pct.toFixed(1)}%;background:${CAT_META[k].color}"></div></div></div>`;
+    }).join('');
+  }
+
+  // Risk insight
+  const cashPct = s.gross > 0 ? ((s.byCat.cash || 0) / s.gross) * 100 : 0;
+  const debtRatio = s.gross > 0 ? (s.debt / s.gross) * 100 : 0;
+  let adv = '✅ Cơ cấu tài sản cân bằng. Anh có thể bấm <b>🦈 Soi cùng Shark Phú</b> để nhận kế hoạch phân bổ 1–3 năm.';
+  if (!s.gross) adv = '💡 Nhập tài sản hiện có của anh (Tiền mặt, Vàng, Coin, Đất, Vốn hàng) để FinRadar tính Net Worth LIVE & soi rủi ro dòng tiền.';
+  else if (debtRatio > 35) adv = `🚨 <b>Cảnh báo đòn bẩy:</b> Nợ đang chiếm <b>${debtRatio.toFixed(0)}%</b> tổng tài sản (>35%). Ưu tiên hạ nợ hoặc giữ dòng tiền mặt phòng thủ.`;
+  else if (s.liqPct < 20) adv = `⚠️ <b>Thanh khoản mỏng (${s.liqPct.toFixed(0)}%):</b> Hơn ${(100 - s.liqPct).toFixed(0)}% tài sản đang nằm ở Đất/Hàng tồn. Nên giữ tối thiểu 20% tiền mặt/vàng để chớp cơ hội khi thị trường giảm.`;
+  else if (cashPct < 10) adv = `⚠️ <b>Tiền mặt dự phòng thấp (${cashPct.toFixed(1)}%):</b> Cân nhắc giữ ít nhất 10–15% tiền mặt sẵn sàng cho chi phí vận hành & cơ hội bất ngờ.`;
+  $('#nwAdvice').innerHTML = adv;
+
+  $('#nwTable').innerHTML = `<thead><tr><th>Nhóm</th><th>Tên / Mã</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Giá trị hiện tại</th><th class="num">Lãi / Lỗ</th><th></th></tr></thead><tbody>` +
+    (s.enriched.length ? s.enriched.map((x, idx) => `<tr>
+      <td><span class="tag" style="border-color:${CAT_META[x.cat]?.color};color:${CAT_META[x.cat]?.color}">${CAT_META[x.cat]?.label || x.cat}</span></td>
+      <td><b>${esc(x.name)}</b> ${x.isLive ? '<span class="tag up">LIVE</span>' : ''}</td>
+      <td class="num">${Number(x.qty).toLocaleString('vi-VN', { maximumFractionDigits: 4 })}</td>
+      <td class="num priv">${fmtTr(x.unit)}</td>
+      <td class="num priv"><b>${x.cat === 'debt' ? '-' : ''}${fmtVnd(x.val)}</b></td>
+      <td class="num priv ${x.pnl >= 0 ? 'pos' : 'neg'}">${x.cat === 'debt' ? '—' : (x.pnl >= 0 ? '+' : '') + fmtTr(x.pnl)}</td>
+      <td><button type="button" class="btn sm danger" data-del-nw="${idx}">✕</button></td>
+    </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px">Chưa có khoản mục nào trong Sổ Cái</td></tr>') + '</tbody>';
+}
+
+$('#btnAddNw').onclick = () => {
+  const cat = $('#nwCat').value;
+  const name = ($('#nwName').value || '').trim();
+  const qty = Math.max(0.0001, Number($('#nwQty').value) || 1);
+  const unitIn = Number($('#nwUnitVnd').value) || 0;
+  const liveU = lookupLiveUnitVnd(cat, name);
+  const unitVnd = unitIn || liveU || 0;
+  const costVnd = Number($('#nwCostVnd').value) || (unitVnd * qty);
+  if (!name) { showToast('Anh nhập Tên hoặc Mã tài sản nhé!'); return; }
+  if (!unitVnd) { showToast('Chưa tìm thấy giá LIVE cho mã này — anh nhập Đơn giá VNĐ nhé!'); return; }
+  nwItems.push({ id: Date.now(), cat, name, qty, unitVnd, costVnd });
+  saveNw();
+  $('#nwName').value = ''; $('#nwUnitVnd').value = ''; $('#nwCostVnd').value = ''; $('#nwQty').value = '1';
+  renderNetWorth(); renderBriefing();
+  showToast('💾 Đã lưu vào Sổ Cái Tài Sản!');
+};
+$('#nwTable').onclick = (e) => {
+  const b = e.target.closest('[data-del-nw]'); if (!b) return;
+  nwItems.splice(Number(b.dataset.delNw), 1);
+  saveNw(); renderNetWorth(); renderBriefing();
+};
+$('#btnSyncLand').onclick = () => {
+  let lots = [];
+  try { lots = JSON.parse(localStorage.getItem('radar_land_lots_v1') || '[]'); } catch {}
+  if (!lots.length) { showToast('Sổ tay Đất NN chưa có lô nào — anh lưu lô bên trang Đất NN trước nhé!'); return; }
+  let added = 0;
+  for (const l of lots) {
+    const title = `${l.title || 'Lô đất'} (${l.zoneName || ''})`;
+    if (nwItems.some((x) => x.cat === 'land' && x.name === title)) continue;
+    const est = l.askVnd || l.estMidVnd || l.estMinVnd || 0;
+    if (est > 0) { nwItems.push({ id: Date.now() + added, cat: 'land', name: title, qty: 1, unitVnd: est, costVnd: est }); added++; }
+  }
+  saveNw(); renderNetWorth();
+  showToast(added ? `🗺️ Đã kéo ${added} lô đất từ Sổ tay vào Sổ Cái!` : 'Tất cả lô đất trong Sổ tay đã có trong Sổ Cái rồi!');
+};
+$('#btnNwBackup').onclick = () => {
+  const blob = new Blob([JSON.stringify({ networth: nwItems, crm: crmItems, deals: dealItems, alerts: alertItems }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'finradar-warroom-backup.json'; a.click();
+};
+$('#btnNwRestore').onclick = () => $('#nwRestoreFile').click();
+$('#nwRestoreFile').onchange = async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (Array.isArray(j.networth)) { nwItems = j.networth; saveNw(); }
+    if (Array.isArray(j.crm)) { crmItems = j.crm; saveCrm(); }
+    if (Array.isArray(j.deals)) { dealItems = j.deals; saveDeals(); }
+    if (Array.isArray(j.alerts)) { alertItems = j.alerts; saveAlerts(); }
+    renderNetWorth(); renderCrm(); renderDeals(); renderAlerts();
+    showToast('✅ Đã khôi phục toàn bộ dữ liệu War Room!');
+  } catch { showToast('File backup không hợp lệ'); }
+};
+$('#btnNwToShark').onclick = () => {
+  const s = calcNwSummary();
+  const catLines = Object.entries(s.byCat).map(([k, v]) => `${CAT_META[k].label}: ${fmtTr(v)} (${((v / (s.gross || 1)) * 100).toFixed(1)}%)`).join(' · ');
+  localStorage.setItem('finradar_sp_prefill', JSON.stringify({
+    topic: 'Cơ cấu lại danh mục Tổng Tài Sản & Dòng tiền cá nhân để tăng trưởng bền vững và phòng thủ rủi ro',
+    context: `Tổng tài sản: ${fmtTr(s.gross)}, Nợ: ${fmtTr(s.debt)}, Net Worth: ${fmtTr(s.net)}, Thanh khoản nhanh: ${s.liqPct.toFixed(0)}%.`,
+    data: `Phân bổ thực tế: ${catLines || 'Chưa nhập chi tiết'}. Lãi/lỗ tổng: ${fmtTr(s.pnl)} (${s.pnlPct.toFixed(1)}%).`,
+    goal: 'Đầu tư sinh lời an toàn & kiểm soát rủi ro',
+    limits: `Ưu tiên giữ thanh khoản an toàn, không dùng đòn bẩy quá 30%.`,
+    horizon: '3 năm',
+  }));
+  location.href = './ai.html#shark-phu';
+};
+
+// ==================== 2. 60s BRIEFING + ALERTS + TELEGRAM ====================
+const TG_KEY = 'finradar_tg_cfg_v1';
+const AL_KEY = 'finradar_alerts_v1';
+let tgCfg = { token: '', chatId: '' };
+let alertItems = [];
+try { tgCfg = Object.assign(tgCfg, JSON.parse(localStorage.getItem(TG_KEY) || '{}')); } catch {}
+try { alertItems = JSON.parse(localStorage.getItem(AL_KEY) || '[]'); } catch {}
+if (!alertItems.length) {
+  alertItems = [
+    { id: 1, metric: 'CNY', op: 'lte', val: 3560, note: 'Giờ vàng nhập lô phụ tùng & hàng 1688!' },
+    { id: 2, metric: 'BTC', op: 'lte', val: 80000, note: 'BTC về vùng gom dài hạn' },
+  ];
+}
+$('#tgToken').value = tgCfg.token;
+$('#tgChatId').value = tgCfg.chatId;
+function saveAlerts() { localStorage.setItem(AL_KEY, JSON.stringify(alertItems)); }
+
+function getMetricCurrent(m) {
+  if (m === 'BTC') return marketData?.crypto?.btc?.price_usd || null;
+  if (m === 'ETH') return (marketData?.crypto?.coins || []).find((x) => x.symbol === 'ETH')?.price_usd || null;
+  if (m === 'SOL') return (marketData?.crypto?.coins || []).find((x) => x.symbol === 'SOL')?.price_usd || null;
+  if (m === 'SJC') { const v = marketData?.commodities?.vn_gold?.sjc?.sell_vnd || marketData?.commodities?.gold?.sjc_vn?.sell_vnd; return v ? Number((v / 1e6).toFixed(2)) : null; }
+  if (m === 'VNI') return marketData?.vn_stocks?.vnindex?.value || (marketData?.vn_stocks?.indices || []).find((x) => x.symbol === 'VNINDEX')?.value || null;
+  if (m === 'CNY') return cnyOrder;
+  return null;
+}
+
+function buildBriefingText() {
+  const now = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const btc = marketData?.crypto?.btc;
+  const sjc = marketData?.commodities?.vn_gold?.sjc?.sell_vnd || marketData?.commodities?.gold?.sjc_vn?.sell_vnd;
+  const vni = marketData?.vn_stocks?.vnindex || (marketData?.vn_stocks?.indices || []).find((x) => x.symbol === 'VNINDEX');
+  const nw = calcNwSummary();
+  const hits = alertItems.filter((a) => {
+    const cur = getMetricCurrent(a.metric);
+    return cur != null && (a.op === 'lte' ? cur <= a.val : cur >= a.val);
+  });
+  const lines = [
+    `🏛️ BẢN TIN TƯỚNG QUÂN 60 GIÂY — FINRADAR PRO`,
+    `🕒 ${now}`,
+    `────────────────────────`,
+    `₿ Bitcoin: ${btc?.price_usd ? '$' + Math.round(btc.price_usd).toLocaleString('en-US') + ` (${btc.change_24h_pct >= 0 ? '+' : ''}${(btc.change_24h_pct || 0).toFixed(1)}%)` : 'Đang đồng bộ'}`,
+    `🥇 Vàng SJC: ${sjc ? (sjc / 1e6).toFixed(1) + ' tr/lượng' : 'Đăng nhập Trang chính để đọc LIVE'}`,
+    `📈 VN-Index: ${vni?.value ? vni.value.toFixed(1) + ' điểm' : 'Đang đồng bộ'}`,
+    `🇨🇳 Tỷ giá Tệ 1688: ${cnyOrder.toLocaleString('vi-VN')}₫/¥ (đã gồm +2% phí order)`,
+    partsLive?.live_count ? `🏍️ Phụ tùng xe máy LIVE: đã quét ${partsLive.live_count}/30 mã (Shop VN & Shopee)` : `🏍️ Phụ tùng xe máy: sẵn sàng so giá 30 mã Honda/Yamaha/VF`,
+    nw.gross > 0 ? `💰 Net Worth cá nhân: ${fmtTr(nw.net)} (Thanh khoản ${nw.liqPct.toFixed(0)}%)` : '',
+    hits.length ? `\n🚨 CẢNH BÁO CHẠM NGƯỠNG (${hits.length}):\n` + hits.map((h) => `• ${h.metric} = ${getMetricCurrent(h.metric)} (${h.op === 'lte' ? '≤' : '≥'} ${h.val}) → ${h.note}`).join('\n') : '\n✅ Chưa có chỉ số nào chạm ngưỡng báo động.',
+  ].filter(Boolean);
+  return lines.join('\n');
+}
+function renderBriefing() { $('#briefBox').textContent = buildBriefingText(); }
+
+async function sendTelegramMsg(text) {
+  if (!tgCfg.token || !tgCfg.chatId) { showToast('Anh nhập Bot Token & Chat ID rồi bấm Lưu Cấu Hình trước nhé!'); return false; }
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgCfg.token)}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: tgCfg.chatId, text }),
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.description || 'Telegram API error');
+    showToast('✈️ Đã bắn tin nhắn thành công về Telegram của anh!');
+    return true;
+  } catch (e) { showToast('Lỗi gửi Telegram: ' + e.message); return false; }
+}
+
+$('#btnRefreshBrief').onclick = () => { loadAllLive(); showToast('Đang làm mới Bản tin 60 giây…'); };
+$('#btnCopyBrief').onclick = () => navigator.clipboard?.writeText(buildBriefingText()).then(() => showToast('📋 Đã copy Bản tin 60 giây!'));
+$('#btnSendTgBrief').onclick = () => sendTelegramMsg(buildBriefingText());
+$('#btnSaveTg').onclick = () => {
+  tgCfg = { token: $('#tgToken').value.trim(), chatId: $('#tgChatId').value.trim() };
+  localStorage.setItem(TG_KEY, JSON.stringify(tgCfg));
+  showToast('💾 Đã lưu Telegram Bot vào máy anh!');
+};
+$('#btnTestTg').onclick = () => sendTelegramMsg('✅ FinRadar Pro War Room đã kết nối thành công với Telegram của anh!');
+
+function renderAlerts() {
+  $('#alertsList').innerHTML = alertItems.length ? alertItems.map((a, idx) => {
+    const cur = getMetricCurrent(a.metric);
+    const hit = cur != null && (a.op === 'lte' ? cur <= a.val : cur >= a.val);
+    return `<div class="alert-item ${hit ? 'hit' : ''}">
+      <div>
+        <span class="tag ${hit ? 'hot' : 'gold'}">${hit ? '🚨 ĐÃ CHẠM' : '⏳ ĐANG CANH'}</span>
+        <b style="margin-left:6px">${esc(a.metric)} ${a.op === 'lte' ? '≤' : '≥'} ${a.val.toLocaleString('vi-VN')}</b>
+        <span class="note" style="margin-left:8px">(Hiện tại: <b>${cur != null ? cur.toLocaleString('vi-VN') : '–'}</b>)</span>
+        <div class="note" style="margin-top:3px">👉 ${esc(a.note || 'Báo động giá')}</div>
+      </div>
+      <div style="display:flex;gap:5px">
+        ${hit ? `<button type="button" class="btn sm primary" data-tg-al="${idx}">✈️ Bắn TG</button>` : ''}
+        <button type="button" class="btn sm danger" data-del-al="${idx}">✕</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="note">Chưa có còi báo động nào.</div>';
+}
+$('#btnAddAlert').onclick = () => {
+  const val = Number($('#alVal').value);
+  if (!(val > 0)) { showToast('Anh nhập mốc giá mục tiêu nhé!'); return; }
+  alertItems.unshift({ id: Date.now(), metric: $('#alMetric').value, op: $('#alOp').value, val, note: $('#alNote').value.trim() });
+  saveAlerts(); $('#alVal').value = ''; $('#alNote').value = '';
+  renderAlerts(); renderBriefing();
+  showToast('🔔 Đã kích hoạt còi báo động mới!');
+};
+$('#btnCheckAlerts').onclick = () => { loadAllLive(); showToast('🔎 Đang quét lại toàn bộ ngưỡng giá LIVE…'); };
+$('#alertsList').onclick = (e) => {
+  const d = e.target.closest('[data-del-al]');
+  if (d) { alertItems.splice(Number(d.dataset.delAl), 1); saveAlerts(); renderAlerts(); renderBriefing(); return; }
+  const t = e.target.closest('[data-tg-al]');
+  if (t) {
+    const a = alertItems[Number(t.dataset.tgAl)];
+    sendTelegramMsg(`🚨 CÒI BÁO ĐỘNG FINRADAR!\n• ${a.metric} hiện tại: ${getMetricCurrent(a.metric)} (${a.op === 'lte' ? '≤' : '≥'} ${a.val})\n• Hành động: ${a.note}`);
+  }
+};
+
+// ==================== 3. 5s QUOTE CARD GENERATOR + CRM MINI ====================
+const VF_MODELS = [
+  { name: 'VinFast Minio Green', price: 269e6 },
+  { name: 'VinFast VF 3 (Kèm pin)', price: 299e6 },
+  { name: 'VinFast VF 5 Plus (Kèm pin)', price: 529e6 },
+  { name: 'VinFast VF 6 Eco (Kèm pin)', price: 689e6 },
+  { name: 'VinFast VF 6 Plus (Kèm pin)', price: 749e6 },
+  { name: 'VinFast VF 7 Eco (Kèm pin)', price: 799e6 },
+  { name: 'VinFast VF 7 Plus (Kèm pin)', price: 949e6 },
+  { name: 'VinFast VF 8 Eco (Kèm pin)', price: 1019e6 },
+  { name: 'VinFast VF 8 Plus (Kèm pin)', price: 1199e6 },
+  { name: 'VinFast VF 9 Eco (Kèm pin)', price: 1499e6 },
+];
+$('#qVfModel').innerHTML = VF_MODELS.map((m, i) => `<option value="${i}">${m.name} (${(m.price / 1e6).toFixed(0)} tr)</option>`).join('');
+$('#qVfModel').value = '2';
+
+let quoteMode = 'vf';
+const SELLER_KEY = 'finradar_seller_v1';
+try {
+  const sc = JSON.parse(localStorage.getItem(SELLER_KEY) || 'null');
+  if (sc?.name) $('#sellerName').value = sc.name;
+  if (sc?.phone) $('#sellerPhone').value = sc.phone;
+} catch {}
+
+$('#qModeVf').onclick = () => { quoteMode = 'vf'; $('#qModeVf').classList.add('primary'); $('#qModeParts').classList.remove('primary'); $('#qVfFields').style.display = ''; $('#qPartsFields').style.display = 'none'; drawQuoteCard(); };
+$('#qModeParts').onclick = () => { quoteMode = 'parts'; $('#qModeParts').classList.add('primary'); $('#qModeVf').classList.remove('primary'); $('#qVfFields').style.display = 'none'; $('#qPartsFields').style.display = ''; drawQuoteCard(); };
+
+function drawQuoteCard() {
+  const sName = $('#sellerName').value.trim() || 'Nguyễn Tài Đức';
+  const sPhone = $('#sellerPhone').value.trim() || '0377 312 801';
+  localStorage.setItem(SELLER_KEY, JSON.stringify({ name: sName, phone: sPhone }));
+
+  const cv = $('#quoteCanvas');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+
+  // Luxury Obsidian + Gold background
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0f0d0a'); bg.addColorStop(1, '#1c1710');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // Gold border frame
+  ctx.strokeStyle = '#d4a853'; ctx.lineWidth = 4;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+  ctx.fillStyle = '#d4a853'; ctx.fillRect(24, 24, W - 48, 10);
+
+  // Header
+  ctx.fillStyle = '#d4a853'; ctx.font = '700 22px "JetBrains Mono", monospace';
+  ctx.fillText(quoteMode === 'vf' ? 'BẢNG BÁO GIÁ LĂN BÁNH XE ĐIỆN VINFAST' : 'BẢNG BÁO GIÁ SỈ PHỤ TÙNG XE MÁY', 56, 86);
+  ctx.fillStyle = '#a39784'; ctx.font = '500 18px "Be Vietnam Pro", sans-serif';
+  ctx.fillText('Ngày báo giá: ' + new Date().toLocaleDateString('vi-VN') + ' · FinRadar Pro', 56, 118);
+
+  if (quoteMode === 'vf') {
+    const m = VF_MODELS[Number($('#qVfModel').value) || 0];
+    const plate = Number($('#qVfArea').value) || 1e6;
+    const disc = (Number($('#qVfDiscount').value) || 0) * 1e6;
+    const downPct = Math.min(80, Math.max(10, Number($('#qVfDownPct').value) || 20));
+    const fixedFees = 1560000 + 480700 + 340000; // đường bộ + BH TNDS + đăng kiểm
+    const finalCar = Math.max(0, m.price - disc);
+    const rolling = finalCar + plate + fixedFees;
+    const loan = finalCar * (1 - downPct / 100);
+    const downTotal = rolling - loan;
+    const monthly = (loan / 96) + (loan * 0.0072); // ước tính 8 năm ~8.6%/năm
+
+    ctx.fillStyle = '#f3ede2'; ctx.font = '700 44px "Newsreader", Georgia, serif';
+    ctx.fillText(m.name, 56, 190);
+
+    const rows = [
+      ['Giá niêm yết (Kèm pin)', fmtVnd(m.price)],
+      ['Ưu đãi / Giảm trực tiếp', disc > 0 ? '-' + fmtVnd(disc) : 'Theo chính sách hiện hành'],
+      ['Lệ phí trước bạ xe điện', '0 ₫ (MIỄN 100%)'],
+      ['Phí biển số + Đăng kiểm + Đ.bộ + BH', fmtVnd(plate + fixedFees)],
+    ];
+    let y = 250;
+    for (const [k, v] of rows) {
+      ctx.fillStyle = '#1b1814'; ctx.fillRect(54, y - 34, W - 108, 58);
+      ctx.strokeStyle = 'rgba(212,168,83,.22)'; ctx.lineWidth = 1; ctx.strokeRect(54, y - 34, W - 108, 58);
+      ctx.fillStyle = '#cfc5b4'; ctx.font = '500 22px "Be Vietnam Pro", sans-serif'; ctx.fillText(k, 74, y + 4);
+      ctx.fillStyle = v.includes('MIỄN') ? '#34c78a' : '#f3ede2'; ctx.font = '700 23px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right'; ctx.fillText(v, W - 74, y + 4); ctx.textAlign = 'left';
+      y += 72;
+    }
+
+    // Highlight Rolling Total Box
+    ctx.fillStyle = 'rgba(212,168,83,.15)'; ctx.fillRect(54, y + 4, W - 108, 128);
+    ctx.strokeStyle = '#d4a853'; ctx.lineWidth = 2; ctx.strokeRect(54, y + 4, W - 108, 128);
+    ctx.fillStyle = '#d4a853'; ctx.font = '700 20px "JetBrains Mono", monospace'; ctx.fillText('TỔNG LĂN BÁNH DỰ KIẾN', 78, y + 44);
+    ctx.fillStyle = '#34c78a'; ctx.font = '700 44px "JetBrains Mono", monospace'; ctx.fillText(fmtVnd(rolling), 78, y + 104);
+
+    // Installment Box
+    y += 160;
+    ctx.fillStyle = '#1b1814'; ctx.fillRect(54, y, W - 108, 130);
+    ctx.strokeStyle = 'rgba(52,199,138,.4)'; ctx.strokeRect(54, y, W - 108, 130);
+    ctx.fillStyle = '#34c78a'; ctx.font = '700 20px "JetBrains Mono", monospace'; ctx.fillText(`PHƯƠNG ÁN TRẢ GÓP (TRẢ TRƯỚC ${downPct}%)`, 78, y + 40);
+    ctx.fillStyle = '#f3ede2'; ctx.font = '600 24px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(`• Nhận xe chỉ cần: ${fmtVnd(downTotal)}`, 78, y + 80);
+    ctx.fillText(`• Góp dự kiến (8 năm): ~${fmtVnd(monthly)} / tháng`, 78, y + 114);
+
+    // Note
+    ctx.fillStyle = '#cfc5b4'; ctx.font = '500 19px "Be Vietnam Pro", sans-serif';
+    const noteTxt = ($('#qVfNote').value || '').trim();
+    ctx.fillText('🎁 ' + noteTxt.slice(0, 68), 56, y + 172);
+    if (noteTxt.length > 68) ctx.fillText('    ' + noteTxt.slice(68, 136), 56, y + 200);
+  } else {
+    const title = ($('#qPartsTitle').value || 'BẢNG GIÁ SỈ PHỤ TÙNG XE MÁY').trim();
+    ctx.fillStyle = '#f3ede2'; ctx.font = '700 30px "Newsreader", Georgia, serif';
+    ctx.fillText(title.slice(0, 44), 56, 178);
+    const lines = ($('#qPartsText').value || '').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 8);
+    let y = 235;
+    lines.forEach((ln, i) => {
+      const [nm, pr, nt] = ln.split('|').map((x) => (x || '').trim());
+      ctx.fillStyle = i % 2 === 0 ? '#1b1814' : '#16130f';
+      ctx.fillRect(54, y - 34, W - 108, 74);
+      ctx.strokeStyle = 'rgba(212,168,83,.2)'; ctx.strokeRect(54, y - 34, W - 108, 74);
+      ctx.fillStyle = '#f3ede2'; ctx.font = '700 22px "Be Vietnam Pro", sans-serif'; ctx.fillText((nm || '').slice(0, 36), 74, y - 2);
+      ctx.fillStyle = '#a39784'; ctx.font = '500 17px "Be Vietnam Pro", sans-serif'; ctx.fillText((nt || 'Hàng sẵn kho · Giao toàn quốc').slice(0, 45), 74, y + 25);
+      ctx.fillStyle = '#34c78a'; ctx.font = '700 26px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right'; ctx.fillText(pr || 'Liên hệ', W - 74, y + 10); ctx.textAlign = 'left';
+      y += 84;
+    });
+  }
+
+  // Footer contact bar
+  ctx.fillStyle = '#d4a853'; ctx.fillRect(24, H - 122, W - 48, 98);
+  ctx.fillStyle = '#120f0a'; ctx.font = '700 26px "Be Vietnam Pro", sans-serif';
+  ctx.fillText(sName, 56, H - 76);
+  ctx.font = '700 30px "JetBrains Mono", monospace';
+  ctx.fillText('📞 Zalo / Hotline: ' + sPhone, 56, H - 38);
+}
+
+['#sellerName', '#sellerPhone', '#qVfModel', '#qVfArea', '#qVfDiscount', '#qVfDownPct', '#qVfNote', '#qPartsTitle', '#qPartsText'].forEach((s) => $(s).addEventListener('input', drawQuoteCard));
+$('#btnGenQuote').onclick = () => { drawQuoteCard(); showToast('🎨 Đã cập nhật ảnh báo giá HD!'); };
+$('#btnDownloadQuote').onclick = () => {
+  drawQuoteCard();
+  const a = document.createElement('a');
+  a.href = $('#quoteCanvas').toDataURL('image/png');
+  a.download = quoteMode === 'vf' ? 'bao-gia-vinfast.png' : 'bao-gia-si-phu-tung.png';
+  a.click();
+  showToast('⬇️ Đã tải ảnh báo giá PNG!');
+};
+$('#btnShareQuote').onclick = async () => {
+  drawQuoteCard();
+  try {
+    const blob = await new Promise((res) => $('#quoteCanvas').toBlob(res, 'image/png'));
+    const file = new File([blob], 'bao-gia-finradar.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ title: 'Báo giá FinRadar', files: [file] });
+      return;
+    }
+  } catch {}
+  $('#btnDownloadQuote').click();
+  showToast('Trình duyệt không hỗ trợ Share trực tiếp — đã tải ảnh PNG để anh gửi Zalo!');
+};
+
+// CRM Mini
+const CRM_KEY = 'finradar_crm_v1';
+let crmItems = [];
+try { crmItems = JSON.parse(localStorage.getItem(CRM_KEY) || '[]'); } catch {}
+function saveCrm() { localStorage.setItem(CRM_KEY, JSON.stringify(crmItems)); }
+
+function renderCrm() {
+  const today = new Date().toISOString().slice(0, 10);
+  const sorted = [...crmItems].sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+  $('#crmTable').innerHTML = `<thead><tr><th>Khách hàng</th><th>Quan tâm</th><th>Trạng thái</th><th>Hẹn chăm lại</th><th>Ghi chú</th><th>Thao tác nhanh</th></tr></thead><tbody>` +
+    (sorted.length ? sorted.map((c) => {
+      const due = c.nextDate && c.nextDate <= today;
+      const cleanPhone = (c.phone || '').replace(/[^\d]/g, '');
+      return `<tr style="${due ? 'background:var(--hot-soft)' : ''}">
+        <td><b>${esc(c.name)}</b><div class="note">${esc(c.phone)}</div></td>
+        <td>${esc(c.interest)}</td>
+        <td><span class="tag ${c.stage.includes('nóng') ? 'hot' : c.stage.includes('chốt') ? 'up' : 'gold'}">${esc(c.stage)}</span></td>
+        <td><b>${esc(c.nextDate)}</b>${due ? ' <span class="tag hot">ĐẾN HẠN</span>' : ''}<div class="note">Chu kỳ ${c.cycle} ngày</div></td>
+        <td>${esc(c.note)}</td>
+        <td><div style="display:flex;gap:4px;flex-wrap:wrap">
+          ${cleanPhone ? `<a class="btn sm primary" href="https://zalo.me/${cleanPhone}" target="_blank" rel="noopener">Zalo ↗</a><a class="btn sm" href="tel:${cleanPhone}">📞</a>` : ''}
+          <button type="button" class="btn sm up" data-done-crm="${c.id}" title="Đã chăm xong, dời lịch chu kỳ tiếp theo">✓ Đã chăm</button>
+          <button type="button" class="btn sm danger" data-del-crm="${c.id}">✕</button>
+        </div></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Chưa có khách trong CRM Mini — thêm khách nóng phía trên để app tự nhắc lịch chăm!</td></tr>') + '</tbody>';
+}
+$('#btnAddCrm').onclick = () => {
+  const name = ($('#crmName').value || '').trim();
+  if (!name) { showToast('Anh nhập tên khách nhé!'); return; }
+  const cycle = Number($('#crmCycle').value) || 3;
+  const next = new Date(Date.now() + cycle * 86400e3).toISOString().slice(0, 10);
+  crmItems.unshift({ id: Date.now(), name, phone: $('#crmPhone').value.trim(), interest: $('#crmInterest').value.trim(), stage: $('#crmStage').value, cycle, nextDate: next, note: $('#crmNote').value.trim() });
+  saveCrm();
+  $('#crmName').value = ''; $('#crmPhone').value = ''; $('#crmInterest').value = ''; $('#crmNote').value = '';
+  renderCrm();
+  showToast('🤝 Đã lưu khách vào CRM & đặt lịch nhắc chăm tự động!');
+};
+$('#crmTable').onclick = (e) => {
+  const done = e.target.closest('[data-done-crm]');
+  if (done) {
+    const it = crmItems.find((x) => x.id === Number(done.dataset.doneCrm));
+    if (it) { it.nextDate = new Date(Date.now() + (it.cycle || 7) * 86400e3).toISOString().slice(0, 10); saveCrm(); renderCrm(); showToast(`✅ Đã dời lịch chăm ${it.name} sang ${it.nextDate}`); }
+    return;
+  }
+  const del = e.target.closest('[data-del-crm]');
+  if (del) { crmItems = crmItems.filter((x) => x.id !== Number(del.dataset.delCrm)); saveCrm(); renderCrm(); }
+};
+
+// ==================== 4. DEAL ROOM 0-100 ====================
+const DEALS_KEY = 'finradar_deals_v1';
+let dealItems = [];
+try { dealItems = JSON.parse(localStorage.getItem(DEALS_KEY) || '[]'); } catch {}
+function saveDeals() { localStorage.setItem(DEALS_KEY, JSON.stringify(dealItems)); }
+
+function updateDealScore() {
+  const vals = [1, 2, 3, 4, 5].map((i) => { const v = Number($(`#sc${i}`).value); $(`#sc${i}v`).textContent = v; return v; });
+  const sum = vals.reduce((a, b) => a + b, 0);
+  $('#drScoreNum').textContent = sum;
+  if (sum >= 80) {
+    $('#drScoreNum').className = 'score-num pos';
+    $('#drVerdictTag').className = 'tag up'; $('#drVerdictTag').textContent = '🟢 NÊN LÀM — KÈO ĐẠT CHUẨN';
+    $('#drVerdictText').textContent = 'Kèo đạt điểm cao cả về sức cầu thật, giá thành chuẩn và kiểm soát rủi ro. Có thể xuống tiền đúng kế hoạch & kỷ luật cắt lỗ.';
+  } else if (sum >= 60) {
+    $('#drScoreNum').className = 'score-num gold';
+    $('#drVerdictTag').className = 'tag gold'; $('#drVerdictTag').textContent = '🟡 CHỈ LÀM THỬ QUY MÔ NHỎ (≤15% VỐN)';
+    $('#drVerdictText').textContent = 'Có cơ hội nhưng vẫn còn điểm yếu về dòng tiền hoặc rủi ro ẩn. Tuyệt đối chỉ test nhỏ trong 30 ngày trước khi đánh lớn.';
+  } else {
+    $('#drScoreNum').className = 'score-num neg';
+    $('#drVerdictTag').className = 'tag hot'; $('#drVerdictTag').textContent = '🔴 CHƯA NÊN LÀM — RỦI RO CAO';
+    $('#drVerdictText').textContent = 'Điểm an toàn dưới ngưỡng 60. Giữ tiền mặt, tránh FOMO hoặc đợi giá chiết khấu sâu hơn nữa mới xem xét lại.';
+  }
+  return sum;
+}
+[1, 2, 3, 4, 5].forEach((i) => $(`#sc${i}`).addEventListener('input', updateDealScore));
+updateDealScore();
+
+function renderDeals() {
+  const closed = dealItems.filter((d) => d.status !== 'open');
+  const wins = closed.filter((d) => (Number(d.actualPnl) || 0) > 0).length;
+  const totalPnl = closed.reduce((a, d) => a + (Number(d.actualPnl) || 0), 0);
+  const due = dealItems.filter((d) => d.status === 'open' && (Date.now() - d.createdAt) >= 30 * 86400e3).length;
+  $('#drCount').textContent = dealItems.length;
+  $('#drWinRate').textContent = closed.length ? Math.round((wins / closed.length) * 100) + '%' : '—';
+  $('#drTotalPnl').textContent = (totalPnl >= 0 ? '+' : '') + fmtTr(totalPnl);
+  $('#drTotalPnl').className = 'v priv ' + (totalPnl >= 0 ? 'pos' : 'neg');
+  $('#drDue').textContent = due;
+
+  $('#dealsTable').innerHTML = `<thead><tr><th>Ngày / Kèo</th><th>Điểm</th><th class="num">Vốn</th><th>Mục tiêu &amp; Điều kiện dừng</th><th>Kết quả thực tế</th><th></th></tr></thead><tbody>` +
+    (dealItems.length ? dealItems.map((d) => {
+      const days = Math.floor((Date.now() - d.createdAt) / 86400e3);
+      return `<tr>
+        <td><b>${esc(d.name)}</b><div class="note">${esc(d.type)} · ${new Date(d.createdAt).toLocaleDateString('vi-VN')} (${days} ngày)</div></td>
+        <td><span class="tag ${d.score >= 80 ? 'up' : d.score >= 60 ? 'gold' : 'hot'}">${d.score}/100</span></td>
+        <td class="num priv">${fmtTr(d.capital)}</td>
+        <td><div>🎯 ${esc(d.target || '—')}</div><div class="note" style="color:var(--hot)">🛑 ${esc(d.stop || 'Chưa đặt cắt lỗ')}</div></td>
+        <td>${d.status === 'open'
+          ? `<span class="tag blue">Đang theo dõi</span>`
+          : `<b class="${d.actualPnl >= 0 ? 'pos' : 'neg'} priv">${d.actualPnl >= 0 ? '+' : ''}${fmtTr(d.actualPnl)}</b>`}</td>
+        <td><div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button type="button" class="btn sm" data-close-deal="${d.id}">${d.status === 'open' ? '✓ Chốt KQ' : '✎ Sửa KQ'}</button>
+          <button type="button" class="btn sm danger" data-del-deal="${d.id}">✕</button>
+        </div></td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">Chưa có kèo nào trong Sổ Kèo — chấm điểm kèo phía trên rồi bấm Lưu để theo dõi 30/60/90 ngày!</td></tr>') + '</tbody>';
+}
+
+$('#btnSaveDeal').onclick = () => {
+  const name = ($('#drName').value || '').trim();
+  if (!name) { showToast('Anh nhập Tên kèo trước nhé!'); return; }
+  const score = updateDealScore();
+  dealItems.unshift({
+    id: Date.now(), createdAt: Date.now(), name, type: $('#drType').value,
+    capital: Number($('#drCapital').value) || 0, target: $('#drTarget').value.trim(),
+    stop: $('#drStop').value.trim(), score, status: 'open', actualPnl: 0,
+  });
+  saveDeals(); $('#drName').value = ''; $('#drCapital').value = ''; $('#drTarget').value = ''; $('#drStop').value = '';
+  renderDeals();
+  showToast(`🏆 Đã lưu kèo (${score}/100 điểm) vào Sổ Nhật Ký Kèo!`);
+};
+$('#btnDealToShark').onclick = () => {
+  const name = ($('#drName').value || '').trim() || 'Kèo đầu tư / kinh doanh đang thẩm định';
+  const score = updateDealScore();
+  localStorage.setItem('finradar_sp_prefill', JSON.stringify({
+    topic: `${name} (${$('#drType').value})`,
+    context: `Vốn dự kiến: ${fmtVnd($('#drCapital').value || 0)}. Chấm điểm sơ bộ trên War Room: ${score}/100.`,
+    data: `Mục tiêu/hòa vốn: ${$('#drTarget').value || 'Chưa rõ'}. Điều kiện dừng/cắt lỗ dự kiến: ${$('#drStop').value || 'Chưa rõ'}.`,
+    goal: 'Ra quyết định (Nên làm / Chưa nên làm / Làm thử quy mô nhỏ)',
+    limits: `Vốn tối đa ${fmtVnd($('#drCapital').value || 0)}, tuyệt đối tuân thủ kỷ luật cắt lỗ.`,
+    horizon: '1 năm',
+  }));
+  location.href = './ai.html#shark-phu';
+};
+$('#dealsTable').onclick = (e) => {
+  const cl = e.target.closest('[data-close-deal]');
+  if (cl) {
+    const it = dealItems.find((x) => x.id === Number(cl.dataset.closeDeal));
+    if (!it) return;
+    const val = prompt(`Nhập Lãi (+) hoặc Lỗ (-) thực tế bằng VNĐ cho kèo "${it.name}" (VD: 25000000 hoặc -5000000):`, it.actualPnl || '');
+    if (val === null) return;
+    it.actualPnl = Number(val.replace(/[^\d.-]/g, '')) || 0;
+    it.status = 'closed';
+    saveDeals(); renderDeals();
+    showToast('✅ Đã cập nhật kết quả thực tế vào Sổ Kèo!');
+    return;
+  }
+  const del = e.target.closest('[data-del-deal]');
+  if (del) { dealItems = dealItems.filter((x) => x.id !== Number(del.dataset.delDeal)); saveDeals(); renderDeals(); }
+};
+
+// Init
+renderNetWorth();
+renderBriefing();
+renderAlerts();
+renderCrm();
+renderDeals();
+drawQuoteCard();
+loadAllLive();
+</script>
+<script>
+  (function () {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+    document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  })();
+</script>
+</body>
+</html>

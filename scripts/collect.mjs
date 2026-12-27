@@ -1917,6 +1917,33 @@ async function collectMotoPartsLive(errors) {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(USER && PASS ? await encrypt(out) : out));
   if (!(USER && PASS)) console.log('⚠️  Chưa đặt DASHBOARD_USER/DASHBOARD_PASSWORD: data.json KHÔNG mã hóa (chỉ dùng trên máy).');
+
+  // Optional 24/7 Telegram 60s Briefing Push (khi đặt secrets TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID)
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    try {
+      const btc = crypto?.btc;
+      const sjc = commodities?.vn_gold?.sjc?.sell_vnd;
+      const vni = (vn_stocks?.indices || []).find((x) => x.symbol === 'VNINDEX');
+      let cny = 3620;
+      try { const pl = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'phu-tung-live.json'), 'utf8')); if (pl?.cny_vnd_order) cny = pl.cny_vnd_order; } catch {}
+      const topMovers = [...(crypto?.coins || [])].filter((c) => Math.abs(c.change_24h_pct || 0) >= 5).sort((a, b) => Math.abs(b.change_24h_pct) - Math.abs(a.change_24h_pct)).slice(0, 3);
+      const msg = [
+        `🏛️ BẢN TIN TƯỚNG QUÂN 60s — FINRADAR PRO`,
+        `₿ BTC: $${btc?.price_usd ? Math.round(btc.price_usd).toLocaleString('en-US') : '–'} (${btc?.change_24h_pct >= 0 ? '+' : ''}${(btc?.change_24h_pct || 0).toFixed(1)}%)`,
+        `🥇 Vàng SJC: ${sjc ? (sjc / 1e6).toFixed(1) + ' tr/lượng' : '–'}`,
+        `📈 VN-Index: ${vni?.value ? vni.value.toFixed(1) : '–'}`,
+        `🇨🇳 Tệ order 1688: ${cny.toLocaleString('vi-VN')}₫/¥`,
+        topMovers.length ? `🚨 Biến động mạnh 24h: ${topMovers.map((c) => `${c.symbol} ${c.change_24h_pct >= 0 ? '+' : ''}${c.change_24h_pct.toFixed(1)}%`).join(' · ')}` : '',
+        `👉 Mở War Room: https://nguyentaiduc97.github.io/radar-thi-truong/war-room.html`,
+      ].filter(Boolean).join('\n');
+      const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(process.env.TELEGRAM_BOT_TOKEN)}/sendMessage`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: msg }),
+      });
+      console.log(r.ok ? '✓ Đã bắn Bản tin 60s Telegram' : '⚠️ Lỗi bắn Telegram: HTTP ' + r.status);
+    } catch (e) { console.log('⚠️ Telegram skip:', e.message); }
+  }
+
   console.log(`\nXong: ${keywords.length} từ khóa, ${trends.length} xu hướng Google, ${ev_ai.stocks.length} mã EV/AI, ${vn_stocks.stocks.length} mã CKVN, ${crypto.coins.length} coin Crypto, Vàng & Dầu. Lỗi: ${errors.length}`);
   if (errors.length) console.log(errors.join('\n'));
 }

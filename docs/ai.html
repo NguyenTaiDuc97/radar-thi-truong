@@ -641,7 +641,13 @@
         const lotTxt = savedLots.slice(0, 6).map((l, i) => `${i + 1}) ${l.title} [${l.code}] tại ${l.zoneName}, ${l.areaM2}m², ước tính ${(l.estMinVnd / 1e9).toFixed(2)}–${(l.estMaxVnd / 1e9).toFixed(2)} tỷ${l.askVnd ? `, chủ chào ${(l.askVnd / 1e9).toFixed(2)} tỷ` : ''}`).join('; ');
         parts.push(`[SỔ TAY ĐẤT NN CỦA ANH] (${savedLots.length} lô): ${lotTxt}`);
       }
-      parts.push('[NGÀNH NGHỀ CỦA ANH] Tư vấn bán xe VinFast (CS271126: Minio/VF3/VF5/VF6/VF7/VF8/VF9), đầu tư đất nông nghiệp Đồng Nai/BR-VT/An Giang, kinh doanh TMĐT nguồn 1688, đầu tư Chứng khoán VN & Crypto.');
+      try {
+        const nw = JSON.parse(localStorage.getItem('finradar_nw_summary_v1') || 'null');
+        if (nw && nw.gross > 0) {
+          parts.push(`[TỔNG TÀI SẢN WAR ROOM CỦA ANH] Net Worth: ${(nw.net / 1e6).toFixed(0)} tr₫ (Tổng TS ${(nw.gross / 1e6).toFixed(0)} tr₫, Nợ ${(nw.debt / 1e6).toFixed(0)} tr₫, Thanh khoản nhanh ${nw.liqPct}%).`);
+        }
+      } catch {}
+      parts.push('[NGÀNH NGHỀ CỦA ANH] Tư vấn bán xe VinFast (CS271126: Minio/VF3/VF5/VF6/VF7/VF8/VF9), đầu tư đất nông nghiệp Đồng Nai/BR-VT/An Giang, kinh doanh TMĐT nguồn 1688 & phụ tùng xe máy, đầu tư Chứng khoán VN & Crypto.');
       return parts.join('\n');
     }
 
@@ -1186,6 +1192,21 @@ ${SHARK_PHU_SYSTEM_FRAMEWORK}`;
         window.open(urls[t], '_blank', 'noopener');
       };
     });
+
+    // Tự động nạp dữ liệu chuyển từ War Room (Net Worth / Deal Room) sang Cố vấn Shark Phú
+    try {
+      const spPre = JSON.parse(localStorage.getItem('finradar_sp_prefill') || 'null');
+      if (spPre && spPre.topic) {
+        $('#spTopic').value = spPre.topic || '';
+        $('#spContext').value = spPre.context || '';
+        $('#spData').value = spPre.data || '';
+        if (spPre.goal) $('#spGoal').value = spPre.goal;
+        $('#spLimits').value = spPre.limits || '';
+        if (spPre.horizon) $('#spHorizon').value = spPre.horizon;
+        localStorage.removeItem('finradar_sp_prefill');
+        setTimeout(() => { $('#shark-phu')?.scrollIntoView({ behavior: 'smooth' }); showToast('🦈 Đã nạp sẵn dữ liệu từ War Room — bấm Phân tích ngay!'); }, 250);
+      }
+    } catch {}
 
     $('#chatForm').onsubmit = (e) => {
       e.preventDefault();
