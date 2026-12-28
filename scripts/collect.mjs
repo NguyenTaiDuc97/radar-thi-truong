@@ -1740,6 +1740,22 @@ async function main() {
     ai_gadgets_news = await googleNews('("thiết bị AI" OR "kính thông minh AI" OR "robot AI" OR "loa AI" OR "đồ chơi AI" OR "nhà thông minh" OR "máy in 3D") when:14d', 'vi', 'VN', 'VN:vi', 10);
   } catch (e) { errors.push('Tin Thiết bị AI: ' + e.message); }
 
+  // Tin hiếm (Alpha chuỗi cung ứng, FDI, vĩ mô ngầm) & Đánh giá chuyên gia (Quỹ đầu tư, viện nghiên cứu, Wall Street)
+  let rare_expert_news = prev?.rare_expert_news || [];
+  try {
+    const [vnExp, rareMacro, globalExp] = await Promise.allSettled([
+      googleNews('("SSI Research" OR "Dragon Capital" OR "VinaCapital" OR "FiinGroup" OR "Cấn Văn Lực" OR "Savills" OR "CBRE" OR "Shark Phú" OR "chuyên gia nhận định" OR "báo cáo chiến lược") when:14d', 'vi', 'VN', 'VN:vi', 10),
+      googleNews('("Vietnam FDI" OR "China plus one" OR "container freight" OR "central bank gold" OR "Fed liquidity" OR "Vietnam semiconductor" OR "Vietnam land law") when:14d', 'en', 'US', 'US:en', 8),
+      googleNews('("Ray Dalio" OR "Howard Marks" OR "Goldman Sachs" OR "JPMorgan" OR "IMF Vietnam" OR "World Bank Vietnam" OR "BlackRock" OR "on-chain whale") when:14d', 'en', 'US', 'US:en', 8),
+    ]);
+    const list = [
+      ...(vnExp.status === 'fulfilled' ? vnExp.value : []).map((x) => ({ ...x, cat: 'expert', catLabel: '🎓 Chuyên gia VN', rarity: 'expert', lang: 'vi' })),
+      ...(rareMacro.status === 'fulfilled' ? rareMacro.value : []).map((x) => ({ ...x, cat: 'rare', catLabel: '💎 Tin hiếm Alpha', rarity: 'rare', lang: 'en' })),
+      ...(globalExp.status === 'fulfilled' ? globalExp.value : []).map((x) => ({ ...x, cat: 'expert', catLabel: '🎓 Chuyên gia Toàn cầu', rarity: 'expert', lang: 'en' })),
+    ];
+    if (list.length) rare_expert_news = list;
+  } catch (e) { errors.push('Tin Hiếm & Chuyên gia: ' + e.message); }
+
   const macroRes = await collectMacroFx(prev?.macro_fx, config.ty_gia_usd_vnd || 26000, errors);
   const usdVnd = macroRes.fx?.usd_vnd || config.ty_gia_usd_vnd || 26000;
   const crypto = await collectCrypto(config.thi_truong_crypto, usdVnd, prev?.crypto, errors);
@@ -1904,6 +1920,7 @@ async function collectMotoPartsLive(errors) {
     trends,
     ecom_news,
     ai_gadgets_news,
+    rare_expert_news,
     crypto,
     ev_ai,
     vn_stocks,

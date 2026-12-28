@@ -365,6 +365,18 @@
   .lnews-it{padding:9px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
   .lnews-it a{font-family:var(--font-serif);font-size:15.5px;font-weight:500;line-height:1.38;color:var(--ink)}
   .lnews-it a:hover{color:var(--accent)}
+  .expert-brief-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 13px}
+  .exp-card{background:var(--panel-2);border:1px solid var(--line-strong);border-top:2.5px solid var(--accent);border-radius:var(--radius-sm);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+  .exp-card .exp-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font:700 10.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent)}
+  .exp-card p{margin:0;font-size:12px;line-height:1.5;color:var(--ink-2)}
+  .lnews-expert-note{margin-top:3px;padding:6px 8px;border-radius:3px;background:var(--panel-2);border-left:2.5px solid var(--accent);font-size:11.5px;line-height:1.45;color:var(--ink-2);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .lnews-expert-note b{color:var(--ink)}
+  .tag.rare{background:rgba(168,85,247,.14);color:#c084fc;border:1px solid rgba(168,85,247,.38)}
+  :root[data-theme="light"] .tag.rare{color:#7e22ce;background:rgba(126,34,206,.10)}
+  .tag.expert{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(212,168,83,.42)}
+  .btn-soi-news{flex:none;padding:2px 7px;border-radius:3px;border:1px solid var(--line-strong);background:var(--panel);color:var(--accent);font:600 10.5px/1.3 var(--font-mono);cursor:pointer;white-space:nowrap}
+  .btn-soi-news:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  @media(max-width:900px){.expert-brief-strip{grid-template-columns:1fr}}
 
   /* TMĐT Deep-Dive Market Intelligence */
   .ecom-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:12px 0 14px}
@@ -1192,9 +1204,10 @@
   <div class="sec" id="secOverviewExtra" hidden>
     <div class="panel" id="secLiveNews">
       <h2>
-        <span class="h2-title">📰 Tin nóng Thị trường (LIVE) <span class="sub" id="liveNewsStamp">– tự cập nhật mỗi 3 phút</span></span>
-        <button type="button" class="btn-sm" id="liveNewsRefreshBtn" title="Cập nhật tin tức ngay">↻ Tin mới</button>
+        <span class="h2-title">💎 Bảng Tin Chiến Lược: Tin Hot · Tin Hiếm &amp; Chuyên Gia (LIVE) <span class="sub" id="liveNewsStamp">– tự cập nhật mỗi 90 giây</span></span>
+        <button type="button" class="btn-sm" id="liveNewsRefreshBtn" title="Cập nhật tin nóng, tin hiếm & chuyên gia ngay">↻ Quét tin mới</button>
       </h2>
+      <div class="expert-brief-strip" id="expertBriefStrip"></div>
       <div class="filters" id="liveNewsFilters"></div>
       <div class="lnews-grid" id="liveNewsList"></div>
     </div>
@@ -2266,12 +2279,81 @@ function renderLiveTicker() {
 
 const vnTvSym = (sym) => (sym === 'IDC' ? 'HNX:' : 'HOSE:') + sym;
 
+function renderExpertBriefStrip() {
+  const box = $('#expertBriefStrip');
+  if (!box || !D) return;
+  const sjc = D.commodities?.vn_gold?.sjc?.sell_vnd;
+  const xauVnd = D.commodities?.world_gold?.price_vnd_luong;
+  const goldSpread = (sjc && xauVnd) ? ((sjc - xauVnd) / 1e6) : null;
+  const dxy = (D.macro_fx?.indices || []).find((x) => x.symbol === 'DXY');
+  const us10y = (D.macro_fx?.indices || []).find((x) => x.symbol === 'US10Y');
+  const btc = D.crypto?.btc;
+  const vni = (D.vn_stocks?.indices || []).find((x) => x.symbol === 'VNINDEX');
+  const brent = (D.commodities?.oil || []).find((x) => x.symbol === 'BRENT');
+  const cny = D.macro_fx?.fx?.cny_vnd;
+
+  const macroTone = (dxy?.value >= 104 || us10y?.value >= 4.4) ? 'Thận trọng dòng tiền ngoại' : 'Thanh khoản toàn cầu dễ thở';
+  const macroBody = `DXY ${dxy?.value ? dxy.value.toFixed(2) : '–'} · US10Y ${us10y?.value ? us10y.value.toFixed(2) + '%' : '–'}. ${goldSpread != null ? `Vàng SJC lệch TG ${goldSpread >= 0 ? '+' : ''}${goldSpread.toFixed(1)} tr/lượng` : 'Theo dõi sát chênh lệch vàng nội – ngoại'}. Chuyên gia vĩ mô lưu ý không mua đuổi khi chênh lệch nội địa giãn rộng.`;
+
+  const bizTone = (cny && cny <= 3550) ? 'Cửa sổ vàng nhập 1688' : 'Giữ kỷ luật giá thành chuẩn';
+  const bizBody = `Tỷ giá CNY ~${cny ? Math.round(cny).toLocaleString('vi-VN') + '₫' : '3.600₫'} · Dầu Brent ${brent?.price_usd ? '$' + brent.price_usd.toFixed(1) : '–'}. Góc nhìn Shark Phú: tách rõ gió thuận tỷ giá với sức cầu thật, ưu tiên hàng quay vòng dưới 30–45 ngày & tránh ôm tồn kho dài.`;
+
+  const cycleTone = (btc?.change_24h >= 2) ? 'Tài sản rủi ro hút tiền' : (btc?.change_24h <= -2.5 ? 'Nhịp rung lắc lọc đòn bẩy' : 'Phân hóa theo nhóm dẫn dắt');
+  const cycleBody = `BTC ${btc?.price_usd ? '$' + Math.round(btc.price_usd).toLocaleString('en-US') : '–'} (${btc?.change_24h >= 0 ? '+' : ''}${(btc?.change_24h || 0).toFixed(1)}%) · VN-Index ${vni?.value ? vni.value.toFixed(0) : '–'}. Vàng & tài sản neo giá chạy trước thu nhập thực → chỉ giải ngân từng phần vào nhóm có dòng tiền thật.`;
+
+  box.innerHTML = `
+    <div class="exp-card">
+      <div class="exp-hd"><span>🏦 Chuyên gia Vĩ mô &amp; Quỹ</span><span class="tag expert">${macroTone}</span></div>
+      <p>${macroBody}</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-hd"><span>🏭 Chuỗi cung ứng · Shark Phú</span><span class="tag up">${bizTone}</span></div>
+      <p>${bizBody}</p>
+    </div>
+    <div class="exp-card">
+      <div class="exp-hd"><span>⚡ Chu kỳ &amp; Dòng tiền Tài sản</span><span class="tag rare">${cycleTone}</span></div>
+      <p>${cycleBody}</p>
+    </div>`;
+}
+
+function analyzeNewsExpertTake(n) {
+  const t = `${n.title_vi || ''} ${n.title || ''} ${n.source || ''}`.toLowerCase();
+  if (/fed|lãi suất|rate cut|liquidity|dxy|trái phiếu|inflation|lạm phát|imf|world bank|ngân hàng nhà nước|tỷ giá/.test(t)) {
+    return { sig: '🏦 Vĩ mô / Dòng tiền', cls: 'expert', note: 'Tác động trực tiếp chi phí vốn & thanh khoản toàn thị trường (Vàng · CKVN · Crypto).' };
+  }
+  if (/vàng|gold|sjc|ngân hàng trung ương|central bank|bạc|dầu|brent|opec/.test(t)) {
+    return { sig: '🥇 Neo giá & Phòng thủ', cls: 'expert', note: 'Tín hiệu phòng thủ lạm phát — đối chiếu chênh lệch SJC/TG & giá năng lượng đầu vào.' };
+  }
+  if (/fdi|china plus one|bán dẫn|semiconductor|container|freight|xuất khẩu|thuế quan|tariff|supply chain|chuỗi cung ứng/.test(t)) {
+    return { sig: '💎 Alpha Chuỗi cung ứng', cls: 'rare', note: 'Tin hiếm dẫn dắt chu kỳ 6–18 tháng: ảnh hưởng trực tiếp BĐS công nghiệp, giá ship TQ–VN & nhập hàng 1688.' };
+  }
+  if (/đất|bđs|bất động sản|quy hoạch|hạ tầng|cao tốc|sân bay|land law|luật đất đai|savills|cbre|phân lô|đấu giá/.test(t)) {
+    return { sig: '🗺️ Pháp lý & Đất đai', cls: 'up', note: 'Tách rõ tin sốt đất theo tin đồn vs hạ tầng giải ngân thật trước khi xuống tiền đất CLN/ONT.' };
+  }
+  if (/etf|whale|on-chain|blackrock|sec|halving|bitcoin|btc|solana|ethereum|ai agent|token/.test(t)) {
+    return { sig: '₿ Dòng tiền Tổ chức', cls: 'rare', note: 'Theo dõi dòng tiền cá voi/ETF thực tế — cảnh giác tin tốt ra dồn dập ở vùng giá đã tăng nóng.' };
+  }
+  if (/vinfast|xe điện|ev|trạm sạc|pin|byd|tesla|nvidia|chip ai/.test(t)) {
+    return { sig: '⚡ Xu hướng EV & AI', cls: 'ai', note: 'Cơ hội bán xe điện, phụ kiện/phụ tùng EV & cổ phiếu công nghệ đầu chuỗi.' };
+  }
+  if (/shopee|tiktok|tmđt|bán lẻ|tiêu dùng|livestream|sức mua/.test(t)) {
+    return { sig: '🛒 Sức mua Thật', cls: 'up', note: 'Đo sức cầu bán lẻ thực tế & cảnh báo áp lực phí sàn / hàng xưởng TQ tràn sang.' };
+  }
+  if (/ssi|dragon capital|vinacapital|fiingroup|cấn văn lực|shark phú|dalio|howard marks|goldman|jpmorgan|chuyên gia|báo cáo/.test(t)) {
+    return { sig: '🎓 Đánh giá Chuyên gia', cls: 'expert', note: 'Góc nhìn tổ chức/chuyên gia — đối chiếu với số liệu thực tế & giữ kịch bản dự phòng.' };
+  }
+  return { sig: '🔎 Tín hiệu Thị trường', cls: '', note: 'Kiểm chứng tác động lên dòng tiền & chi phí thực tế trước khi hành động.' };
+}
+
 function renderLiveNews() {
   if (!D) return;
+  renderExpertBriefStrip();
   const listEl = $('#liveNewsList'), filtEl = $('#liveNewsFilters'), stampEl = $('#liveNewsStamp');
   if (!listEl || !filtEl) return;
   const cats = [
     ['all', 'Tất cả'],
+    ['rare', '💎 Tin hiếm Alpha'],
+    ['expert', '🎓 Chuyên gia & Quỹ'],
     ['re', '🏠 BĐS VN'],
     ['vn', '🇻🇳 Chứng khoán'],
     ['crypto', '₿ Crypto'],
@@ -2291,12 +2373,13 @@ function renderLiveNews() {
     rBtn.onclick = async () => {
       rBtn.disabled = true; rBtn.textContent = '…';
       await pollLiveNews(true);
-      rBtn.disabled = false; rBtn.textContent = '↻ Tin mới';
-      showToast('Đã cập nhật tin nóng mới nhất');
+      rBtn.disabled = false; rBtn.textContent = '↻ Quét tin mới';
+      showToast('Đã quét tin nóng, tin hiếm Alpha & góc nhìn chuyên gia mới nhất!');
     };
   }
   const merged = [
     ...live.liveNews,
+    ...(D.rare_expert_news || []),
     ...(D.vn_stocks?.news_re || []).map((n) => ({ ...n, cat: 're', catLabel: '🏠 BĐS VN' })),
     ...(D.vn_stocks?.news || []).map((n) => ({ ...n, cat: 'vn', catLabel: '🇻🇳 CKVN' })),
     ...(D.crypto?.news_vi || []).map((n) => ({ ...n, cat: 'crypto', catLabel: '₿ Crypto' })),
@@ -2311,26 +2394,54 @@ function renderLiveNews() {
     const key = (n.title || '').trim().toLowerCase().slice(0, 70);
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0) });
+    const boost = (n.cat === 'rare' || n.cat === 'expert') ? 3600e3 : 0;
+    dedup.push({ ...n, ts: Date.parse(n.date || '') || (typeof n.date === 'number' ? n.date : 0), _sortTs: (Date.parse(n.date || '') || 0) + boost });
   }
-  dedup.sort((a, b) => b.ts - a.ts);
-  const shown = (live.newsCat === 'all' ? dedup : dedup.filter((x) => x.cat === live.newsCat)).slice(0, 10);
+  dedup.sort((a, b) => b._sortTs - a._sortTs);
+  const shown = (live.newsCat === 'all' ? dedup : dedup.filter((x) => x.cat === live.newsCat)).slice(0, 14);
   if (stampEl) stampEl.textContent = live.newsAt ? `– cập nhật LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật mỗi 90 giây';
-  listEl.innerHTML = shown.length ? shown.map((n) => {
-    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 2 * 3600e3;
+  listEl.innerHTML = shown.length ? shown.map((n, idx) => {
+    const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
     const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, false);
+    const ex = analyzeNewsExpertTake(n);
+    const tagCls = n.cat === 'rare' ? 'rare' : n.cat === 'expert' ? 'expert' : (n.cat === 'crypto' || n.cat === 're') ? 'btc' : n.cat === 'ev' ? 'ai' : '';
     return `<div class="lnews-it">
       ${tr.linkHtml}
       ${tr.extraHtml}
+      <div class="lnews-expert-note">
+        <div><b>${ex.sig}:</b> ${ex.note}</div>
+        <button type="button" class="btn-soi-news" data-soi-news="${idx}" title="Gửi tin này sang Cố vấn Hệ Tư Duy Shark Phú phân tích sâu">🦈 Soi sâu</button>
+      </div>
       <div class="meta">
-        <span class="tag ${n.cat === 'crypto' || n.cat === 're' ? 'btc' : n.cat === 'ev' ? 'ai' : ''}">${esc(n.catLabel || '')}</span>
+        <span class="tag ${tagCls}">${esc(n.catLabel || '')}</span>
+        ${n.cat === 'rare' ? '<span class="tag rare">HIẾM</span>' : n.cat === 'expert' ? '<span class="tag expert">CHUYÊN GIA</span>' : ''}
         ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
         ${isFresh ? '<span class="tag up">MỚI</span>' : ''}
         ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}
         ${tr.origBtnHtml}
       </div>
     </div>`;
-  }).join('') : '<div class="empty">Đang tải tin nóng thị trường…</div>';
+  }).join('') : '<div class="empty">Đang quét tin nóng, tin hiếm Alpha &amp; nhận định chuyên gia…</div>';
+  listEl._shown = shown;
+  if (!listEl._soiBound) {
+    listEl._soiBound = true;
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-soi-news]');
+      if (!btn) return;
+      const item = (listEl._shown || [])[Number(btn.dataset.soiNews)];
+      if (!item) return;
+      const titleTxt = item.title_vi || item.title;
+      localStorage.setItem('finradar_sp_prefill', JSON.stringify({
+        topic: `Đánh giá tác động của tin tức: "${titleTxt}" tới danh mục đầu tư & kinh doanh tại Việt Nam`,
+        context: `Nguồn tin: ${item.source || 'Thị trường'} (${item.catLabel || 'Chiến lược'}). Cần phân biệt đâu là tin nhiễu/headline, đâu là dịch chuyển dòng tiền thật.`,
+        data: `Tiêu đề gốc: ${item.title}\nLink tham khảo: ${item.url || '—'}\nNgày đăng: ${item.date || 'Hôm nay'}`,
+        goal: 'Ra quyết định (Nên làm / Chưa nên làm / Làm thử quy mô nhỏ)',
+        limits: 'Ưu tiên bảo toàn vốn, tìm cơ hội sớm trước đám đông nếu đây là xu hướng thật.',
+        horizon: '1 năm',
+      }));
+      location.href = './ai.html#shark-phu';
+    });
+  }
   autoTranslateContainer(listEl);
 }
 
@@ -7897,10 +8008,14 @@ async function pollLiveNews(force = false) {
         })))
         .catch(() => []);
 
+    const gNewsRss = (q, hl = 'vi', gl = 'VN', ceid = 'VN:vi') =>
+      `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=${hl}&gl=${gl}&ceid=${ceid}`;
+
     const [
       crCoin68, crBta, crCoindesk, crCt,
       vnVnd, vnCafefCk, vnCafefDn, reCafef,
       evYahoo, bizVne,
+      vnExpert, rareAlpha, globalExpert,
     ] = await Promise.all([
       fetchFeedUrl('https://coin68.com/feed/', 'crypto', '₿ Crypto', 'Coin68', 'vi', 8),
       fetchFeedUrl('https://blogtienao.com/feed/', 'crypto', '₿ Crypto', 'Blog Tiền Ảo', 'vi', 6),
@@ -7912,6 +8027,9 @@ async function pollLiveNews(force = false) {
       fetchFeedUrl('https://cafef.vn/bat-dong-san.rss', 're', '🏠 BĐS VN', 'CafeF BĐS', 'vi', 8),
       fetchFeedUrl('https://feeds.finance.yahoo.com/rss/2.0/headline?s=TSLA,NVDA,VFS,BYDDY,XPEV,NIO,LI,RIVN&region=US&lang=en-US', 'ev', '⚡ EV/AI', 'Yahoo Finance', 'en', 10),
       fetchFeedUrl('https://vnexpress.net/rss/kinh-doanh.rss', 'com', '💼 Kinh doanh', 'VnExpress', 'vi', 8),
+      fetchFeedUrl(gNewsRss('("SSI Research" OR "Dragon Capital" OR "VinaCapital" OR "FiinGroup" OR "Cấn Văn Lực" OR "Savills" OR "CBRE" OR "Shark Phú" OR "chuyên gia nhận định") when:7d', 'vi', 'VN', 'VN:vi'), 'expert', '🎓 Chuyên gia VN', 'Chuyên gia VN', 'vi', 8),
+      fetchFeedUrl(gNewsRss('("Vietnam FDI" OR "China plus one" OR "container freight" OR "central bank gold" OR "Fed liquidity" OR "Vietnam semiconductor" OR "on-chain whale") when:7d', 'en', 'US', 'US:en'), 'rare', '💎 Tin hiếm Alpha', 'Alpha Toàn cầu', 'en', 8),
+      fetchFeedUrl(gNewsRss('("Ray Dalio" OR "Howard Marks" OR "Goldman Sachs" OR "JPMorgan" OR "BlackRock" OR "IMF Vietnam" OR "World Bank Vietnam") when:7d', 'en', 'US', 'US:en'), 'expert', '🎓 Chuyên gia Toàn cầu', 'Wall Street / IMF', 'en', 6),
     ]);
 
     // Tách thêm tin Vàng/Dầu, TMĐT, EV từ VnExpress Kinh doanh
@@ -7927,6 +8045,7 @@ async function pollLiveNews(force = false) {
     }
 
     const fresh = [
+      ...rareAlpha, ...vnExpert, ...globalExpert,
       ...crCoin68, ...crBta, ...crCoindesk, ...crCt,
       ...vnVnd, ...vnCafefCk, ...vnCafefDn, ...reCafef,
       ...evYahoo, ...evExtra, ...comExtra, ...ecomExtra,
