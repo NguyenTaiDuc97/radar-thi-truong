@@ -76,8 +76,8 @@
 
   .wrap{max-width:1300px;margin:0 auto;padding:14px 16px 40px}
 
-  /* 4 Main Tabs */
-  .main-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+  /* 5 Main Tabs */
+  .main-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:16px}
   .main-tab{padding:12px 13px;border-radius:var(--radius);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink-2);cursor:pointer;text-align:left;transition:.15s;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
   .main-tab b{font-size:14.5px;color:var(--ink)}
   .main-tab span{font-size:11.5px;color:var(--muted)}
@@ -197,7 +197,7 @@
   .toast-wrap{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:min(360px,calc(100vw - 28px))}
   .toast{background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-left:3px solid var(--accent);padding:9px 12px;border-radius:var(--radius-sm);font-size:12.5px;box-shadow:var(--shadow)}
 
-  @media(max-width:980px){.main-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
+  @media(max-width:980px){.main-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.main-tab:last-child{grid-column:1 / -1}.layout{grid-template-columns:1fr}}
   @media(max-width:640px){
     .topbar-in{padding:8px 11px;gap:6px}.brand img{width:28px;height:28px}.brand-title{font-size:15.5px}.brand-sub{font-size:8px}
     .hide-xs{display:none !important}.top-actions .btn.sm{padding:6px 8px;font-size:11.5px}
@@ -216,7 +216,7 @@
       <img src="apple-touch-icon.png" alt="FinRadar">
       <div style="min-width:0;overflow:hidden">
         <div class="brand-title">Tài Chính &amp; Đầu Tư <span class="tag gold" style="font-size:9px;vertical-align:middle">PRO</span></div>
-        <div class="brand-sub">TVM Học Thi · Lạm Phát Thực · Trả Nợ Trước Hạn · FIRE · Đòn Bẩy</div>
+        <div class="brand-sub">TVM Học Thi · Lạm Phát Thực · Trả Nợ Trước Hạn · FIRE · Khám 5 Phần</div>
       </div>
     </a>
     <div class="top-actions">
@@ -230,20 +230,24 @@
 <main class="wrap">
   <nav class="main-tabs" role="tablist" id="mainTabs">
     <button type="button" class="main-tab on" data-mode="invest" role="tab" aria-selected="true">
-      <b>📈 1. Tích lũy &amp; Đầu tư</b>
-      <span>5 biến TVM + Lạm phát thực &amp; Quy tắc 72</span>
+      <b>📈 1. Tích lũy</b>
+      <span>5 biến TVM + Lạm phát thực</span>
     </button>
     <button type="button" class="main-tab" data-mode="loan" role="tab" aria-selected="false">
-      <b>🏦 2. Vay &amp; Trả góp</b>
-      <span>4 biến + Trả trước hạn &amp; Lãi thả nổi</span>
+      <b>🏦 2. Vay trả góp</b>
+      <span>4 biến + Trả trước hạn</span>
     </button>
     <button type="button" class="main-tab" data-mode="fire" role="tab" aria-selected="false">
-      <b>🔥 3. Tự Do Tài Chính (FIRE)</b>
-      <span>Mốc nghỉ hưu sớm + Phân bổ 5 lớp tài sản</span>
+      <b>🔥 3. FIRE</b>
+      <span>Nghỉ hưu sớm + 5 lớp TS</span>
     </button>
     <button type="button" class="main-tab" data-mode="lever" role="tab" aria-selected="false">
-      <b>⚖️ 4. Trả Thẳng vs Vay Đầu Tư</b>
-      <span>So kè đòn bẩy mua xe / đất / nhập hàng</span>
+      <b>⚖️ 4. Đòn bẩy</b>
+      <span>Trả thẳng vs Vay đầu tư</span>
+    </button>
+    <button type="button" class="main-tab" data-mode="health" role="tab" aria-selected="false">
+      <b>🧭 5. Khám 5 Phần</b>
+      <span>50/30/20 · 6 Lọ · Học thi</span>
     </button>
   </nav>
 
@@ -503,6 +507,149 @@
         <div class="kpis" id="lvKpis"></div>
         <div class="explain-box" id="lvExplain"></div>
         <div class="insight-grid" id="lvCompareCards"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== TAB 5: KHÁM TÀI CHÍNH 5 PHẦN & ÔN THI ===== -->
+  <div class="tab-view" id="view-health">
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-h">
+          <div>
+            <h2>🧭 Hồ sơ Tài chính Cá nhân (5 phần chuẩn môn học)</h2>
+            <p class="sub">Đơn vị: <b>triệu đồng</b>. Lập ngân sách theo <b>tháng thu nhập thấp nhất</b> — tháng dư chia thêm, không bịa số, tự động chấm điểm &amp; xuất công thức ôn thi.</p>
+          </div>
+          <span class="badge-mode">5 PHẦN · ÔN THI</span>
+        </div>
+
+        <div class="inp-list">
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hIncMin">Thu nhập tháng THẤP NHẤT (tr/tháng)</label>
+              <input type="text" inputmode="decimal" id="hIncMin" value="25">
+            </div>
+            <div class="mini-field">
+              <label for="hIncAvg">Thu nhập TRUNG BÌNH (tr/tháng)</label>
+              <input type="text" inputmode="decimal" id="hIncAvg" value="38">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hNeed">Chi THIẾT YẾU (nhà, ăn, đi lại, con cái)</label>
+              <input type="text" inputmode="decimal" id="hNeed" value="14">
+            </div>
+            <div class="mini-field">
+              <label for="hWant">Chi MONG MUỐN (giải trí, mua sắm)</label>
+              <input type="text" inputmode="decimal" id="hWant" value="5">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hCash">Tiền mặt &amp; tiết kiệm đang có (tr)</label>
+              <input type="text" inputmode="decimal" id="hCash" value="65">
+            </div>
+            <div class="mini-field">
+              <label for="hOther">Tài sản khác: đất, xe, vàng, CK (tr)</label>
+              <input type="text" inputmode="decimal" id="hOther" value="650">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hDebt">Tổng dư nợ hiện tại (tr)</label>
+              <input type="text" inputmode="decimal" id="hDebt" value="180">
+            </div>
+            <div class="mini-field">
+              <label for="hDebtPmt">Tiền trả nợ mỗi tháng (tr/tháng)</label>
+              <input type="text" inputmode="decimal" id="hDebtPmt" value="6,5">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hDebtRate">Lãi suất khoản nợ CAO NHẤT (%/năm)</label>
+              <input type="text" inputmode="decimal" id="hDebtRate" value="11">
+            </div>
+            <div class="mini-field">
+              <label for="hDeps">Số người phụ thuộc &amp; Bảo hiểm</label>
+              <select id="hIns">
+                <option value="none">Chưa có BHYT/BHNT — rủi ro cao</option>
+                <option value="bhyt" selected>Đã có BHYT · Chưa có BHNT trụ cột</option>
+                <option value="full">Đã có BHYT + Bảo hiểm nhân thọ / sức khỏe</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hGoal1">Mục tiêu 1 năm (tr · vd: quỹ dự phòng/mua xe)</label>
+              <input type="text" inputmode="decimal" id="hGoal1" value="120">
+            </div>
+            <div class="mini-field">
+              <label for="hGoal5">Mục tiêu 5 năm (tr · vd: mua đất/nhà)</label>
+              <input type="text" inputmode="decimal" id="hGoal5" value="1200">
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="mini-field">
+              <label for="hRealSpend">Chi thực tế THÁNG NÀY (tr · kiểm tra lệch)</label>
+              <input type="text" inputmode="decimal" id="hRealSpend" value="21">
+            </div>
+            <div class="mini-field">
+              <label for="hRealSave">Để dành thực tế THÁNG NÀY (tr)</label>
+              <input type="text" inputmode="decimal" id="hRealSave" value="8">
+            </div>
+          </div>
+        </div>
+
+        <div class="sample-row">
+          <button type="button" class="btn sm primary" id="btnHealthSyncNw">🏛️ Kéo Net Worth từ War Room</button>
+          <button type="button" class="btn sm" id="btnHealthToAi">🤖 Gửi hồ sơ 5 phần sang AI đồng hành</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="hero-res">
+          <div class="hero-k">CHẤM ĐIỂM SỨC KHỎE TÀI CHÍNH CÁ NHÂN (0–100)</div>
+          <div class="hero-v" id="hScoreNum">—</div>
+          <p class="hero-sub" id="hScoreSub"></p>
+        </div>
+
+        <div class="kpis" id="hKpis"></div>
+        <div class="explain-box" id="hSummary5"></div>
+
+        <!-- Phần 1 + 2: 50/30/20 vs 6 Chiếc Lọ -->
+        <div class="pro-box" style="margin-top:14px">
+          <div class="pro-h"><b>📊 Phần 1 &amp; 2 · So sánh 50/30/20 vs 6 Chiếc Lọ (theo tháng thu nhập thấp nhất)</b><span id="hModelPick" style="font-size:11px;color:var(--up);font-weight:700"></span></div>
+          <div id="hBudgetTable" style="overflow-x:auto"></div>
+          <p id="hLesson12" style="margin:8px 0 0;font-size:12px;color:var(--accent)"></p>
+        </div>
+
+        <!-- Phần 3: Thứ tự ưu tiên, Nợ <= 35% & Lịch chuyển tiền -->
+        <div class="pro-box" style="margin-top:12px">
+          <div class="pro-h"><b>💳 Phần 3 · Quản lý tiền, Tín dụng (&le;35%) &amp; Lịch chuyển tiền ngày nhận lương</b></div>
+          <div id="hDebtSchedule" style="font-size:12.5px;line-height:1.65;color:var(--ink-soft)"></div>
+          <p id="hLesson3" style="margin:8px 0 0;font-size:12px;color:var(--accent)"></p>
+        </div>
+
+        <!-- Phần 4: 3 Kịch bản Đầu tư trừ Lạm phát -->
+        <div class="pro-box" style="margin-top:12px">
+          <div class="pro-h"><b>📈 Phần 4 · 3 Kịch bản Tiết kiệm &amp; Đầu tư (đã trừ lạm phát 4%/năm)</b></div>
+          <div id="hInvestScenarios" style="overflow-x:auto"></div>
+          <p id="hLesson4" style="margin:8px 0 0;font-size:12px;color:var(--accent)"></p>
+        </div>
+
+        <!-- Phần 5: Bảo vệ, Kế hoạch 7/30/90 ngày & So sánh thu chi thật -->
+        <div class="pro-box" style="margin-top:12px">
+          <div class="pro-h"><b>🛡️ Phần 5 · Bảo vệ Rủi ro, Hành động 7–30–90 ngày &amp; Soi Thu Chi Thật</b></div>
+          <div id="hProtectPlan" style="font-size:12.5px;line-height:1.65;color:var(--ink-soft)"></div>
+          <div id="hMonthlyCheck" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.25);font-size:12.5px;line-height:1.6"></div>
+          <p id="hLesson5" style="margin:8px 0 0;font-size:12px;color:var(--accent)"></p>
+        </div>
       </section>
     </div>
   </div>
@@ -1398,6 +1545,231 @@ function renderLever() {
   `;
 }
 
+// ===== TAB 5: KHÁM TÀI CHÍNH 5 PHẦN & ÔN THI =====
+function renderHealth() {
+  const incMin = Math.max(1, parseNum($('#hIncMin').value) || 25);
+  const incAvg = Math.max(incMin, parseNum($('#hIncAvg').value) || incMin);
+  const need = Math.max(0, parseNum($('#hNeed').value) || 0);
+  const want = Math.max(0, parseNum($('#hWant').value) || 0);
+  const cash = Math.max(0, parseNum($('#hCash').value) || 0);
+  const other = Math.max(0, parseNum($('#hOther').value) || 0);
+  const debt = Math.max(0, parseNum($('#hDebt').value) || 0);
+  const debtPmt = Math.max(0, parseNum($('#hDebtPmt').value) || 0);
+  const debtRate = Math.max(0, parseNum($('#hDebtRate').value) || 0);
+  const ins = $('#hIns').value;
+  const goal1 = Math.max(0, parseNum($('#hGoal1').value) || 0);
+  const goal5 = Math.max(0, parseNum($('#hGoal5').value) || 0);
+  const realSpend = Math.max(0, parseNum($('#hRealSpend').value) || 0);
+  const realSave = Math.max(0, parseNum($('#hRealSave').value) || 0);
+
+  const totalAssets = cash + other;
+  const netWorth = totalAssets - debt;
+  const baseOut = need + want + debtPmt;
+  const freeMin = incMin - baseOut;
+  const freeAvg = incAvg - baseOut;
+  const extraAvg = Math.max(0, incAvg - incMin);
+  const saveRateMin = (Math.max(0, freeMin) / incMin) * 100;
+  const saveRateAvg = (Math.max(0, freeAvg) / incAvg) * 100;
+  const dtiMin = (debtPmt / incMin) * 100;
+  const dtiAvg = (debtPmt / incAvg) * 100;
+  const monthlyCore = Math.max(1, need + debtPmt);
+  const efMonths = cash / monthlyCore;
+  const efTarget3 = monthlyCore * 3;
+  const efTarget6 = monthlyCore * 6;
+
+  // Chấm điểm Sức khỏe Tài chính (0–100)
+  let score = 0;
+  score += Math.min(25, Math.round((saveRateAvg / 25) * 25)); // Tỷ lệ để dành
+  score += dtiMin <= 20 ? 25 : dtiMin <= 35 ? 18 : dtiMin <= 45 ? 8 : 0; // Tỷ lệ trả nợ / thu nhập sàn
+  score += efMonths >= 6 ? 25 : efMonths >= 3 ? 17 : efMonths >= 1 ? 8 : 2; // Quỹ dự phòng
+  score += ins === 'full' ? 15 : ins === 'bhyt' ? 8 : 0; // Bảo hiểm bảo vệ
+  score += netWorth > 0 ? 10 : 0; // Tài sản ròng dương
+
+  const grade = score >= 80 ? 'Rất vững vàng — sẵn sàng tăng tốc đầu tư' : score >= 60 ? 'Khá ổn — cần bịt 1–2 lỗ hổng trước khi dồn vốn lớn' : score >= 40 ? 'Trung bình — dòng tiền còn mong manh khi thu nhập giảm' : 'Báo động đỏ — cần siết chi & tái cấu trúc nợ ngay';
+  const scoreColor = score >= 80 ? 'var(--up)' : score >= 60 ? 'var(--accent)' : 'var(--down)';
+  $('#hScoreNum').innerHTML = `<span style="color:${scoreColor}">${score}/100 điểm</span>`;
+  $('#hScoreSub').textContent = `${grade} · Tài sản ròng: ${fmtMoneyTr(netWorth)} (Tài sản ${fmtMoneyTr(totalAssets)} − Nợ ${fmtMoneyTr(debt)})`;
+
+  $('#hKpis').innerHTML = `
+    <div class="kpi"><div class="k">Tỷ lệ để dành (TB / Sàn)</div><div class="v ${saveRateAvg >= 20 ? 'pos' : 'neg'}">${fmt(saveRateAvg, 1)}% / ${fmt(saveRateMin, 1)}%</div><div class="s">Dư ${fmt(freeAvg, 1)} tr/th (sàn ${fmt(freeMin, 1)} tr)</div></div>
+    <div class="kpi"><div class="k">Trả nợ / Thu nhập (DTI)</div><div class="v ${dtiMin <= 35 ? 'pos' : 'neg'}">${fmt(dtiMin, 1)}% sàn</div><div class="s">${dtiMin <= 35 ? '✅ An toàn (≤ 35%)' : '⚠️ Vượt ngưỡng an toàn 35%!'} · TB ${fmt(dtiAvg, 1)}%</div></div>
+    <div class="kpi"><div class="k">Quỹ dự phòng hiện có</div><div class="v ${efMonths >= 3 ? 'gold' : 'neg'}">${fmt(efMonths, 1)} tháng</div><div class="s">Cần ${fmtMoneyTr(efTarget3)} (3th) – ${fmtMoneyTr(efTarget6)} (6th)</div></div>
+  `;
+
+  // Tóm tắt 5 dòng
+  const topIssue = dtiMin > 35
+    ? `Áp lực trả nợ (${fmt(dtiMin, 1)}% thu nhập sàn) vượt trần 35% — cực kỳ dễ hụt tiền vào tháng doanh thu thấp.`
+    : efMonths < 3
+      ? `Quỹ dự phòng mới đạt ${fmt(efMonths, 1)} tháng (thiếu ${fmtMoneyTr(Math.max(0, efTarget3 - cash))} để chạm sàn 3 tháng).`
+      : debt > 0 && debtRate >= 10
+        ? `Nợ lãi cao ${fmt(debtRate, 1)}%/năm đang bào mòn lãi kép mỗi tháng — cần ưu tiên trả trước khi mạo hiểm đầu tư.`
+        : ins !== 'full'
+          ? `Lá chắn bảo vệ chưa đủ (mới ở mức ${ins === 'bhyt' ? 'có BHYT' : 'chưa có bảo hiểm'}) — 1 biến cố sức khỏe có thể quét sạch tiền tiết kiệm.`
+          : `Nền tài chính khá sạch, vấn đề chính là duy trì kỷ luật tự động hóa để chạm mốc ${fmtMoneyTr(goal5)} sau 5 năm.`;
+
+  $('#hSummary5').innerHTML = `
+    <b>📝 Tóm tắt 5 dòng vị thế hiện tại của anh:</b><br>
+    1. <b>Vị thế tài sản:</b> Tổng tài sản <b>${fmtMoneyTr(totalAssets)}</b>, tổng nợ <b>${fmtMoneyTr(debt)}</b> → Tài sản ròng <b>${fmtMoneyTr(netWorth)}</b>.<br>
+    2. <b>Dòng tiền tháng sàn (${fmt(incMin)} tr):</b> Chi tổng <b>${fmt(baseOut, 1)} tr</b> → ${freeMin >= 0 ? `còn dư <b style="color:var(--up)">+${fmt(freeMin, 1)} tr/tháng</b>` : `<b style="color:var(--down)">âm ${fmt(Math.abs(freeMin), 1)} tr/tháng</b>`}; tháng trung bình dư <b>+${fmt(Math.max(0, freeAvg), 1)} tr</b>.<br>
+    3. <b>Vấn đề lớn nhất:</b> ${topIssue}<br>
+    4. <b>Nguyên tắc lập ngân sách:</b> Khóa chi tiêu cứng trong tháng thu nhập thấp nhất (<b>${fmt(incMin)} tr</b>); phần thu nhập dôi dư tháng khá (<b>+${fmt(extraAvg, 1)} tr</b>) chia thẳng: 60% trả nợ lãi cao/tích sản + 30% quỹ dự phòng + 10% thưởng bản thân.<br>
+    5. <b>Mục tiêu SMART:</b> 1 năm đạt <b>${fmtMoneyTr(goal1)}</b> (tăng ${fmtMoneyTr(Math.max(0, goal1 - cash))} tiền mặt) · 5 năm đạt <b>${fmtMoneyTr(goal5)}</b>.
+  `;
+
+  // Phần 1 & 2: So sánh 50/30/20 vs 6 Chiếc Lọ
+  const pickJars = extraAvg >= incMin * 0.25 || debt > 0;
+  $('#hModelPick').textContent = pickJars ? '⭐ Khuyên dùng: 6 Chiếc Lọ (dễ tách quỹ nợ & đầu tư)' : '⭐ Khuyên dùng: 50/30/20 (gọn, dễ giữ kỷ luật)';
+  $('#hBudgetTable').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left">
+        <th style="padding:6px">Mô hình 50/30/20 (trên sàn ${fmt(incMin)} tr)</th><th style="padding:6px">Số tiền</th>
+        <th style="padding:6px">Mô hình 6 Chiếc Lọ (trên sàn ${fmt(incMin)} tr)</th><th style="padding:6px">Số tiền</th>
+      </tr></thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">50% Thiết yếu (nhà, ăn, đi lại, nợ tối thiểu)</td><td style="padding:6px;font-family:var(--font-mono);font-weight:700">${fmt(incMin * 0.5, 1)} tr</td><td style="padding:6px">55% NEC · Thiết yếu sống còn</td><td style="padding:6px;font-family:var(--font-mono);font-weight:700">${fmt(incMin * 0.55, 1)} tr</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">30% Mong muốn (giải trí, mua sắm, quan hệ)</td><td style="padding:6px;font-family:var(--font-mono)">${fmt(incMin * 0.3, 1)} tr</td><td style="padding:6px">10% FFA · Tự do tài chính (đầu tư không rút)</td><td style="padding:6px;font-family:var(--font-mono);color:var(--up);font-weight:700">${fmt(incMin * 0.1, 1)} tr</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px">20% Tiết kiệm · Trả nợ gốc · Đầu tư</td><td style="padding:6px;font-family:var(--font-mono);color:var(--up);font-weight:700">${fmt(incMin * 0.2, 1)} tr</td><td style="padding:6px">10% LTSS · Tiết kiệm dài hạn / Quỹ dự phòng</td><td style="padding:6px;font-family:var(--font-mono)">${fmt(incMin * 0.1, 1)} tr</td></tr>
+        <tr style="border-bottom:1px solid var(--line)"><td style="padding:6px" colspan="2"><i>Hiện tại anh đang chi Thiết yếu + Nợ = <b>${fmt(((need + debtPmt) / incMin) * 100, 0)}%</b> sàn (${fmt(need + debtPmt, 1)} tr) · Mong muốn = <b>${fmt((want / incMin) * 100, 0)}%</b> (${fmt(want, 1)} tr).</i></td><td style="padding:6px">10% EDU (Học) + 10% PLAY (Hưởng thụ) + 5% GIVE (Cho đi)</td><td style="padding:6px;font-family:var(--font-mono)">${fmt(incMin * 0.1, 1)} + ${fmt(incMin * 0.1, 1)} + ${fmt(incMin * 0.05, 1)} tr</td></tr>
+      </tbody>
+    </table>
+  `;
+  $('#hLesson12').textContent = '📚 Kiến thức môn học vừa dùng: Bảng cân đối tài sản ròng (Net Worth = Tài sản − Nợ), Mục tiêu SMART & Lập ngân sách theo thu nhập sàn (50/30/20 vs 6 Chiếc Lọ).';
+
+  // Phần 3: Quản lý tiền, Tín dụng & Lịch chuyển tiền
+  const cutTarget = Math.max(0, want - incMin * 0.15);
+  const autoSaveMin = Math.max(1, Math.min(Math.max(0, freeMin), incMin * 0.2));
+  const stepOrder = [
+    `1️⃣ <b>Quỹ nhỏ khẩn cấp 1 tháng (${fmtMoneyTr(monthlyCore)}):</b> ${cash >= monthlyCore ? '<span style="color:var(--up)">Đã xong</span>' : `Còn thiếu <b>${fmtMoneyTr(monthlyCore - cash)}</b> — gom trước mọi thứ!`}`,
+    `2️⃣ <b>Xử lý nợ lãi cao (Avalanche):</b> ${debt > 0 ? `Đang nợ <b>${fmtMoneyTr(debt)}</b> (lãi cao nhất ${fmt(debtRate, 1)}%/năm, trả ${fmt(debtPmt, 1)} tr/th = <b>${fmt(dtiMin, 1)}%</b> thu nhập sàn ${dtiMin <= 35 ? '≤ 35% an toàn' : '> 35% CẢNH BÁO'}). ${debtRate >= 10 ? 'Ưu tiên dồn tiền dư tháng khá trả dứt gốc khoản lãi ≥10%/năm trước.' : 'Lãi dưới 10% có thể trả đều kết hợp tích sản.'}` : '<span style="color:var(--up)">Không có nợ — lợi thế cực lớn!</span>'}`,
+    `3️⃣ <b>Lấp đầy Quỹ dự phòng 3–6 tháng (${fmtMoneyTr(efTarget3)}–${fmtMoneyTr(efTarget6)}) &amp; Bảo hiểm:</b> ${efMonths >= 3 ? `Đã đạt ${fmt(efMonths, 1)} tháng.` : `Còn thiếu <b>${fmtMoneyTr(efTarget3 - cash)}</b> để đạt chuẩn tối thiểu 3 tháng.`}`,
+    `4️⃣ <b>Tự động đầu tư dài hạn:</b> Chỉ giải ngân vào tài sản rủi ro (chứng khoán/crypto/đất) sau khi xong bước 1–3.`
+  ];
+  $('#hDebtSchedule').innerHTML = `
+    <div style="margin-bottom:8px">${stepOrder.join('<br>')}</div>
+    <div style="padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--line)">
+      <b>🗓️ Lịch chuyển tiền tự động mỗi tháng (Pay Yourself First):</b><br>
+      • <b>Ngày 01 (vừa nhận lương/doanh thu):</b> Trích ngay <b>${fmt(autoSaveMin, 1)} tr</b> sang tài khoản Quỹ dự phòng/Tích sản (khác ngân hàng tiêu dùng) + tách sẵn <b>${fmt(debtPmt, 1)} tr</b> tiền trả nợ.<br>
+      • <b>Ngày 05:</b> Thanh toán toàn bộ chi thiết yếu cố định (<b>${fmt(need, 1)} tr</b>). ${cutTarget > 0.5 ? `Cắt bớt chi mong muốn <b>${fmt(cutTarget, 1)} tr/tháng</b> (từ ${fmt(want, 1)} xuống ${fmt(want - cutTarget, 1)} tr) để tăng tốc.` : 'Mức chi mong muốn đang hợp lý.'}<br>
+      • <b>Ngày 25 (chốt tháng dư):</b> Nếu tháng này thu vượt sàn <b>${fmt(incMin)} tr</b>, chia phần dôi dư (trung bình +${fmt(extraAvg, 1)} tr) theo tỷ lệ <b>60% Trả nợ/Đầu tư · 30% Quỹ dự phòng · 10% Thưởng</b>.
+    </div>
+  `;
+  $('#hLesson3').textContent = '📚 Kiến thức môn học vừa dùng: Quy tắc trần nợ an toàn DTI ≤ 35%, Chiến lược trả nợ lãi cao nhất trước (Debt Avalanche) & Nguyên tắc Trả mình trước (Pay Yourself First).';
+
+  // Phần 4: 3 Kịch bản lãi thấp / vừa / cao (đã trừ lạm phát 4%/năm)
+  const infYr = 4;
+  const scenarios = [
+    { name: 'Thấp · Gửi TK / Trái phiếu an toàn', nom: 6, note: 'Giữ tiền, rủi ro cực thấp' },
+    { name: 'Vừa · Quỹ ETF / Vàng + Cổ phiếu trụ', nom: 10, note: 'Cân bằng tăng trưởng & an toàn' },
+    { name: 'Cao · Kinh doanh / BĐS / Tăng trưởng', nom: 15, note: 'Biến động mạnh, cần kiến thức' },
+  ];
+  const scenRows = scenarios.map((sc) => {
+    const realYr = ((1 + sc.nom / 100) / (1 + infYr / 100) - 1) * 100;
+    const realMo = (Math.pow(1 + realYr / 100, 1 / 12) - 1) * 100;
+    const pmt1 = Math.max(0, FinanceMath.investPMT(cash, goal1, realMo, 12));
+    const pmt5 = Math.max(0, FinanceMath.investPMT(cash, goal5, realMo, 60));
+    const ok5 = pmt5 <= freeAvg;
+    return `<tr style="border-bottom:1px solid var(--line)">
+      <td style="padding:6px"><b>${sc.name}</b><div style="font-size:11px;color:var(--muted)">${sc.note}</div></td>
+      <td style="padding:6px;font-family:var(--font-mono)">${sc.nom}% <span style="color:var(--accent)">(thực ${fmt(realYr, 2)}%)</span></td>
+      <td style="padding:6px;font-family:var(--font-mono);font-weight:700">${fmt(pmt1, 1)} tr/th</td>
+      <td style="padding:6px;font-family:var(--font-mono);font-weight:700;color:${ok5 ? 'var(--up)' : 'var(--down)'}">${fmt(pmt5, 1)} tr/th ${ok5 ? '✅' : '⚠️'}</td>
+    </tr>`;
+  }).join('');
+  const midRealMo = (Math.pow((1.10 / 1.04), 1 / 12) - 1) * 100;
+  const midPmt5 = Math.max(0, FinanceMath.investPMT(cash, goal5, midRealMo, 60));
+  const gapWarn = midPmt5 > freeAvg
+    ? `<div style="margin-top:8px;font-size:12px;color:var(--down)">⚠️ <b>Cảnh báo thẳng thắn:</b> Mục tiêu 5 năm (${fmtMoneyTr(goal5)}) cần góp <b>${fmt(midPmt5, 1)} tr/tháng</b> ở kịch bản Vừa, vượt dòng tiền dư trung bình (${fmt(Math.max(0, freeAvg), 1)} tr/th). <b>3 cách sửa:</b> (1) Kéo dài mục tiêu lên 7–8 năm; (2) Tăng thu nhập thêm ${fmt(midPmt5 - Math.max(0, freeAvg), 1)} tr/tháng; hoặc (3) Hạ mục tiêu 5 năm xuống ~${fmtMoneyTr(FinanceMath.investFV(cash, Math.max(0, freeAvg), midRealMo, 60))}.</div>`
+    : `<div style="margin-top:8px;font-size:12px;color:var(--up)">✅ <b>Khả thi!</b> Dòng tiền dư trung bình (${fmt(freeAvg, 1)} tr/th) đủ sức chạy mục tiêu 5 năm (${fmtMoneyTr(goal5)}) ngay ở kịch bản Vừa (${fmt(midPmt5, 1)} tr/th).</div>`;
+
+  $('#hInvestScenarios').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left">
+        <th style="padding:6px">Kịch bản đầu tư</th><th style="padding:6px">Lãi danh nghĩa (Thực)</th><th style="padding:6px">Góp/tháng (Mục tiêu 1 năm)</th><th style="padding:6px">Góp/tháng (Mục tiêu 5 năm)</th>
+      </tr></thead>
+      <tbody>${scenRows}</tbody>
+    </table>
+    ${gapWarn}
+  `;
+  $('#hLesson4').textContent = '📚 Kiến thức môn học vừa dùng: Giá trị thời gian của tiền (TVM: PV, FV, PMT, I, N) & Công thức Fisher tính lãi suất thực sau lạm phát r_thực = (1+r)/(1+π) − 1.';
+
+  // Phần 5: Bảo vệ + Kế hoạch 7/30/90 ngày + Soi thu chi thật tháng này
+  const insAdvice = ins === 'none'
+    ? '🚨 <b>Rủi ro lớn nhất chưa phòng:</b> Chưa có BHYT! Mua ngay BHYT hộ gia đình trong 7 ngày tới (chỉ ~1,2 tr/năm nhưng chặn được hóa đơn viện phí hàng trăm triệu).'
+    : ins === 'bhyt'
+      ? '🛡️ <b>Đã có BHYT:</b> Nếu anh là trụ cột thu nhập có người phụ thuộc, cân nhắc tìm hiểu thêm bảo hiểm tử kỳ thuần (phí thấp, mệnh giá bảo vệ cao = 5–10 năm chi phí gia đình, <b>không</b> trộn đầu tư nếu chưa hiểu rõ).'
+      : '✅ <b>Lá chắn bảo hiểm tốt:</b> Rà lại hợp đồng mỗi năm 1 lần để tổng phí bảo hiểm không vượt quá 8–10% thu nhập năm.';
+
+  $('#hProtectPlan').innerHTML = `
+    ${insAdvice}<br>
+    • <b>7 ngày tới (Làm ngay):</b> (1) Tách riêng 1 tài khoản quỹ dự phòng không liên kết ví mua sắm; (2) Ghi chép 100% khoản chi trong 7 ngày; (3) Đặt lịch chuyển khoản tự động ngày nhận lương.<br>
+    • <b>30 ngày:</b> Đưa chi tiêu thật về đúng khung sàn <b>${fmt(need + want, 1)} tr/tháng</b> và kiểm tra lại lãi suất các khoản nợ.<br>
+    • <b>90 ngày – 12 tháng:</b> Lấp đầy tối thiểu <b>3 tháng quỹ dự phòng (${fmtMoneyTr(efTarget3)})</b>, rồi mới giải ngân đều đặn hằng tháng theo kịch bản đầu tư đã chọn.
+  `;
+
+  // Soi thu chi thật tháng này: 1 điểm tốt, 1 điểm lệch, 1 việc sửa
+  const planSpend = need + want;
+  const planSave = Math.max(0, freeAvg);
+  const diffSpend = realSpend - planSpend;
+  const diffSave = realSave - planSave;
+  const goodPt = diffSave >= 0
+    ? `Để dành thực tế đạt <b>${fmt(realSave, 1)} tr</b> (vượt kế hoạch +${fmt(diffSave, 1)} tr) — kỷ luật tích lũy rất tốt!`
+    : diffSpend <= 0
+      ? `Tổng chi tiêu thực tế (<b>${fmt(realSpend, 1)} tr</b>) giữ thấp hơn trần kế hoạch ${fmt(Math.abs(diffSpend), 1)} tr.`
+      : `Anh đã chủ động ghi lại số thu chi thật (${fmt(realSpend, 1)} tr chi / ${fmt(realSave, 1)} tr để dành) — đây là bước 1 để kiểm soát dòng tiền.`;
+  const badPt = diffSpend > 0
+    ? `Chi tiêu vượt khung kế hoạch <b>+${fmt(diffSpend, 1)} tr</b> (${fmt(realSpend, 1)} tr so với chuẩn ${fmt(planSpend, 1)} tr).`
+    : diffSave < 0
+      ? `Khoản để dành thực tế hụt <b>${fmt(Math.abs(diffSave), 1)} tr</b> so với mục tiêu ${fmt(planSave, 1)} tr/tháng.`
+      : `Không có điểm lệch tiêu cực lớn — chỉ cần giữ đều nhịp chuyển tiền đầu tháng để không bị tiêu lẹm.`;
+  const fixPt = diffSpend > 0
+    ? `Tháng sau tách riêng khoản chi mong muốn tối đa <b>${fmt(Math.max(1, want - diffSpend / 2), 1)} tr</b> vào ví riêng, hết là dừng.`
+    : diffSave < 0
+      ? `Bật lệnh chuyển tự động <b>${fmt(Math.max(1, planSave), 1)} tr</b> ngay ngày nhận lương để không tiêu nhầm phần tích lũy.`
+      : `Duy trì lịch chuyển tự động và đẩy phần dư thừa vào quỹ dự phòng hoặc mục tiêu 1 năm (${fmtMoneyTr(goal1)}).`;
+
+  $('#hMonthlyCheck').innerHTML = `
+    <b>📅 Soi Thu Chi Thật Tháng Này (Chuẩn kế hoạch: Chi ${fmt(planSpend, 1)} tr · Để dành ${fmt(planSave, 1)} tr):</b><br>
+    • <b style="color:var(--up)">1 Điểm tốt:</b> ${goodPt}<br>
+    • <b style="color:var(--down)">1 Điểm lệch:</b> ${badPt}<br>
+    • <b style="color:var(--accent)">1 Việc cần sửa tháng tới:</b> ${fixPt}
+  `;
+  $('#hLesson5').textContent = '📚 Kiến thức môn học vừa dùng: Quản trị rủi ro cá nhân (Quỹ dự phòng 3–6 tháng + Bảo hiểm chuyển giao rủi ro) & Chu trình kiểm soát ngân sách (Plan → Track → Variance → Adjust).';
+}
+
+$('#btnHealthSyncNw').onclick = () => {
+  try {
+    const nw = JSON.parse(localStorage.getItem('finradar_nw_summary_v1') || 'null');
+    if (nw && (nw.assets > 0 || nw.net > 0)) {
+      if (nw.assets > 0) {
+        const cashVal = Math.max(0, parseNum($('#hCash').value) || 0);
+        $('#hOther').value = fmtInput(Math.max(0, nw.assets / 1e6 - cashVal), 1);
+      }
+      if (nw.debt >= 0) $('#hDebt').value = fmtInput(nw.debt / 1e6, 1);
+      renderHealth();
+      showToast(`🏛️ Đã đồng bộ Net Worth (${fmtMoneyTr((nw.net || 0) / 1e6)}) từ War Room vào hồ sơ 5 phần!`);
+      return;
+    }
+  } catch {}
+  showToast('War Room chưa có dữ liệu Net Worth — anh nhập tay hoặc cập nhật bên War Room trước nhé!');
+};
+
+$('#btnHealthToAi').onclick = () => {
+  const prompt = `Bạn là người đồng hành giúp tôi áp dụng môn Tài chính cá nhân vào cuộc sống thật. Nói tiếng Việt, đơn giản, ngắn gọn, giải thích từ chuyên môn bằng ví dụ đời thường.
+
+THÔNG TIN CỦA TÔI (đơn vị: triệu đồng):
+- Thu nhập mỗi tháng: tháng thấp nhất ${$('#hIncMin').value} tr, trung bình ${$('#hIncAvg').value} tr
+- Chi thiết yếu mỗi tháng: ${$('#hNeed').value} tr · Chi mong muốn: ${$('#hWant').value} tr
+- Tiền mặt & tiết kiệm đang có: ${$('#hCash').value} tr · Tài sản khác: ${$('#hOther').value} tr
+- Tổng nợ: ${$('#hDebt').value} tr (trả ${$('#hDebtPmt').value} tr/tháng, lãi cao nhất ${$('#hDebtRate').value}%/năm)
+- Bảo hiểm đang có: ${$('#hIns').selectedOptions[0].textContent}
+- Mục tiêu: 1 năm cần ${$('#hGoal1').value} tr · 5 năm cần ${$('#hGoal5').value} tr
+- Thu chi thực tế tháng này: Chi ${$('#hRealSpend').value} tr · Để dành ${$('#hRealSave').value} tr
+
+Hãy làm đủ 5 phần của môn học (Tổng quan · Lập kế hoạch SMART + 50/30/20 vs 6 Chiếc Lọ · Quản lý tiền & tín dụng ≤35% · Tiết kiệm & đầu tư 3 kịch bản trừ lạm phát · Bảo vệ & kế hoạch 7/30/90 ngày). Cuối mỗi phần ghi 1 câu "Kiến thức môn học vừa dùng là..." để tôi ôn thi, và chỉ ra 1 điểm tốt, 1 điểm lệch, 1 việc cần sửa cho tháng này.`;
+  localStorage.setItem('finradar_copilot_prefill', prompt);
+  window.location.href = './ai.html#copilot';
+};
+
 // ===== Event Listeners =====
 $('#mainTabs').onclick = (e) => {
   const b = e.target.closest('button[data-mode]');
@@ -1408,6 +1780,7 @@ $('#mainTabs').onclick = (e) => {
   $('#view-tvm').classList.toggle('on', isTvm);
   $('#view-fire').classList.toggle('on', appState.mode === 'fire');
   $('#view-lever').classList.toggle('on', appState.mode === 'lever');
+  $('#view-health').classList.toggle('on', appState.mode === 'health');
   if (isTvm) {
     appState.schedOpen = false;
     $('#schedWrap').hidden = true;
@@ -1415,7 +1788,8 @@ $('#mainTabs').onclick = (e) => {
     $('#schedArrow').textContent = '▾';
     renderControls();
   } else if (appState.mode === 'fire') renderFire();
-  else renderLever();
+  else if (appState.mode === 'lever') renderLever();
+  else renderHealth();
 };
 
 $('#solvePills').onclick = (e) => {
@@ -1449,6 +1823,10 @@ $('#inpList').addEventListener('click', (e) => {
 ['#proInflation', '#proTax', '#proExtraPmt', '#proLumpSum', '#proLumpPeriod', '#proFloatShock'].forEach((s) => $(s).addEventListener('input', calculateAndRender));
 ['#fSpend', '#fCur', '#fSave', '#fRet', '#fInf', '#fSwr', '#fRisk'].forEach((s) => $(s).addEventListener('input', renderFire));
 ['#lvPrice', '#lvDownPct', '#lvYears', '#lvLoanRate', '#lvInvRate', '#lvFee'].forEach((s) => $(s).addEventListener('input', renderLever));
+['#hIncMin', '#hIncAvg', '#hNeed', '#hWant', '#hCash', '#hOther', '#hDebt', '#hDebtPmt', '#hDebtRate', '#hIns', '#hGoal1', '#hGoal5', '#hRealSpend', '#hRealSave'].forEach((s) => {
+  $(s).addEventListener('input', renderHealth);
+  $(s).addEventListener('change', renderHealth);
+});
 
 $$('[data-lvpre]').forEach((b) => b.onclick = () => {
   const p = { vf5: ['530', '20', '7', '8,5', '12', '8'], land: ['1500', '40', '10', '9', '13', '15'], biz: ['300', '30', '2', '10', '24', '3'] }[b.dataset.lvpre];
@@ -1486,6 +1864,7 @@ $('#btnToggleSched').onclick = () => {
 renderControls();
 renderFire();
 renderLever();
+renderHealth();
 </script>
 <script>
   (function () {

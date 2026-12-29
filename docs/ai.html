@@ -473,11 +473,13 @@
           <p class="section-note" style="margin-bottom:8px">Chọn mẫu thực chiến may đo cho anh hoặc tự gõ, rồi bấm mở thẳng sang AI muốn so sánh (tự điền/copy sẵn prompt):</p>
           <div class="tpl-chips" id="tplChips">
             <button type="button" class="btn sm" data-tpl="vinfast">🚗 Chốt sale VinFast</button>
-            <button type="button" class="btn sm" data-tpl="land">🗺️ Thẩm định kèo đất</button>
-            <button type="button" class="btn sm" data-tpl="1688">📦 Soi nguồn 1688</button>
+            <button type="button" class="btn sm" data-tpl="vf_obj">🛡️ Xử lý từ chối mua xe</button>
+            <button type="button" class="btn sm" data-tpl="land">🗺️ Thẩm định &amp; ép giá đất</button>
+            <button type="button" class="btn sm" data-tpl="1688">📦 Lọc xưởng 1688 / Phụ tùng</button>
+            <button type="button" class="btn sm" data-tpl="pfin">🧭 Khám Tài Chính 5 Phần</button>
             <button type="button" class="btn sm" data-tpl="invest">📈 Soi kèo CK / Crypto</button>
             <button type="button" class="btn sm" data-tpl="pdf">📄 Tóm tắt PDF / Hợp đồng</button>
-            <button type="button" class="btn sm" data-tpl="fb">📣 Viết bài bán hàng FB</button>
+            <button type="button" class="btn sm" data-tpl="fb">📣 Viết bài hút khách FB</button>
           </div>
           <div class="field">
             <textarea id="launcherPrompt" rows="4" placeholder="Nhập câu hỏi hoặc bấm chọn 1 mẫu thực chiến phía trên…"></textarea>
@@ -1397,8 +1399,10 @@ ${SHARK_PHU_SYSTEM_FRAMEWORK}`;
 
     const TEMPLATES = {
       vinfast: 'Đóng vai chuyên gia tư vấn bán xe VinFast giàu kinh nghiệm. Hãy viết 1 tin nhắn Zalo ngắn gọn, lịch sự, tạo niềm tin để báo giá lăn bánh + phương án trả góp cho khách quan tâm dòng [VF 3 / VF 5 / VF 6] tại [tỉnh]. Nhấn mạnh ưu đãi miễn 100% trước bạ, chi phí sạc rẻ hơn xăng và kêu gọi hẹn lái thử cuối tuần.',
+      vf_obj: 'Khách hàng đang quan tâm dòng xe điện VinFast [VF 5 / VF 6 / VF 3] nhưng còn băn khoăn "[sợ hết pin đi xa / sợ chai pin / sợ mất giá / chờ giảm giá thêm]". Hãy viết cho anh 1 kịch bản trả lời thật chân thành, dùng con số thực tế (chi phí sạc vs xăng 5 năm, bảo hành pin, mạng lưới trạm sạc) để hóa giải nỗi lo và mời khách qua lái thử mà không gây áp lực.',
       land: 'Đóng vai chuyên gia thẩm định bất động sản đất nông nghiệp miền Nam. Tôi đang xem 1 lô đất [CLN / LUC] diện tích [1.000m²] tại [xã, huyện, tỉnh], đường [ô tô / bê tông], chủ chào [X tỷ]. Hãy lập checklist 5 rủi ro pháp lý/quy hoạch bắt buộc phải kiểm tra trước khi cọc và cách thương lượng giảm giá 10–15%.',
-      1688: 'Tôi muốn nhập sỉ mặt hàng [tên sản phẩm] từ 1688 Trung Quốc về bán trên Shopee/TikTok Shop Việt Nam. Hãy cho tôi: 1) 5 từ khóa tiếng Trung chuẩn để tìm đúng xưởng gốc trên 1688; 2) Công thức ước tính giá vốn về tay (vận chuyển + phí sàn); 3) 3 điểm khác biệt để không phải phá giá.',
+      1688: 'Tôi muốn nhập sỉ mặt hàng [phụ tùng xe máy / đồ chơi bé / phụ kiện EV] từ 1688 Trung Quốc về bán trên Shopee/TikTok Shop & bỏ sỉ tại Việt Nam. Hãy cho tôi: 1) 5 từ khóa tiếng Trung chuẩn để tìm đúng xưởng gốc trên 1688; 2) Cách lọc xưởng Trâu Đầu Bò uy tín; 3) Công thức tính giá thành chuẩn (ship + phí sàn + hoàn hàng) để lãi ròng ≥ 25%.',
+      pfin: 'Bạn là người đồng hành giúp tôi áp dụng môn Tài chính cá nhân vào cuộc sống thật (tiếng Việt ngắn gọn, giải thích bằng ví dụ đời thường). Làm theo 5 phần: 1) Tổng quan bảng Tài sản – Nợ – Tài sản ròng & Chấm sức khỏe (tỷ lệ để dành, trả nợ/thu nhập <35%, số tháng dự phòng); 2) Mục tiêu SMART & so sánh 50/30/20 vs 6 Chiếc Lọ theo tháng thu nhập thấp nhất; 3) Khoản nên cắt, thứ tự trả nợ & lịch chuyển tiền ngày nhận lương; 4) Tính PV/FV/PMT với 3 kịch bản lãi thấp/vừa/cao trừ lạm phát; 5) Quỹ dự phòng 3–6 tháng & bảo hiểm nên tìm hiểu. Cuối mỗi phần ghi 1 câu "Kiến thức môn học vừa dùng là...". Thông tin của tôi (triệu đồng): [Điền thu nhập thấp nhất/TB, chi thiết yếu, chi mong muốn, tiền mặt, tài sản, nợ, mục tiêu].',
       invest: 'Phân tích nhanh triển vọng 3–6 tháng tới của mã [BTC / NVDA / VHM / ...] theo 3 góc nhìn: 1) Động lực tăng giá chính; 2) Rủi ro vĩ mô hoặc kỹ thuật lớn nhất; 3) Các mốc giá hoặc sự kiện cần theo dõi. Trình bày ngắn gọn bằng tiếng Việt dễ hiểu.',
       pdf: 'Tóm tắt tài liệu sau trong đúng 5 gạch đầu dòng quan trọng nhất cho người ra quyết định. Nêu rõ phần nào là số liệu/quy định gốc, phần nào là điểm rủi ro cần lưu ý, và kết thúc bằng 3 câu hỏi tôi cần xác minh lại.',
       fb: 'Viết 1 bài đăng Facebook cá nhân phong cách gần gũi, chân thật (không sặc mùi quảng cáo) chia sẻ góc nhìn thực tế về [xe điện VinFast / đất vườn / hàng hot], dài khoảng 120–150 chữ, mở đầu cuốn hút để tăng tương tác bình luận từ tệp khách hàng.',
@@ -1409,6 +1413,15 @@ ${SHARK_PHU_SYSTEM_FRAMEWORK}`;
       $('#launcherPrompt').value = TEMPLATES[b.dataset.tpl];
       showToast('Đã nạp mẫu prompt — anh chỉnh phần trong ngoặc [ ] rồi bấm bắn sang AI!');
     };
+    try {
+      const cpPre = localStorage.getItem('finradar_copilot_prefill');
+      if (cpPre) {
+        localStorage.removeItem('finradar_copilot_prefill');
+        $('#launcherPrompt').value = cpPre;
+        $('#chatInput').value = cpPre;
+        setTimeout(() => { $('#copilot')?.scrollIntoView({ behavior: 'smooth' }); showToast('🧭 Đã nạp hồ sơ Tài chính cá nhân 5 phần — bấm Gửi ↑ hoặc bắn sang ChatGPT/Claude!'); }, 300);
+      }
+    } catch {}
     $('#launcherBtns').onclick = (e) => {
       const b = e.target.closest('button[data-launch]');
       if (!b) return;

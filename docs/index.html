@@ -2768,13 +2768,17 @@ function renderOverviewExtra() {
   const cards = [
     { key: 'com', tab: 'com', title: '🥇 Vàng & Dầu', sub: sjc?.sell_vnd ? `SJC ${trLuong(sjc.sell_vnd)} · ${(D.commodities?.oil || []).length} loại dầu` : 'So sánh Vàng VN/TG & Xăng dầu' },
     { key: 'vn', tab: 'vn', title: '🇻🇳 Chứng khoán & BĐS VN', sub: vni?.value ? `VN-Index ${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} · ${(D.vn_stocks?.stocks || []).length} mã` : 'Bảng giá & tin nóng CKVN' },
-    { key: 'dat-nn', href: './dat-nong-nghiep.html', title: '🗺️ Đất NN Đồng Nai · BR-VT', sub: '36 cụm xã ĐNB · Dò giá CLN, soi vệ tinh & phí lên thổ cư 2026' },
-    { key: 'khach-fb', href: './khach-hang-fb.html', title: '🎯 Radar Khách Hàng FB', sub: 'Phân tích tệp khách FB cá nhân · 100% bảo mật tại máy' },
+    { key: 'war-room', href: './war-room.html', title: '🏛️ War Room 4-in-1', sub: 'Net Worth LIVE · Bot Telegram · Card chốt sale 5s · Kỷ luật Deal 7 bước' },
+    { key: 'tinh-tc', href: './tinh-tai-chinh.html', title: '🧮 Tính Tài Chính & Khám 5 Phần', sub: 'TVM · Vay trả góp · FIRE · Đòn bẩy · 50/30/20 vs 6 Lọ & ôn thi' },
+    { key: 'dat-nn', href: './dat-nong-nghiep.html', title: '🗺️ Đất NN Đồng Nai · BR-VT · AG', sub: 'Bản đồ quy hoạch · Sát hạch pháp lý 10 điểm trước cọc & mẹo ép giá' },
+    { key: 'bang-gia-xe', href: './bang-gia-xe.html', title: '🚗 Giá xe VinFast & Sổ tay Sale', sub: 'CS271126 · So sánh chi phí 5 năm xe điện vs xăng · Kịch bản xử lý từ chối' },
+    { key: 'phu-tung', href: './phu-tung-xe-may.html', title: '🏍️ Phụ tùng Xe máy Sỉ·Lẻ', sub: 'Honda · Yamaha · VinFast × 1688/Taobao · Công thức 30-50-20 không tồn kho' },
+    { key: 'do-choi', href: './do-choi-tre-em.html', title: '🧸 Đồ chơi & Quần áo Trẻ em', sub: 'So sánh giá VN vs 1688 · Hệ số nhân ≥2,4x chống lỗ sàn & 6 mùa bùng đơn' },
+    { key: 'khach-fb', href: './khach-hang-fb.html', title: '🎯 Radar Khách Hàng FB', sub: 'Soi tệp khách tại máy · Ma trận 30 ngày 4-3-2-1 & 3 tin nhắn kéo Zalo' },
     { key: 'ev', tab: 'ev', title: '⚡ Xe điện & AI', sub: `${(D.ev_ai?.stocks || []).length} mã đầu ngành · ${(D.ev_ai?.hot_topics || []).length} chủ đề nóng` },
     { key: 'crypto', tab: 'crypto', title: '₿ Crypto vs BTC', sub: btc?.price_usd ? `BTC ${usd(btc.price_usd)} · ${(D.crypto?.coins || []).length} coin` : 'Theo dõi coin AI/DePIN vs BTC' },
     { key: 'ecom', tab: 'ecom', title: '🛒 TMĐT & Nguồn TQ', sub: `${(D.keywords || []).length} từ khóa · ${fmt((D.all || []).length)} sản phẩm VN` },
-    { key: 'phu-tung', href: './phu-tung-xe-may.html', title: '🏍️ Phụ tùng Xe máy Sỉ·Lẻ', sub: 'Honda · Yamaha · VinFast × 1688/Taobao · Top hot không tồn kho' },
-    { key: 'ai', href: './ai.html', title: '✨ AI đáng thử', sub: 'Công cụ AI miễn phí · Hướng dẫn · AI & crypto' },
+    { key: 'ai', href: './ai.html', title: '✨ AI Trợ lý · Shark Phú · Muse', sub: 'Gemini LIVE · Cố vấn Shark Phú · Khám Tài Chính 5 Phần · Meta Muse' },
     { key: 'pf', tab: 'pf', title: '💼 Danh mục cá nhân', sub: pfItems.length ? `${pfItems.length} khoản đang theo dõi LIVE` : 'Thêm tài sản để tính lời/lỗ LIVE' },
   ];
   const visible = cards.filter((card) => !quickPrefs.hidden.includes(card.key)).sort((a, b) =>

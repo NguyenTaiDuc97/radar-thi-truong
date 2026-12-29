@@ -801,6 +801,47 @@
       <div id="landNews"><div class="meta">Đang tải tin đất đai Đồng Nai, BR-VT &amp; Đông Nam Bộ mới nhất…</div></div>
     </div>
   </div>
+
+  <!-- BỘ SÁT HẠCH PHÁP LÝ 10 ĐIỂM TRƯỚC KHI XUỐNG CỌC ĐẤT CLN / LUC / ONT -->
+  <div class="panel" style="margin-top:14px;border-top:2.5px solid var(--accent)">
+    <h2>
+      <span class="h2-title">🛡️ Bộ Sát Hạch Pháp Lý 10 Điểm Trước Khi Cọc Đất NN <span class="sub" id="landCheckScore">– Tích từng mục đã kiểm tra (0/10)</span></span>
+      <button type="button" class="btn-sm" onclick="document.querySelectorAll('.lc-chk').forEach(c=>c.checked=false);window._updLandChk()">↺ Đặt lại</button>
+    </h2>
+    <div class="two-col" style="margin-top:8px">
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>1. Sổ hồng gốc + Thông tin chủ đất:</b> Soi phôi sổ, mã vạch, kiểm tra vợ/chồng đồng sở hữu hoặc đất hộ gia đình (thiếu 1 chữ ký là kẹt công chứng).</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>2. Đường đi hiển thị trên sổ:</b> Bắt buộc đường thể hiện trên sơ đồ thửa đất (tránh đường mòn tự mở hoặc đi nhờ đất hàng xóm).</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>3. Check quy hoạch 2030 &amp; kế hoạch SDĐ hàng năm:</b> Tra đúng tọa độ VN-2000 tại Phòng TNMT / UBND xã — không bao giờ tin lời môi giới nói miệng "phủ hồng".</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>4. Đo cắm mốc ranh thực địa:</b> Kiểm tra hàng xóm có lấn ranh, tranh chấp hay mộ phần/cột điện cao thế/hành lang sông suối ăn vào đất không.</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>5. Kiểm tra ngăn chặn / thế chấp:</b> Nhờ văn phòng công chứng check hệ thống UCHI xem thửa đất có đang bị kê biên, tranh chấp hay thế chấp ngân hàng không.</span></label>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>6. Dự toán phí lên thổ cư (Luật Đất đai 2024 / NQ 254):</b> Tính sẵn tiền chuyển mục đích theo bảng giá đất sát thị trường trước khi chốt giá mua CLN.</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>7. Điều kiện tách thửa &amp; diện tích tối thiểu:</b> Kiểm tra quy định mặt tiền + diện tích tối thiểu của tỉnh (Đồng Nai / BR-VT / An Giang) nếu dự định tách bán.</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>8. Kiểm tra giao dịch thật xung quanh (3 lô lân cận):</b> Hỏi trực tiếp quán nước/người dân xung quanh giá giao dịch thật 6 tháng qua — tránh mua dính giá thổi.</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>9. Thủy lợi, ngập úng &amp; sạt lở (đặc biệt An Giang / ven sông):</b> Xem đất mùa mưa có ngập không, có nằm trong hành lang sạt lở hay đất lúa LUC bị siết đối tượng nhận chuyển nhượng không.</span></label>
+        <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" class="lc-chk" onchange="window._updLandChk()"><span><b>10. Điều khoản cọc bảo vệ người mua:</b> Ghi rõ trong hợp đồng cọc: <i>"Nếu quy hoạch dính đất công/giao thông hoặc không đủ điều kiện sang tên thì chủ hoàn cọc 100%"</i>.</span></label>
+      </div>
+    </div>
+    <div id="landCheckVerdict" class="meta" style="margin-top:10px;padding:9px 11px;border-radius:5px;background:var(--panel-2);border-left:3px solid var(--accent)">
+      💡 <b>Nguyên tắc ép giá giảm 10–15%:</b> Chỉ ra đúng 2 nhược điểm thật (chi phí san lấp/hàng rào, phí lên thổ cư cao, đường hẹp) + đề nghị thanh toán công chứng nhanh trong 7 ngày để chủ đất bớt giá trực tiếp.
+    </div>
+    <script>
+      window._updLandChk = function () {
+        const all = document.querySelectorAll('.lc-chk');
+        const n = [...all].filter((c) => c.checked).length;
+        const sc = document.getElementById('landCheckScore');
+        const vd = document.getElementById('landCheckVerdict');
+        if (sc) sc.textContent = `– Đã kiểm tra ${n}/${all.length} điểm`;
+        if (vd) {
+          if (n >= 9) vd.innerHTML = '✅ <b>ĐẠT CHUẨN AN TOÀN PHÁP LÝ (' + n + '/10):</b> Hồ sơ sạch — anh có thể đàm phán ép giá 10–15% bằng phương án công chứng nhanh và đặt cọc có điều khoản bảo vệ.';
+          else if (n >= 6) vd.innerHTML = '⚠️ <b>CÒN THIẾU ' + (10 - n) + ' ĐIỂM (' + n + '/10):</b> Tuyệt đối hoàn tất nốt các mục chưa tích (nhất là quy hoạch 2030, UCHI và đường trên sổ) trước khi chuyển tiền cọc.';
+          else vd.innerHTML = '🛑 <b>CHƯA ĐỦ ĐIỀU KIỆN XUỐNG CỌC (' + n + '/10):</b> Rủi ro pháp lý còn quá cao — không cọc theo cảm tính hay lời thúc giục "có khách khác đang xem" của môi giới!';
+        }
+      };
+    </script>
+  </div>
 </main>
 
 <div class="toast-wrap" id="toastWrap"></div>
