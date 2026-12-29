@@ -274,7 +274,7 @@
           <div class="field">
             <label for="aiProvider">Nhà cung cấp AI</label>
             <select id="aiProvider">
-              <option value="gemini">Google Gemini 2.5 Flash (Khuyên dùng · Vision Free)</option>
+              <option value="gemini">Google Gemini 3.5 Flash Lite (Khuyên dùng · Vision Free)</option>
               <option value="openrouter">OpenRouter (Nhiều model free: DeepSeek/Qwen/Llama)</option>
               <option value="openai">OpenAI (GPT-4o-mini Vision)</option>
             </select>
@@ -373,7 +373,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="spHorizon">6. Thời gian nhìn tới</label>
+            <label for="spHorizon">5. Thời gian nhìn tới</label>
             <select id="spHorizon">
               <option value="6 tháng">6 tháng</option>
               <option value="1 năm" selected>1 năm</option>
@@ -382,7 +382,7 @@
             </select>
           </div>
           <div class="field full">
-            <label for="spLimits">5. Nguồn lực và giới hạn (vốn tối đa, thời gian, đội ngũ, mức rủi ro chấp nhận được)</label>
+            <label for="spLimits">6. Nguồn lực và giới hạn (vốn tối đa, thời gian, đội ngũ, mức rủi ro chấp nhận được)</label>
             <input type="text" id="spLimits" placeholder="VD: Vốn tối đa 200 triệu, không vay ngân hàng, 1–2 người vận hành, chịu lỗ tối đa 15% trong 3 tháng test…">
           </div>
         </div>
@@ -661,7 +661,7 @@
     function syncAiModeBadge() {
       const m = $('#ctxMode');
       if (aiCfg.key) {
-        const name = aiCfg.provider === 'gemini' ? 'Gemini 2.5 Flash' : aiCfg.provider === 'openrouter' ? 'OpenRouter AI' : 'OpenAI GPT-4o-mini';
+        const name = aiCfg.provider === 'gemini' ? 'Gemini 3.5 Flash Lite' : aiCfg.provider === 'openrouter' ? 'OpenRouter AI' : 'OpenAI GPT-4o-mini';
         m.textContent = `⚡ Đang nối: ${name}`;
         m.classList.add('ok');
       } else {
@@ -793,7 +793,7 @@
 
     function localSmartReply(q, hasImg = false) {
       if (hasImg) {
-        return `Em đã nhận được **ảnh thực địa** của anh!\n- Để AI **đọc trực tiếp chữ/tọa độ Sổ đỏ, nhận diện hàng 1688 hoặc soi biểu đồ trong ảnh**, anh cần gắn **Google Gemini API Key miễn phí** (1 lần duy nhất, lưu ngay trong máy anh):\n  1. Bấm nút **⚙️ Cấu hình API Key** phía trên.\n  2. Lấy key miễn phí trong 30 giây tại **aistudio.google.com/apikey** rồi dán vào.\n  3. Gửi lại ảnh này — Gemini 2.5 Flash Vision sẽ bóc sạch tọa độ VN-2000 & phân tích ảnh tức thì cho anh!`;
+        return `Em đã nhận được **ảnh thực địa** của anh!\n- Để AI **đọc trực tiếp chữ/tọa độ Sổ đỏ, nhận diện hàng 1688 hoặc soi biểu đồ trong ảnh**, anh cần gắn **Google Gemini API Key miễn phí** (1 lần duy nhất, lưu ngay trong máy anh):\n  1. Bấm nút **⚙️ Cấu hình API Key** phía trên.\n  2. Lấy key miễn phí trong 30 giây tại **aistudio.google.com/apikey** rồi dán vào.\n  3. Gửi lại ảnh này — Gemini Vision sẽ bóc sạch tọa độ VN-2000 & phân tích ảnh tức thì cho anh!`;
       }
       const low = q.toLowerCase();
       if (low.includes('thị trường') || low.includes('vàng') || low.includes('btc') || low.includes('tóm tắt')) {
@@ -823,28 +823,59 @@
       return `Em đã nhận câu hỏi: *"${q}"*.\n\nHiện anh đang ở **Chế độ tại máy (chưa gắn API Key)** nên em chỉ trả lời tự động các mẫu phân tích dữ liệu FinRadar (Thị trường, Đất NN, VinFast, 1688).\n- Để chat tự do & soi ảnh thông minh như ChatGPT/Gemini ngay trong khung này: bấm **⚙️ Cấu hình API Key** phía trên và dán **Gemini API Key miễn phí** (lấy trong 30 giây tại *aistudio.google.com/apikey*).\n- Hoặc em đã chép sẵn câu hỏi này xuống **🎯 Bệ phóng Đa-AI** bên dưới để anh bắn 1 chạm sang ChatGPT / Claude / Perplexity / Qwen!`;
     }
 
+    let activeGeminiModel = 'gemini-3.5-flash-lite';
+    async function discoverGeminiModels(key) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (!r.ok) return [];
+        const j = await r.json();
+        return (j?.models || [])
+          .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/embedding|tts|imagen|veo|robotics|computer-use/i.test(m.name))
+          .map((m) => m.name.replace(/^models\//, ''))
+          .sort((a, b) => (/flash-lite/i.test(b) - /flash-lite/i.test(a)) || (/flash/i.test(b) - /flash/i.test(a)) || b.localeCompare(a));
+      } catch {
+        return [];
+      }
+    }
+
     async function callLiveAi(userText, img = null, customSys = null, useHistory = true) {
       const sys = customSys || `Bạn là Trợ lý AI Cá Nhân cấp cao trong ứng dụng FinRadar Pro của anh Đức (tại Việt Nam). Xưng "em", gọi "anh". Trả lời tiếng Việt tự nhiên, sắc bén, thực chiến, ngắn gọn có gạch đầu dòng rõ ràng. Dữ liệu ngữ cảnh thực tế từ app của anh:\n${buildContextSummary()}`;
       const { provider, key } = aiCfg;
       if (provider === 'gemini') {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
         const userParts = [{ text: userText }];
         if (img) userParts.push({ inlineData: { mimeType: img.mime, data: img.base64 } });
         const contents = [...(useHistory ? chatHistory.slice(-6) : []), { role: 'user', parts: userParts }];
-        const r = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents }),
-        });
-        const j = await r.json();
-        if (!r.ok) throw new Error(j?.error?.message || 'Lỗi kết nối Gemini API');
-        const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || 'Không có phản hồi.';
-        if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
-        return { text: out, label: img ? 'Gemini 2.5 Vision · LIVE' : 'Gemini 2.5 Flash · LIVE' };
+        const payload = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
+        const candidates = [...new Set([activeGeminiModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'])];
+        let lastErr = 'Lỗi kết nối Gemini API';
+        let discovered = false;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const mdl = candidates[i];
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`;
+          const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) {
+            activeGeminiModel = mdl;
+            const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || 'Không có phản hồi.';
+            if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
+            return { text: out, label: `${mdl}${img ? ' Vision' : ''} · LIVE` };
+          }
+          lastErr = j?.error?.message || `HTTP ${r.status}`;
+          const isModelRetired = /no longer available|not found|not supported|deprecated|invalid model/i.test(lastErr) || r.status === 404;
+          if (!isModelRetired) throw new Error(lastErr);
+          // Nếu danh sách mặc định đều lỗi model cũ, tự hỏi Google danh sách model mới nhất đang bật cho key này
+          if (i === candidates.length - 1 && !discovered) {
+            discovered = true;
+            const extra = await discoverGeminiModels(key);
+            for (const m of extra) if (!candidates.includes(m)) candidates.push(m);
+          }
+        }
+        throw new Error(lastErr);
       }
       const isOR = provider === 'openrouter';
       const url = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
-      const model = isOR ? 'google/gemini-2.0-flash-exp:free' : 'gpt-4o-mini';
+      const model = isOR ? 'openrouter/free' : 'gpt-4o-mini';
       const userContent = img
         ? [{ type: 'text', text: userText }, { type: 'image_url', image_url: { url: img.dataUrl } }]
         : userText;
