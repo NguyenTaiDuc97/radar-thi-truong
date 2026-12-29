@@ -143,7 +143,8 @@
 
   @media(max-width:980px){.wr-tabs,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col,.form-grid{grid-template-columns:1fr}}
   @media(max-width:640px){
-    .topbar-in{padding:8px 11px}.brand img{width:28px;height:28px}.brand-title{font-size:16.5px}.brand-sub{max-width:140px;font-size:8px}
+    .topbar-in{padding:8px 11px;gap:6px}.brand{flex:1;min-width:0;overflow:hidden}.brand img{width:28px;height:28px}.brand-title{font-size:15.5px;overflow:hidden;text-overflow:ellipsis}.brand-sub{font-size:8px}
+    .hide-xs{display:none !important}.top-actions .btn.sm{padding:5px 8px;font-size:11px}
     .wrap{padding:10px 10px 36px}.panel{padding:12px 11px}.form-grid-2{grid-template-columns:1fr}
     .slider-row{grid-template-columns:1fr 110px 38px}
     input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px !important}
@@ -156,14 +157,14 @@
   <div class="topbar-in">
     <a class="brand" href="./index.html#all">
       <img src="apple-touch-icon.png" alt="FinRadar">
-      <div style="min-width:0">
+      <div style="min-width:0;overflow:hidden">
         <div class="brand-title">War Room <span class="tag gold" style="font-size:9px;vertical-align:middle">4-IN-1</span></div>
         <div class="brand-sub">Phòng Tác Chiến Tài Sản · Cảnh Báo · Chốt Sale · Thẩm Định Kèo</div>
       </div>
     </a>
     <div class="top-actions">
       <button type="button" class="btn sm" id="btnPrivacy" title="Ẩn / Hiện số tiền">👁️ Ẩn số</button>
-      <a class="btn sm" href="./ai.html#shark-phu">🦈 Shark Phú</a>
+      <a class="btn sm hide-xs" href="./ai.html#shark-phu">🦈 Shark Phú</a>
       <a class="btn sm" href="./index.html#all">← FinRadar</a>
       <button type="button" class="btn sm" id="themeBtn">☀️</button>
     </div>

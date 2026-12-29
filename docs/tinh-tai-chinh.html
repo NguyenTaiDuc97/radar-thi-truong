@@ -60,9 +60,9 @@
   .topbar{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line-strong)}
   .topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0a08;pointer-events:none;z-index:-1}
   .topbar-in{max-width:1300px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit}.brand:hover{text-decoration:none}
+  .brand{display:flex;align-items:center;gap:9px;flex:1;min-width:0;overflow:hidden;color:inherit}.brand:hover{text-decoration:none}
   .brand img{width:34px;height:34px;border-radius:8px;border:1px solid var(--line-strong);flex:none}
-  .brand-title{font:700 18.5px/1.1 var(--font-serif);letter-spacing:-.01em;white-space:nowrap}
+  .brand-title{font:700 18.5px/1.15 var(--font-serif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .brand-sub{font:600 9px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-actions{display:flex;gap:6px;align-items:center;flex:none}
 
@@ -101,9 +101,9 @@
   /* Target Selector */
   .solve-bar{margin-bottom:14px;padding:11px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong)}
   .solve-lbl{font:700 10.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:8px;display:block}
-  .solve-pills{display:flex;flex-wrap:wrap;gap:6px}
-  .solve-pill{flex:1;min-width:68px;padding:8px 6px;border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink);font:700 13.5px/1.2 var(--font-mono);cursor:pointer;text-align:center;transition:.14s}
-  .solve-pill small{display:block;font:500 10.5px/1.2 var(--font-sans);color:var(--muted);margin-top:2px}
+  .solve-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px}
+  .solve-pill{min-width:0;padding:8px 4px;border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink);font:700 13px/1.2 var(--font-mono);cursor:pointer;text-align:center;transition:.14s}
+  .solve-pill small{display:block;font:500 10px/1.2 var(--font-sans);color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .solve-pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .solve-pill.on small{color:var(--accent-ink);opacity:.9}
 
@@ -199,7 +199,8 @@
 
   @media(max-width:980px){.main-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
   @media(max-width:640px){
-    .topbar-in{padding:8px 11px}.brand img{width:28px;height:28px}.brand-title{font-size:16px}.brand-sub{max-width:135px;font-size:8px}
+    .topbar-in{padding:8px 11px;gap:6px}.brand img{width:28px;height:28px}.brand-title{font-size:15.5px}.brand-sub{font-size:8px}
+    .hide-xs{display:none !important}.top-actions .btn.sm{padding:6px 8px;font-size:11.5px}
     .wrap{padding:11px 10px 36px}.panel{padding:13px 11px}
     .main-tabs{gap:7px}.main-tab{padding:10px}.main-tab b{font-size:13.5px}.main-tab span{font-size:11px}
     .kpis,.insight-grid,.pro-grid{grid-template-columns:1fr}
@@ -213,13 +214,13 @@
   <div class="topbar-in">
     <a class="brand" href="./index.html#all">
       <img src="apple-touch-icon.png" alt="FinRadar">
-      <div style="min-width:0">
+      <div style="min-width:0;overflow:hidden">
         <div class="brand-title">Tài Chính &amp; Đầu Tư <span class="tag gold" style="font-size:9px;vertical-align:middle">PRO</span></div>
         <div class="brand-sub">TVM Học Thi · Lạm Phát Thực · Trả Nợ Trước Hạn · FIRE · Đòn Bẩy</div>
       </div>
     </a>
     <div class="top-actions">
-      <a class="btn sm" href="./war-room.html">🏛️ War Room</a>
+      <a class="btn sm hide-xs" href="./war-room.html">🏛️ War Room</a>
       <a class="btn sm" href="./index.html#all">← FinRadar</a>
       <button type="button" class="btn sm" id="themeBtn" title="Đổi Sáng / Tối">☀️</button>
     </div>
