@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Công cụ tính Tài Chính Cá Nhân (TVM): Tích lũy & Đầu tư (PV, FV, PMT, I, N) và Vay & Trả góp (PV, PMT, I, N) — trình bày công thức từng bước, biểu đồ và bảng chi tiết từng kỳ.">
+<meta name="description" content="Công cụ Quản Lý Tài Chính Cá Nhân & Đầu Tư Chuyên Sâu: Tích lũy (Lạm phát thực, Quy tắc 72), Vay trả góp (Trả trước hạn & Stress-test lãi thả nổi), Tự do tài chính FIRE & Phân bổ vốn, So sánh Vay vs Đầu tư.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FinRadar">
 <meta name="theme-color" content="#0c0b09" id="metaTheme">
-<title>Tính Tài Chính Cá Nhân (Tích lũy &amp; Vay trả góp) — FinRadar Pro</title>
+<title>Quản Lý Tài Chính Cá Nhân &amp; Đầu Tư Pro — FinRadar</title>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -31,151 +31,179 @@
     --bg:#f5f0e6;--panel:#fcf9f2;--panel-2:#f1eadc;--ink:#181410;--ink-2:#3f372d;--muted:#6b6052;
     --line:rgba(24,20,16,.11);--line-strong:rgba(24,20,16,.24);--soft:#ebe3d3;
     --accent:#9a6d1f;--accent-hover:#7c5615;--accent-soft:rgba(154,109,31,.11);--accent-ink:#fffdf8;
-    --up:#157a51;--up-soft:rgba(21,122,81,.12);--hot:#c23b38;--hot-soft:rgba(194,59,56,.11);
-    --blue:#1d4ed8;--blue-soft:rgba(29,78,216,.11);
+    --up:#157a51;--up-soft:rgba(21,122,81,.12);--warn:#b4690e;--warn-soft:rgba(180,105,14,.13);--hot:#c23b38;--hot-soft:rgba(194,59,56,.11);
+    --blue:#1d4ed8;--blue-soft:rgba(29,78,216,.11);--purple:#7e22ce;--purple-soft:rgba(126,34,206,.11);
     --glass:rgba(245,240,230,.94);--radius:10px;--radius-sm:6px;--shadow:0 2px 6px rgba(24,20,16,.05),0 10px 24px rgba(24,20,16,.04);
   }
   @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --bg:#0c0b09;--panel:#14120f;--panel-2:#1c1914;--ink:#f4eee4;--ink-2:#d2c8b8;--muted:#988d7c;
     --line:rgba(212,168,83,.15);--line-strong:rgba(212,168,83,.32);--soft:#221e18;
     --accent:#d4a853;--accent-hover:#e5be6d;--accent-soft:rgba(212,168,83,.14);--accent-ink:#120f0a;
-    --up:#34c78a;--up-soft:rgba(52,199,138,.14);--hot:#e35d5b;--hot-soft:rgba(227,93,91,.15);
-    --blue:#60a5fa;--blue-soft:rgba(96,165,250,.15);
+    --up:#34c78a;--up-soft:rgba(52,199,138,.14);--warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);--hot:#e35d5b;--hot-soft:rgba(227,93,91,.15);
+    --blue:#60a5fa;--blue-soft:rgba(96,165,250,.15);--purple:#c084fc;--purple-soft:rgba(192,132,252,.15);
     --glass:rgba(12,11,9,.93);--shadow:0 2px 8px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.28);
   }}
   :root[data-theme="dark"]{
     --bg:#0c0b09;--panel:#14120f;--panel-2:#1c1914;--ink:#f4eee4;--ink-2:#d2c8b8;--muted:#988d7c;
     --line:rgba(212,168,83,.15);--line-strong:rgba(212,168,83,.32);--soft:#221e18;
     --accent:#d4a853;--accent-hover:#e5be6d;--accent-soft:rgba(212,168,83,.14);--accent-ink:#120f0a;
-    --up:#34c78a;--up-soft:rgba(52,199,138,.14);--hot:#e35d5b;--hot-soft:rgba(227,93,91,.15);
-    --blue:#60a5fa;--blue-soft:rgba(96,165,250,.15);
+    --up:#34c78a;--up-soft:rgba(52,199,138,.14);--warn:#e5a93c;--warn-soft:rgba(229,169,60,.15);--hot:#e35d5b;--hot-soft:rgba(227,93,91,.15);
+    --blue:#60a5fa;--blue-soft:rgba(96,165,250,.15);--purple:#c084fc;--purple-soft:rgba(192,132,252,.15);
     --glass:rgba(12,11,9,.93);--shadow:0 2px 8px rgba(0,0,0,.35),0 12px 30px rgba(0,0,0,.28);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;touch-action:manipulation;background:var(--bg)}
-  body{margin:0;overflow-x:hidden;overflow-x:clip;max-width:100vw;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));background:radial-gradient(1100px 380px at 50% -90px,rgba(212,168,83,.09),transparent 70%),var(--bg);color:var(--ink);font:15px/1.6 var(--font-sans);-webkit-font-smoothing:antialiased}
+  body{margin:0;overflow-x:hidden;overflow-x:clip;max-width:100vw;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));background:radial-gradient(1100px 380px at 50% -90px,rgba(212,168,83,.09),transparent 70%),var(--bg);color:var(--ink);font:15px/1.6 var(--font-sans);-webkit-font-smoothing:antialiased}
   a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 
   /* Topbar */
   .topbar{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line-strong)}
   .topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0a08;pointer-events:none;z-index:-1}
-  .topbar-in{max-width:1240px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .topbar-in{max-width:1300px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .brand{display:flex;align-items:center;gap:10px;min-width:0;color:inherit}.brand:hover{text-decoration:none}
   .brand img{width:34px;height:34px;border-radius:8px;border:1px solid var(--line-strong);flex:none}
-  .brand-title{font:700 19px/1.1 var(--font-serif);letter-spacing:-.01em;white-space:nowrap}
-  .brand-sub{font:600 9.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-title{font:700 18.5px/1.1 var(--font-serif);letter-spacing:-.01em;white-space:nowrap}
+  .brand-sub{font:600 9px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-actions{display:flex;gap:6px;align-items:center;flex:none}
 
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink-2);padding:8px 12px;border-radius:var(--radius-sm);font:600 13px/1.2 var(--font-sans);cursor:pointer;white-space:nowrap;transition:.14s}
   .btn:hover{background:var(--soft);color:var(--ink);text-decoration:none}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+  .btn.up{background:var(--up);border-color:var(--up);color:#fff}
+  .btn.danger{border-color:rgba(227,93,91,.45);color:var(--hot)}
   .btn.sm{padding:6px 10px;font-size:12px}
 
-  .wrap{max-width:1240px;margin:0 auto;padding:16px 16px 40px}
+  .wrap{max-width:1300px;margin:0 auto;padding:14px 16px 40px}
 
-  /* Main 2 Tabs */
-  .main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .main-tab{padding:14px 16px;border-radius:var(--radius);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink-2);cursor:pointer;text-align:left;transition:.15s;display:flex;flex-direction:column;gap:3px;box-shadow:var(--shadow)}
-  .main-tab b{font-size:16px;color:var(--ink)}
-  .main-tab span{font-size:12.5px;color:var(--muted)}
+  /* 4 Main Tabs */
+  .main-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+  .main-tab{padding:12px 13px;border-radius:var(--radius);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink-2);cursor:pointer;text-align:left;transition:.15s;display:flex;flex-direction:column;gap:2px;box-shadow:var(--shadow)}
+  .main-tab b{font-size:14.5px;color:var(--ink)}
+  .main-tab span{font-size:11.5px;color:var(--muted)}
   .main-tab.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent),var(--shadow)}
   .main-tab.on b{color:var(--accent)}
 
-  /* 2-Column Layout: Left Inputs, Right Results */
-  .layout{display:grid;grid-template-columns:minmax(330px,0.95fr) minmax(0,1.2fr);gap:16px;align-items:start}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .layout{display:grid;grid-template-columns:minmax(335px,0.95fr) minmax(0,1.22fr);gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow)}
   .panel.gold-top{border-top:3px solid var(--accent)}
   .panel + .panel{margin-top:14px}
-
   .sec-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
   .sec-hd h2{font:700 18px/1.25 var(--font-serif);margin:0}
-  .sec-note{font-size:12.5px;color:var(--muted);margin:0}
+  .sec-note{font-size:12px;color:var(--muted);margin:0}
 
-  /* Target Variable Selector */
-  .solve-bar{margin-bottom:16px;padding:12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong)}
-  .solve-lbl{font:700 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:8px;display:block}
-  .solve-pills{display:flex;flex-wrap:wrap;gap:7px}
-  .solve-pill{flex:1;min-width:74px;padding:9px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink);font:700 13.5px/1.2 var(--font-mono);cursor:pointer;text-align:center;transition:.14s}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:4px;font:700 10.5px/1.3 var(--font-mono);border:1px solid var(--line-strong);background:var(--panel-2);color:var(--ink-2);white-space:nowrap}
+  .tag.up{background:var(--up-soft);color:var(--up);border-color:rgba(52,199,138,.35)}
+  .tag.hot{background:var(--hot-soft);color:var(--hot);border-color:rgba(227,93,91,.35)}
+  .tag.gold{background:var(--accent-soft);color:var(--accent);border-color:rgba(212,168,83,.4)}
+  .tag.blue{background:var(--blue-soft);color:var(--blue);border-color:rgba(96,165,250,.35)}
+
+  /* Target Selector */
+  .solve-bar{margin-bottom:14px;padding:11px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong)}
+  .solve-lbl{font:700 10.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:8px;display:block}
+  .solve-pills{display:flex;flex-wrap:wrap;gap:6px}
+  .solve-pill{flex:1;min-width:68px;padding:8px 6px;border-radius:var(--radius-sm);border:1.5px solid var(--line-strong);background:var(--panel);color:var(--ink);font:700 13.5px/1.2 var(--font-mono);cursor:pointer;text-align:center;transition:.14s}
   .solve-pill small{display:block;font:500 10.5px/1.2 var(--font-sans);color:var(--muted);margin-top:2px}
   .solve-pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .solve-pill.on small{color:var(--accent-ink);opacity:.9}
 
   /* Input Rows */
-  .inp-list{display:flex;flex-direction:column;gap:13px}
-  .inp-card{padding:11px 12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);transition:.15s}
+  .inp-list{display:flex;flex-direction:column;gap:11px}
+  .inp-card{padding:10px 12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);transition:.15s}
   .inp-card.is-target{border-color:var(--accent);background:var(--accent-soft)}
-  .inp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
-  .inp-head label{font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px}
-  .var-badge{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 7px;border-radius:4px;background:var(--panel);border:1px solid var(--line-strong);font:700 12px/1.2 var(--font-mono);color:var(--accent)}
+  .inp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+  .inp-head label{font-weight:700;font-size:13.5px;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .var-badge{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:2px 6px;border-radius:4px;background:var(--panel);border:1px solid var(--line-strong);font:700 11.5px/1.2 var(--font-mono);color:var(--accent)}
   .inp-card.is-target .var-badge{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-  .unit-txt{font-size:12px;color:var(--muted)}
+  .unit-txt{font-size:11.5px;color:var(--muted)}
   .inp-row{display:flex;gap:7px;align-items:center}
-  .num-inp{flex:1;width:100%;font:600 17px/1.25 var(--font-mono);color:var(--ink);background:var(--panel);border:1.5px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;outline:none;transition:.14s}
+  .num-inp{flex:1;width:100%;font:600 16.5px/1.25 var(--font-mono);color:var(--ink);background:var(--panel);border:1.5px solid var(--line-strong);border-radius:var(--radius-sm);padding:9px 11px;outline:none;transition:.14s}
   .num-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .num-inp:disabled{background:var(--soft);color:var(--accent);font-family:var(--font-sans);font-size:15px;font-weight:700;cursor:not-allowed;opacity:1;border-style:dashed;border-color:var(--accent)}
-  .quick-conv{flex:none;padding:9px 10px;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:var(--panel);color:var(--accent);font:700 12px/1.2 var(--font-mono);cursor:pointer;white-space:nowrap}
+  .num-inp:disabled{background:var(--soft);color:var(--accent);font-family:var(--font-sans);font-size:14.5px;font-weight:700;cursor:not-allowed;opacity:1;border-style:dashed;border-color:var(--accent)}
+  .quick-conv{flex:none;padding:9px 9px;border-radius:var(--radius-sm);border:1px solid var(--line-strong);background:var(--panel);color:var(--accent);font:700 11.5px/1.2 var(--font-mono);cursor:pointer;white-space:nowrap}
   .quick-conv:hover:not(:disabled){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .quick-conv:disabled{opacity:.4;cursor:not-allowed}
 
-  .sample-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-strong)}
+  /* Pro Deep-dive Box inside Left Column */
+  .pro-box{margin-top:13px;padding:12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px dashed var(--line-strong)}
+  .pro-box-hd{font:700 11.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .pro-field label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+  .pro-field input,.pro-field select{width:100%;font:600 14.5px/1.2 var(--font-mono);color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:7px 9px}
+
+  .sample-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;padding-top:11px;border-top:1px dashed var(--line-strong)}
 
   /* Error Banner */
   .err-box{padding:14px 15px;border-radius:var(--radius-sm);background:var(--hot-soft);border:1.5px solid var(--hot);color:var(--hot);font-size:14.5px;line-height:1.55;margin-bottom:14px}
   .err-box b{display:block;font-size:15.5px;margin-bottom:3px}
   .err-box[hidden]{display:none}
 
-  /* Hero Result Card */
-  .hero-res{padding:18px;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent-soft),var(--panel-2));border:1.5px solid var(--accent);margin-bottom:14px}
-  .hero-k{font:700 11.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
-  .hero-v{font:700 clamp(30px,4.5vw,44px)/1.12 var(--font-mono);color:var(--ink);margin:6px 0 4px;font-variant-numeric:tabular-nums;word-break:break-word}
-  .hero-sub{font-size:14px;color:var(--ink-2);margin:0}
+  /* Results */
+  .hero-res{padding:17px;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent-soft),var(--panel-2));border:1.5px solid var(--accent);margin-bottom:13px}
+  .hero-k{font:700 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+  .hero-v{font:700 clamp(28px,4.2vw,42px)/1.12 var(--font-mono);color:var(--ink);margin:6px 0 4px;font-variant-numeric:tabular-nums;word-break:break-word}
+  .hero-sub{font-size:13.5px;color:var(--ink-2);margin:0}
 
-  /* 3 Summary Cards */
-  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-  .kpi{padding:12px 13px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong)}
-  .kpi .k{font:700 10.5px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-  .kpi .v{font:700 18px/1.25 var(--font-mono);margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}
+  .kpi{padding:11px 12px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong)}
+  .kpi .k{font:700 10px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .kpi .v{font:700 17.5px/1.25 var(--font-mono);margin-top:4px;font-variant-numeric:tabular-nums}
   .kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px}
-  .pos{color:var(--up)}.neg{color:var(--hot)}.gold{color:var(--accent)}.blue{color:var(--blue)}
+  .pos{color:var(--up)}.neg{color:var(--hot)}.gold{color:var(--accent)}.blue{color:var(--blue)}.purp{color:var(--purple)}
 
-  /* Plain-language explanation */
-  .explain-box{padding:12px 14px;border-radius:var(--radius-sm);background:var(--up-soft);border-left:3.5px solid var(--up);font-size:14.5px;line-height:1.6;color:var(--ink);margin-bottom:14px}
+  .explain-box{padding:12px 14px;border-radius:var(--radius-sm);background:var(--up-soft);border-left:3.5px solid var(--up);font-size:14px;line-height:1.6;color:var(--ink);margin-bottom:13px}
+  .insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+  .insight-card{padding:11px 13px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong);border-left:3px solid var(--accent);font-size:13px;line-height:1.55}
+  .insight-card.warn{border-left-color:var(--hot);background:var(--hot-soft)}
+  .insight-card.good{border-left-color:var(--up);background:var(--up-soft)}
+  .insight-card b{display:block;font-size:13px;margin-bottom:3px;color:var(--ink)}
 
-  /* Step-by-step Formula Box (for studying/exams) */
-  .formula-box{padding:14px 15px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong);margin-bottom:14px}
-  .formula-box h3{font:700 15px/1.3 var(--font-serif);color:var(--accent);margin:0 0 10px}
-  .f-step{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.55}
+  /* Step-by-step Exam Formulas */
+  .formula-box{padding:13px 14px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line-strong);margin-bottom:13px}
+  .formula-box h3{font:700 15px/1.3 var(--font-serif);color:var(--accent);margin:0 0 9px}
+  .f-step{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.55}
   .f-step:last-child{border-bottom:0;padding-bottom:0}
-  .f-num{flex:none;width:24px;height:24px;border-radius:99px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);font:700 11.5px/22px var(--font-mono);text-align:center;margin-top:1px}
-  .f-code{font-family:var(--font-mono);font-size:13px;color:var(--ink);background:var(--panel);padding:2px 6px;border-radius:4px;border:1px solid var(--line);display:inline-block;margin-top:2px;word-break:break-word}
+  .f-num{flex:none;width:23px;height:23px;border-radius:99px;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);font:700 11px/21px var(--font-mono);text-align:center;margin-top:2px}
+  .f-code{font-family:var(--font-mono);font-size:12.5px;color:var(--ink);background:var(--panel);padding:2px 6px;border-radius:4px;border:1px solid var(--line);display:inline-block;margin-top:2px;word-break:break-word}
 
   /* Chart */
-  .chart-box{padding:14px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);margin-bottom:14px}
+  .chart-box{padding:13px;border-radius:var(--radius-sm);background:var(--panel-2);border:1px solid var(--line);margin-bottom:13px}
   .chart-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
   .chart-hd b{font-size:14px}
   .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
   .legend span{display:inline-flex;align-items:center;gap:5px}
   .legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
-  #chartSvg{width:100%;height:auto;display:block}
+  svg.fin-svg{width:100%;height:auto;display:block}
 
-  /* Collapsible Schedule Table */
-  .sched-toggle{width:100%;justify-content:space-between;padding:12px 14px;font-size:14px;background:var(--panel-2)}
+  /* Collapsible Schedule Table & Comparison Table */
+  .sched-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sched-toggle{flex:1;justify-content:space-between;padding:11px 14px;font-size:13.5px;background:var(--panel-2)}
   .sched-wrap{margin-top:10px;max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line-strong);border-radius:var(--radius-sm)}
   .sched-wrap[hidden]{display:none}
   table{width:100%;border-collapse:collapse;min-width:540px;background:var(--panel)}
-  th,td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-  th{background:var(--panel-2);color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:2}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px;text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  th{background:var(--panel-2);color:var(--accent);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;z-index:2}
   th:first-child,td:first-child{text-align:center}
   tr:hover td{background:var(--soft)}
 
-  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+  /* Allocation bars (FIRE Tab) */
+  .alloc-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .alloc-row{display:flex;flex-direction:column;gap:4px}
+  .alloc-top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .bar-bg{height:8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+  .bar-fg{height:100%;border-radius:99px}
+
+  .tab-view{display:none}.tab-view.on{display:block}
+  .toast-wrap{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:min(360px,calc(100vw - 28px))}
+  .toast{background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-left:3px solid var(--accent);padding:9px 12px;border-radius:var(--radius-sm);font-size:12.5px;box-shadow:var(--shadow)}
+
+  @media(max-width:980px){.main-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}
   @media(max-width:640px){
-    .topbar-in{padding:8px 11px}.brand img{width:28px;height:28px}.brand-title{font-size:16.5px}.brand-sub{max-width:140px;font-size:8.5px}
-    .wrap{padding:12px 10px 36px}.panel{padding:14px 12px}
-    .main-tabs{gap:8px}.main-tab{padding:11px 11px}.main-tab b{font-size:14.5px}.main-tab span{font-size:11.5px}
-    .kpis{grid-template-columns:1fr}
-    .num-inp{font-size:16px !important}
+    .topbar-in{padding:8px 11px}.brand img{width:28px;height:28px}.brand-title{font-size:16px}.brand-sub{max-width:135px;font-size:8px}
+    .wrap{padding:11px 10px 36px}.panel{padding:13px 11px}
+    .main-tabs{gap:7px}.main-tab{padding:10px}.main-tab b{font-size:13.5px}.main-tab span{font-size:11px}
+    .kpis,.insight-grid,.pro-grid{grid-template-columns:1fr}
+    .num-inp,.pro-field input,.pro-field select{font-size:16px !important}
   }
 </style>
 </head>
@@ -186,13 +214,14 @@
     <a class="brand" href="./index.html#all">
       <img src="apple-touch-icon.png" alt="FinRadar">
       <div style="min-width:0">
-        <div class="brand-title">Tính Tài Chính Cá Nhân</div>
-        <div class="brand-sub">Tích lũy &amp; Đầu tư · Vay &amp; Trả góp · Học thi TVM</div>
+        <div class="brand-title">Tài Chính &amp; Đầu Tư <span class="tag gold" style="font-size:9px;vertical-align:middle">PRO</span></div>
+        <div class="brand-sub">TVM Học Thi · Lạm Phát Thực · Trả Nợ Trước Hạn · FIRE · Đòn Bẩy</div>
       </div>
     </a>
     <div class="top-actions">
+      <a class="btn sm" href="./war-room.html">🏛️ War Room</a>
       <a class="btn sm" href="./index.html#all">← FinRadar</a>
-      <button type="button" class="btn sm" id="themeBtn" title="Đổi giao diện Sáng / Tối">☀️</button>
+      <button type="button" class="btn sm" id="themeBtn" title="Đổi Sáng / Tối">☀️</button>
     </div>
   </div>
 </header>
@@ -201,81 +230,293 @@
   <nav class="main-tabs" role="tablist" id="mainTabs">
     <button type="button" class="main-tab on" data-mode="invest" role="tab" aria-selected="true">
       <b>📈 1. Tích lũy &amp; Đầu tư</b>
-      <span>5 biến: PV, FV, PMT, I, N (góp cuối kỳ)</span>
+      <span>5 biến TVM + Lạm phát thực &amp; Quy tắc 72</span>
     </button>
     <button type="button" class="main-tab" data-mode="loan" role="tab" aria-selected="false">
       <b>🏦 2. Vay &amp; Trả góp</b>
-      <span>4 biến: PV (tiền vay), PMT, I, N</span>
+      <span>4 biến + Trả trước hạn &amp; Lãi thả nổi</span>
+    </button>
+    <button type="button" class="main-tab" data-mode="fire" role="tab" aria-selected="false">
+      <b>🔥 3. Tự Do Tài Chính (FIRE)</b>
+      <span>Mốc nghỉ hưu sớm + Phân bổ 5 lớp tài sản</span>
+    </button>
+    <button type="button" class="main-tab" data-mode="lever" role="tab" aria-selected="false">
+      <b>⚖️ 4. Trả Thẳng vs Vay Đầu Tư</b>
+      <span>So kè đòn bẩy mua xe / đất / nhập hàng</span>
     </button>
   </nav>
 
-  <div class="layout">
-    <!-- ========== BÊN TRÁI: NHẬP SỐ ========== -->
-    <section class="panel gold-top">
-      <div class="sec-hd">
-        <h2 id="inputTitle">Nhập thông số Tích lũy &amp; Đầu tư</h2>
-        <span class="sec-note">Nhận cả dấu phẩy (0,6) &amp; dấu chấm (0.6)</span>
-      </div>
-
-      <div class="solve-bar">
-        <span class="solve-lbl">Bước 1 · Chọn 1 biến cần tự động tính:</span>
-        <div class="solve-pills" id="solvePills"></div>
-      </div>
-
-      <div class="inp-list" id="inpList"></div>
-
-      <div class="sample-row">
-        <button type="button" class="btn sm primary" id="btnSample">⚡ Nạp ví dụ chuẩn</button>
-        <button type="button" class="btn sm" id="btnUseResult">🔄 Dùng kết quả thử tính ngược</button>
-        <button type="button" class="btn sm" id="btnReset">↺ Xóa nhập lại</button>
-      </div>
-    </section>
-
-    <!-- ========== BÊN PHẢI: KẾT QUẢ ========== -->
-    <section class="panel" id="resultPanel">
-      <div class="err-box" id="errBox" hidden></div>
-
-      <div id="resultContent">
-        <div class="hero-res">
-          <div class="hero-k" id="heroLabel">GIÁ TRỊ CUỐI KỲ (FV)</div>
-          <div class="hero-v" id="heroVal">—</div>
-          <p class="hero-sub" id="heroSub"></p>
+  <!-- ==================== TAB 1 & TAB 2: TVM CORE + PRO ANALYTICS ==================== -->
+  <div class="tab-view on" id="view-tvm">
+    <div class="layout">
+      <!-- BÊN TRÁI: NHẬP SỐ -->
+      <section class="panel gold-top">
+        <div class="sec-hd">
+          <h2 id="inputTitle">Nhập thông số Tích lũy &amp; Đầu tư</h2>
+          <span class="sec-note">Dấu phẩy (0,6) hoặc dấu chấm (0.6)</span>
         </div>
 
-        <div class="kpis" id="kpiCards"></div>
-
-        <div class="explain-box" id="explainBox"></div>
-
-        <div class="formula-box">
-          <h3>📝 Công thức &amp; Các bước giải chi tiết (dùng để học thi)</h3>
-          <div id="formulaSteps"></div>
+        <div class="solve-bar">
+          <span class="solve-lbl">Bước 1 · Chọn 1 biến chưa biết để tự động tính:</span>
+          <div class="solve-pills" id="solvePills"></div>
         </div>
 
-        <div class="chart-box">
-          <div class="chart-hd">
-            <b id="chartTitle">Biểu đồ tăng trưởng theo kỳ</b>
-            <div class="legend" id="chartLegend"></div>
+        <div class="inp-list" id="inpList"></div>
+
+        <!-- Phân tích nâng cao cho Tab 1: Lạm phát thực & Thuế -->
+        <div class="pro-box" id="proInvestBox">
+          <div class="pro-box-hd"><span>🔬 Phân tích Sức mua Thực tế (Tùy chọn)</span><span class="tag up">Nâng cao</span></div>
+          <div class="pro-grid">
+            <div class="pro-field">
+              <label for="proInflation">Lạm phát dự kiến (%/năm)</label>
+              <input type="text" inputmode="decimal" id="proInflation" value="4" placeholder="VD: 4">
+            </div>
+            <div class="pro-field">
+              <label for="proTax">Thuế / Phí trên lãi (%)</label>
+              <input type="text" inputmode="decimal" id="proTax" value="0" placeholder="VD: 5">
+            </div>
           </div>
-          <svg id="chartSvg" viewBox="0 0 640 250" role="img" aria-label="Biểu đồ tài chính"></svg>
         </div>
 
-        <div>
-          <button type="button" class="btn sched-toggle" id="btnToggleSched" aria-expanded="false">
-            <span id="schedBtnText">📋 Xem bảng chi tiết từng kỳ</span>
-            <span id="schedArrow">▾</span>
-          </button>
+        <!-- Phân tích nâng cao cho Tab 2: Trả trước hạn & Lãi thả nổi -->
+        <div class="pro-box" id="proLoanBox" hidden>
+          <div class="pro-box-hd"><span>🛡️ Mô phỏng Trả trước hạn &amp; Lãi thả nổi</span><span class="tag hot">Stress-test</span></div>
+          <div class="pro-grid">
+            <div class="pro-field">
+              <label for="proExtraPmt">Trả thêm gốc mỗi kỳ (tr)</label>
+              <input type="text" inputmode="decimal" id="proExtraPmt" value="0" placeholder="VD: 3">
+            </div>
+            <div class="pro-field">
+              <label for="proLumpSum">Đập 1 cục gốc (tr) ở kỳ</label>
+              <div style="display:flex;gap:5px">
+                <input type="text" inputmode="decimal" id="proLumpSum" value="0" placeholder="Số tiền">
+                <input type="text" inputmode="decimal" id="proLumpPeriod" value="24" placeholder="Kỳ" style="width:68px">
+              </div>
+            </div>
+            <div class="pro-field" style="grid-column:1 / -1">
+              <label for="proFloatShock">Kiểm tra rủi ro lãi suất thả nổi tăng thêm (%/năm)</label>
+              <select id="proFloatShock">
+                <option value="2">+2% / năm (Biến động thường gặp)</option>
+                <option value="3" selected>+3% / năm (Hết ưu đãi lãi suất năm đầu)</option>
+                <option value="4">+4% / năm (Kịch bản thắt chặt mạnh)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="sample-row">
+          <button type="button" class="btn sm primary" id="btnSample">⚡ Ví dụ chuẩn</button>
+          <button type="button" class="btn sm" id="btnUseResult">🔄 Tính ngược</button>
+          <button type="button" class="btn sm up" id="btnSaveScenario">📌 Lưu so sánh</button>
+          <button type="button" class="btn sm" id="btnReset">↺ Xóa</button>
+        </div>
+      </section>
+
+      <!-- BÊN PHẢI: KẾT QUẢ -->
+      <section class="panel" id="resultPanel">
+        <div class="err-box" id="errBox" hidden></div>
+
+        <div id="resultContent">
+          <div class="hero-res">
+            <div class="hero-k" id="heroLabel">GIÁ TRỊ CUỐI KỲ (FV)</div>
+            <div class="hero-v" id="heroVal">—</div>
+            <p class="hero-sub" id="heroSub"></p>
+          </div>
+
+          <div class="kpis" id="kpiCards"></div>
+          <div class="explain-box" id="explainBox"></div>
+          <div class="insight-grid" id="proInsights"></div>
+
+          <div class="formula-box">
+            <h3>📝 Công thức &amp; Các bước giải chi tiết (dùng để học thi)</h3>
+            <div id="formulaSteps"></div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-hd">
+              <b id="chartTitle">Biểu đồ tăng trưởng theo kỳ</b>
+              <div class="legend" id="chartLegend"></div>
+            </div>
+            <svg id="chartSvg" class="fin-svg" viewBox="0 0 640 250" role="img" aria-label="Biểu đồ tài chính"></svg>
+          </div>
+
+          <div class="sched-actions">
+            <button type="button" class="btn sched-toggle" id="btnToggleSched" aria-expanded="false">
+              <span id="schedBtnText">📋 Xem bảng chi tiết từng kỳ</span>
+              <span id="schedArrow">▾</span>
+            </button>
+            <button type="button" class="btn sm" id="btnExportCsv" title="Tải bảng từng kỳ ra file Excel CSV">⬇️ Xuất Excel</button>
+          </div>
           <div class="sched-wrap" id="schedWrap" hidden>
             <table id="schedTable"></table>
           </div>
         </div>
+      </section>
+    </div>
+
+    <!-- Bảng So Sánh Các Kịch Bản Đã Lưu -->
+    <section class="panel" id="scenarioPanel" hidden style="margin-top:14px">
+      <div class="sec-hd">
+        <div>
+          <h2>⚖️ Bảng So Sánh Các Kịch Bản Đã Lưu</h2>
+          <p class="sec-note">Đặt các phương án cạnh nhau (VD: Gửi tiết kiệm 6%/năm vs Quỹ cổ phiếu 12%/năm, hoặc Ngân hàng A vs Ngân hàng B).</p>
+        </div>
+        <button type="button" class="btn sm danger" id="btnClearScenarios">🗑️ Xóa tất cả</button>
+      </div>
+      <div class="sched-wrap" style="display:block;max-height:300px">
+        <table id="scenarioTable"></table>
       </div>
     </section>
   </div>
+
+  <!-- ==================== TAB 3: TỰ DO TÀI CHÍNH (FIRE) & PHÂN BỔ VỐN ==================== -->
+  <div class="tab-view" id="view-fire">
+    <div class="layout">
+      <section class="panel gold-top">
+        <div class="sec-hd">
+          <h2>🔥 Lập Kế Hoạch Tự Do Tài Chính (FIRE)</h2>
+          <span class="sec-note">Tính mốc tiền nghỉ hưu sớm &amp; chia giỏ tài sản</span>
+        </div>
+        <div class="inp-list">
+          <div class="inp-card">
+            <div class="inp-head"><label for="fSpend"><span class="var-badge">CHI</span> Chi tiêu sinh hoạt mỗi tháng</label><span class="unit-txt">triệu/tháng</span></div>
+            <input type="text" inputmode="decimal" class="num-inp" id="fSpend" value="25">
+          </div>
+          <div class="inp-card">
+            <div class="inp-head"><label for="fCur"><span class="var-badge">VỐN</span> Tài sản đầu tư đang có</label><span class="unit-txt">triệu đồng</span></div>
+            <input type="text" inputmode="decimal" class="num-inp" id="fCur" value="500">
+          </div>
+          <div class="inp-card">
+            <div class="inp-head"><label for="fSave"><span class="var-badge">GÓP</span> Tiền tiết kiệm đầu tư mỗi tháng</label><span class="unit-txt">triệu/tháng</span></div>
+            <input type="text" inputmode="decimal" class="num-inp" id="fSave" value="20">
+          </div>
+          <div class="inp-card">
+            <div class="inp-head"><label for="fRet"><span class="var-badge">LÃI</span> Lợi suất đầu tư kỳ vọng</label><span class="unit-txt">%/năm</span></div>
+            <input type="text" inputmode="decimal" class="num-inp" id="fRet" value="11">
+          </div>
+          <div class="pro-grid">
+            <div class="pro-field">
+              <label for="fInf">Lạm phát dài hạn (%/năm)</label>
+              <input type="text" inputmode="decimal" id="fInf" value="4">
+            </div>
+            <div class="pro-field">
+              <label for="fSwr">Tỷ lệ rút an toàn (%/năm)</label>
+              <input type="text" inputmode="decimal" id="fSwr" value="4">
+            </div>
+          </div>
+          <div class="inp-card">
+            <div class="inp-head"><label for="fRisk"><span class="var-badge">GU</span> Khẩu vị phân bổ danh mục</label><span class="unit-txt">5 lớp tài sản VN</span></div>
+            <select id="fRisk" class="num-inp" style="font-family:var(--font-sans);font-size:14.5px">
+              <option value="safe">🛡️ Phòng thủ (Giữ tiền, biến động thấp)</option>
+              <option value="balanced" selected>⚖️ Cân bằng (Vừa phòng thủ vừa tăng trưởng)</option>
+              <option value="growth">🚀 Tăng trưởng mạnh (Tập trung CK · BĐS · Crypto)</option>
+              <option value="entrepreneur">🦈 Chủ doanh nghiệp / Kinh doanh (Giữ vốn xoay vòng cao)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sample-row">
+          <button type="button" class="btn sm primary" id="btnFireSyncNw">🏛️ Kéo Net Worth từ War Room</button>
+          <button type="button" class="btn sm" id="btnFireToShark">🦈 Gửi sang Cố vấn Shark Phú</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="hero-res">
+          <div class="hero-k">CON SỐ TỰ DO TÀI CHÍNH (FIRE NUMBER · GIÁ TRỊ THỰC HÔM NAY)</div>
+          <div class="hero-v" id="fireNum">—</div>
+          <p class="hero-sub" id="fireSub"></p>
+        </div>
+        <div class="kpis" id="fireKpis"></div>
+        <div class="explain-box" id="fireExplain"></div>
+
+        <div class="chart-box">
+          <div class="chart-hd">
+            <b>Hành trình tài sản thực tế tiến tới mốc Tự do Tài chính</b>
+            <div class="legend">
+              <span><i style="background:var(--up)"></i>Tài sản đầu tư (giá trị thực)</span>
+              <span><i style="background:var(--accent)"></i>Mốc Tự do Tài chính</span>
+            </div>
+          </div>
+          <svg id="fireSvg" class="fin-svg" viewBox="0 0 640 245"></svg>
+        </div>
+
+        <div class="formula-box" style="margin-bottom:0">
+          <h3>🧭 Gợi ý Phân Bổ Danh Mục Chuẩn Thực Chiến (Vốn hiện có + Tiền góp hàng tháng)</h3>
+          <div class="alloc-list" id="fireAllocList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: SO SÁNH TRẢ THẲNG vs VAY ĐẦU TƯ ==================== -->
+  <div class="tab-view" id="view-lever">
+    <div class="layout">
+      <section class="panel gold-top">
+        <div class="sec-hd">
+          <h2>⚖️ So Kè: Trả Thẳng vs Vay Đem Tiền Đi Đầu Tư</h2>
+          <span class="sec-note">Dùng khi mua xe VinFast, mua đất, hoặc dùng vốn kinh doanh</span>
+        </div>
+        <div class="inp-list">
+          <div class="inp-card">
+            <div class="inp-head"><label for="lvPrice"><span class="var-badge">GIÁ</span> Giá trị tài sản / Khoản mua</label><span class="unit-txt">triệu đồng</span></div>
+            <input type="text" inputmode="decimal" class="num-inp" id="lvPrice" value="1000">
+          </div>
+          <div class="pro-grid">
+            <div class="pro-field">
+              <label for="lvDownPct">Trả trước khi vay (%)</label>
+              <input type="text" inputmode="decimal" id="lvDownPct" value="20">
+            </div>
+            <div class="pro-field">
+              <label for="lvYears">Thời hạn vay (năm)</label>
+              <input type="text" inputmode="decimal" id="lvYears" value="5">
+            </div>
+          </div>
+          <div class="pro-grid">
+            <div class="pro-field">
+              <label for="lvLoanRate">Lãi suất vay ngân hàng (%/năm)</label>
+              <input type="text" inputmode="decimal" id="lvLoanRate" value="8,5">
+            </div>
+            <div class="pro-field">
+              <label for="lvInvRate">Lãi suất đầu tư tiền giữ lại (%/năm)</label>
+              <input type="text" inputmode="decimal" id="lvInvRate" value="12">
+            </div>
+          </div>
+          <div class="inp-card">
+            <div class="inp-head"><label for="lvFee">Phí bảo hiểm khoản vay / hồ sơ 1 lần</label><span class="unit-txt">triệu đồng</span></div>
+            <input type="text" inputmode="decimal" class="num-inp" id="lvFee" value="10">
+          </div>
+        </div>
+        <div class="sample-row">
+          <button type="button" class="btn sm" data-lvpre="vf5">🚗 Kèo xe VF 5 (530tr)</button>
+          <button type="button" class="btn sm" data-lvpre="land">🗺️ Kèo đất 1,5 tỷ</button>
+          <button type="button" class="btn sm" data-lvpre="biz">📦 Kèo vốn hàng 300tr</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="hero-res">
+          <div class="hero-k">PHÁN QUYẾT TÀI CHÍNH THỰC TẾ</div>
+          <div class="hero-v" id="lvVerdict">—</div>
+          <p class="hero-sub" id="lvSub"></p>
+        </div>
+        <div class="kpis" id="lvKpis"></div>
+        <div class="explain-box" id="lvExplain"></div>
+        <div class="insight-grid" id="lvCompareCards"></div>
+      </section>
+    </div>
+  </div>
 </main>
+
+<div class="toast-wrap" id="toastWrap"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
+function showToast(msg) {
+  const w = $('#toastWrap'); const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg; w.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.25s'; setTimeout(() => el.remove(), 260); }, 3000);
+}
 
 // ===== Theme toggle =====
 function isDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; }
@@ -283,12 +524,11 @@ function syncTheme() { const d = isDark(); $('#themeBtn').textContent = d ? '☀
 syncTheme();
 $('#themeBtn').onclick = () => { const n = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('radar_theme', n); } catch {} syncTheme(); };
 
-// ===== Định dạng & đọc số kiểu Việt Nam (nhận cả dấu phẩy và dấu chấm) =====
+// ===== Đọc & định dạng số kiểu Việt Nam (dấu phẩy hoặc dấu chấm) =====
 function parseNum(raw) {
   let s = String(raw ?? '').trim().replace(/\s+/g, '');
   if (!s) return NaN;
   if (s.includes(',') && s.includes('.')) {
-    // VD: 1.300,5 -> 1300.5 hoặc 1,300.5 -> 1300.5
     if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
     else s = s.replace(/,/g, '');
   } else if (s.includes(',')) {
@@ -307,15 +547,19 @@ function fmt(n, maxDec = 2) {
   const clean = Math.abs(n) < 1e-11 ? 0 : n;
   return clean.toLocaleString('vi-VN', { minimumFractionDigits: 0, maximumFractionDigits: maxDec });
 }
+function fmtMoneyTr(tr) {
+  if (!Number.isFinite(tr)) return '—';
+  if (Math.abs(tr) >= 1000) return `${fmt(tr / 1000, 2)} tỷ`;
+  return `${fmt(tr, 2)} tr`;
+}
 function fmtInput(n, maxDec = 4) {
   if (!Number.isFinite(n)) return '';
   const clean = Math.abs(n) < 1e-11 ? 0 : n;
   return String(Number(clean.toFixed(maxDec))).replace('.', ',');
 }
 
-// ===== Lõi toán tài chính (thuần túy, kiểm thử độc lập được) =====
+// ===== LÕI TOÁN TÀI CHÍNH (Thuần túy, tự kiểm thử được) =====
 const FinanceMath = {
-  // Tích lũy (góp cuối kỳ): FV = PV*(1+i)^N + PMT*[((1+i)^N - 1)/i]
   investFV(PV, PMT, I, N) {
     const i = I / 100;
     if (Math.abs(i) < 1e-12) return PV + PMT * N;
@@ -353,16 +597,13 @@ const FinanceMath = {
     const base = PV + PMT * N;
     if (base <= 0) return { error: 'Cần nhập vốn ban đầu PV > 0 hoặc góp mỗi kỳ PMT > 0 để dò lãi suất I.' };
     if (FV < base - 1e-7) {
-      return { error: `Giá trị cuối kỳ FV (${fmt(FV)} tr) đang nhỏ hơn tổng vốn đã góp (${fmt(base)} tr) — không có lãi suất không âm (I ≥ 0%) thỏa mãn.` };
+      return { error: `Giá trị cuối kỳ FV (${fmt(FV)} tr) nhỏ hơn tổng vốn đã góp (${fmt(base)} tr) — không có lãi suất không âm (I ≥ 0%) thỏa mãn.` };
     }
-    if (Math.abs(FV - base) <= 1e-7) return { value: 0, iters: 0, hi: 0 };
-    const f = (i) => {
-      const g = Math.pow(1 + i, N);
-      return PV * g + PMT * ((g - 1) / i) - FV;
-    };
+    if (Math.abs(FV - base) <= 1e-7) return { value: 0, iters: 0 };
+    const f = (i) => { const g = Math.pow(1 + i, N); return PV * g + PMT * ((g - 1) / i) - FV; };
     let lo = 0, hi = 0.01;
     while (f(hi) < 0 && hi < 10) hi *= 2;
-    if (f(hi) < 0) return { error: 'Lãi suất cần thiết vượt quá 1.000%/kỳ — hãy kiểm tra lại các con số đã nhập.' };
+    if (f(hi) < 0) return { error: 'Lãi suất cần thiết vượt quá 1.000%/kỳ — hãy kiểm tra lại các con số.' };
     let iters = 0;
     for (let k = 0; k < 100; k++) {
       iters = k + 1;
@@ -370,10 +611,8 @@ const FinanceMath = {
       if (f(mid) < 0) lo = mid; else hi = mid;
       if (hi - lo < 1e-13) break;
     }
-    return { value: ((lo + hi) / 2) * 100, iters, hiPct: hi * 100 };
+    return { value: ((lo + hi) / 2) * 100, iters };
   },
-
-  // Vay & trả góp: PMT = PV*i / [1 - (1+i)^(-N)]
   loanPMT(PV, I, N) {
     const i = I / 100;
     if (Math.abs(i) < 1e-12) return PV / N;
@@ -393,8 +632,7 @@ const FinanceMath = {
         error: `Trả mức này không bao giờ hết nợ! Tiền lãi ngay kỳ đầu đã là ${fmt(firstInterest, 3)} triệu/kỳ, trong khi mức trả góp PMT chỉ có ${fmt(PMT, 3)} triệu/kỳ (cần trả cao hơn ${fmt(firstInterest, 2)} triệu/kỳ).`,
       };
     }
-    const ratio = 1 - firstInterest / PMT;
-    return { value: -Math.log(ratio) / Math.log(1 + i) };
+    return { value: -Math.log(1 - firstInterest / PMT) / Math.log(1 + i) };
   },
   loanI(PV, PMT, N) {
     const totalPay = PMT * N;
@@ -415,9 +653,25 @@ const FinanceMath = {
     }
     return { value: ((lo + hi) / 2) * 100, iters };
   },
+  // Mô phỏng trả nợ trước hạn (trả thêm gốc định kỳ & đập cục gốc 1 lần)
+  simulateLoanPrepay(PV, PMT, I, N, extraPmt = 0, lumpSum = 0, lumpPeriod = 24) {
+    const i = I / 100;
+    let bal = PV, totalInt = 0, periods = 0;
+    const maxK = Math.min(1200, Math.ceil(N) + 2);
+    for (let k = 1; k <= maxK && bal > 1e-6; k++) {
+      const interest = bal * i;
+      let principal = Math.max(0, PMT - interest) + Math.max(0, extraPmt);
+      if (lumpSum > 0 && k === Math.round(lumpPeriod)) principal += lumpSum;
+      if (principal > bal) principal = bal;
+      bal = Math.max(0, bal - principal);
+      totalInt += interest;
+      periods = k;
+    }
+    return { periods, totalInt };
+  },
 };
 
-// ===== Cấu hình biến & trạng thái ứng dụng =====
+// ===== Cấu hình biến & trạng thái =====
 const SCHEMAS = {
   invest: {
     title: 'Nhập thông số Tích lũy & Đầu tư',
@@ -442,19 +696,27 @@ const SCHEMAS = {
   },
 };
 
+const SCEN_KEY = 'finradar_tvm_scenarios_v1';
+let savedScenarios = [];
+try { savedScenarios = JSON.parse(localStorage.getItem(SCEN_KEY) || '[]'); } catch {}
+
 const appState = {
   mode: 'invest',
   invest: { solve: 'FV', vals: { ...SCHEMAS.invest.sample.vals } },
   loan: { solve: 'PMT', vals: { ...SCHEMAS.loan.sample.vals } },
   lastSolved: null,
+  lastSchedule: [],
   schedOpen: false,
 };
 
 function renderControls() {
   const mode = appState.mode;
+  if (mode !== 'invest' && mode !== 'loan') return;
   const schema = SCHEMAS[mode];
   const st = appState[mode];
   $('#inputTitle').textContent = schema.title;
+  $('#proInvestBox').hidden = mode !== 'invest';
+  $('#proLoanBox').hidden = mode !== 'loan';
 
   $('#solvePills').innerHTML = schema.vars.map((v) => `
     <button type="button" class="solve-pill ${st.solve === v.key ? 'on' : ''}" data-solve="${v.key}">
@@ -484,13 +746,14 @@ function renderControls() {
   }).join('');
 
   calculateAndRender();
+  renderScenarios();
 }
 
 function showError(title, msg) {
   const box = $('#errBox');
   box.hidden = false;
   box.innerHTML = `<b>⚠️ ${title}</b>${msg}`;
-  $('#resultContent').style.opacity = '0.35';
+  $('#resultContent').style.opacity = '0.32';
   $('#resultContent').style.pointerEvents = 'none';
   appState.lastSolved = null;
 }
@@ -502,11 +765,11 @@ function hideError() {
 
 function calculateAndRender() {
   const mode = appState.mode;
+  if (mode !== 'invest' && mode !== 'loan') return;
   const schema = SCHEMAS[mode];
   const st = appState[mode];
   const solve = st.solve;
 
-  // Đọc & kiểm tra dữ liệu đầu vào
   const nums = {};
   for (const v of schema.vars) {
     if (v.key === solve) continue;
@@ -517,7 +780,7 @@ function calculateAndRender() {
     }
     const val = parseNum(raw);
     if (!Number.isFinite(val)) {
-      showError(`Số không hợp lệ ở ô ${v.key}`, `Giá trị "${raw}" ở ô <b>${v.name}</b> không phải là số hợp lệ. Anh có thể nhập bằng dấu phẩy (0,6) hoặc dấu chấm (0.6).`);
+      showError(`Số không hợp lệ ở ô ${v.key}`, `Giá trị "${raw}" ở ô <b>${v.name}</b> không phải là số hợp lệ. Anh có thể viết dấu phẩy (0,6) hoặc dấu chấm (0.6).`);
       return;
     }
     if (val < 0) {
@@ -531,25 +794,16 @@ function calculateAndRender() {
     nums[v.key] = val;
   }
 
-  let solvedVal = NaN;
-  let extraInfo = {};
-
+  let solvedVal = NaN, extraInfo = {};
   if (mode === 'invest') {
-    if (solve === 'FV') {
-      solvedVal = FinanceMath.investFV(nums.PV, nums.PMT, nums.I, nums.N);
-    } else if (solve === 'PV') {
+    if (solve === 'FV') solvedVal = FinanceMath.investFV(nums.PV, nums.PMT, nums.I, nums.N);
+    else if (solve === 'PV') {
       solvedVal = FinanceMath.investPV(nums.FV, nums.PMT, nums.I, nums.N);
-      if (solvedVal < -1e-6) {
-        showError('Vốn ban đầu PV bị âm', `Với mức góp ${fmt(nums.PMT)} tr/kỳ trong ${fmt(nums.N)} kỳ ở lãi suất ${fmt(nums.I, 3)}%/kỳ, riêng tiền góp định kỳ đã vượt mục tiêu FV = ${fmt(nums.FV)} tr rồi (không cần vốn ban đầu, thậm chí dư ${fmt(-solvedVal)} tr).`);
-        return;
-      }
+      if (solvedVal < -1e-6) { showError('Vốn ban đầu PV bị âm', `Riêng tiền góp định kỳ ${fmt(nums.PMT)} tr/kỳ trong ${fmt(nums.N)} kỳ đã vượt mục tiêu FV = ${fmt(nums.FV)} tr.`); return; }
       if (solvedVal < 0) solvedVal = 0;
     } else if (solve === 'PMT') {
       solvedVal = FinanceMath.investPMT(nums.PV, nums.FV, nums.I, nums.N);
-      if (solvedVal < -1e-6) {
-        showError('Không cần góp thêm mỗi kỳ', `Riêng vốn ban đầu PV = ${fmt(nums.PV)} tr sau ${fmt(nums.N)} kỳ ở lãi suất ${fmt(nums.I, 3)}%/kỳ đã tự tăng lên vượt mục tiêu FV = ${fmt(nums.FV)} tr.`);
-        return;
-      }
+      if (solvedVal < -1e-6) { showError('Không cần góp thêm mỗi kỳ', `Riêng vốn ban đầu PV = ${fmt(nums.PV)} tr sau ${fmt(nums.N)} kỳ đã tự tăng vượt mục tiêu FV = ${fmt(nums.FV)} tr.`); return; }
       if (solvedVal < 0) solvedVal = 0;
     } else if (solve === 'N') {
       const r = FinanceMath.investN(nums.PV, nums.FV, nums.PMT, nums.I);
@@ -558,168 +812,198 @@ function calculateAndRender() {
     } else if (solve === 'I') {
       const r = FinanceMath.investI(nums.PV, nums.FV, nums.PMT, nums.N);
       if (r.error) { showError('Không có đáp án cho lãi suất I', r.error); return; }
-      solvedVal = r.value;
-      extraInfo = r;
+      solvedVal = r.value; extraInfo = r;
     }
     nums[solve] = solvedVal;
-    if (!Number.isFinite(solvedVal)) { showError('Không có đáp án', 'Các thông số quá lớn hoặc vượt ngưỡng tính toán.'); return; }
+    if (!Number.isFinite(solvedVal)) { showError('Không có đáp án', 'Các thông số vượt ngưỡng tính toán.'); return; }
     hideError();
-    appState.lastSolved = { mode, solve, value: solvedVal };
+    appState.lastSolved = { mode, solve, value: solvedVal, nums: { ...nums } };
     renderInvestOutput(nums, solve, extraInfo);
   } else {
-    if (solve === 'PMT') {
-      solvedVal = FinanceMath.loanPMT(nums.PV, nums.I, nums.N);
-    } else if (solve === 'PV') {
-      solvedVal = FinanceMath.loanPV(nums.PMT, nums.I, nums.N);
-    } else if (solve === 'N') {
+    if (solve === 'PMT') solvedVal = FinanceMath.loanPMT(nums.PV, nums.I, nums.N);
+    else if (solve === 'PV') solvedVal = FinanceMath.loanPV(nums.PMT, nums.I, nums.N);
+    else if (solve === 'N') {
       const r = FinanceMath.loanN(nums.PV, nums.PMT, nums.I);
       if (r.error) { showError('Trả mức này không bao giờ hết nợ', r.error); return; }
       solvedVal = r.value;
     } else if (solve === 'I') {
       const r = FinanceMath.loanI(nums.PV, nums.PMT, nums.N);
       if (r.error) { showError('Không có đáp án cho lãi suất I', r.error); return; }
-      solvedVal = r.value;
-      extraInfo = r;
+      solvedVal = r.value; extraInfo = r;
     }
     nums[solve] = solvedVal;
-    if (!Number.isFinite(solvedVal)) { showError('Không có đáp án', 'Các thông số quá lớn hoặc vượt ngưỡng tính toán.'); return; }
+    if (!Number.isFinite(solvedVal)) { showError('Không có đáp án', 'Các thông số vượt ngưỡng tính toán.'); return; }
     hideError();
-    appState.lastSolved = { mode, solve, value: solvedVal };
+    appState.lastSolved = { mode, solve, value: solvedVal, nums: { ...nums } };
     renderLoanOutput(nums, solve, extraInfo);
   }
 }
 
-// ===== Hiển thị Tab 1: Tích lũy & Đầu tư =====
+// ===== Hiển thị Tab 1: Tích lũy + Lạm phát thực + Quy tắc 72 =====
 function renderInvestOutput(v, solve, extra) {
   const { PV, FV, PMT, I, N } = v;
   const i = I / 100;
   const totalContrib = PV + PMT * N;
   const totalInterest = FV - totalContrib;
   const varMeta = SCHEMAS.invest.vars.find((x) => x.key === solve);
-  const dec = solve === 'I' ? 4 : solve === 'N' ? 2 : 2;
+  const dec = solve === 'I' ? 4 : 2;
 
   $('#heroLabel').textContent = `KẾT QUẢ TỰ ĐỘNG TÍNH · ${varMeta.name.toUpperCase()} (${solve})`;
   $('#heroVal').textContent = `${fmt(v[solve], dec)} ${varMeta.unit}`;
   $('#heroSub').textContent = solve === 'I'
-    ? `Tương đương khoảng ${fmt(I * 12, 2)}%/năm (theo lãi suất danh nghĩa tháng × 12)`
+    ? `Lãi suất năm danh nghĩa ≈ ${fmt(I * 12, 2)}%/năm · Hiệu dụng (EAR) ≈ ${fmt((Math.pow(1 + i, 12) - 1) * 100, 2)}%/năm`
     : solve === 'N'
-      ? `Tương đương khoảng ${fmt(N / 12, 2)} năm (nếu mỗi kỳ là 1 tháng)`
-      : `Vốn gốc ${fmt(PV)} tr · Góp thêm ${fmt(PMT)} tr/kỳ · Lãi ${fmt(I, 3)}%/kỳ trong ${fmt(N, 1)} kỳ`;
+      ? `Tương đương ${fmt(N / 12, 2)} năm (nếu mỗi kỳ là 1 tháng)`
+      : `Vốn gốc ${fmt(PV)} tr · Góp ${fmt(PMT)} tr/kỳ · Lãi ${fmt(I, 3)}%/kỳ trong ${fmt(N, 1)} kỳ`;
 
   const interestShare = FV > 0 ? (totalInterest / FV) * 100 : 0;
   $('#kpiCards').innerHTML = `
     <div class="kpi"><div class="k">Tổng vốn đã góp</div><div class="v blue">${fmt(totalContrib)} tr</div><div class="s">Vốn đầu ${fmt(PV)} + góp ${fmt(PMT * N)} tr</div></div>
-    <div class="kpi"><div class="k">Lãi tích lũy</div><div class="v pos">+${fmt(totalInterest)} tr</div><div class="s">Chiếm ${fmt(interestShare, 1)}% giá trị cuối kỳ</div></div>
-    <div class="kpi"><div class="k">Giá trị cuối kỳ (FV)</div><div class="v gold">${fmt(FV)} tr</div><div class="s">Gấp ${totalContrib > 0 ? fmt(FV / totalContrib, 2) : '—'}× tổng vốn bỏ ra</div></div>
+    <div class="kpi"><div class="k">Lãi tích lũy</div><div class="v pos">+${fmt(totalInterest)} tr</div><div class="s">Chiếm ${fmt(interestShare, 1)}% tổng tài sản</div></div>
+    <div class="kpi"><div class="k">Giá trị cuối kỳ (FV)</div><div class="v gold">${fmt(FV)} tr</div><div class="s">Gấp ${totalContrib > 0 ? fmt(FV / totalContrib, 2) : '—'}× tổng vốn góp</div></div>
   `;
 
-  $('#explainBox').innerHTML = `💡 <b>Diễn giải nhanh:</b> Bắt đầu với <b>${fmt(PV)} triệu</b> và đều đặn góp thêm <b>${fmt(PMT)} triệu/kỳ</b> trong <b>${fmt(N, 1)} kỳ</b> (lãi suất <b>${fmt(I, 3)}%/kỳ</b>), tổng số tiền anh tự bỏ ra là <b>${fmt(totalContrib)} triệu</b>. Nhờ lãi kép, số tiền sinh lời thêm <b>${fmt(totalInterest)} triệu</b>, đưa tổng tài sản cuối kỳ lên <b>${fmt(FV)} triệu đồng</b>.`;
+  $('#explainBox').innerHTML = `💡 <b>Diễn giải nhanh:</b> Bắt đầu với <b>${fmt(PV)} triệu</b> và góp đều <b>${fmt(PMT)} triệu/kỳ</b> trong <b>${fmt(N, 1)} kỳ</b> (lãi <b>${fmt(I, 3)}%/kỳ</b>), anh bỏ ra tổng cộng <b>${fmt(totalContrib)} triệu</b> và thu về <b>${fmt(FV)} triệu</b> (lãi kép sinh thêm <b>${fmt(totalInterest)} triệu</b>).`;
 
-  // Trình bày từng bước công thức để học thi
+  // Chiều sâu nâng cao: Lạm phát thực + Thuế + Quy tắc 72
+  const infYr = Math.max(0, parseNum($('#proInflation').value) || 0);
+  const taxPct = Math.max(0, Math.min(50, parseNum($('#proTax').value) || 0));
+  const years = N / 12;
+  const afterTaxFV = totalContrib + totalInterest * (1 - taxPct / 100);
+  const realFV = infYr > 0 ? afterTaxFV / Math.pow(1 + infYr / 100, years) : afterTaxFV;
+  const earPct = (Math.pow(1 + i, 12) - 1) * 100;
+  const realRateYr = ((1 + earPct / 100) / (1 + infYr / 100) - 1) * 100;
+  const doubleYears = earPct > 0.01 ? 72 / earPct : Infinity;
+
+  $('#proInsights').innerHTML = `
+    <div class="insight-card ${realRateYr > 0 ? 'good' : 'warn'}">
+      <b>💵 Sức mua thực tế sau lạm phát (${fmt(infYr, 1)}%/năm${taxPct > 0 ? ` · thuế ${fmt(taxPct, 1)}%` : ''})</b>
+      Số tiền <b>${fmt(afterTaxFV)} tr</b> sau ${fmt(years, 1)} năm tương đương sức mua <b>${fmt(realFV)} triệu đồng hôm nay</b>.<br>
+      Lãi suất thực (đã trừ lạm phát): <b class="${realRateYr >= 0 ? 'pos' : 'neg'}">${realRateYr >= 0 ? '+' : ''}${fmt(realRateYr, 2)}%/năm</b>.
+    </div>
+    <div class="insight-card">
+      <b>⚡ Quy tắc 72 &amp; Lãi suất hiệu dụng (EAR)</b>
+      Ở mức lãi ${fmt(I, 3)}%/tháng (EAR <b>${fmt(earPct, 2)}%/năm</b>), mỗi khoản tiền gốc sẽ <b>tự nhân đôi sau khoảng ${Number.isFinite(doubleYears) ? fmt(doubleYears, 1) + ' năm' : '—'}</b>.<br>
+      Thu nhập thụ động mỗi tháng nếu rút 4%/năm từ FV: <b>${fmt((afterTaxFV * 0.04) / 12, 2)} tr/tháng</b>.
+    </div>
+  `;
+
+  // Công thức giải từng bước học thi
   const g = Math.pow(1 + i, N);
   const steps = [];
   if (Math.abs(i) < 1e-12) {
-    steps.push({ txt: `Vì lãi suất I = 0% (i = 0), áp dụng công thức cộng đơn giản (không chia cho 0):`, code: `FV = PV + PMT × N` });
-    if (solve === 'FV') steps.push({ txt: 'Thay số vào công thức:', code: `FV = ${fmt(PV)} + ${fmt(PMT)} × ${fmt(N, 2)} = ${fmt(FV, 4)} triệu` });
+    steps.push({ txt: 'Vì lãi suất I = 0% (i = 0), áp dụng công thức cộng thường (không chia cho 0):', code: 'FV = PV + PMT × N' });
+    if (solve === 'FV') steps.push({ txt: 'Thay số:', code: `FV = ${fmt(PV)} + ${fmt(PMT)} × ${fmt(N, 2)} = ${fmt(FV, 4)} triệu` });
     else if (solve === 'PV') steps.push({ txt: 'Biến đổi rút PV:', code: `PV = FV − PMT × N = ${fmt(FV)} − ${fmt(PMT)} × ${fmt(N, 2)} = ${fmt(PV, 4)} triệu` });
     else if (solve === 'PMT') steps.push({ txt: 'Biến đổi rút PMT:', code: `PMT = (FV − PV) / N = (${fmt(FV)} − ${fmt(PV)}) / ${fmt(N, 2)} = ${fmt(PMT, 4)} triệu/kỳ` });
     else if (solve === 'N') steps.push({ txt: 'Biến đổi rút N:', code: `N = (FV − PV) / PMT = (${fmt(FV)} − ${fmt(PV)}) / ${fmt(PMT)} = ${fmt(N, 4)} kỳ` });
-    else steps.push({ txt: 'Kiểm tra khi FV bằng đúng tổng vốn góp:', code: `PV + PMT × N = ${fmt(totalContrib)} = FV ⇒ I = 0%/kỳ` });
+    else steps.push({ txt: 'Kiểm tra khi FV = tổng vốn góp:', code: `PV + PMT × N = ${fmt(totalContrib)} = FV ⇒ I = 0%/kỳ` });
   } else {
     steps.push({ txt: 'Quy đổi lãi suất mỗi kỳ sang số thập phân:', code: `i = I / 100 = ${fmt(I, 4)} / 100 = ${i.toFixed(6).replace('.', ',')}` });
-    steps.push({ txt: 'Công thức tích lũy dòng tiền góp cuối kỳ:', code: `FV = PV × (1 + i)^N + PMT × [((1 + i)^N − 1) / i]` });
+    steps.push({ txt: 'Công thức tích lũy dòng tiền góp cuối kỳ:', code: 'FV = PV × (1 + i)^N + PMT × [((1 + i)^N − 1) / i]' });
     if (solve === 'FV') {
-      const part1 = PV * g;
-      const factor = (g - 1) / i;
-      const part2 = PMT * factor;
       steps.push({ txt: 'Tính hệ số lãi kép (1 + i)^N:', code: `(1 + ${i.toFixed(6).replace('.', ',')})^${fmt(N, 2)} = ${fmt(g, 6)}` });
-      steps.push({ txt: 'Thay số tính từng phần:', code: `FV = ${fmt(PV)} × ${fmt(g, 4)} + ${fmt(PMT)} × [(${fmt(g, 4)} − 1) / ${i.toFixed(6).replace('.', ',')}] = ${fmt(part1, 2)} + ${fmt(part2, 2)}` });
-      steps.push({ txt: 'Kết quả cuối cùng:', code: `FV = ${fmt(FV, 2)} triệu đồng` });
+      steps.push({ txt: 'Thay số vào từng vế:', code: `FV = ${fmt(PV)}×${fmt(g, 4)} + ${fmt(PMT)}×[(${fmt(g, 4)}−1)/${i.toFixed(6).replace('.', ',')}] = ${fmt(PV * g, 2)} + ${fmt(PMT * ((g - 1) / i), 2)} = ${fmt(FV, 2)} tr` });
     } else if (solve === 'PV') {
-      const pmtPart = PMT * ((g - 1) / i);
-      steps.push({ txt: 'Biến đổi rút PV từ công thức gốc:', code: `PV = (FV − PMT × [((1 + i)^N − 1) / i]) / (1 + i)^N` });
-      steps.push({ txt: `Tính phần góp định kỳ quy về cuối kỳ = ${fmt(pmtPart, 2)} tr và (1+i)^N = ${fmt(g, 4)}:`, code: `PV = (${fmt(FV)} − ${fmt(pmtPart, 2)}) / ${fmt(g, 4)} = ${fmt(PV, 2)} triệu đồng` });
+      steps.push({ txt: 'Biến đổi rút PV:', code: 'PV = (FV − PMT × [((1 + i)^N − 1) / i]) / (1 + i)^N' });
+      steps.push({ txt: 'Thay số:', code: `PV = (${fmt(FV)} − ${fmt(PMT * ((g - 1) / i), 2)}) / ${fmt(g, 4)} = ${fmt(PV, 2)} triệu` });
     } else if (solve === 'PMT') {
-      const pvPart = PV * g;
-      steps.push({ txt: 'Biến đổi rút PMT từ công thức gốc:', code: `PMT = (FV − PV × (1 + i)^N) × i / [(1 + i)^N − 1]` });
-      steps.push({ txt: `Thay số với PV×(1+i)^N = ${fmt(pvPart, 2)} tr và (1+i)^N = ${fmt(g, 4)}:`, code: `PMT = (${fmt(FV)} − ${fmt(pvPart, 2)}) × ${i.toFixed(6).replace('.', ',')} / (${fmt(g, 4)} − 1) = ${fmt(PMT, 2)} triệu/kỳ` });
+      steps.push({ txt: 'Biến đổi rút PMT:', code: 'PMT = (FV − PV × (1 + i)^N) × i / [(1 + i)^N − 1]' });
+      steps.push({ txt: 'Thay số:', code: `PMT = (${fmt(FV)} − ${fmt(PV * g, 2)}) × ${i.toFixed(6).replace('.', ',')} / (${fmt(g, 4)} − 1) = ${fmt(PMT, 2)} tr/kỳ` });
     } else if (solve === 'N') {
-      steps.push({ txt: 'Biến đổi lấy logarit hai vế để rút N:', code: `N = ln((FV × i + PMT) / (PV × i + PMT)) / ln(1 + i)` });
-      steps.push({ txt: 'Thay số vào tử số và mẫu số:', code: `N = ln((${fmt(FV)}×${i.toFixed(5).replace('.', ',')} + ${fmt(PMT)}) / (${fmt(PV)}×${i.toFixed(5).replace('.', ',')} + ${fmt(PMT)})) / ln(1 + ${i.toFixed(5).replace('.', ',')})` });
-      steps.push({ txt: 'Kết quả cuối cùng:', code: `N = ${fmt(N, 2)} kỳ (≈ ${fmt(N / 12, 2)} năm)` });
+      steps.push({ txt: 'Lấy logarit hai vế rút N:', code: 'N = ln((FV × i + PMT) / (PV × i + PMT)) / ln(1 + i)' });
+      steps.push({ txt: 'Thay số:', code: `N = ln(${fmt(FV * i + PMT, 4)} / ${fmt(PV * i + PMT, 4)}) / ln(${fmt(1 + i, 6)}) = ${fmt(N, 2)} kỳ` });
     } else if (solve === 'I') {
-      steps.push({ txt: 'Phương trình không giải tay trực tiếp được → Dùng phương pháp chia đôi (dò nghiệm) cho hàm:', code: `f(i) = ${fmt(PV)}×(1+i)^${fmt(N, 2)} + ${fmt(PMT)}×[((1+i)^${fmt(N, 2)}−1)/i] − ${fmt(FV)} = 0` });
-      steps.push({ txt: `Dò nghiệm trong khoảng dương (${extra.iters || 0} bước chia đôi, sai số < 10⁻¹²):`, code: `i ≈ ${i.toFixed(6).replace('.', ',')} ⇒ I = ${fmt(I, 4)}%/kỳ (≈ ${fmt(I * 12, 2)}%/năm)` });
+      steps.push({ txt: 'Dùng phương pháp chia đôi (dò nghiệm) giải phương trình:', code: `f(i) = ${fmt(PV)}×(1+i)^${fmt(N, 2)} + ${fmt(PMT)}×[((1+i)^${fmt(N, 2)}−1)/i] − ${fmt(FV)} = 0` });
+      steps.push({ txt: `Kết quả sau ${extra.iters || 0} bước chia đôi (sai số < 10⁻¹²):`, code: `i ≈ ${i.toFixed(6).replace('.', ',')} ⇒ I = ${fmt(I, 4)}%/kỳ` });
     }
   }
   renderFormulaSteps(steps);
 
-  // Dựng bảng chi tiết từng kỳ (làm tròn số kỳ nguyên để vẽ bảng/biểu đồ)
   const totalSteps = Math.min(600, Math.max(1, Math.round(N)));
   const sched = [];
   let bal = PV, cumContrib = PV, cumInt = 0;
   for (let k = 1; k <= totalSteps; k++) {
-    const start = bal;
-    const interest = start * i;
+    const start = bal, interest = start * i;
     bal = start + interest + PMT;
-    cumContrib += PMT;
-    cumInt += interest;
+    cumContrib += PMT; cumInt += interest;
     sched.push({ k, start, pmt: PMT, interest, end: bal, cumContrib, cumInt });
   }
-  renderInvestChart(sched, PV);
+  appState.lastSchedule = sched;
+  renderInvestChart(sched, PV, infYr);
   renderSchedule('invest', sched, N);
 }
 
-// ===== Hiển thị Tab 2: Vay & Trả góp =====
+// ===== Hiển thị Tab 2: Vay & Trả góp + Trả trước hạn + Stress-test lãi thả nổi =====
 function renderLoanOutput(v, solve, extra) {
   const { PV, PMT, I, N } = v;
   const i = I / 100;
   const totalPay = PMT * N;
   const totalInterest = totalPay - PV;
   const varMeta = SCHEMAS.loan.vars.find((x) => x.key === solve);
-  const dec = solve === 'I' ? 4 : solve === 'N' ? 2 : 2;
+  const dec = solve === 'I' ? 4 : 2;
 
   $('#heroLabel').textContent = `KẾT QUẢ TỰ ĐỘNG TÍNH · ${varMeta.name.toUpperCase()} (${solve})`;
   $('#heroVal').textContent = `${fmt(v[solve], dec)} ${varMeta.unit}`;
   $('#heroSub').textContent = solve === 'I'
-    ? `Tương đương lãi suất danh nghĩa khoảng ${fmt(I * 12, 2)}%/năm`
+    ? `Lãi suất năm danh nghĩa ≈ ${fmt(I * 12, 2)}%/năm · EAR ≈ ${fmt((Math.pow(1 + i, 12) - 1) * 100, 2)}%/năm`
     : solve === 'N'
-      ? `Tương đương khoảng ${fmt(N / 12, 2)} năm (nếu trả góp theo tháng)`
-      : `Vay ${fmt(PV)} tr · Lãi ${fmt(I, 3)}%/kỳ · Kỳ hạn ${fmt(N, 1)} kỳ (≈ ${fmt(N / 12, 1)} năm)`;
+      ? `Tương đương ${fmt(N / 12, 2)} năm (nếu trả góp theo tháng)`
+      : `Vay ${fmt(PV)} tr · Lãi ${fmt(I, 3)}%/kỳ (≈ ${fmt(I * 12, 1)}%/năm) · ${fmt(N, 1)} kỳ`;
 
   const intPct = PV > 0 ? (totalInterest / PV) * 100 : 0;
   $('#kpiCards').innerHTML = `
-    <div class="kpi"><div class="k">Tiền trả mỗi kỳ (PMT)</div><div class="v gold">${fmt(PMT)} tr</div><div class="s">Trả đều cuối mỗi kỳ</div></div>
-    <div class="kpi"><div class="k">Tổng tiền lãi phải trả</div><div class="v neg">${fmt(totalInterest)} tr</div><div class="s">Bằng ${fmt(intPct, 1)}% số tiền vay gốc</div></div>
+    <div class="kpi"><div class="k">Tiền trả mỗi kỳ (PMT)</div><div class="v gold">${fmt(PMT)} tr</div><div class="s">Đều nhau mỗi kỳ</div></div>
+    <div class="kpi"><div class="k">Tổng tiền lãi phải trả</div><div class="v neg">${fmt(totalInterest)} tr</div><div class="s">Bằng ${fmt(intPct, 1)}% tiền vay gốc</div></div>
     <div class="kpi"><div class="k">Tổng tiền phải trả</div><div class="v blue">${fmt(totalPay)} tr</div><div class="s">Gốc ${fmt(PV)} + Lãi ${fmt(totalInterest)} tr</div></div>
   `;
 
-  $('#explainBox').innerHTML = `💡 <b>Diễn giải nhanh:</b> Với khoản vay <b>${fmt(PV)} triệu</b> trong <b>${fmt(N, 1)} kỳ</b> ở lãi suất <b>${fmt(I, 3)}%/kỳ</b>, mỗi kỳ anh cần trả đều <b>${fmt(PMT)} triệu</b>. Tổng số tiền anh phải trả cả gốc lẫn lãi là <b>${fmt(totalPay)} triệu</b> (trong đó tiền lãi là <b>${fmt(totalInterest)} triệu</b>).`;
+  $('#explainBox').innerHTML = `💡 <b>Diễn giải nhanh:</b> Vay <b>${fmt(PV)} triệu</b> trong <b>${fmt(N, 1)} kỳ</b> với lãi <b>${fmt(I, 3)}%/kỳ</b>, mỗi kỳ anh trả <b>${fmt(PMT)} triệu</b>. Tổng tiền trả cả gốc lẫn lãi là <b>${fmt(totalPay)} triệu</b> (trong đó tiền lãi là <b>${fmt(totalInterest)} triệu</b>).`;
+
+  // Chiều sâu nâng cao: Trả trước hạn + Stress-test lãi thả nổi
+  const extraPmt = Math.max(0, parseNum($('#proExtraPmt').value) || 0);
+  const lumpSum = Math.max(0, parseNum($('#proLumpSum').value) || 0);
+  const lumpPeriod = Math.max(1, parseNum($('#proLumpPeriod').value) || 24);
+  const shockYr = Math.max(0, parseNum($('#proFloatShock').value) || 3);
+  const shockPmt = FinanceMath.loanPMT(PV, I + shockYr / 12, N);
+  const shockDiff = shockPmt - PMT;
+
+  let prepayHtml = `<b>🚀 Mẹo giảm lãi vay thực chiến</b>Nếu anh trả thêm <b>2 tr/tháng</b> vào gốc, thử nhập số <code>2</code> vào ô <i>Trả thêm gốc mỗi kỳ</i> bên trái để xem rút ngắn được mấy năm &amp; tiết kiệm mấy trăm triệu tiền lãi!`;
+  if (extraPmt > 0 || lumpSum > 0) {
+    const sim = FinanceMath.simulateLoanPrepay(PV, PMT, I, N, extraPmt, lumpSum, lumpPeriod);
+    const savedMonths = Math.max(0, Math.round(N) - sim.periods);
+    const savedInt = Math.max(0, totalInterest - sim.totalInt);
+    prepayHtml = `<b>🚀 Hiệu quả Trả nợ trước hạn</b>Hết nợ sớm hơn <b class="pos">${savedMonths} kỳ (≈ ${fmt(savedMonths / 12, 1)} năm)</b> — còn <b>${sim.periods} kỳ</b>.<br>Tiết kiệm thẳng <b class="pos">${fmt(savedInt)} triệu tiền lãi</b>!`;
+  }
+
+  $('#proInsights').innerHTML = `
+    <div class="insight-card good">${prepayHtml}</div>
+    <div class="insight-card warn">
+      <b>🛡️ Stress-test Lãi thả nổi (+${fmt(shockYr, 1)}%/năm)</b>
+      Nếu lãi suất nhảy từ ${fmt(I * 12, 1)}% lên <b>${fmt(I * 12 + shockYr, 1)}%/năm</b>, tiền trả mỗi kỳ tăng từ ${fmt(PMT)} tr lên <b class="neg">${fmt(shockPmt)} tr/kỳ</b> (+${fmt(shockDiff)} tr/kỳ). Đảm bảo thu nhập hàng tháng dư tối thiểu <b>${fmt(shockPmt * 2.2, 0)} tr</b> để an toàn dòng tiền!
+    </div>
+  `;
 
   const steps = [];
   if (Math.abs(i) < 1e-12) {
     steps.push({ txt: 'Vì lãi suất I = 0% (i = 0), áp dụng công thức chia đều (không chia cho 0):', code: 'PMT = PV / N' });
-    if (solve === 'PMT') steps.push({ txt: 'Thay số:', code: `PMT = ${fmt(PV)} / ${fmt(N, 2)} = ${fmt(PMT, 4)} triệu/kỳ` });
+    if (solve === 'PMT') steps.push({ txt: 'Thay số:', code: `PMT = ${fmt(PV)} / ${fmt(N, 2)} = ${fmt(PMT, 4)} tr/kỳ` });
     else if (solve === 'PV') steps.push({ txt: 'Biến đổi rút PV:', code: `PV = PMT × N = ${fmt(PMT)} × ${fmt(N, 2)} = ${fmt(PV, 4)} triệu` });
     else if (solve === 'N') steps.push({ txt: 'Biến đổi rút N:', code: `N = PV / PMT = ${fmt(PV)} / ${fmt(PMT)} = ${fmt(N, 4)} kỳ` });
-    else steps.push({ txt: 'Kiểm tra khi tổng tiền trả bằng đúng nợ gốc:', code: `PMT × N = ${fmt(totalPay)} = PV ⇒ I = 0%/kỳ` });
+    else steps.push({ txt: 'Kiểm tra khi tổng tiền trả = nợ gốc:', code: `PMT × N = ${fmt(totalPay)} = PV ⇒ I = 0%/kỳ` });
   } else {
     const powNeg = Math.pow(1 + i, -N);
     steps.push({ txt: 'Quy đổi lãi suất mỗi kỳ sang số thập phân:', code: `i = I / 100 = ${fmt(I, 4)} / 100 = ${i.toFixed(6).replace('.', ',')}` });
     steps.push({ txt: 'Công thức trả góp đều cuối kỳ (dư nợ giảm dần):', code: 'PMT = PV × i / [1 − (1 + i)^(−N)]' });
     if (solve === 'PMT') {
-      steps.push({ txt: 'Tính hệ số chiết khấu (1 + i)^(−N):', code: `(1 + ${i.toFixed(6).replace('.', ',')})^(−${fmt(N, 2)}) = ${fmt(powNeg, 6)}` });
-      steps.push({ txt: 'Thay số vào công thức:', code: `PMT = ${fmt(PV)} × ${i.toFixed(6).replace('.', ',')} / (1 − ${fmt(powNeg, 6)}) = ${fmt(PMT, 4)} triệu/kỳ` });
+      steps.push({ txt: 'Tính (1 + i)^(−N) và thay số:', code: `PMT = ${fmt(PV)} × ${i.toFixed(6).replace('.', ',')} / (1 − ${fmt(powNeg, 6)}) = ${fmt(PMT, 4)} tr/kỳ` });
     } else if (solve === 'PV') {
-      steps.push({ txt: 'Biến đổi rút số tiền vay PV:', code: 'PV = PMT × [1 − (1 + i)^(−N)] / i' });
-      steps.push({ txt: `Thay số với (1 + i)^(−N) = ${fmt(powNeg, 6)}:`, code: `PV = ${fmt(PMT)} × (1 − ${fmt(powNeg, 6)}) / ${i.toFixed(6).replace('.', ',')} = ${fmt(PV, 2)} triệu đồng` });
+      steps.push({ txt: 'Biến đổi rút số tiền vay PV:', code: `PV = PMT × [1 − (1 + i)^(−N)] / i = ${fmt(PMT)} × (1 − ${fmt(powNeg, 6)}) / ${i.toFixed(6).replace('.', ',')} = ${fmt(PV, 2)} tr` });
     } else if (solve === 'N') {
-      const firstInt = PV * i;
-      steps.push({ txt: `Kiểm tra điều kiện trả hết nợ: PMT (${fmt(PMT, 3)}) > lãi kỳ đầu PV×i (${fmt(firstInt, 3)}) → Đạt.`, code: 'N = −ln(1 − PV × i / PMT) / ln(1 + i)' });
-      steps.push({ txt: 'Thay số vào công thức:', code: `N = −ln(1 − ${fmt(firstInt, 4)} / ${fmt(PMT, 4)}) / ln(1 + ${i.toFixed(6).replace('.', ',')}) = ${fmt(N, 2)} kỳ` });
+      steps.push({ txt: `Kiểm tra PMT (${fmt(PMT, 3)}) > lãi kỳ đầu PV×i (${fmt(PV * i, 3)}) → Hợp lệ. Rút N:`, code: `N = −ln(1 − ${fmt(PV * i, 4)} / ${fmt(PMT, 4)}) / ln(${fmt(1 + i, 6)}) = ${fmt(N, 2)} kỳ` });
     } else if (solve === 'I') {
-      steps.push({ txt: 'Dùng phương pháp chia đôi (dò nghiệm) giải phương trình:', code: `g(i) = ${fmt(PV)}×i / [1 − (1+i)^(−${fmt(N, 2)})] − ${fmt(PMT)} = 0` });
-      steps.push({ txt: `Kết quả sau ${extra.iters || 0} bước chia đôi (sai số < 10⁻¹²):`, code: `i ≈ ${i.toFixed(6).replace('.', ',')} ⇒ I = ${fmt(I, 4)}%/kỳ (≈ ${fmt(I * 12, 2)}%/năm)` });
+      steps.push({ txt: 'Dò nghiệm chia đôi phương trình:', code: `g(i) = ${fmt(PV)}×i / [1 − (1+i)^(−${fmt(N, 2)})] − ${fmt(PMT)} = 0` });
+      steps.push({ txt: `Kết quả sau ${extra.iters || 0} bước chia đôi:`, code: `i ≈ ${i.toFixed(6).replace('.', ',')} ⇒ I = ${fmt(I, 4)}%/kỳ` });
     }
   }
   renderFormulaSteps(steps);
@@ -728,13 +1012,13 @@ function renderLoanOutput(v, solve, extra) {
   const sched = [];
   let bal = PV;
   for (let k = 1; k <= totalSteps; k++) {
-    const start = bal;
-    const interest = start * i;
+    const start = bal, interest = start * i;
     const principal = Math.min(start, Math.max(0, PMT - interest));
     bal = Math.max(0, start - principal);
     sched.push({ k, start, pmt: principal + interest, principal, interest, end: bal });
   }
-  renderLoanChart(sched, PV);
+  appState.lastSchedule = sched;
+  renderLoanChart(sched, PV, extraPmt, lumpSum, lumpPeriod, PMT, I, N);
   renderSchedule('loan', sched, N);
 }
 
@@ -742,29 +1026,28 @@ function renderFormulaSteps(steps) {
   $('#formulaSteps').innerHTML = steps.map((s, idx) => `
     <div class="f-step">
       <div class="f-num">${idx + 1}</div>
-      <div style="flex:1;min-width:0">
-        <div>${s.txt}</div>
-        <div class="f-code">${s.code}</div>
-      </div>
+      <div style="flex:1;min-width:0"><div>${s.txt}</div><div class="f-code">${s.code}</div></div>
     </div>`).join('');
 }
 
-// ===== Biểu đồ SVG sắc nét =====
-function renderInvestChart(sched, PV) {
-  $('#chartTitle').textContent = 'Biểu đồ Vốn góp & Lãi tích lũy tăng theo thời gian';
+// ===== Biểu đồ SVG =====
+function renderInvestChart(sched, PV, infYr = 0) {
+  $('#chartTitle').textContent = 'Biểu đồ Vốn góp · Lãi kép · Sức mua thực theo thời gian';
   $('#chartLegend').innerHTML = `
     <span><i style="background:var(--blue)"></i>Tổng vốn góp</span>
-    <span><i style="background:var(--up)"></i>Lãi tích lũy (lãi kép)</span>
+    <span><i style="background:var(--up)"></i>Giá trị danh nghĩa</span>
+    ${infYr > 0 ? `<span><i style="background:var(--accent)"></i>Sức mua thực (trừ lạm phát ${fmt(infYr, 1)}%)</span>` : ''}
   `;
   const W = 640, H = 250, padL = 56, padR = 16, padT = 18, padB = 30;
   const cw = W - padL - padR, ch = H - padT - padB;
-  const pts = [{ k: 0, contrib: PV, total: PV }, ...sched.map((r) => ({ k: r.k, contrib: r.cumContrib, total: r.end }))];
+  const pts = [{ k: 0, contrib: PV, total: PV, real: PV }, ...sched.map((r) => ({
+    k: r.k, contrib: r.cumContrib, total: r.end,
+    real: infYr > 0 ? r.end / Math.pow(1 + infYr / 100, r.k / 12) : r.end,
+  }))];
   const maxY = Math.max(1, pts[pts.length - 1].total) * 1.08;
   const maxX = Math.max(1, pts[pts.length - 1].k);
   const X = (k) => padL + (k / maxX) * cw;
   const Y = (val) => padT + ch - (val / maxY) * ch;
-
-  // Giảm điểm nếu nhiều hơn 90 kỳ cho SVG nhẹ mượt
   const step = Math.max(1, Math.floor(pts.length / 80));
   const samp = pts.filter((_, idx) => idx === 0 || idx === pts.length - 1 || idx % step === 0);
 
@@ -772,32 +1055,36 @@ function renderInvestChart(sched, PV) {
   const areaContrib = `M ${X(0)} ${Y(0)} ` + samp.map((p) => `L ${X(p.k).toFixed(1)} ${Y(p.contrib).toFixed(1)}`).join(' ') + ` L ${X(maxX)} ${Y(0)} Z`;
   const lineTotal = samp.map((p, i) => `${i ? 'L' : 'M'} ${X(p.k).toFixed(1)} ${Y(p.total).toFixed(1)}`).join(' ');
   const lineContrib = samp.map((p, i) => `${i ? 'L' : 'M'} ${X(p.k).toFixed(1)} ${Y(p.contrib).toFixed(1)}`).join(' ');
+  const lineReal = infYr > 0 ? samp.map((p, i) => `${i ? 'L' : 'M'} ${X(p.k).toFixed(1)} ${Y(p.real).toFixed(1)}`).join(' ') : '';
 
   const gridY = [0, 0.25, 0.5, 0.75, 1].map((t) => {
-    const val = maxY * t;
-    const y = Y(val);
+    const val = maxY * t, y = Y(val);
     return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
       <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">${fmt(val, 0)}</text>`;
   }).join('');
-
   const xTicks = [0, Math.round(maxX / 2), maxX].map((k) =>
     `<text x="${X(k).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">Kỳ ${k}</text>`
   ).join('');
 
   $('#chartSvg').innerHTML = `
     ${gridY}${xTicks}
-    <path d="${areaTotal}" fill="var(--up)" fill-opacity="0.26"/>
-    <path d="${areaContrib}" fill="var(--blue)" fill-opacity="0.32"/>
+    <path d="${areaTotal}" fill="var(--up)" fill-opacity="0.24"/>
+    <path d="${areaContrib}" fill="var(--blue)" fill-opacity="0.30"/>
     <path d="${lineTotal}" fill="none" stroke="var(--up)" stroke-width="2.5"/>
     <path d="${lineContrib}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 3"/>
+    ${lineReal ? `<path d="${lineReal}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 2"/>` : ''}
     <circle cx="${X(maxX)}" cy="${Y(pts[pts.length - 1].total)}" r="4.5" fill="var(--up)"/>
     <text x="${X(maxX) - 6}" y="${Math.max(16, Y(pts[pts.length - 1].total) - 8)}" text-anchor="end" fill="var(--up)" font-size="11.5" font-weight="700" font-family="var(--font-mono)">${fmt(pts[pts.length - 1].total, 0)} tr</text>
   `;
 }
 
-function renderLoanChart(sched, PV) {
-  $('#chartTitle').textContent = 'Biểu đồ Dư nợ gốc giảm dần theo thời gian';
-  $('#chartLegend').innerHTML = `<span><i style="background:var(--hot)"></i>Dư nợ còn lại (triệu đồng)</span>`;
+function renderLoanChart(sched, PV, extraPmt, lumpSum, lumpPeriod, PMT, I, N) {
+  const hasPrepay = extraPmt > 0 || lumpSum > 0;
+  $('#chartTitle').textContent = hasPrepay ? 'Biểu đồ Dư nợ gốc: Trả chuẩn vs Trả trước hạn' : 'Biểu đồ Dư nợ gốc giảm dần theo thời gian';
+  $('#chartLegend').innerHTML = `
+    <span><i style="background:var(--hot)"></i>Dư nợ theo lịch chuẩn</span>
+    ${hasPrepay ? `<span><i style="background:var(--up)"></i>Dư nợ khi trả trước hạn</span>` : ''}
+  `;
   const W = 640, H = 250, padL = 56, padR = 16, padT = 18, padB = 30;
   const cw = W - padL - padR, ch = H - padT - padB;
   const pts = [{ k: 0, bal: PV }, ...sched.map((r) => ({ k: r.k, bal: r.end }))];
@@ -805,74 +1092,334 @@ function renderLoanChart(sched, PV) {
   const maxX = Math.max(1, pts[pts.length - 1].k);
   const X = (k) => padL + (k / maxX) * cw;
   const Y = (val) => padT + ch - (val / maxY) * ch;
-
   const step = Math.max(1, Math.floor(pts.length / 80));
   const samp = pts.filter((_, idx) => idx === 0 || idx === pts.length - 1 || idx % step === 0);
 
   const area = `M ${X(0)} ${Y(0)} ` + samp.map((p) => `L ${X(p.k).toFixed(1)} ${Y(p.bal).toFixed(1)}`).join(' ') + ` L ${X(maxX)} ${Y(0)} Z`;
   const line = samp.map((p, i) => `${i ? 'L' : 'M'} ${X(p.k).toFixed(1)} ${Y(p.bal).toFixed(1)}`).join(' ');
 
+  let prepayLine = '';
+  if (hasPrepay) {
+    const i = I / 100;
+    const pp = [{ k: 0, bal: PV }];
+    let b = PV;
+    for (let k = 1; k <= maxX && b > 1e-6; k++) {
+      const interest = b * i;
+      let pr = Math.max(0, PMT - interest) + extraPmt + (lumpSum > 0 && k === Math.round(lumpPeriod) ? lumpSum : 0);
+      b = Math.max(0, b - Math.min(b, pr));
+      pp.push({ k, bal: b });
+    }
+    const pStep = Math.max(1, Math.floor(pp.length / 80));
+    const pSamp = pp.filter((_, idx) => idx === 0 || idx === pp.length - 1 || idx % pStep === 0);
+    prepayLine = `<path d="${pSamp.map((p, idx) => `${idx ? 'L' : 'M'} ${X(p.k).toFixed(1)} ${Y(p.bal).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--up)" stroke-width="2.5"/>`;
+  }
+
   const gridY = [0, 0.25, 0.5, 0.75, 1].map((t) => {
-    const val = maxY * t;
-    const y = Y(val);
+    const val = maxY * t, y = Y(val);
     return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
       <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">${fmt(val, 0)}</text>`;
   }).join('');
-
   const xTicks = [0, Math.round(maxX / 2), maxX].map((k) =>
     `<text x="${X(k).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">Kỳ ${k}</text>`
   ).join('');
 
   $('#chartSvg').innerHTML = `
     ${gridY}${xTicks}
-    <path d="${area}" fill="var(--hot)" fill-opacity="0.22"/>
-    <path d="${line}" fill="none" stroke="var(--hot)" stroke-width="2.5"/>
+    <path d="${area}" fill="var(--hot)" fill-opacity="0.20"/>
+    <path d="${line}" fill="none" stroke="var(--hot)" stroke-width="2.2" ${hasPrepay ? 'stroke-dasharray="5 3"' : ''}/>
+    ${prepayLine}
     <circle cx="${X(0)}" cy="${Y(PV)}" r="4.5" fill="var(--hot)"/>
     <text x="${X(0) + 8}" y="${Y(PV) + 4}" fill="var(--hot)" font-size="11.5" font-weight="700" font-family="var(--font-mono)">${fmt(PV, 0)} tr</text>
-    <circle cx="${X(maxX)}" cy="${Y(0)}" r="4" fill="var(--up)"/>
-    <text x="${X(maxX) - 6}" y="${Y(0) - 8}" text-anchor="end" fill="var(--up)" font-size="11" font-weight="700" font-family="var(--font-mono)">Hết nợ (0 tr)</text>
   `;
 }
 
-// ===== Bảng chi tiết từng kỳ (bấm mới mở ra) =====
+// ===== Bảng chi tiết từng kỳ & Xuất CSV =====
 function renderSchedule(mode, sched, rawN) {
-  const noteCap = rawN > 600 ? ` (hiển thị 600/${fmt(rawN, 0)} kỳ đầu)` : ` (${sched.length} kỳ)`;
+  const noteCap = rawN > 600 ? ` (600/${fmt(rawN, 0)} kỳ đầu)` : ` (${sched.length} kỳ)`;
   $('#schedBtnText').textContent = `📋 Bảng chi tiết từng kỳ${noteCap}`;
   if (mode === 'invest') {
     $('#schedTable').innerHTML = `<thead><tr><th>Kỳ</th><th>Đầu kỳ</th><th>Góp thêm</th><th>Lãi kỳ này</th><th>Cuối kỳ</th><th>Tổng vốn góp</th><th>Tổng lãi</th></tr></thead><tbody>` +
-      sched.map((r) => `<tr>
-        <td>${r.k}</td><td>${fmt(r.start)}</td><td>${fmt(r.pmt)}</td><td class="pos">+${fmt(r.interest)}</td><td><b>${fmt(r.end)}</b></td><td>${fmt(r.cumContrib)}</td><td class="pos">+${fmt(r.cumInt)}</td>
-      </tr>`).join('') + '</tbody>';
+      sched.map((r) => `<tr><td>${r.k}</td><td>${fmt(r.start)}</td><td>${fmt(r.pmt)}</td><td class="pos">+${fmt(r.interest)}</td><td><b>${fmt(r.end)}</b></td><td>${fmt(r.cumContrib)}</td><td class="pos">+${fmt(r.cumInt)}</td></tr>`).join('') + '</tbody>';
   } else {
     $('#schedTable').innerHTML = `<thead><tr><th>Kỳ</th><th>Dư nợ đầu kỳ</th><th>Trả kỳ này</th><th>Trả gốc</th><th>Trả lãi</th><th>Dư nợ cuối kỳ</th></tr></thead><tbody>` +
-      sched.map((r) => `<tr>
-        <td>${r.k}</td><td>${fmt(r.start)}</td><td><b>${fmt(r.pmt)}</b></td><td class="pos">${fmt(r.principal)}</td><td class="neg">${fmt(r.interest)}</td><td>${fmt(r.end)}</td>
-      </tr>`).join('') + '</tbody>';
+      sched.map((r) => `<tr><td>${r.k}</td><td>${fmt(r.start)}</td><td><b>${fmt(r.pmt)}</b></td><td class="pos">${fmt(r.principal)}</td><td class="neg">${fmt(r.interest)}</td><td>${fmt(r.end)}</td></tr>`).join('') + '</tbody>';
   }
 }
 
-// ===== Sự kiện tương tác =====
+$('#btnExportCsv').onclick = () => {
+  if (!appState.lastSchedule.length) return;
+  const isInv = appState.mode === 'invest';
+  const rows = isInv
+    ? [['Ky', 'Dau ky (tr)', 'Gop them (tr)', 'Lai ky nay (tr)', 'Cuoi ky (tr)', 'Tong von gop (tr)', 'Tong lai (tr)'], ...appState.lastSchedule.map((r) => [r.k, r.start.toFixed(3), r.pmt.toFixed(3), r.interest.toFixed(3), r.end.toFixed(3), r.cumContrib.toFixed(3), r.cumInt.toFixed(3)])]
+    : [['Ky', 'Du no dau ky (tr)', 'Tra ky nay (tr)', 'Tra goc (tr)', 'Tra lai (tr)', 'Du no cuoi ky (tr)'], ...appState.lastSchedule.map((r) => [r.k, r.start.toFixed(3), r.pmt.toFixed(3), r.principal.toFixed(3), r.interest.toFixed(3), r.end.toFixed(3)])];
+  const csv = '\uFEFF' + rows.map((r) => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = isInv ? 'bang-tich-luy-dau-tu.csv' : 'bang-tra-gop-vay.csv';
+  a.click();
+  showToast('⬇️ Đã xuất file CSV mở trực tiếp trên Excel!');
+};
+
+// ===== Lưu & So sánh kịch bản =====
+function renderScenarios() {
+  const list = savedScenarios.filter((x) => x.mode === appState.mode);
+  $('#scenarioPanel').hidden = !list.length;
+  if (!list.length) return;
+  if (appState.mode === 'invest') {
+    $('#scenarioTable').innerHTML = `<thead><tr><th>Phương án</th><th>Vốn đầu (PV)</th><th>Góp/kỳ (PMT)</th><th>Lãi (I%/kỳ)</th><th>Số kỳ (N)</th><th>Tổng vốn góp</th><th>Lãi tích lũy</th><th>Cuối kỳ (FV)</th><th></th></tr></thead><tbody>` +
+      list.map((s) => `<tr>
+        <td style="text-align:left;font-family:var(--font-sans)"><b>${s.label}</b></td>
+        <td>${fmt(s.PV)}</td><td>${fmt(s.PMT)}</td><td>${fmt(s.I, 3)}%</td><td>${fmt(s.N, 1)}</td>
+        <td>${fmt(s.PV + s.PMT * s.N)}</td><td class="pos">+${fmt(s.FV - (s.PV + s.PMT * s.N))}</td><td class="gold"><b>${fmt(s.FV)} tr</b></td>
+        <td><button type="button" class="btn sm danger" data-del-sc="${s.id}">✕</button></td>
+      </tr>`).join('') + '</tbody>';
+  } else {
+    $('#scenarioTable').innerHTML = `<thead><tr><th>Phương án</th><th>Tiền vay (PV)</th><th>Lãi (I%/kỳ)</th><th>Số kỳ (N)</th><th>Trả/kỳ (PMT)</th><th>Tổng tiền lãi</th><th>Tổng phải trả</th><th></th></tr></thead><tbody>` +
+      list.map((s) => `<tr>
+        <td style="text-align:left;font-family:var(--font-sans)"><b>${s.label}</b></td>
+        <td>${fmt(s.PV)}</td><td>${fmt(s.I, 3)}%</td><td>${fmt(s.N, 1)}</td>
+        <td class="gold"><b>${fmt(s.PMT)} tr</b></td><td class="neg">${fmt(s.PMT * s.N - s.PV)}</td><td>${fmt(s.PMT * s.N)}</td>
+        <td><button type="button" class="btn sm danger" data-del-sc="${s.id}">✕</button></td>
+      </tr>`).join('') + '</tbody>';
+  }
+}
+$('#btnSaveScenario').onclick = () => {
+  if (!appState.lastSolved) { showToast('Cần có kết quả hợp lệ trước khi lưu so sánh!'); return; }
+  const count = savedScenarios.filter((x) => x.mode === appState.mode).length + 1;
+  const lbl = prompt('Đặt tên ngắn cho phương án này (VD: Gửi tiết kiệm 6%, Vay BIDV 8%…):', `Phương án ${count}`);
+  if (lbl === null) return;
+  savedScenarios.unshift({ id: Date.now(), mode: appState.mode, label: lbl.trim() || `Phương án ${count}`, ...appState.lastSolved.nums });
+  savedScenarios = savedScenarios.slice(0, 12);
+  try { localStorage.setItem(SCEN_KEY, JSON.stringify(savedScenarios)); } catch {}
+  renderScenarios();
+  showToast('📌 Đã lưu vào Bảng So Sánh Kịch Bản bên dưới!');
+};
+$('#scenarioTable').onclick = (e) => {
+  const b = e.target.closest('[data-del-sc]'); if (!b) return;
+  savedScenarios = savedScenarios.filter((x) => x.id !== Number(b.dataset.delSc));
+  try { localStorage.setItem(SCEN_KEY, JSON.stringify(savedScenarios)); } catch {}
+  renderScenarios();
+};
+$('#btnClearScenarios').onclick = () => {
+  savedScenarios = savedScenarios.filter((x) => x.mode !== appState.mode);
+  try { localStorage.setItem(SCEN_KEY, JSON.stringify(savedScenarios)); } catch {}
+  renderScenarios();
+};
+
+// ==================== TAB 3: TỰ DO TÀI CHÍNH (FIRE) & PHÂN BỔ VỐN ====================
+const ALLOC_PROFILES = {
+  safe: [
+    { name: '💵 Tiền mặt & Tiết kiệm (Dự phòng)', pct: 35, color: '#34c78a' },
+    { name: '🥇 Vàng SJC / Nhẫn 9999 (Chống lạm phát)', pct: 30, color: '#d4a853' },
+    { name: '📈 Quỹ ETF / Cổ phiếu cổ tức (VN30)', pct: 20, color: '#60a5fa' },
+    { name: '🗺️ BĐS / Đất nền an toàn', pct: 12, color: '#a78bfa' },
+    { name: '₿ Crypto (BTC/ETH)', pct: 3, color: '#f59e0b' },
+  ],
+  balanced: [
+    { name: '💵 Tiền mặt dự phòng 6 tháng', pct: 18, color: '#34c78a' },
+    { name: '🥇 Vàng SJC / Nhẫn 9999', pct: 20, color: '#d4a853' },
+    { name: '📈 Cổ phiếu VN / ETF tăng trưởng', pct: 27, color: '#60a5fa' },
+    { name: '🗺️ Đất NN / BĐS vùng ven', pct: 25, color: '#a78bfa' },
+    { name: '₿ Crypto dẫn dắt (BTC/ETH/SOL)', pct: 10, color: '#f59e0b' },
+  ],
+  growth: [
+    { name: '💵 Tiền mặt săn nhịp giảm', pct: 12, color: '#34c78a' },
+    { name: '🥇 Vàng phòng thủ', pct: 13, color: '#d4a853' },
+    { name: '📈 Cổ phiếu tăng trưởng (VN + EV/AI)', pct: 30, color: '#60a5fa' },
+    { name: '🗺️ Đất NN / BĐS đón hạ tầng', pct: 25, color: '#a78bfa' },
+    { name: '₿ Crypto (BTC + Top AI)', pct: 20, color: '#f59e0b' },
+  ],
+  entrepreneur: [
+    { name: '📦 Vốn lưu động quay vòng (1688 / Phụ tùng / Kinh doanh)', pct: 30, color: '#fb7185' },
+    { name: '💵 Tiền mặt dự phòng vận hành 6 tháng', pct: 20, color: '#34c78a' },
+    { name: '🥇 Vàng phòng thủ giữ giá trị', pct: 15, color: '#d4a853' },
+    { name: '🗺️ Đất NN / BĐS tích sản dài hạn', pct: 20, color: '#a78bfa' },
+    { name: '📈 Chứng khoán & Crypto thanh khoản cao', pct: 15, color: '#60a5fa' },
+  ],
+};
+
+function renderFire() {
+  const spend = Math.max(1, parseNum($('#fSpend').value) || 25);
+  const cur = Math.max(0, parseNum($('#fCur').value) || 0);
+  const save = Math.max(0, parseNum($('#fSave').value) || 0);
+  const ret = Math.max(0, parseNum($('#fRet').value) || 10);
+  const inf = Math.max(0, parseNum($('#fInf').value) || 4);
+  const swr = Math.max(1, Math.min(12, parseNum($('#fSwr').value) || 4));
+  const risk = $('#fRisk').value;
+
+  const fireTarget = (spend * 12) / (swr / 100); // triệu đồng (giá trị thực hôm nay)
+  const emergencyFund = spend * 6;
+  const realAnnual = (1 + ret / 100) / (1 + inf / 100) - 1;
+  const realMonthly = Math.pow(1 + realAnnual, 1 / 12) - 1;
+
+  // Mô phỏng từng tháng theo giá trị thực để tìm chính xác năm đạt FIRE
+  const pts = [{ yr: 0, val: cur }];
+  let bal = cur, fireMonth = cur >= fireTarget ? 0 : null;
+  for (let m = 1; m <= 480; m++) {
+    bal = bal * (1 + realMonthly) + save;
+    if (fireMonth === null && bal >= fireTarget) fireMonth = m;
+    if (m % 12 === 0) pts.push({ yr: m / 12, val: bal });
+    if (fireMonth !== null && m >= Math.max(120, fireMonth + 36)) break;
+  }
+
+  const yearsStr = fireMonth === 0 ? 'Đã đạt mốc FIRE!' : fireMonth ? `${fmt(fireMonth / 12, 1)} năm (${fireMonth} tháng)` : 'Trên 40 năm (cần tăng góp hoặc lợi suất)';
+  const pctDone = Math.min(100, (cur / fireTarget) * 100);
+
+  $('#fireNum').textContent = fmtMoneyTr(fireTarget);
+  $('#fireSub').textContent = `Để rút thụ động ${fmt(spend)} tr/tháng (tỷ lệ ${fmt(swr, 1)}%/năm) · Đã đi được ${fmt(pctDone, 1)}% chặng đường`;
+
+  $('#fireKpis').innerHTML = `
+    <div class="kpi"><div class="k">Thời gian đạt FIRE</div><div class="v pos">${fireMonth === 0 ? '0 năm' : fireMonth ? fmt(fireMonth / 12, 1) + ' năm' : '>40 năm'}</div><div class="s">Lãi thực ${fmt(realAnnual * 100, 2)}%/năm</div></div>
+    <div class="kpi"><div class="k">Quỹ dự phòng 6 tháng</div><div class="v gold">${fmtMoneyTr(emergencyFund)}</div><div class="s">Bắt buộc giữ tiền mặt/tiết kiệm</div></div>
+    <div class="kpi"><div class="k">Thu nhập thụ động hiện tại</div><div class="v blue">${fmt((cur * swr) / 1200, 2)} tr/th</div><div class="s">Nếu rút ${fmt(swr, 1)}%/năm từ vốn hiện có</div></div>
+  `;
+
+  $('#fireExplain').innerHTML = `🔥 <b>Lộ trình của anh:</b> Với chi tiêu <b>${fmt(spend)} tr/tháng</b>, mốc Tự do Tài chính (tính theo sức mua hôm nay) là <b>${fmtMoneyTr(fireTarget)}</b>. Đang có <b>${fmtMoneyTr(cur)}</b> và góp đều <b>${fmt(save)} tr/tháng</b> ở lãi thực <b>${fmt(realAnnual * 100, 2)}%/năm</b> (sau lạm phát ${fmt(inf, 1)}%), anh sẽ đạt mốc này sau <b>${yearsStr}</b>.`;
+
+  // Biểu đồ hành trình FIRE
+  const W = 640, H = 245, padL = 60, padR = 16, padT = 18, padB = 30;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const maxY = Math.max(fireTarget * 1.15, pts[pts.length - 1].val * 1.08, 100);
+  const maxYr = Math.max(1, pts[pts.length - 1].yr);
+  const X = (yr) => padL + (yr / maxYr) * cw;
+  const Y = (val) => padT + ch - (val / maxY) * ch;
+  const area = `M ${X(0)} ${Y(0)} ` + pts.map((p) => `L ${X(p.yr).toFixed(1)} ${Y(p.val).toFixed(1)}`).join(' ') + ` L ${X(maxYr)} ${Y(0)} Z`;
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'} ${X(p.yr).toFixed(1)} ${Y(p.val).toFixed(1)}`).join(' ');
+  const yFire = Y(fireTarget);
+  const gridY = [0, 0.33, 0.66, 1].map((t) => {
+    const v = maxY * t, y = Y(v);
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <text x="${padL - 7}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">${fmtMoneyTr(v)}</text>`;
+  }).join('');
+  const xTicks = [0, Math.round(maxYr / 2), maxYr].map((yr) =>
+    `<text x="${X(yr).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--font-mono)">Năm ${yr}</text>`
+  ).join('');
+  $('#fireSvg').innerHTML = `
+    ${gridY}${xTicks}
+    <path d="${area}" fill="var(--up)" fill-opacity="0.22"/>
+    <path d="${line}" fill="none" stroke="var(--up)" stroke-width="2.5"/>
+    <line x1="${padL}" y1="${yFire.toFixed(1)}" x2="${W - padR}" y2="${yFire.toFixed(1)}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="${W - padR - 4}" y="${Math.max(14, yFire - 6)}" text-anchor="end" fill="var(--accent)" font-size="11" font-weight="700" font-family="var(--font-mono)">Mốc FIRE: ${fmtMoneyTr(fireTarget)}</text>
+  `;
+
+  // Phân bổ 5 lớp tài sản
+  const prof = ALLOC_PROFILES[risk] || ALLOC_PROFILES.balanced;
+  $('#fireAllocList').innerHTML = prof.map((a) => `
+    <div class="alloc-row">
+      <div class="alloc-top">
+        <span><b style="color:${a.color}">●</b> ${a.name}</span>
+        <span style="font-family:var(--font-mono)"><b>${a.pct}%</b> · Vốn ${fmtMoneyTr((cur * a.pct) / 100)} · Góp ${fmt((save * a.pct) / 100, 1)} tr/th</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fg" style="width:${a.pct}%;background:${a.color}"></div></div>
+    </div>
+  `).join('');
+}
+
+$('#btnFireSyncNw').onclick = () => {
+  try {
+    const nw = JSON.parse(localStorage.getItem('finradar_nw_summary_v1') || 'null');
+    if (nw && nw.net > 0) {
+      $('#fCur').value = fmtInput(nw.net / 1e6, 1);
+      renderFire();
+      showToast(`🏛️ Đã kéo Net Worth (${fmtMoneyTr(nw.net / 1e6)}) từ War Room!`);
+      return;
+    }
+  } catch {}
+  showToast('War Room chưa có dữ liệu Net Worth — anh nhập tay hoặc cập nhật bên War Room trước nhé!');
+};
+$('#btnFireToShark').onclick = () => {
+  localStorage.setItem('finradar_sp_prefill', JSON.stringify({
+    topic: 'Đánh giá lộ trình Tự do Tài chính (FIRE) và cơ cấu phân bổ 5 lớp tài sản tại Việt Nam',
+    context: `Chi tiêu ${$('#fSpend').value} tr/tháng · Tài sản hiện có ${$('#fCur').value} tr · Góp đầu tư ${$('#fSave').value} tr/tháng · Khẩu vị: ${$('#fRisk').selectedOptions[0].textContent}.`,
+    data: `Lợi suất kỳ vọng ${$('#fRet').value}%/năm · Lạm phát ${$('#fInf').value}%/năm · Tỷ lệ rút ${$('#fSwr').value}%/năm · Mốc FIRE: ${$('#fireNum').textContent}.`,
+    goal: 'Đầu tư sinh lời an toàn & kiểm soát rủi ro',
+    limits: 'Không dùng đòn bẩy rủi ro cao, ưu tiên dòng tiền thật & bảo vệ sức mua trước lạm phát.',
+    horizon: '5 năm',
+  }));
+  location.href = './ai.html#shark-phu';
+};
+
+// ==================== TAB 4: SO SÁNH TRẢ THẲNG vs VAY ĐẦU TƯ ====================
+function renderLever() {
+  const price = Math.max(1, parseNum($('#lvPrice').value) || 1000);
+  const downPct = Math.max(0, Math.min(95, parseNum($('#lvDownPct').value) || 20));
+  const years = Math.max(0.5, parseNum($('#lvYears').value) || 5);
+  const loanYr = Math.max(0, parseNum($('#lvLoanRate').value) || 8.5);
+  const invYr = Math.max(0, parseNum($('#lvInvRate').value) || 12);
+  const fee = Math.max(0, parseNum($('#lvFee').value) || 0);
+
+  const months = Math.round(years * 12);
+  const downAmt = price * (downPct / 100);
+  const loanAmt = price - downAmt;
+  const pmt = FinanceMath.loanPMT(loanAmt, loanYr / 12, months);
+  const totalLoanPaid = pmt * months + fee;
+  const totalLoanInt = totalLoanPaid - loanAmt;
+
+  // Phương án 1: Trả thẳng 100% (mất ngay `price`, nhưng hàng tháng không phải trả góp → đem đúng khoản `pmt` hàng tháng đi đầu tư!)
+  const opt1InvestFV = FinanceMath.investFV(0, pmt, invYr / 12, months);
+  // Phương án 2: Vay `loanAmt` + giữ lại `loanAmt - fee` đem đầu tư 1 cục từ đầu (hàng tháng thu nhập trả `pmt` cho ngân hàng)
+  const keptCapital = Math.max(0, loanAmt - fee);
+  const opt2InvestFV = FinanceMath.investFV(keptCapital, 0, invYr / 12, months);
+  const diff = opt2InvestFV - opt1InvestFV; // >0: Vay + Đầu tư lời hơn; <0: Trả thẳng lời hơn
+
+  const spread = invYr - loanYr;
+  const borrowWins = diff > 0;
+
+  $('#lvVerdict').textContent = borrowWins ? `VAY & ĐẦU TƯ LỜI HƠN +${fmtMoneyTr(diff)}` : `TRẢ THẲNG LỜI HƠN +${fmtMoneyTr(-diff)}`;
+  $('#lvVerdict').className = 'hero-v ' + (borrowWins ? 'pos' : 'gold');
+  $('#lvSub').textContent = borrowWins
+    ? `Đòn bẩy DƯƠNG (+${fmt(spread, 1)}%/năm): Lợi suất đầu tư (${fmt(invYr, 1)}%) đang thắng lãi vay (${fmt(loanYr, 1)}%) + phí hồ sơ.`
+    : `Đòn bẩy ÂM hoặc sát biên: Trả thẳng an toàn hơn và tránh áp lực trả góp ${fmt(pmt)} tr/tháng.`;
+
+  $('#lvKpis').innerHTML = `
+    <div class="kpi"><div class="k">Trả góp mỗi tháng</div><div class="v gold">${fmt(pmt)} tr</div><div class="s">Vay ${fmt(loanAmt)} tr trong ${months} tháng</div></div>
+    <div class="kpi"><div class="k">Tổng lãi vay + Phí</div><div class="v neg">${fmt(totalLoanInt)} tr</div><div class="s">Lãi vay ${fmt(loanYr, 1)}%/năm + phí ${fmt(fee)} tr</div></div>
+    <div class="kpi"><div class="k">Chênh lệch ròng cuối kỳ</div><div class="v ${borrowWins ? 'pos' : 'neg'}">${diff >= 0 ? '+' : ''}${fmt(diff)} tr</div><div class="s">So Vay đầu tư vs Trả thẳng</div></div>
+  `;
+
+  $('#lvExplain').innerHTML = `⚖️ <b>Nguyên tắc so sánh công bằng (cùng 1 dòng tiền bỏ ra):</b><br>
+  • <b>Phương án Trả thẳng:</b> Bỏ ngay <b>${fmt(price)} tr</b>, hàng tháng không phải trả ngân hàng nên lấy đúng <b>${fmt(pmt)} tr/tháng</b> đem đầu tư ${fmt(invYr, 1)}%/năm → sau ${fmt(years, 1)} năm có tài sản + <b>${fmt(opt1InvestFV)} tr</b> tiền đầu tư.<br>
+  • <b>Phương án Vay &amp; Đầu tư:</b> Chỉ trả trước <b>${fmt(downAmt)} tr</b>, giữ lại <b>${fmt(keptCapital)} tr</b> đem đầu tư ngay từ ngày đầu ở mức ${fmt(invYr, 1)}%/năm (còn hàng tháng trả ${fmt(pmt)} tr cho ngân hàng) → sau ${fmt(years, 1)} năm có tài sản + <b>${fmt(opt2InvestFV)} tr</b>.`;
+
+  $('#lvCompareCards').innerHTML = `
+    <div class="insight-card ${!borrowWins ? 'good' : ''}">
+      <b>💵 Phương án 1: Trả thẳng 100%</b>
+      • Tiền đầu tư tích lũy lại được: <b>${fmt(opt1InvestFV)} tr</b><br>
+      • Áp lực nợ ngân hàng: <b>0 ₫ (Ngủ ngon tuyệt đối)</b><br>
+      • Rủi ro lãi thả nổi: <b>Không có</b>
+    </div>
+    <div class="insight-card ${borrowWins ? 'good' : 'warn'}">
+      <b>🏦 Phương án 2: Vay ${fmt(100 - downPct, 0)}% + Đầu tư vốn dư</b>
+      • Giá trị cục vốn đầu tư sau ${fmt(years, 1)} năm: <b>${fmt(opt2InvestFV)} tr</b><br>
+      • Chênh lệch hiệu suất (Đầu tư − Lãi vay): <b>${spread >= 0 ? '+' : ''}${fmt(spread, 1)}%/năm</b><br>
+      • <i>Cảnh báo:</i> Chỉ nên chọn khi anh chắc chắn kênh đầu tư sinh lời ổn định vượt <b>${fmt(loanYr + 2, 1)}%/năm</b>!
+    </div>
+  `;
+}
+
+// ===== Event Listeners =====
 $('#mainTabs').onclick = (e) => {
   const b = e.target.closest('button[data-mode]');
   if (!b) return;
   appState.mode = b.dataset.mode;
-  $$('#mainTabs .main-tab').forEach((x) => {
-    const on = x === b;
-    x.classList.toggle('on', on);
-    x.setAttribute('aria-selected', on);
-  });
-  appState.schedOpen = false;
-  $('#schedWrap').hidden = true;
-  $('#btnToggleSched').setAttribute('aria-expanded', 'false');
-  $('#schedArrow').textContent = '▾';
-  renderControls();
+  $$('#mainTabs .main-tab').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  const isTvm = appState.mode === 'invest' || appState.mode === 'loan';
+  $('#view-tvm').classList.toggle('on', isTvm);
+  $('#view-fire').classList.toggle('on', appState.mode === 'fire');
+  $('#view-lever').classList.toggle('on', appState.mode === 'lever');
+  if (isTvm) {
+    appState.schedOpen = false;
+    $('#schedWrap').hidden = true;
+    $('#btnToggleSched').setAttribute('aria-expanded', 'false');
+    $('#schedArrow').textContent = '▾';
+    renderControls();
+  } else if (appState.mode === 'fire') renderFire();
+  else renderLever();
 };
 
 $('#solvePills').onclick = (e) => {
-  const b = e.target.closest('button[data-solve]');
-  if (!b) return;
+  const b = e.target.closest('button[data-solve]'); if (!b) return;
   const st = appState[appState.mode];
-  // Nếu vừa tính xong biến cũ, lưu sẵn kết quả làm giá trị mặc định để anh dễ tính ngược lại ngay!
   if (appState.lastSolved && appState.lastSolved.mode === appState.mode && appState.lastSolved.solve === st.solve) {
     st.vals[st.solve] = fmtInput(appState.lastSolved.value, st.solve === 'I' ? 6 : 4);
   }
@@ -881,24 +1428,32 @@ $('#solvePills').onclick = (e) => {
 };
 
 $('#inpList').addEventListener('input', (e) => {
-  const inp = e.target.closest('input[data-var]');
-  if (!inp) return;
+  const inp = e.target.closest('input[data-var]'); if (!inp) return;
   appState[appState.mode].vals[inp.dataset.var] = inp.value;
   calculateAndRender();
 });
 
 $('#inpList').addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-conv]');
-  if (!btn) return;
+  const btn = e.target.closest('button[data-conv]'); if (!btn) return;
   const k = btn.dataset.conv;
   const vMeta = SCHEMAS[appState.mode].vars.find((x) => x.key === k);
   const cur = parseNum(appState[appState.mode].vals[k]);
   if (!Number.isFinite(cur) || cur < 0) return;
-  const next = vMeta.conv.fn(cur);
-  appState[appState.mode].vals[k] = fmtInput(next, 4);
+  appState[appState.mode].vals[k] = fmtInput(vMeta.conv.fn(cur), 4);
   const inp = $(`#inp_${k}`);
   if (inp) inp.value = appState[appState.mode].vals[k];
   calculateAndRender();
+});
+
+['#proInflation', '#proTax', '#proExtraPmt', '#proLumpSum', '#proLumpPeriod', '#proFloatShock'].forEach((s) => $(s).addEventListener('input', calculateAndRender));
+['#fSpend', '#fCur', '#fSave', '#fRet', '#fInf', '#fSwr', '#fRisk'].forEach((s) => $(s).addEventListener('input', renderFire));
+['#lvPrice', '#lvDownPct', '#lvYears', '#lvLoanRate', '#lvInvRate', '#lvFee'].forEach((s) => $(s).addEventListener('input', renderLever));
+
+$$('[data-lvpre]').forEach((b) => b.onclick = () => {
+  const p = { vf5: ['530', '20', '7', '8,5', '12', '8'], land: ['1500', '40', '10', '9', '13', '15'], biz: ['300', '30', '2', '10', '24', '3'] }[b.dataset.lvpre];
+  if (!p) return;
+  ['#lvPrice', '#lvDownPct', '#lvYears', '#lvLoanRate', '#lvInvRate', '#lvFee'].forEach((id, i) => { $(id).value = p[i]; });
+  renderLever();
 });
 
 $('#btnSample').onclick = () => {
@@ -906,23 +1461,19 @@ $('#btnSample').onclick = () => {
   appState[appState.mode] = { solve: sm.solve, vals: { ...sm.vals } };
   renderControls();
 };
-
 $('#btnUseResult').onclick = () => {
   if (!appState.lastSolved || appState.lastSolved.mode !== appState.mode) return;
   const st = appState[appState.mode];
   const vars = SCHEMAS[appState.mode].vars.map((v) => v.key);
   st.vals[st.solve] = fmtInput(appState.lastSolved.value, st.solve === 'I' ? 6 : 4);
-  const nextIdx = (vars.indexOf(st.solve) + 1) % vars.length;
-  st.solve = vars[nextIdx];
+  st.solve = vars[(vars.indexOf(st.solve) + 1) % vars.length];
   renderControls();
 };
-
 $('#btnReset').onclick = () => {
   const st = appState[appState.mode];
   for (const v of SCHEMAS[appState.mode].vars) st.vals[v.key] = '';
   renderControls();
 };
-
 $('#btnToggleSched').onclick = () => {
   appState.schedOpen = !appState.schedOpen;
   $('#schedWrap').hidden = !appState.schedOpen;
@@ -930,8 +1481,10 @@ $('#btnToggleSched').onclick = () => {
   $('#schedArrow').textContent = appState.schedOpen ? '▴' : '▾';
 };
 
-// Khởi chạy với ví dụ chuẩn ngay khi mở trang
+// Init
 renderControls();
+renderFire();
+renderLever();
 </script>
 <script>
   (function () {
