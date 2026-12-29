@@ -824,15 +824,16 @@
     }
 
     let activeGeminiModel = 'gemini-3.5-flash-lite';
+    const waitMs = (ms) => new Promise((res) => setTimeout(res, ms));
     async function discoverGeminiModels(key) {
       try {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         if (!r.ok) return [];
         const j = await r.json();
         return (j?.models || [])
-          .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/embedding|tts|imagen|veo|robotics|computer-use/i.test(m.name))
+          .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini|gemma-3/i.test(m.name) && !/embedding|tts|imagen|veo|robotics|computer-use|audio|live/i.test(m.name))
           .map((m) => m.name.replace(/^models\//, ''))
-          .sort((a, b) => (/flash-lite/i.test(b) - /flash-lite/i.test(a)) || (/flash/i.test(b) - /flash/i.test(a)) || b.localeCompare(a));
+          .sort((a, b) => (/gemini/i.test(b) - /gemini/i.test(a)) || (/flash/i.test(b) - /flash/i.test(a)) || b.localeCompare(a));
       } catch {
         return [];
       }
@@ -844,28 +845,42 @@
       if (provider === 'gemini') {
         const userParts = [{ text: userText }];
         if (img) userParts.push({ inlineData: { mimeType: img.mime, data: img.base64 } });
-        const contents = [...(useHistory ? chatHistory.slice(-6) : []), { role: 'user', parts: userParts }];
-        const payload = JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents });
-        const candidates = [...new Set([activeGeminiModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'])];
+        const baseContents = [...(useHistory ? chatHistory.slice(-6) : []), { role: 'user', parts: userParts }];
+        const candidates = [...new Set([activeGeminiModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'])];
         let lastErr = 'Lỗi kết nối Gemini API';
         let discovered = false;
 
         for (let i = 0; i < candidates.length; i++) {
           const mdl = candidates[i];
+          const isGemma = /^gemma/i.test(mdl);
+          const bodyObj = isGemma
+            ? { contents: [{ role: 'user', parts: [{ text: `${sys}\n\n---\n${userText}` }, ...(img ? [{ inlineData: { mimeType: img.mime, data: img.base64 } }] : [])] }] }
+            : { systemInstruction: { parts: [{ text: sys }] }, contents: baseContents };
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`;
-          const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
-          const j = await r.json().catch(() => ({}));
-          if (r.ok) {
-            activeGeminiModel = mdl;
-            const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || 'Không có phản hồi.';
-            if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
-            return { text: out, label: `${mdl}${img ? ' Vision' : ''} · LIVE` };
+
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok) {
+              activeGeminiModel = mdl;
+              const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || 'Không có phản hồi.';
+              if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
+              return { text: out, label: `${mdl}${img ? ' Vision' : ''} · LIVE` };
+            }
+            lastErr = j?.error?.message || `HTTP ${r.status}`;
+            const isAuthErr = /api key not valid|invalid api key|permission denied|unauthorized/i.test(lastErr) || r.status === 401 || r.status === 403;
+            if (isAuthErr) throw new Error('API Key Gemini không hợp lệ hoặc đã bị thu hồi — anh kiểm tra lại ở nút ⚙️ Cấu hình API Key.');
+            const isTransient = r.status === 503 || r.status === 500 || /high demand|overloaded|temporarily unavailable|try again later/i.test(lastErr);
+            // Nếu máy chủ model đang quá tải tạm thời (503), thử lại 1 nhịp rồi tự chuyển sang model dự phòng
+            if (isTransient && attempt === 0) {
+              await waitMs(1100);
+              continue;
+            }
+            break;
           }
-          lastErr = j?.error?.message || `HTTP ${r.status}`;
-          const isModelRetired = /no longer available|not found|not supported|deprecated|invalid model/i.test(lastErr) || r.status === 404;
-          if (!isModelRetired) throw new Error(lastErr);
-          // Nếu danh sách mặc định đều lỗi model cũ, tự hỏi Google danh sách model mới nhất đang bật cho key này
-          if (i === candidates.length - 1 && !discovered) {
+
+          // Nếu model hiện tại bận/quá tải/ngừng hỗ trợ → tự hỏi Google danh sách model khác đang rảnh cho key này
+          if (!discovered) {
             discovered = true;
             const extra = await discoverGeminiModels(key);
             for (const m of extra) if (!candidates.includes(m)) candidates.push(m);
