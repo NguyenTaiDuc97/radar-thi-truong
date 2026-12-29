@@ -527,6 +527,8 @@
         <button type="button" class="btn sm" data-filter="demo">Demo mới lạ</button>
       </div>
       <div class="grid" id="tool-list">
+        <article class="card" data-category="demo" data-search="kling ai tạo video từ ảnh miễn phí không fake ip gia đình quảng cáo"><div class="card-top"><h3>Kling AI · Tạo Video Từ Ảnh</h3><div class="tags"><span class="tag new">Không cần Fake IP</span><span class="tag free">Tặng credit mỗi ngày</span></div></div><p>Đỉnh nhất hiện nay về tạo video chuyển động từ ảnh người thật (giữ nguyên khuôn mặt tự nhiên). Tải ảnh lên → nhập mô tả → xuất video HD.</p><div class="links"><a href="https://klingai.com/" target="_blank" rel="noopener noreferrer">Mở Kling AI ↗</a></div></article>
+        <article class="card" data-category="demo" data-search="hailuo ai minimax tạo video từ ảnh miễn phí không fake ip"><div class="card-top"><h3>Hailuo AI · MiniMax Video</h3><div class="tags"><span class="tag new">Không cần Fake IP</span><span class="tag free">Có mức free*</span></div></div><p>Tạo video từ ảnh cực mượt, biểu cảm tự nhiên (rất hợp tạo video gia đình, em bé hoặc quảng cáo xe/sản phẩm).</p><div class="links"><a href="https://hailuoai.video/" target="_blank" rel="noopener noreferrer">Mở Hailuo AI ↗</a></div></article>
         <article class="card" data-category="chat" data-search="qwen alibaba đa ngôn ngữ dịch tiếng trung 1688 code hình ảnh chatbot"><div class="card-top"><h3>Qwen Chat</h3><div class="tags"><span class="tag new">Ít đại trà</span><span class="tag free">Có mức free*</span></div></div><p>Trợ lý của Alibaba Cloud. Rất mạnh tiếng Việt &amp; tiếng Trung (dịch 1688/Taobao chuẩn), đọc ảnh/tài liệu và viết code tốt.</p><div class="links"><a href="https://chat.qwen.ai/" target="_blank" rel="noopener noreferrer">Mở Qwen ↗</a><a href="https://qwen.ai/blog" target="_blank" rel="noopener noreferrer">Tin model ↗</a></div></article>
         <article class="card" data-category="work" data-search="kimi moonshot tài liệu dài pdf quy hoạch tìm kiếm web nghiên cứu slides"><div class="card-top"><h3>Kimi</h3><div class="tags"><span class="tag new">Đọc PDF cực dài</span><span class="tag free">Có mức free*</span></div></div><p>Trợ lý của Moonshot AI; chuyên trị tài liệu PDF dày hàng trăm trang (hồ sơ quy hoạch, hợp đồng, báo cáo tài chính) &amp; tạo slide.</p><div class="links"><a href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">Mở Kimi ↗</a><a href="https://www.moonshot.ai/news" target="_blank" rel="noopener noreferrer">Tin Moonshot ↗</a></div></article>
         <article class="card" data-category="work" data-search="notebooklm google podcast âm thanh đọc pdf tài liệu tóm tắt"><div class="card-top"><h3>Google NotebookLM</h3><div class="tags"><span class="tag new">Vũ khí đọc tài liệu</span><span class="tag free">Miễn phí*</span></div></div><p>Ném 10–50 file PDF quy hoạch, báo cáo tài chính hoặc chính sách bán xe vào → hỏi đáp trích dẫn đúng trang, tạo luôn bản audio nghe trên xe.</p><div class="links"><a href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer">Mở NotebookLM ↗</a></div></article>
@@ -706,6 +708,16 @@
       const prov = $('#aiProvider').value;
       const fam = (PROVIDER_INFO[prov] || PROVIDER_INFO.gemini).fam;
       const k = $('#aiKey').value.trim();
+      if (k) {
+        if (fam === 'openrouter' && /^AIza/i.test(k)) {
+          showToast('⚠️ Đây là Key Gemini (AIza...) — kênh Meta Muse/OpenRouter cần Key sk-or-v1-... tạo miễn phí tại openrouter.ai/keys!');
+          return;
+        }
+        if (fam === 'gemini' && /^sk-/i.test(k)) {
+          showToast('⚠️ Đây là Key OpenRouter/OpenAI (sk-...) — kênh Gemini cần Key bắt đầu bằng AIza... tại aistudio.google.com/apikey!');
+          return;
+        }
+      }
       aiCfg.provider = prov;
       aiCfg.key = k;
       aiCfg.keys = { ...(aiCfg.keys || {}), [fam]: k };
