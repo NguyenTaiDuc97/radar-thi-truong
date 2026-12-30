@@ -484,6 +484,14 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
 }
 
 // ---------- Google News RSS: tin tức nóng thị trường Xe điện & AI ----------
+const PRESS_NOISE_RE = /(?:^|\s)(sốc|chấn động|ngỡ ngàng|cười xỉu|showbiz|hoa hậu|ca sĩ|diễn viên|bóng đá|tử vi|trúng số|xổ số|vietlott|bắt tạm giam|khởi tố vụ án|gây bão mạng|lộ diện chân dung|giật mình trước|hot girl|clip nóng|drama)(?:\s|$|[:!?,.-])/i;
+function cleanPressSummary(raw, title = '') {
+  const txt = xmlDec(String(raw || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  if (!txt || txt.length < 35) return '';
+  if (title && fold(txt).startsWith(fold(title).slice(0, 35)) && txt.length < title.length + 35) return '';
+  return txt.length > 220 ? txt.slice(0, 217).trim() + '…' : txt;
+}
+
 async function googleNews(query, hl, gl, ceid, limit = 10) {
   const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=${gl}&ceid=${encodeURIComponent(ceid)}`;
   const r = await fetch(url, { headers: { 'User-Agent': UA } });
@@ -497,13 +505,15 @@ async function googleNews(query, hl, gl, ceid, limit = 10) {
     // Google News thường ghép "Tiêu đề - Tên báo" -> tách gọn tên báo
     const title = source && rawTitle.endsWith(' - ' + source) ? rawTitle.slice(0, -(' - ' + source).length) : rawTitle;
     const key = fold(title).slice(0, 60);
-    if (!title || seen.has(key)) continue;
+    if (!title || seen.has(key) || PRESS_NOISE_RE.test(title)) continue;
     seen.add(key);
+    const summary = cleanPressSummary(xmlTag(m[1], 'description'), title);
     out.push({
       title,
       source,
       url: xmlDec(xmlTag(m[1], 'link')),
       date: xmlTag(m[1], 'pubDate'),
+      ...(summary ? { summary } : {}),
     });
     if (out.length >= limit) break;
   }
@@ -1740,15 +1750,19 @@ async function main() {
     ai_gadgets_news = await googleNews('("thiết bị AI" OR "kính thông minh AI" OR "robot AI" OR "loa AI" OR "đồ chơi AI" OR "nhà thông minh" OR "máy in 3D") when:14d', 'vi', 'VN', 'VN:vi', 10);
   } catch (e) { errors.push('Tin Thiết bị AI: ' + e.message); }
 
-  // Tin hiếm (Alpha chuỗi cung ứng, FDI, vĩ mô ngầm) & Đánh giá chuyên gia (Quỹ đầu tư, viện nghiên cứu, Wall Street)
+  // Tin hiếm (Alpha chuỗi cung ứng, FDI, vĩ mô ngầm), Báo chí Tinh Hoa (Tier-1 VN & Quốc tế) & Đánh giá chuyên gia
   let rare_expert_news = prev?.rare_expert_news || [];
   try {
-    const [vnExp, rareMacro, globalExp] = await Promise.allSettled([
+    const [vnExp, rareMacro, globalExp, vnTier1Press, globalTier1Press] = await Promise.allSettled([
       googleNews('("SSI Research" OR "Dragon Capital" OR "VinaCapital" OR "FiinGroup" OR "Cấn Văn Lực" OR "Savills" OR "CBRE" OR "Shark Phú" OR "chuyên gia nhận định" OR "báo cáo chiến lược") when:14d', 'vi', 'VN', 'VN:vi', 10),
       googleNews('("Vietnam FDI" OR "China plus one" OR "container freight" OR "central bank gold" OR "Fed liquidity" OR "Vietnam semiconductor" OR "Vietnam land law") when:14d', 'en', 'US', 'US:en', 8),
       googleNews('("Ray Dalio" OR "Howard Marks" OR "Goldman Sachs" OR "JPMorgan" OR "IMF Vietnam" OR "World Bank Vietnam" OR "BlackRock" OR "on-chain whale") when:14d', 'en', 'US', 'US:en', 8),
+      googleNews('(site:vneconomy.vn OR site:thesaigontimes.vn OR site:baodautu.vn OR site:vietstock.vn) ("lãi suất" OR "vĩ mô" OR "tỷ giá" OR "FDI" OR "đất đai" OR "chứng khoán" OR "giá vàng" OR "xuất khẩu" OR "chính sách") when:7d', 'vi', 'VN', 'VN:vi', 12),
+      googleNews('(site:reuters.com OR site:bloomberg.com OR site:asia.nikkei.com OR site:ft.com) (Vietnam OR "Federal Reserve" OR gold OR "supply chain" OR "electric vehicle" OR AI) when:7d', 'en', 'US', 'US:en', 10),
     ]);
     const list = [
+      ...(vnTier1Press.status === 'fulfilled' ? vnTier1Press.value : []).map((x) => ({ ...x, cat: 'policy', catLabel: '🏛️ Báo Tinh Hoa VN', rarity: 'elite', lang: 'vi' })),
+      ...(globalTier1Press.status === 'fulfilled' ? globalTier1Press.value : []).map((x) => ({ ...x, cat: 'policy', catLabel: '🌍 Báo Tinh Hoa QT', rarity: 'elite', lang: 'en' })),
       ...(vnExp.status === 'fulfilled' ? vnExp.value : []).map((x) => ({ ...x, cat: 'expert', catLabel: '🎓 Chuyên gia VN', rarity: 'expert', lang: 'vi' })),
       ...(rareMacro.status === 'fulfilled' ? rareMacro.value : []).map((x) => ({ ...x, cat: 'rare', catLabel: '💎 Tin hiếm Alpha', rarity: 'rare', lang: 'en' })),
       ...(globalExp.status === 'fulfilled' ? globalExp.value : []).map((x) => ({ ...x, cat: 'expert', catLabel: '🎓 Chuyên gia Toàn cầu', rarity: 'expert', lang: 'en' })),
