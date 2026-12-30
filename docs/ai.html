@@ -274,7 +274,8 @@
           <div class="field">
             <label for="aiProvider">Nhà cung cấp AI / Kênh Meta Muse (Không cần Fake IP)</label>
             <select id="aiProvider">
-              <option value="gemini">Google Gemini 3.5 Flash Lite (Miễn phí · Vision)</option>
+              <option value="gemini_helium">🚀 Google Gemini Helium (Mới nhất · Thông minh vượt trội · Free Tier + Vision)</option>
+              <option value="gemini">Google Gemini 3.5 Flash Lite (Miễn phí · Siêu nhanh · Vision)</option>
               <option value="muse_free">🔥 Meta Muse Ember 1.1 Free (Chính thức qua OpenRouter · Không Fake IP)</option>
               <option value="muse_spark">⚡ Meta Muse Spark 1.3 (Não gốc app Muse · Qua OpenRouter · 1M context)</option>
               <option value="muse_wonder">👑 Meta Muse Wonder (Mạnh nhất Meta · Qua OpenRouter · Tài chính/Chiến lược)</option>
@@ -663,7 +664,8 @@
     // ===== MODULE 1: AI COPILOT (API KEY HOẶC CHẾ ĐỘ PHÂN TÍCH TẠI MÁY) =====
     const AI_CFG_KEY = 'finradar_ai_cfg_v1';
     const PROVIDER_INFO = {
-      gemini: { fam: 'gemini', name: 'Gemini 3.5 Flash Lite', placeholder: 'Dán Gemini API Key (AIza...)…', hint: '🔑 Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (chỉ lưu trên máy anh).' },
+      gemini_helium: { fam: 'gemini', name: 'Gemini Helium (Mới nhất)', model: 'gemini-helium', placeholder: 'Dán Gemini API Key (AIza...)…', hint: '🚀 <b>Gemini Helium (<code>gemini-helium</code>)</b> — model thế hệ mới nhất của Google (1M context · Vision · suy luận sắc bén, hỗ trợ cả Free Tier). <b>Dùng chung đúng Gemini API Key (AIza...)</b> anh đã lưu — chỉ cần bấm Lưu Key là chạy!' },
+      gemini: { fam: 'gemini', name: 'Gemini 3.5 Flash Lite', model: 'gemini-3.5-flash-lite', placeholder: 'Dán Gemini API Key (AIza...)…', hint: '🔑 Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (chỉ lưu trên máy anh).' },
       muse_free: { fam: 'openrouter', name: 'Meta Muse Ember 1.1 (Free)', model: 'meta/muse-ember-1.1:free', fallback: 'openrouter/free', placeholder: 'Dán OpenRouter API Key (sk-or-v1-...)…', hint: '🔥 <b>Dùng não Meta Muse trực tiếp tại VN không cần Fake IP:</b> Tạo OpenRouter API Key miễn phí trong 30 giây tại <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> rồi dán vào (Meta phân phối chính thức dòng Muse trên OpenRouter).' },
       muse_spark: { fam: 'openrouter', name: 'Meta Muse Spark 1.3', model: 'meta/muse-spark-1.3', placeholder: 'Dán OpenRouter API Key (sk-or-v1-...)…', hint: '⚡ <b>Muse Spark 1.3</b> (model lõi của app Meta Muse, 1M context, hỗ trợ đọc ảnh Vision) qua đối tác API chính thức <a href="https://openrouter.ai/meta/muse-spark-1.3" target="_blank" rel="noopener">OpenRouter</a> — chạy thẳng tại VN không cần VPN/Fake IP (cần nạp sẵn chút credit OpenRouter).' },
       muse_wonder: { fam: 'openrouter', name: 'Meta Muse Wonder', model: 'meta/muse-wonder', placeholder: 'Dán OpenRouter API Key (sk-or-v1-...)…', hint: '👑 <b>Muse Wonder</b> (model mạnh nhất của Meta cho phân tích tài chính, chiến lược & tác vụ dài) qua <a href="https://openrouter.ai/meta/muse-wonder" target="_blank" rel="noopener">OpenRouter</a> — chạy thẳng tại VN không cần VPN/Fake IP.' },
@@ -886,7 +888,7 @@
         return (j?.models || [])
           .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini|gemma-3/i.test(m.name) && !/embedding|tts|imagen|veo|robotics|computer-use|audio|live/i.test(m.name))
           .map((m) => m.name.replace(/^models\//, ''))
-          .sort((a, b) => (/gemini/i.test(b) - /gemini/i.test(a)) || (/flash/i.test(b) - /flash/i.test(a)) || b.localeCompare(a));
+          .sort((a, b) => (/helium/i.test(b) - /helium/i.test(a)) || (/gemini/i.test(b) - /gemini/i.test(a)) || (/flash/i.test(b) - /flash/i.test(a)) || b.localeCompare(a));
       } catch {
         return [];
       }
@@ -895,13 +897,15 @@
     async function callLiveAi(userText, img = null, customSys = null, useHistory = true) {
       const sys = customSys || `Bạn là Trợ lý AI Cá Nhân cấp cao trong ứng dụng FinRadar Pro của anh Đức (tại Việt Nam). Xưng "em", gọi "anh". Trả lời tiếng Việt tự nhiên, sắc bén, thực chiến, ngắn gọn có gạch đầu dòng rõ ràng. Dữ liệu ngữ cảnh thực tế từ app của anh:\n${buildContextSummary()}`;
       const provider = aiCfg.provider || 'gemini';
+      const info = PROVIDER_INFO[provider] || PROVIDER_INFO.gemini;
       const key = getActiveKey(provider);
       if (!key) throw new Error('Chưa nhập API Key — anh bấm ⚙️ Cấu hình API Key phía trên nhé.');
-      if (provider === 'gemini') {
+      if (info.fam === 'gemini') {
         const userParts = [{ text: userText }];
         if (img) userParts.push({ inlineData: { mimeType: img.mime, data: img.base64 } });
         const baseContents = [...(useHistory ? chatHistory.slice(-6) : []), { role: 'user', parts: userParts }];
-        const candidates = [...new Set([activeGeminiModel, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'])];
+        const primaryMdl = info.model || 'gemini-3.5-flash-lite';
+        const candidates = [...new Set([primaryMdl, 'gemini-helium', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'])];
         let lastErr = 'Lỗi kết nối Gemini API';
         let discovered = false;
 
@@ -920,7 +924,8 @@
               activeGeminiModel = mdl;
               const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || 'Không có phản hồi.';
               if (useHistory) chatHistory.push({ role: 'user', parts: [{ text: userText }] }, { role: 'model', parts: [{ text: out }] });
-              return { text: out, label: `${mdl}${img ? ' Vision' : ''} · LIVE` };
+              const fbTag = mdl !== primaryMdl ? ' (Dự phòng)' : '';
+              return { text: out, label: `${mdl}${img ? ' Vision' : ''}${fbTag} · LIVE` };
             }
             lastErr = j?.error?.message || `HTTP ${r.status}`;
             const isAuthErr = /api key not valid|invalid api key|permission denied|unauthorized/i.test(lastErr) || r.status === 401 || r.status === 403;
@@ -943,7 +948,6 @@
         }
         throw new Error(lastErr);
       }
-      const info = PROVIDER_INFO[provider] || PROVIDER_INFO.openrouter;
       const isOR = info.fam === 'openrouter';
       const url = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
       const modelsToTry = isOR ? [...new Set([info.model || 'openrouter/free', ...(info.fallback ? [info.fallback] : [])])] : [info.model || 'gpt-4o-mini'];
