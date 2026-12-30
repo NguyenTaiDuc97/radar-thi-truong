@@ -288,8 +288,9 @@
             <label for="aiKey" id="aiKeyLabel">API Key cá nhân (chỉ lưu trong máy anh, không gửi đi đâu)</label>
             <input type="password" id="aiKey" placeholder="Dán API Key (Gemini hoặc OpenRouter)…" autocomplete="off">
           </div>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn primary" id="btnSaveKey">💾 Lưu Key</button>
+            <button type="button" class="btn" id="btnTestKey">🧪 Test Key</button>
             <button type="button" class="btn danger" id="btnDelKey">✕ Xóa</button>
           </div>
           <div id="aiKeyHint" style="grid-column:1 / -1;font-size:11.5px;color:var(--muted);line-height:1.5"></div>
@@ -673,17 +674,46 @@
       openrouter: { fam: 'openrouter', name: 'OpenRouter Free', model: 'openrouter/free', placeholder: 'Dán OpenRouter API Key (sk-or-v1-...)…', hint: '🔑 Lấy OpenRouter API Key miễn phí tại <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.' },
       openai: { fam: 'openai', name: 'OpenAI GPT-4o-mini', model: 'gpt-4o-mini', placeholder: 'Dán OpenAI API Key (sk-...)…', hint: '🔑 Lấy key tại <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>.' },
     };
-    let aiCfg = { provider: 'gemini', key: '', keys: {} };
+    let aiCfg = { provider: 'gemini_helium', key: '', keys: {} };
     try { aiCfg = Object.assign(aiCfg, JSON.parse(localStorage.getItem(AI_CFG_KEY) || '{}')); } catch {}
     if (!aiCfg.keys) aiCfg.keys = {};
-    if (aiCfg.key && !aiCfg.keys[(PROVIDER_INFO[aiCfg.provider] || PROVIDER_INFO.gemini).fam]) {
-      aiCfg.keys[(PROVIDER_INFO[aiCfg.provider] || PROVIDER_INFO.gemini).fam] = aiCfg.key;
+    if (aiCfg.key) {
+      const legacyFam = /^AIza/i.test(aiCfg.key) ? 'gemini' : /^sk-or-/i.test(aiCfg.key) ? 'openrouter' : /^sk-/i.test(aiCfg.key) ? 'openai' : (PROVIDER_INFO[aiCfg.provider] || PROVIDER_INFO.gemini).fam;
+      if (!aiCfg.keys[legacyFam]) aiCfg.keys[legacyFam] = aiCfg.key;
     }
-    $('#aiProvider').value = PROVIDER_INFO[aiCfg.provider] ? aiCfg.provider : 'gemini';
+    // Tự động sửa lỗi lưu nhầm Key giữa Gemini (AIza...) và OpenRouter (sk-or-...) từ các phiên cũ
+    let cfgHealed = false;
+    for (const fam of ['gemini', 'openrouter', 'openai']) {
+      const v = String(aiCfg.keys[fam] || '').trim();
+      if (!v) continue;
+      if (fam !== 'gemini' && /^AIza/i.test(v)) {
+        if (!aiCfg.keys.gemini) aiCfg.keys.gemini = v;
+        delete aiCfg.keys[fam];
+        cfgHealed = true;
+      } else if (fam !== 'openrouter' && /^sk-or-/i.test(v)) {
+        if (!aiCfg.keys.openrouter) aiCfg.keys.openrouter = v;
+        delete aiCfg.keys[fam];
+        cfgHealed = true;
+      }
+    }
+    const curFam = (PROVIDER_INFO[aiCfg.provider] || PROVIDER_INFO.gemini).fam;
+    if (!aiCfg.keys[curFam] && aiCfg.keys.gemini) {
+      aiCfg.provider = 'gemini_helium';
+      aiCfg.key = aiCfg.keys.gemini;
+      cfgHealed = true;
+    }
+    if (cfgHealed) { try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch {} }
+    $('#aiProvider').value = PROVIDER_INFO[aiCfg.provider] ? aiCfg.provider : 'gemini_helium';
 
     function getActiveKey(prov = aiCfg.provider) {
       const fam = (PROVIDER_INFO[prov] || PROVIDER_INFO.gemini).fam;
-      return (aiCfg.keys?.[fam] || (prov === aiCfg.provider ? aiCfg.key : '') || '').trim();
+      const stored = String(aiCfg.keys?.[fam] || '').trim();
+      if (stored) return stored;
+      const legacy = String(prov === aiCfg.provider ? aiCfg.key : '').trim();
+      if (!legacy) return '';
+      if (fam === 'gemini' && /^sk-/i.test(legacy)) return '';
+      if (fam === 'openrouter' && /^AIza/i.test(legacy)) return '';
+      return legacy;
     }
     function syncProviderDrawer() {
       const prov = $('#aiProvider').value;
@@ -705,7 +735,18 @@
     }
     syncProviderDrawer();
     syncAiModeBadge();
-    $('#aiProvider').onchange = syncProviderDrawer;
+    $('#aiProvider').onchange = () => {
+      syncProviderDrawer();
+      const prov = $('#aiProvider').value;
+      const k = getActiveKey(prov);
+      if (k) {
+        aiCfg.provider = prov;
+        aiCfg.key = k;
+        try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch {}
+        syncAiModeBadge();
+        showToast(`⚡ Đã chuyển sang ${PROVIDER_INFO[prov].name}!`);
+      }
+    };
 
     $('#btnToggleApi').onclick = () => { $('#apiDrawer').hidden = !$('#apiDrawer').hidden; syncProviderDrawer(); };
     $('#btnSaveKey').onclick = () => {
@@ -729,6 +770,29 @@
       syncAiModeBadge();
       $('#apiDrawer').hidden = true;
       showToast(k ? `Đã lưu & kích hoạt ${PROVIDER_INFO[prov].name} an toàn trên máy anh!` : 'Đã chuyển về chế độ không cần Key');
+    };
+    $('#btnTestKey').onclick = async () => {
+      const prov = $('#aiProvider').value;
+      const fam = (PROVIDER_INFO[prov] || PROVIDER_INFO.gemini).fam;
+      const k = $('#aiKey').value.trim();
+      if (!k) { showToast('Anh dán API Key vào ô trước khi bấm Test nhé!'); return; }
+      if (fam === 'openrouter' && /^AIza/i.test(k)) { showToast('⚠️ Đây là Key Gemini (AIza...) — hãy chọn Google Gemini Helium hoặc 3.5 Flash Lite!'); return; }
+      if (fam === 'gemini' && /^sk-/i.test(k)) { showToast('⚠️ Đây là Key OpenRouter/OpenAI (sk-...) — hãy chọn kênh Meta Muse / OpenRouter!'); return; }
+      aiCfg.provider = prov;
+      aiCfg.key = k;
+      aiCfg.keys = { ...(aiCfg.keys || {}), [fam]: k };
+      try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch {}
+      syncAiModeBadge();
+      const b = $('#btnTestKey');
+      b.disabled = true; b.textContent = '⏳ Đang test…';
+      try {
+        const r = await callLiveAi('Trả lời đúng 1 câu ngắn: Kết nối thành công!', null, 'Trả lời cực ngắn bằng tiếng Việt.', false);
+        showToast(`✅ Kết nối mượt với ${r.label}!`);
+      } catch (e) {
+        showToast(`❌ Lỗi kết nối: ${e.message}`);
+      } finally {
+        b.disabled = false; b.textContent = '🧪 Test Key';
+      }
     };
     $('#btnDelKey').onclick = () => {
       const prov = $('#aiProvider').value;
@@ -928,8 +992,8 @@
               return { text: out, label: `${mdl}${img ? ' Vision' : ''}${fbTag} · LIVE` };
             }
             lastErr = j?.error?.message || `HTTP ${r.status}`;
-            const isAuthErr = /api key not valid|invalid api key|permission denied|unauthorized/i.test(lastErr) || r.status === 401 || r.status === 403;
-            if (isAuthErr) throw new Error('API Key Gemini không hợp lệ hoặc đã bị thu hồi — anh kiểm tra lại ở nút ⚙️ Cấu hình API Key.');
+            const isBadKey = /api key not valid|api_key_invalid|invalid api key/i.test(lastErr) || r.status === 401;
+            if (isBadKey) throw new Error(`API Key Gemini không hợp lệ hoặc đã bị thu hồi (${lastErr}) — anh tạo key mới tại aistudio.google.com/apikey rồi dán vào ⚙️ Cấu hình API Key.`);
             const isTransient = r.status === 503 || r.status === 500 || /high demand|overloaded|temporarily unavailable|try again later/i.test(lastErr);
             // Nếu máy chủ model đang quá tải tạm thời (503), thử lại 1 nhịp rồi tự chuyển sang model dự phòng
             if (isTransient && attempt === 0) {
@@ -939,16 +1003,19 @@
             break;
           }
 
-          // Nếu model hiện tại bận/quá tải/ngừng hỗ trợ → tự hỏi Google danh sách model khác đang rảnh cho key này
+          // Nếu model hiện tại bận/quá tải/ngừng hỗ trợ/chưa mở quyền (403/404) → tự hỏi Google danh sách model khác đang rảnh cho key này
           if (!discovered) {
             discovered = true;
             const extra = await discoverGeminiModels(key);
             for (const m of extra) if (!candidates.includes(m)) candidates.push(m);
           }
         }
-        throw new Error(lastErr);
+        throw new Error(`Gemini (${lastErr}) — anh kiểm tra lại Key ở ⚙️ Cấu hình API Key.`);
       }
       const isOR = info.fam === 'openrouter';
+      if (isOR && /^AIza/i.test(key)) {
+        throw new Error(`Đang chọn kênh ${info.name} (cần Key sk-or-v1-...) nhưng ô Key lại là Key Gemini (AIza...) — anh mở ⚙️ Cấu hình API Key chọn Google Gemini Helium nhé!`);
+      }
       const url = isOR ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
       const modelsToTry = isOR ? [...new Set([info.model || 'openrouter/free', ...(info.fallback ? [info.fallback] : [])])] : [info.model || 'gpt-4o-mini'];
       const userContent = img
@@ -974,7 +1041,7 @@
           return { text: out, label: `${info.name}${mdl !== info.model ? ' (Dự phòng)' : ''} · LIVE` };
         }
         lastErr = j?.error?.message || `HTTP ${r.status}`;
-        if (r.status === 401 || r.status === 403) throw new Error('API Key không hợp lệ hoặc đã hết hạn — anh kiểm tra lại ở ⚙️ Cấu hình API Key.');
+        if (r.status === 401 || r.status === 403) throw new Error(`${info.name}: API Key không hợp lệ hoặc chưa nạp credit (${lastErr}) — anh kiểm tra lại ở ⚙️ Cấu hình API Key.`);
       }
       throw new Error(lastErr);
     }
