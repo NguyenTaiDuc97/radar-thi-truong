@@ -1952,24 +1952,25 @@ function init() {
   bindGlobalInteractions();
   bindChartModal();
 
-  // Render tất cả các khối lần đầu
-  renderTopTiles();
-  renderWatchlist();
-  renderOverviewPortfolio();
-  renderPortfolio();
-  renderCompareChart();
-  renderMacroFx();
-  renderCommodities();
-  renderVnStocks();
-  renderEvAi();
-  renderCrypto();
-  renderOverviewExtra();
-  renderKw(hasVel);
-  renderTrends();
-  renderEcomInsights();
-  renderEcomNews();
-  renderAiHardwareRadar();
-  renderKidsWholesaleRadar();
+  // Render tất cả các khối lần đầu (cô lập lỗi từng khối để không bao giờ trắng phần dưới)
+  const safeRun = (name, fn) => { try { fn(); } catch (err) { console.error('[FinRadar init]', name, err); } };
+  safeRun('topTiles', renderTopTiles);
+  safeRun('watchlist', renderWatchlist);
+  safeRun('overviewPortfolio', renderOverviewPortfolio);
+  safeRun('portfolio', renderPortfolio);
+  safeRun('compareChart', renderCompareChart);
+  safeRun('macroFx', renderMacroFx);
+  safeRun('commodities', renderCommodities);
+  safeRun('vnStocks', renderVnStocks);
+  safeRun('evAi', renderEvAi);
+  safeRun('crypto', renderCrypto);
+  safeRun('overviewExtra', renderOverviewExtra);
+  safeRun('kw', () => renderKw(hasVel));
+  safeRun('trends', renderTrends);
+  safeRun('ecomInsights', renderEcomInsights);
+  safeRun('ecomNews', renderEcomNews);
+  safeRun('aiHardware', renderAiHardwareRadar);
+  safeRun('kidsWholesale', renderKidsWholesaleRadar);
 
   const cats = [...new Set((D.keywords || []).map((k) => k.category))];
   if (state.cat && !cats.includes(state.cat)) state.cat = '';
@@ -8609,7 +8610,13 @@ function toggleTheme() {
   if (b) b.innerHTML = next === 'dark' ? SVG_SUN : SVG_MOON;
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swReloaded) return;
+    swReloaded = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then((reg) => { reg.update?.().catch(() => {}); }).catch(() => {});
 }
 
 // ========== POPUP BIỂU ĐỒ NẾN TRADINGVIEW ==========

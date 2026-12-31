@@ -1,5 +1,5 @@
-// Serve cached pages immediately when available, refresh them in the background, and fall back offline.
-const CACHE = 'radar-tt-v58';
+// Serve fresh HTML first when online (avoid stale PWA cache on iOS), falling back to cache offline.
+const CACHE = 'radar-tt-v59';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png']).catch(() => {})));
@@ -13,19 +13,15 @@ self.addEventListener('fetch', (e) => {
   if (u.origin !== location.origin || u.pathname.endsWith('data.json')) return;
   const isDoc = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   if (isDoc) {
-    const cachedPage = caches.match(e.request);
-    const freshPage = fetch(new Request(e.request.url, { cache: 'no-cache' })).then(async (r) => {
-      if (r.ok) await caches.open(CACHE).then((c) => c.put(e.request, r.clone()));
-      return r;
-    });
-    e.waitUntil(freshPage.then(() => {}).catch(() => {}));
     e.respondWith((async () => {
-      const cached = await cachedPage;
-      if (cached) {
-        freshPage.catch(() => {});
-        return cached;
-      }
-      return freshPage.catch(() => caches.match(e.request));
+      try {
+        const fresh = await fetch(new Request(e.request.url, { cache: 'no-cache' }));
+        if (fresh && fresh.ok) {
+          caches.open(CACHE).then((c) => c.put(e.request, fresh.clone())).catch(() => {});
+          return fresh;
+        }
+      } catch {}
+      return (await caches.match(e.request)) || fetch(e.request);
     })());
     return;
   }
