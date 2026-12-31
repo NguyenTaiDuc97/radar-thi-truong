@@ -2465,17 +2465,38 @@ function scorePressArticle(n) {
   const tierLabel = score >= 82 ? 'TINH HOA' : score >= 72 ? 'CHẤT LƯỢNG' : 'THAM KHẢO';
   return { score, tier, tierLabel, reasons };
 }
+function scrubPressSummary(raw, title = '') {
+  if (!raw) return '';
+  let s = String(raw);
+  // Giải mã HTML entity 2 lần trước khi xóa thẻ (fix triệt để Google News RSS &lt;a href=...&gt;)
+  for (let i = 0; i < 2; i++) {
+    s = s.replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&nbsp;/gi, ' ');
+  }
+  s = s
+    .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (m) => (/news\.google\.com|https?:\/\//i.test(m) ? ' ' : m.replace(/<[^>]+>/g, ' ')))
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\bhref\s*=\s*["']?[^\s"'>]+["']?/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!s || s.length < 35 || /<a\b|href=|news\.google\.com/i.test(s)) return '';
+  if (title && pressFold(s).startsWith(pressFold(title).slice(0, 32)) && s.length < title.length + 45) return '';
+  return s.length > 220 ? s.slice(0, 217).trim() + '…' : s;
+}
+
 function curatePressFeed(rawItems) {
   let noiseDropped = 0, dupMerged = 0;
   const kept = [];
   const exactSeen = new Set();
-  for (const item of rawItems) {
-    const rawTitle = (item.title || '').trim();
+  for (const rawItem of rawItems) {
+    const rawTitle = (rawItem.title || '').trim();
     if (!rawTitle || rawTitle.length < 18) { noiseDropped++; continue; }
     if (PRESS_NOISE_RE.test(rawTitle)) { noiseDropped++; continue; }
     const exactKey = pressFold(rawTitle).slice(0, 72);
     if (exactSeen.has(exactKey)) { dupMerged++; continue; }
     exactSeen.add(exactKey);
+    const cleanSum = scrubPressSummary(rawItem.summary || '', rawTitle);
+    const item = { ...rawItem, summary: cleanSum };
     const ts = Date.parse(item.date || '') || (typeof item.date === 'number' ? item.date : 0);
     const sc = scorePressArticle(item);
     const toks = tokenizeHeadline(item.title_vi || rawTitle);
@@ -2595,6 +2616,97 @@ function analyzeNewsExpertTake(n) {
   };
 }
 
+function buildLivePressContextLine() {
+  if (!D) return '';
+  const bits = [];
+  const wg = D.commodities?.world_gold?.price_usd;
+  const sjc = D.commodities?.vn_gold?.sjc?.sell_vnd;
+  const vni = D.vn_stocks?.indices?.find((x) => x.symbol === 'VNINDEX')?.value;
+  const btc = D.crypto?.btc?.price_usd;
+  const dxy = D.macro_fx?.indices?.find((x) => x.symbol === 'DXY')?.value;
+  if (wg) bits.push(`Vàng TG $${Math.round(wg).toLocaleString('en-US')}`);
+  if (sjc) bits.push(`SJC ${(sjc / 1e6).toFixed(1)} tr`);
+  if (vni) bits.push(`VN-Index ${vni.toFixed(0)}`);
+  if (btc) bits.push(`BTC $${Math.round(btc).toLocaleString('en-US')}`);
+  if (dxy) bits.push(`DXY ${dxy.toFixed(1)}`);
+  return bits.join(' · ');
+}
+
+function formatReaderAiMd(txt) {
+  return esc(txt || '')
+    .replace(/\*\*([^*]+)\*\*/g, '<b style="color:var(--ink)">$1</b>')
+    .replace(/^\s*[-•]\s+(.+)$/gm, '<div style="margin:4px 0;padding-left:10px;border-left:2px solid var(--accent)">$1</div>')
+    .replace(/\n{2,}/g, '<div style="height:8px"></div>')
+    .replace(/\n/g, '<br>');
+}
+
+async function fetchInAppAiPressSummary(item) {
+  const cacheKey = 'finradar_pr_sum_' + pressFold(item.title || '').slice(0, 48);
+  try {
+    const cached = sessionStorage.getItem(cacheKey);
+    if (cached) return { ok: true, text: cached, cached: true };
+  } catch {}
+  let cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem('finradar_ai_cfg_v1') || '{}'); } catch {}
+  const gemKey = String(cfg?.keys?.gemini || (/^AIza/i.test(cfg?.key || '') ? cfg.key : '')).trim();
+  const orKey = String(cfg?.keys?.openrouter || (/^sk-or-/i.test(cfg?.key || '') ? cfg.key : '')).trim();
+  if (!gemKey && !orKey) return { ok: false, noKey: true };
+
+  const mktLine = buildLivePressContextLine();
+  const titleShow = getCachedVi(item.title, item.title_vi) || item.title;
+  const prompt = `Bạn là biên tập viên kinh tế cấp cao của FinRadar Pro. Hãy viết BẢN TÓM TẮT ĐỌC NHANH bằng tiếng Việt tự nhiên, súc tích để người đọc nắm trọn bài báo mà KHÔNG CẦN bấm vào trang báo gốc.
+- Tiêu đề: ${titleShow}
+- Tiêu đề gốc: ${item.title}
+- Nguồn: ${item.source || 'Báo chí Tinh Hoa'} (${relDate(item.date) || 'Hôm nay'})
+- Sapo: ${item.summary || '(không có sapo)'}
+- Số liệu thị trường hiện tại trên app: ${mktLine || 'Đang cập nhật'}
+
+Trình bày đúng 4 gạch đầu dòng ngắn gọn (mỗi gạch 1–2 câu, không bịa số ngoài dữ kiện):
+- **Chuyện gì đang xảy ra:** ...
+- **Vì sao tin này quan trọng:** ...
+- **Tác động tới tiền của anh (Vàng · CKVN · BĐS · Crypto · Kinh doanh VN):** ...
+- **Gợi ý hành động / Điểm cần cảnh giác:** ...`;
+
+  if (gemKey) {
+    const models = cfg.provider === 'gemini_helium'
+      ? ['gemini-helium', 'gemini-3.5-flash-lite', 'gemini-2.5-flash']
+      : ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-2.5-flash'];
+    for (const mdl of models) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(gemKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const out = j?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('').trim();
+          if (out) {
+            try { sessionStorage.setItem(cacheKey, out); } catch {}
+            return { ok: true, text: out, model: mdl };
+          }
+        }
+      } catch {}
+    }
+  }
+  if (orKey) {
+    try {
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${orKey}`, 'HTTP-Referer': location.origin || 'https://nguyentaiduc97.github.io', 'X-Title': 'FinRadar Pro' },
+        body: JSON.stringify({ model: 'meta/muse-ember-1.1:free', messages: [{ role: 'user', content: prompt }] }),
+      });
+      const j = await r.json().catch(() => ({}));
+      const out = j?.choices?.[0]?.message?.content?.trim();
+      if (r.ok && out) {
+        try { sessionStorage.setItem(cacheKey, out); } catch {}
+        return { ok: true, text: out, model: 'Meta Muse' };
+      }
+    } catch {}
+  }
+  return { ok: false };
+}
+
 function closePressReader() {
   const m = $('#pressReaderModal');
   if (m) m.hidden = true;
@@ -2619,12 +2731,13 @@ function openPressReader(item) {
     saveBtn.textContent = saved ? '🔖 Đã lưu' : '🔖 Lưu';
     saveBtn.classList.toggle('saved', saved);
   }
-  const sapoText = (item.summary || '').trim();
+  const sapoText = scrubPressSummary(item.summary || '', item.title);
   const sapoVi = sapoText ? getCachedVi(sapoText, '') : '';
   const sapoNeedTr = Boolean(sapoText && needsViTr(sapoText) && !sapoVi);
+  const mktLine = buildLivePressContextLine();
   body.innerHTML = `
     <h2 class="reader-title"${needTr ? ` data-tr-orig="${esc(item.title)}"` : ''}>${esc(titleShow)}</h2>
-    ${(titleVi || needTr) ? `<div style="font:400 12px/1.45 var(--font-sans);color:var(--muted);margin:-4px 0 10px"><i>Tiêu đề gốc: ${esc(item.title)}</i></div>` : ''}
+    ${(titleVi || needTr) ? `<div style="font:400 12px/1.45 var(--font-sans);color:var(--muted);margin:-4px 0 10px"><i>Bản gốc: ${esc(item.title)}</i></div>` : ''}
     <div class="reader-meta-row">
       <span class="score-pill ${scoreCls}">★ ${item.score || 80}/100 · ${esc(item.tierLabel || 'TINH HOA')}</span>
       <span class="tag ${item.cat === 'policy' ? 'policy' : item.cat === 'rare' ? 'rare' : item.cat === 'expert' ? 'expert' : ''}">${esc(item.catLabel || 'Báo chí')}</span>
@@ -2632,21 +2745,50 @@ function openPressReader(item) {
       <span>${relDate(item.date) || ''}</span>
       ${item.dupCount ? `<span class="tag up">🔥 ${item.dupCount + 1} tòa soạn cùng đưa</span>` : ''}
     </div>
-    ${sapoText ? `<div class="reader-sapo"><div style="font:700 10.5px/1.2 var(--font-mono);text-transform:uppercase;color:var(--accent);margin-bottom:5px">📌 Tóm tắt nội dung cốt lõi (Sapo báo gốc)</div><div${sapoNeedTr ? ` data-tr-orig="${esc(sapoText)}"` : ''}>${esc(sapoVi || sapoText)}</div></div>` : ''}
-    ${(item.reasons && item.reasons.length) ? `<div style="font:500 11.5px/1.5 var(--font-sans);color:var(--muted);margin-bottom:10px"><b>Vì sao bài này được FinRadar chọn lọc:</b> ${item.reasons.map((r) => `✓ ${esc(r)}`).join(' · ')}</div>` : ''}
+    ${sapoText ? `<div class="reader-sapo"><div style="font:700 10.5px/1.2 var(--font-mono);text-transform:uppercase;color:var(--accent);margin-bottom:5px">📌 Tóm tắt nội dung từ tòa soạn</div><div${sapoNeedTr ? ` data-tr-orig="${esc(sapoText)}"` : ''}>${esc(sapoVi || sapoText)}</div></div>` : ''}
+    <div id="prAiBriefBox" class="reader-sapo" style="border-left-color:var(--up);background:color-mix(in srgb,var(--up) 6%,var(--panel-2))">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+        <span style="font:700 10.5px/1.2 var(--font-mono);text-transform:uppercase;color:var(--up)">✨ Bản Tóm Tắt Đọc Nhanh (Không cần mở trang báo gốc)</span>
+        <span id="prAiBriefTag" style="font:500 10px/1.2 var(--font-mono);color:var(--muted)">Đang tổng hợp…</span>
+      </div>
+      <div id="prAiBriefBody" style="font-family:var(--font-sans);font-size:13.5px;line-height:1.62;color:var(--ink-2)">⏳ Đang chắt lọc 4 ý cốt lõi cho anh đọc ngay tại đây…</div>
+    </div>
     <div class="reader-lens-grid">
       <div class="reader-lens"><b>1. Bản chất sự kiện</b>${esc(ex.essence)}</div>
       <div class="reader-lens"><b>2. Tác động tới tiền của anh</b>${esc(ex.impact)}</div>
-      <div class="reader-lens"><b>3. Điểm cần kiểm chứng / Hành động</b>${esc(ex.action)}</div>
+      <div class="reader-lens"><b>3. Hành động / Kiểm chứng</b>${esc(ex.action)}</div>
     </div>
+    ${mktLine ? `<div style="font:500 11.5px/1.5 var(--font-mono);color:var(--muted);margin-top:6px">📊 Đối chiếu số liệu LIVE lúc đọc: ${esc(mktLine)}</div>` : ''}
     <div class="reader-cta-row">
       <button type="button" class="btn-sm btn-primary" id="prBtnShark">🦈 Shark Phú soi kèo tin này</button>
-      <button type="button" class="btn-sm" id="prBtnAiSum">🤖 AI tóm tắt 3 ý &amp; giải thích dễ hiểu</button>
-      ${item.url ? `<a class="btn-sm" href="${esc(item.url)}" target="_blank" rel="noopener" style="text-decoration:none">↗ Mở bài gốc đầy đủ</a>` : ''}
+      <button type="button" class="btn-sm" id="prBtnAiSum">🤖 Hỏi sâu thêm với Trợ lý AI</button>
+      ${item.url ? `<a class="btn-sm" href="${esc(item.url)}" target="_blank" rel="noopener" style="text-decoration:none;opacity:.75">↗ Nguồn gốc</a>` : ''}
     </div>
   `;
   modal.hidden = false;
   autoTranslateContainer(body);
+
+  // Tự động tổng hợp bản tóm tắt đọc nhanh ngay trong popup (không phải mở web báo gốc)
+  const reqItem = item;
+  fetchInAppAiPressSummary(item).then((res) => {
+    if (pressState.activeItem !== reqItem || modal.hidden) return;
+    const bEl = $('#prAiBriefBody'), tEl = $('#prAiBriefTag');
+    if (!bEl) return;
+    if (res.ok) {
+      bEl.innerHTML = formatReaderAiMd(res.text);
+      if (tEl) tEl.textContent = res.cached ? '⚡ Đã lưu sẵn' : `✓ ${res.model || 'AI LIVE'}`;
+    } else {
+      const localSummary = [
+        `- **Chuyện gì đang xảy ra:** ${titleShow}${sapoVi || sapoText ? ' — ' + (sapoVi || sapoText) : '.'}`,
+        `- **Ý nghĩa cốt lõi (${ex.sig}):** ${ex.essence}`,
+        `- **Ảnh hưởng tới danh mục của anh:** ${ex.impact}`,
+        `- **Việc nên làm ngay:** ${ex.action}`,
+      ].join('\n');
+      bEl.innerHTML = formatReaderAiMd(localSummary) + (res.noKey ? `<div style="margin-top:8px;font-size:11.5px;color:var(--muted)">💡 <i>Gắn Gemini API Key miễn phí bên trang <a href="./ai.html" style="color:var(--accent)">Trợ lý AI</a> để AI tự viết bản tóm tắt chi tiết hơn cho mọi bài báo.</i></div>` : '');
+      if (tEl) tEl.textContent = '✓ Tóm tắt tại máy';
+    }
+  });
+
   if (!modal._bound) {
     modal._bound = true;
     $('#prModalClose').onclick = closePressReader;
@@ -2674,8 +2816,8 @@ function openPressReader(item) {
     if (!it) return;
     localStorage.setItem('finradar_sp_prefill', JSON.stringify({
       topic: `Đánh giá tác động của bài báo: "${it.title_vi || it.title}" tới đầu tư & kinh doanh tại VN`,
-      context: `Nguồn: ${it.source || 'Báo chí Tinh Hoa'} (Điểm Tinh Hoa ${it.score || 80}/100). Tóm tắt: ${it.summary || 'Đọc theo tiêu đề & dữ kiện gốc.'}`,
-      data: `Tiêu đề gốc: ${it.title}\nLink: ${it.url || '—'}\nNgày: ${it.date || 'Hôm nay'}`,
+      context: `Nguồn: ${it.source || 'Báo chí Tinh Hoa'} (Điểm Tinh Hoa ${it.score || 80}/100). Tóm tắt: ${scrubPressSummary(it.summary || '', it.title) || 'Đọc theo tiêu đề & dữ kiện gốc.'}`,
+      data: `Tiêu đề gốc: ${it.title}\nNgày: ${it.date || 'Hôm nay'}`,
       goal: 'Ra quyết định (Nên làm / Chưa nên làm / Làm thử quy mô nhỏ)',
       limits: 'Tách rõ tin nhiễu với xu hướng dòng tiền thật, bảo toàn vốn trước.',
       horizon: '1 năm',
@@ -2685,7 +2827,7 @@ function openPressReader(item) {
   $('#prBtnAiSum').onclick = () => {
     const it = pressState.activeItem;
     if (!it) return;
-    const prompt = `Hãy đóng vai biên tập viên kinh tế cấp cao, tóm tắt và phân tích dễ hiểu bằng tiếng Việt (3 gạch đầu dòng ngắn gọn + 1 hành động thực tế cho nhà đầu tư/người kinh doanh cá nhân tại Việt Nam) cho bài báo sau:\n- Tiêu đề: ${it.title_vi || it.title}\n- Nguồn: ${it.source || 'Báo chí'}\n- Sapo: ${it.summary || '(không có sapo)'}\n- Link: ${it.url || '—'}\nNói thẳng vào bản chất, không lan man.`;
+    const prompt = `Hãy đóng vai biên tập viên kinh tế cấp cao, tóm tắt và phân tích dễ hiểu bằng tiếng Việt (3 gạch đầu dòng ngắn gọn + 1 hành động thực tế cho nhà đầu tư/người kinh doanh cá nhân tại Việt Nam) cho bài báo sau:\n- Tiêu đề: ${it.title_vi || it.title}\n- Nguồn: ${it.source || 'Báo chí'}\n- Sapo: ${scrubPressSummary(it.summary || '', it.title) || '(không có sapo)'}\nNói thẳng vào bản chất, không lan man.`;
     localStorage.setItem('finradar_copilot_prefill', prompt);
     location.href = './ai.html#copilot';
   };
@@ -2731,7 +2873,7 @@ function renderPressDigest(stats) {
           </div>
           <div class="pd-item-title"${needTr ? ` data-tr-orig="${esc(p.title)}"` : ''}>${esc(pVi || p.title)}</div>
           <div class="pd-item-why">${esc(p.summary ? p.summary.slice(0, 95) + (p.summary.length > 95 ? '…' : '') : ex.note)}</div>
-          <div style="font:500 10.5px/1.2 var(--font-mono);color:var(--muted)">${esc(p.source || '')}${p.dupCount ? ` · +${p.dupCount} báo cùng đưa` : ''} · 📖 Bấm đọc nhanh</div>
+          <div style="font:500 10.5px/1.2 var(--font-mono);color:var(--muted)">${esc(p.source || '')}${p.dupCount ? ` · +${p.dupCount} báo cùng đưa` : ''} · 📖 Bấm đọc tóm tắt ngay</div>
         </button>`;
       }).join('') : '<div class="meta">Đang tổng hợp 5 tin tinh hoa nhất từ các tờ báo kinh tế hạng A…</div>'}
     </div>
@@ -2820,7 +2962,7 @@ function renderLiveNews() {
   renderPressDigest(stats);
 
   let pool = live.newsCat === 'saved'
-    ? savedList.map((x) => ({ ...x, ...scorePressArticle(x), ts: Date.parse(x.date || '') || x.savedAt || 0, dupCount: 0 }))
+    ? savedList.map((x) => ({ ...x, summary: scrubPressSummary(x.summary || '', x.title), ...scorePressArticle(x), ts: Date.parse(x.date || '') || x.savedAt || 0, dupCount: 0 }))
     : (live.newsCat === 'all' ? stats.curated : stats.curated.filter((x) => x.cat === live.newsCat));
 
   if (live.newsCat !== 'saved' && pressState.eliteOnly) {
@@ -2836,7 +2978,8 @@ function renderLiveNews() {
   if (stampEl) stampEl.textContent = live.newsAt ? `– chắt lọc LIVE lúc ${hms(live.newsAt)}` : '– tự cập nhật & lọc tinh hoa mỗi 90 giây';
   listEl.innerHTML = shown.length ? shown.map((n, idx) => {
     const isFresh = n.ts > 0 && (Date.now() - n.ts) < 3 * 3600e3;
-    const tr = renderTranslatableBlock(n.title, n.url, '', n.title_vi, false);
+    const titleVi = getCachedVi(n.title, n.title_vi);
+    const needTr = needsViTr(n.title) && !titleVi;
     const ex = analyzeNewsExpertTake(n);
     const tagCls = n.cat === 'policy' ? 'policy' : n.cat === 'rare' ? 'rare' : n.cat === 'expert' ? 'expert' : (n.cat === 'crypto' || n.cat === 're') ? 'btc' : n.cat === 'ev' ? 'ai' : '';
     const saved = isPressSaved(n.url);
@@ -2851,21 +2994,19 @@ function renderLiveNews() {
           ${n.dupCount ? `<span class="tag" title="Đã tự động gộp ${n.dupCount} bài trùng nội dung từ báo khác">+${n.dupCount} báo cùng đưa</span>` : ''}
         </div>
         <div class="lnews-actions">
-          <button type="button" class="btn-press-act" data-read-news="${idx}" title="Mở Phòng Đọc Tinh Hoa không quảng cáo">📖 Đọc nhanh</button>
+          <button type="button" class="btn-press-act" data-read-news="${idx}" title="Đọc bản tóm tắt đầy đủ ngay trong app">📖 Đọc tóm tắt</button>
           <button type="button" class="btn-press-act ${saved ? 'saved' : ''}" data-save-news="${idx}" title="Lưu vào danh sách đọc sau">${saved ? '🔖 Đã lưu' : '🔖 Lưu'}</button>
         </div>
       </div>
-      ${tr.linkHtml}
-      ${tr.extraHtml}
+      <a href="#read-${idx}" data-read-news="${idx}"${needTr ? ` data-tr-orig="${esc(n.title)}"` : ''} style="cursor:pointer">${esc(titleVi || n.title)}</a>
       ${n.summary ? `<p class="lnews-sapo"${sapoNeedTr ? ` data-tr-orig="${esc(n.summary)}"` : ''}>${esc(sapoVi || n.summary)}</p>` : ''}
       <div class="lnews-expert-note">
         <div><b>${ex.sig}:</b> ${ex.note}</div>
         <button type="button" class="btn-soi-news" data-soi-news="${idx}" title="Gửi tin này sang Cố vấn Hệ Tư Duy Shark Phú phân tích sâu">🦈 Soi sâu</button>
       </div>
       <div class="meta">
-        ${tr.isTranslated ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
+        ${titleVi ? '<span class="tr-badge">🇻🇳 Đã dịch</span>' : ''}
         ${esc(n.source || '')}${n.source && n.date ? ' · ' : ''}${relDate(n.date)}
-        ${tr.origBtnHtml}
       </div>
     </div>`;
   }).join('') : `<div class="empty">${live.newsCat === 'saved' ? 'Anh chưa lưu bài báo nào. Bấm nút 🔖 Lưu ở bất kỳ bài hay nào để đọc lại sau nhé!' : 'Không tìm thấy bài báo khớp bộ lọc — thử tắt "Chỉ xem Tinh Hoa" hoặc đổi từ khóa tìm kiếm.'}</div>`;
@@ -2873,9 +3014,10 @@ function renderLiveNews() {
   if (!listEl._soiBound) {
     listEl._soiBound = true;
     listEl.addEventListener('click', (e) => {
-      const readBtn = e.target.closest('button[data-read-news]');
-      if (readBtn) {
-        const item = (listEl._shown || [])[Number(readBtn.dataset.readNews)];
+      const readEl = e.target.closest('[data-read-news]');
+      if (readEl) {
+        e.preventDefault();
+        const item = (listEl._shown || [])[Number(readEl.dataset.readNews)];
         if (item) openPressReader(item);
         return;
       }
@@ -2893,7 +3035,7 @@ function renderLiveNews() {
       localStorage.setItem('finradar_sp_prefill', JSON.stringify({
         topic: `Đánh giá tác động của tin tức: "${titleTxt}" tới danh mục đầu tư & kinh doanh tại Việt Nam`,
         context: `Nguồn tin: ${item.source || 'Thị trường'} (${item.catLabel || 'Chiến lược'} · Điểm Tinh Hoa ${item.score || 78}/100). Cần phân biệt đâu là tin nhiễu/headline, đâu là dịch chuyển dòng tiền thật.`,
-        data: `Tiêu đề gốc: ${item.title}\nSapo: ${item.summary || '—'}\nLink tham khảo: ${item.url || '—'}\nNgày đăng: ${item.date || 'Hôm nay'}`,
+        data: `Tiêu đề gốc: ${item.title}\nSapo: ${scrubPressSummary(item.summary || '', item.title) || '—'}\nNgày đăng: ${item.date || 'Hôm nay'}`,
         goal: 'Ra quyết định (Nên làm / Chưa nên làm / Làm thử quy mô nhỏ)',
         limits: 'Ưu tiên bảo toàn vốn, tìm cơ hội sớm trước đám đông nếu đây là xu hướng thật.',
         horizon: '1 năm',
@@ -8447,12 +8589,7 @@ async function pollLiveNews(force = false) {
   if (!force && document.visibilityState === 'hidden') return;
   newsPolling = true;
   try {
-    const cleanSapo = (raw, title = '') => {
-      const txt = decHtml(String(raw || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-      if (!txt || txt.length < 35) return '';
-      if (title && pressFold(txt).startsWith(pressFold(title).slice(0, 32)) && txt.length < title.length + 35) return '';
-      return txt.length > 215 ? txt.slice(0, 212).trim() + '…' : txt;
-    };
+    const cleanSapo = (raw, title = '') => scrubPressSummary(raw, title);
     const fetchFeedUrl = (rssUrl, cat, catLabel, sourceFallback, lang = 'vi', limit = 8) =>
       fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))

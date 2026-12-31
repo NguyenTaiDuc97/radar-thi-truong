@@ -486,9 +486,16 @@ async function collectCrypto(cfgCoins, usdVnd, prevCrypto, errors) {
 // ---------- Google News RSS: tin tức nóng thị trường Xe điện & AI ----------
 const PRESS_NOISE_RE = /(?:^|\s)(sốc|chấn động|ngỡ ngàng|cười xỉu|showbiz|hoa hậu|ca sĩ|diễn viên|bóng đá|tử vi|trúng số|xổ số|vietlott|bắt tạm giam|khởi tố vụ án|gây bão mạng|lộ diện chân dung|giật mình trước|hot girl|clip nóng|drama)(?:\s|$|[:!?,.-])/i;
 function cleanPressSummary(raw, title = '') {
-  const txt = xmlDec(String(raw || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-  if (!txt || txt.length < 35) return '';
-  if (title && fold(txt).startsWith(fold(title).slice(0, 35)) && txt.length < title.length + 35) return '';
+  const decoded = xmlDec(String(raw || ''));
+  const txt = decoded
+    .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (m) => (/news\.google\.com|http/i.test(m) ? ' ' : m.replace(/<[^>]+>/g, ' ')))
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!txt || txt.length < 35 || /<a\b|href=/i.test(txt)) return '';
+  if (title && fold(txt).startsWith(fold(title).slice(0, 35)) && txt.length < title.length + 45) return '';
   return txt.length > 220 ? txt.slice(0, 217).trim() + '…' : txt;
 }
 
