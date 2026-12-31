@@ -2609,8 +2609,9 @@ function openPressReader(item) {
   const ex = analyzeNewsExpertTake(item);
   const saved = isPressSaved(item.url);
   const scoreCls = item.score >= 82 ? 'elite' : item.score >= 72 ? 'good' : 'std';
-  const titleShow = item.title_vi || item.title;
-  const needTr = isEnglishText(item.title) && !item.title_vi;
+  const titleVi = getCachedVi(item.title, item.title_vi);
+  const titleShow = titleVi || item.title;
+  const needTr = needsViTr(item.title) && !titleVi;
   sub.textContent = `${item.source || 'Báo chí Tinh Hoa'} · ${relDate(item.date) || 'Mới cập nhật'}${item.dupCount ? ` · +${item.dupCount} báo khác cùng đưa` : ''}`;
   body.style.setProperty('--reader-fs', pressState.readerFs + 'px');
   if (saveBtn) {
@@ -2618,10 +2619,11 @@ function openPressReader(item) {
     saveBtn.classList.toggle('saved', saved);
   }
   const sapoText = (item.summary || '').trim();
-  const sapoNeedTr = sapoText && isEnglishText(sapoText);
+  const sapoVi = sapoText ? getCachedVi(sapoText, '') : '';
+  const sapoNeedTr = Boolean(sapoText && needsViTr(sapoText) && !sapoVi);
   body.innerHTML = `
-    <h2 class="reader-title ${needTr ? 'auto-tr-target' : ''}" ${needTr ? `data-en-orig="${esc(item.title)}"` : ''}>${esc(titleShow)}</h2>
-    ${(item.title_vi || needTr) ? `<div style="font:400 12px/1.45 var(--font-sans);color:var(--muted);margin:-4px 0 10px"><i>Tiêu đề gốc: ${esc(item.title)}</i></div>` : ''}
+    <h2 class="reader-title"${needTr ? ` data-tr-orig="${esc(item.title)}"` : ''}>${esc(titleShow)}</h2>
+    ${(titleVi || needTr) ? `<div style="font:400 12px/1.45 var(--font-sans);color:var(--muted);margin:-4px 0 10px"><i>Tiêu đề gốc: ${esc(item.title)}</i></div>` : ''}
     <div class="reader-meta-row">
       <span class="score-pill ${scoreCls}">★ ${item.score || 80}/100 · ${esc(item.tierLabel || 'TINH HOA')}</span>
       <span class="tag ${item.cat === 'policy' ? 'policy' : item.cat === 'rare' ? 'rare' : item.cat === 'expert' ? 'expert' : ''}">${esc(item.catLabel || 'Báo chí')}</span>
@@ -2629,7 +2631,7 @@ function openPressReader(item) {
       <span>${relDate(item.date) || ''}</span>
       ${item.dupCount ? `<span class="tag up">🔥 ${item.dupCount + 1} tòa soạn cùng đưa</span>` : ''}
     </div>
-    ${sapoText ? `<div class="reader-sapo"><div style="font:700 10.5px/1.2 var(--font-mono);text-transform:uppercase;color:var(--accent);margin-bottom:5px">📌 Tóm tắt nội dung cốt lõi (Sapo báo gốc)</div><div class="${sapoNeedTr ? 'auto-tr-target' : ''}" ${sapoNeedTr ? `data-en-orig="${esc(sapoText)}"` : ''}>${esc(sapoText)}</div></div>` : ''}
+    ${sapoText ? `<div class="reader-sapo"><div style="font:700 10.5px/1.2 var(--font-mono);text-transform:uppercase;color:var(--accent);margin-bottom:5px">📌 Tóm tắt nội dung cốt lõi (Sapo báo gốc)</div><div${sapoNeedTr ? ` data-tr-orig="${esc(sapoText)}"` : ''}>${esc(sapoVi || sapoText)}</div></div>` : ''}
     ${(item.reasons && item.reasons.length) ? `<div style="font:500 11.5px/1.5 var(--font-sans);color:var(--muted);margin-bottom:10px"><b>Vì sao bài này được FinRadar chọn lọc:</b> ${item.reasons.map((r) => `✓ ${esc(r)}`).join(' · ')}</div>` : ''}
     <div class="reader-lens-grid">
       <div class="reader-lens"><b>1. Bản chất sự kiện</b>${esc(ex.essence)}</div>
@@ -2719,13 +2721,14 @@ function renderPressDigest(stats) {
     <div class="press-digest-list">
       ${picks.length ? picks.map((p, i) => {
         const ex = analyzeNewsExpertTake(p);
-        const needTr = isEnglishText(p.title) && !p.title_vi;
+        const pVi = getCachedVi(p.title, p.title_vi);
+        const needTr = needsViTr(p.title) && !pVi;
         return `<button type="button" class="pd-item" data-digest-idx="${i}">
           <div class="pd-item-top">
             <span style="color:var(--accent)">${esc(p._pillar)}</span>
             <span class="score-pill ${p.tier}">★ ${p.score}</span>
           </div>
-          <div class="pd-item-title ${needTr ? 'auto-tr-target' : ''}" ${needTr ? `data-en-orig="${esc(p.title)}"` : ''}>${esc(p.title_vi || p.title)}</div>
+          <div class="pd-item-title"${needTr ? ` data-tr-orig="${esc(p.title)}"` : ''}>${esc(pVi || p.title)}</div>
           <div class="pd-item-why">${esc(p.summary ? p.summary.slice(0, 95) + (p.summary.length > 95 ? '…' : '') : ex.note)}</div>
           <div style="font:500 10.5px/1.2 var(--font-mono);color:var(--muted)">${esc(p.source || '')}${p.dupCount ? ` · +${p.dupCount} báo cùng đưa` : ''} · 📖 Bấm đọc nhanh</div>
         </button>`;
@@ -2836,7 +2839,8 @@ function renderLiveNews() {
     const ex = analyzeNewsExpertTake(n);
     const tagCls = n.cat === 'policy' ? 'policy' : n.cat === 'rare' ? 'rare' : n.cat === 'expert' ? 'expert' : (n.cat === 'crypto' || n.cat === 're') ? 'btc' : n.cat === 'ev' ? 'ai' : '';
     const saved = isPressSaved(n.url);
-    const sapoNeedTr = n.summary && isEnglishText(n.summary);
+    const sapoVi = n.summary ? getCachedVi(n.summary, '') : '';
+    const sapoNeedTr = Boolean(n.summary && needsViTr(n.summary) && !sapoVi);
     return `<div class="lnews-it">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
@@ -2852,7 +2856,7 @@ function renderLiveNews() {
       </div>
       ${tr.linkHtml}
       ${tr.extraHtml}
-      ${n.summary ? `<p class="lnews-sapo ${sapoNeedTr ? 'auto-tr-target' : ''}" ${sapoNeedTr ? `data-en-orig="${esc(n.summary)}"` : ''}>${esc(n.summary)}</p>` : ''}
+      ${n.summary ? `<p class="lnews-sapo"${sapoNeedTr ? ` data-tr-orig="${esc(n.summary)}"` : ''}>${esc(sapoVi || n.summary)}</p>` : ''}
       <div class="lnews-expert-note">
         <div><b>${ex.sig}:</b> ${ex.note}</div>
         <button type="button" class="btn-soi-news" data-soi-news="${idx}" title="Gửi tin này sang Cố vấn Hệ Tư Duy Shark Phú phân tích sâu">🦈 Soi sâu</button>
@@ -4971,7 +4975,7 @@ function renderTranslatableBlock(origText, url, linkCls, serverVi, showGlossary 
 
 async function autoTranslateContainer(rootEl) {
   if (!rootEl) return;
-  const nodes = [...rootEl.querySelectorAll('a[data-tr-orig]')];
+  const nodes = [...rootEl.querySelectorAll('[data-tr-orig]')];
   if (!nodes.length) return;
   for (let i = 0; i < nodes.length; i += 4) {
     const batch = nodes.slice(i, i + 4);
