@@ -2468,18 +2468,19 @@ function scorePressArticle(n) {
 function scrubPressSummary(raw, title = '') {
   if (!raw) return '';
   let s = String(raw);
-  // Giải mã HTML entity 2 lần trước khi xóa thẻ (fix triệt để Google News RSS &lt;a href=...&gt;)
-  for (let i = 0; i < 2; i++) {
+  // Giải mã HTML entity 3 lần trước khi lọc thẻ (trị dứt điểm RSS Google News &lt;a href=...&gt; kể cả khi bị cắt cụt)
+  for (let i = 0; i < 3; i++) {
     s = s.replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'").replace(/&nbsp;/gi, ' ');
   }
+  if (/^\s*<a\b/i.test(s) || /news\.google\.com\/rss\/articles/i.test(s)) return '';
   s = s
     .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, (m) => (/news\.google\.com|https?:\/\//i.test(m) ? ' ' : m.replace(/<[^>]+>/g, ' ')))
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<[^>]*>?/g, ' ')
     .replace(/https?:\/\/\S+/gi, ' ')
-    .replace(/\bhref\s*=\s*["']?[^\s"'>]+["']?/gi, ' ')
+    .replace(/\b(?:href|target|rel)\s*=\s*["']?[^\s"'>]+["']?/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!s || s.length < 35 || /<a\b|href=|news\.google\.com/i.test(s)) return '';
+  if (!s || s.length < 35 || /[<>]|href=|https?:|news\.google|articles\/CB/i.test(s)) return '';
   if (title && pressFold(s).startsWith(pressFold(title).slice(0, 32)) && s.length < title.length + 45) return '';
   return s.length > 220 ? s.slice(0, 217).trim() + '…' : s;
 }
@@ -2866,13 +2867,14 @@ function renderPressDigest(stats) {
         const ex = analyzeNewsExpertTake(p);
         const pVi = getCachedVi(p.title, p.title_vi);
         const needTr = needsViTr(p.title) && !pVi;
+        const pSum = scrubPressSummary(p.summary || '', p.title);
         return `<button type="button" class="pd-item" data-digest-idx="${i}">
           <div class="pd-item-top">
             <span style="color:var(--accent)">${esc(p._pillar)}</span>
             <span class="score-pill ${p.tier}">★ ${p.score}</span>
           </div>
           <div class="pd-item-title"${needTr ? ` data-tr-orig="${esc(p.title)}"` : ''}>${esc(pVi || p.title)}</div>
-          <div class="pd-item-why">${esc(p.summary ? p.summary.slice(0, 95) + (p.summary.length > 95 ? '…' : '') : ex.note)}</div>
+          <div class="pd-item-why" style="overflow-wrap:anywhere;word-break:break-word">${esc(pSum ? pSum.slice(0, 95) + (pSum.length > 95 ? '…' : '') : ex.note)}</div>
           <div style="font:500 10.5px/1.2 var(--font-mono);color:var(--muted)">${esc(p.source || '')}${p.dupCount ? ` · +${p.dupCount} báo cùng đưa` : ''} · 📖 Bấm đọc tóm tắt ngay</div>
         </button>`;
       }).join('') : '<div class="meta">Đang tổng hợp 5 tin tinh hoa nhất từ các tờ báo kinh tế hạng A…</div>'}
@@ -2885,6 +2887,24 @@ function renderPressDigest(stats) {
       if (!card) return;
       const item = (box._picks || [])[Number(card.dataset.digestIdx)];
       if (item) openPressReader(item);
+    });
+  }
+  if (!window._finradarSubNewsReaderBound) {
+    window._finradarSubNewsReaderBound = true;
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('.news-it a, #cryptoNewsList a, #aiGadgetNews a');
+      if (!a || a.closest('#pressReaderModal') || a.closest('#liveNewsList')) return;
+      const href = a.getAttribute('href') || '';
+      if (!href || href.startsWith('#')) return;
+      e.preventDefault();
+      const card = a.closest('.news-it, .lnews-it');
+      const title = (a.getAttribute('data-tr-orig') || a.textContent || '').trim();
+      const titleVi = a.getAttribute('data-tr-orig') ? (a.textContent || '').trim() : '';
+      const metaTxt = (card?.querySelector('.meta')?.textContent || '').replace(/Bản gốc EN.*|Ẩn bản gốc.*|🇻🇳 Đã dịch|MỚI/g, '').trim();
+      const src = metaTxt.split('·')[0]?.trim() || 'Báo chí Thị trường';
+      const item = { title, title_vi: titleVi, url: href, source: src, date: '', cat: 'policy', catLabel: '📰 Tin Chuyên mục', summary: '' };
+      Object.assign(item, scorePressArticle(item));
+      openPressReader(item);
     });
   }
   autoTranslateContainer(box);
@@ -8753,7 +8773,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     swReloaded = true;
     location.reload();
   });
-  navigator.serviceWorker.register('sw.js').then((reg) => { reg.update?.().catch(() => {}); }).catch(() => {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update?.().catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update?.().catch(() => {});
+    });
+  }).catch(() => {});
 }
 
 // ========== POPUP BIỂU ĐỒ NẾN TRADINGVIEW ==========
