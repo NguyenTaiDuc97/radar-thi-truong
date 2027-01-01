@@ -1082,6 +1082,10 @@
         <svg class="ic-svg lg" style="color:var(--accent)" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/></svg>
         <div>Tính Tài Chính<small>Tích lũy · Vay trả góp · TVM</small></div>
       </a>
+      <a class="sheet-btn" href="./giong-doc-quan-su.html" style="text-decoration:none;border-color:var(--accent);background:var(--accent-soft)">
+        <svg class="ic-svg lg" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <div>Giọng Đọc Quân Sự<small>Preset nam trầm · SSML · MP3</small></div>
+      </a>
     </div>
     <div class="sheet-actions">
       <button type="button" class="sheet-act" id="sheetPrivacyBtn"><svg class="ic-svg" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span id="sheetPrivacyTxt">Ẩn số dư</span></button>
@@ -1145,6 +1149,7 @@
       <a class="tab" href="./ai.html#shark-phu" style="text-decoration:none;color:var(--accent)">🦈 Cố vấn Shark Phú ↗</a>
       <a class="tab" href="./war-room.html" style="text-decoration:none;color:var(--accent);font-weight:700">🏛️ War Room 4-in-1 ↗</a>
       <a class="tab" href="./tinh-tai-chinh.html" style="text-decoration:none;color:var(--accent)">🧮 Tính Tài Chính ↗</a>
+      <a class="tab" href="./giong-doc-quan-su.html" style="text-decoration:none;color:var(--accent)">🎖️ Giọng Quân Sự ↗</a>
     </nav>
     <div class="data-stamp data-stamp-desk" id="dataStamp"></div>
   </div>
@@ -3386,6 +3391,7 @@ function renderOverviewExtra() {
     { key: 'vn', tab: 'vn', title: '🇻🇳 Chứng khoán & BĐS VN', sub: vni?.value ? `VN-Index ${vni.value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} · ${(D.vn_stocks?.stocks || []).length} mã` : 'Bảng giá & tin nóng CKVN' },
     { key: 'war-room', href: './war-room.html', title: '🏛️ War Room 4-in-1', sub: 'Net Worth LIVE · Bot Telegram · Card chốt sale 5s · Kỷ luật Deal 7 bước' },
     { key: 'tinh-tc', href: './tinh-tai-chinh.html', title: '🧮 Tính Tài Chính & Khám 5 Phần', sub: 'TVM · Vay trả góp · FIRE · Đòn bẩy · 50/30/20 vs 6 Lọ & ôn thi' },
+    { key: 'giong-qs', href: './giong-doc-quan-su.html', title: '🎖️ Giọng Đọc Quân Sự (TTS · MP3)', sub: 'Preset nam trầm miền Bắc · SSML ngắt nghỉ/nhấn từ · Tải MP3/WAV' },
     { key: 'dat-nn', href: './dat-nong-nghiep.html', title: '🗺️ Đất NN Đồng Nai · BR-VT · AG', sub: 'Bản đồ quy hoạch · Sát hạch pháp lý 10 điểm trước cọc & mẹo ép giá' },
     { key: 'bang-gia-xe', href: './bang-gia-xe.html', title: '🚗 Giá xe VinFast & Sổ tay Sale', sub: 'CS271126 · So sánh chi phí 5 năm xe điện vs xăng · Kịch bản xử lý từ chối' },
     { key: 'phu-tung', href: './phu-tung-xe-may.html', title: '🏍️ Phụ tùng Xe máy Sỉ·Lẻ', sub: 'Honda · Yamaha · VinFast × 1688/Taobao · Công thức 30-50-20 không tồn kho' },
