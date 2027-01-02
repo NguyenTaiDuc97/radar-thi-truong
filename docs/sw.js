@@ -1,5 +1,5 @@
 // Serve fresh HTML first when online (bypass Safari HTTP cache on iOS PWA), falling back to cache offline.
-const CACHE = 'radar-tt-v63';
+const CACHE = 'radar-tt-v64';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png']).catch(() => {})));
@@ -10,7 +10,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (u.origin !== location.origin || u.pathname.endsWith('data.json')) return;
+  if (u.origin !== location.origin || u.pathname.endsWith('data.json') || u.pathname.endsWith('-live.json')) return;
   const isDoc = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html');
   if (isDoc) {
     e.respondWith((async () => {
