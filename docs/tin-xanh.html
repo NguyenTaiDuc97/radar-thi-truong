@@ -339,8 +339,8 @@
     <div class="brand">
       <div class="brand-ic">🌱</div>
       <div class="brand-txt">
-        <h1>Radar Tin Xanh &amp; Năng Lượng Sạch <span class="badge-live"><i></i>AUTO 6×/NGÀY</span></h1>
-        <p>Ăn chay · Thuần chay · Hòa bình · Động vật · Biến đổi khí hậu · Điện hạt nhân</p>
+        <h1>Radar Tin Xanh &amp; Năng Lượng Sạch <span class="badge-live"><i></i>TOÀN CẦU · 6×/NGÀY</span></h1>
+        <p>Tin toàn thế giới &amp; Việt Nam (dịch Việt 100%) · Ăn chay · Hòa bình · Động vật · Khí hậu · Điện hạt nhân</p>
       </div>
     </div>
     <div class="top-actions">
@@ -355,7 +355,7 @@
 <main class="wrap">
   <!-- Main Section Switch -->
   <nav class="view-tabs" id="viewTabs" aria-label="Khu vực nội dung">
-    <button type="button" class="vtab on" data-view="news">📰 Dòng Tin Mới (<span id="totalBadge">0</span>)</button>
+    <button type="button" class="vtab on" data-view="news">📰 Dòng Tin Thế Giới (<span id="totalBadge">0</span>)</button>
     <button type="button" class="vtab" data-view="guide-vegan">🥗 Cẩm nang Ăn chay &amp; Thuần chay</button>
     <button type="button" class="vtab" data-view="guide-nuclear">⚛️ Kiến thức Điện hạt nhân &amp; SMR</button>
     <button type="button" class="vtab" data-view="guide-climate">🌍 Khí hậu &amp; Bảo tồn</button>
@@ -366,16 +366,16 @@
     <!-- Spotlight -->
     <article class="spotlight" id="spotlightBox">
       <div>
-        <div class="spot-kicker">✨ ĐIỂM SÁNG HÔM NAY · ĐỌC TÓM TẮT NGAY TRONG APP</div>
-        <h2 class="spot-title" id="spotTitle">Đang tải bản tin xanh &amp; năng lượng sạch mới nhất…</h2>
-        <p class="spot-desc" id="spotDesc">Tổng hợp tự động từ nguồn báo chí Việt Nam &amp; quốc tế (đã dịch tiếng Việt sẵn, lọc sạch hoàn toàn đường link thô).</p>
+        <div class="spot-kicker">✨ ĐIỂM SÁNG TOÀN CẦU HÔM NAY · ĐỌC TÓM TẮT NGAY TRONG APP</div>
+        <h2 class="spot-title" id="spotTitle">Đang tải bản tin xanh &amp; năng lượng sạch toàn thế giới…</h2>
+        <p class="spot-desc" id="spotDesc">Tự động gom tin từ các nguồn toàn cầu uy tín (UN News, IAEA, World Nuclear News, Mongabay, Plant Based News, Good News Network, Google News World &amp; VN) mỗi ngày 6 lần, tự dịch tiếng Việt 100% và lọc sạch link thô.</p>
         <div class="spot-meta" id="spotMeta"></div>
       </div>
       <div class="spot-side">
         <div class="spot-stat-row"><span>Cập nhật gần nhất</span><b id="statUpdated">—</b></div>
-        <div class="spot-stat-row"><span>Tổng số tin sạch</span><b id="statTotal">—</b></div>
-        <div class="spot-stat-row"><span>Quốc tế đã dịch Việt</span><b id="statIntl">—</b></div>
-        <div class="spot-stat-row"><span>Bài anh đã lưu</span><b id="statSaved">0</b></div>
+        <div class="spot-stat-row"><span>Tin mới trong 24h</span><b id="stat24h" style="color:var(--accent)">—</b></div>
+        <div class="spot-stat-row"><span>Toàn thế giới (dịch Việt)</span><b id="statIntl">—</b></div>
+        <div class="spot-stat-row"><span>Tổng số tin / Đã lưu</span><b><span id="statTotal">—</span> · ⭐<span id="statSaved">0</span></b></div>
         <div style="font-size:11.5px;color:var(--muted);line-height:1.45">
           💡 Bấm vào bất kỳ tin nào để đọc tóm tắt sạch ngay tại chỗ, nghe đọc tiếng Việt hoặc bấm <b>✨ AI tóm tắt 3 ý chính</b>.
         </div>
@@ -397,11 +397,16 @@
         <button type="button" class="chip" data-cat="saved">⭐ Đã lưu (<span id="savedChipCnt">0</span>)</button>
       </div>
       <div class="search-wrap">
-        <input type="search" id="searchInput" placeholder="Tìm nhanh: Ninh Thuận, SMR, thuần chay, rùa biển, rừng…">
-        <select id="langFilter" title="Lọc nguồn">
-          <option value="all">Mọi nguồn</option>
-          <option value="vi">🇻🇳 Việt Nam</option>
-          <option value="en">🌐 Quốc tế (dịch)</option>
+        <input type="search" id="searchInput" placeholder="Tìm toàn cầu: SMR, IAEA, thuần chay, Amazon, san hô, Net Zero, Ninh Thuận…">
+        <select id="timeFilter" title="Lọc theo ngày">
+          <option value="all">⏱️ Mọi ngày</option>
+          <option value="24h">🔥 Hôm nay (24h)</option>
+          <option value="48h">📅 48 giờ qua</option>
+        </select>
+        <select id="langFilter" title="Lọc phạm vi">
+          <option value="all">🌍 Thế giới + VN</option>
+          <option value="en">🌍 Chỉ Toàn cầu (dịch)</option>
+          <option value="vi">🇻🇳 Chỉ Việt Nam</option>
         </select>
         <select id="layoutMode" title="Kiểu hiển thị">
           <option value="time">Mới nhất</option>
@@ -578,9 +583,19 @@
     }
   };
 
+  const REGION_LABELS = {
+    VN: '🇻🇳 Việt Nam',
+    US: '🇺🇸 Bắc Mỹ',
+    EU: '🇪🇺 Châu Âu',
+    ASIA: '🌏 Châu Á',
+    LATAM_AF: '🌿 Mỹ Latinh/Phi',
+    GLOBAL: '🌍 Toàn cầu',
+  };
+
   let feedData = { items: [], counts: {}, updatedLabel: '—', total: 0 };
   let activeCat = 'all';
   let activeLang = 'all';
+  let activeTime = 'all';
   let layoutMode = 'time';
   let searchQuery = '';
   let savedMap = {};
@@ -683,18 +698,23 @@
       items[0];
     if (!pick) return;
     const c = CATS[pick.cat] || CATS.peace;
+    const reg = REGION_LABELS[pick.region] || (pick.lang === 'en' ? '🌍 Toàn cầu' : '🇻🇳 Việt Nam');
     $('#spotTitle').textContent = cleanText(pick.title);
     $('#spotTitle').onclick = () => openReader(pick);
     $('#spotDesc').textContent = cleanText(pick.summary) || c.context;
     $('#spotMeta').innerHTML = `
       <span class="cat-pill" style="--ccol:${c.color}">${c.ic} ${esc(c.name)}</span>
+      <span class="lang-tag">${esc(reg)}</span>
       <span>📰 ${esc(pick.source)}</span>
       <span>🕒 ${esc(relTime(pick.publishedAt))}</span>
       <button type="button" class="btn sm primary" id="btnSpotRead">📖 Đọc tóm tắt ngay</button>
     `;
     $('#btnSpotRead').onclick = () => openReader(pick);
 
+    const nowMs = Date.now();
+    const count24h = items.filter((x) => nowMs - Date.parse(x.publishedAt || '') <= 86400000).length;
     $('#statUpdated').textContent = feedData.updatedLabel || '—';
+    $('#stat24h').textContent = `${count24h} bài`;
     $('#statTotal').textContent = `${items.length} bài`;
     $('#statIntl').textContent = `${items.filter((x) => x.lang === 'en').length} bài`;
     $('#totalBadge').textContent = items.length;
@@ -704,11 +724,17 @@
   function getFilteredItems() {
     const base = activeCat === 'saved' ? Object.values(savedMap) : (feedData.items || []);
     const q = searchQuery.trim().toLowerCase();
+    const nowMs = Date.now();
+    const maxAgeMs = activeTime === '24h' ? 86400000 : activeTime === '48h' ? 172800000 : 0;
     return base.filter((it) => {
       if (activeCat !== 'all' && activeCat !== 'saved' && it.cat !== activeCat) return false;
       if (activeLang !== 'all' && it.lang !== activeLang) return false;
+      if (maxAgeMs) {
+        const ts = Date.parse(it.publishedAt || '');
+        if (!Number.isFinite(ts) || nowMs - ts > maxAgeMs) return false;
+      }
       if (q) {
-        const hay = `${it.title} ${it.title_orig || ''} ${it.summary || ''} ${it.source || ''}`.toLowerCase();
+        const hay = `${it.title} ${it.title_orig || ''} ${it.summary || ''} ${it.source || ''} ${it.region || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -720,11 +746,16 @@
     const title = cleanText(it.title);
     const sum = cleanText(it.summary);
     const isSaved = Boolean(savedMap[it.id]);
+    const is24h = Number.isFinite(Date.parse(it.publishedAt || '')) && (Date.now() - Date.parse(it.publishedAt) <= 86400000);
+    const regLbl = REGION_LABELS[it.region] || (it.lang === 'en' ? '🌍 Toàn cầu' : '🇻🇳 Việt Nam');
     return `
       <article class="card" data-id="${esc(it.id)}" style="--ccol:${c.color}">
         <div class="card-top">
           <span class="cat-pill" style="--ccol:${c.color}">${c.ic} ${esc(c.short)}</span>
-          <span class="lang-tag">${it.lang === 'en' ? '🌐 Quốc tế · Việt' : '🇻🇳 Báo VN'}</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            ${is24h ? '<span class="lang-tag" style="color:var(--gold);border-color:rgba(212,168,83,.4)">🔥 24h</span>' : ''}
+            <span class="lang-tag">${esc(regLbl)}</span>
+          </div>
         </div>
         <h3 class="card-title">${esc(title)}</h3>
         ${sum ? `<p class="card-sum">${esc(sum)}</p>` : `<p class="card-sum" style="color:var(--muted)">Bấm để đọc tóm tắt nhanh &amp; phân tích 3 ý chính ngay trong app.</p>`}
@@ -1025,6 +1056,7 @@
   });
 
   $('#searchInput').oninput = (e) => { searchQuery = e.target.value; renderNews(); };
+  $('#timeFilter').onchange = (e) => { activeTime = e.target.value; renderNews(); };
   $('#langFilter').onchange = (e) => { activeLang = e.target.value; renderNews(); };
   $('#layoutMode').onchange = (e) => { layoutMode = e.target.value; renderNews(); };
 

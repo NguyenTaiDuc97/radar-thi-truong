@@ -17,6 +17,7 @@ on:
       - config.json
       - data/manual.csv
       - scripts/collect.mjs
+      - scripts/collect-tin-xanh.mjs
       - .github/workflows/update.yml
 
 permissions:
