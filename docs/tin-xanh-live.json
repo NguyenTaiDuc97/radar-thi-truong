@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2027-01-02T13:59:26.286Z",
-  "updatedLabel": "20:59:26 2/1/2027",
+  "updatedAt": "2027-01-02T17:17:51.939Z",
+  "updatedLabel": "00:17:51 3/1/2027",
   "scope": "global",
   "total": 100,
   "globalCount": 70,
-  "last24h": 75,
+  "last24h": 80,
   "counts": {
     "vegan": 20,
     "peace": 20,
@@ -14,7 +14,235 @@
   },
   "items": [
     {
-      "id": "tx_peace_1_actqi",
+      "id": "tx_vegan_1_fwkbvz",
+      "cat": "vegan",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "The Morning Call",
+      "title": "Tiệm bánh nổi tiếng Bethlehem đóng cửa sau hỏa hoạn",
+      "title_orig": "Popular Bethlehem bakery closed after fire",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5CdzllWDRnZ21qZTZKY2Jmdm9hU1FNZmtFZkl5QXdTUXNMbU1ocFdaY052TGJYNG01U1ZFZU96alBWQkJPam1zdlF5LUp3N3RLWDJ6SW1oQXB6U1BHMG5SWjBYUXhtNzVSTFVMRzFLRXFtd21xZWFn?oc=5",
+      "publishedAt": "2027-01-02T17:15:56.000Z"
+    },
+    {
+      "id": "tx_vegan_2_ms71we",
+      "cat": "vegan",
+      "lang": "vi",
+      "region": "VN",
+      "source": "Tin tức 24h",
+      "title": "Siêu mẫu 72 tuổi ăn chay, tập luyện mỗi ngày giữ dáng",
+      "title_orig": "",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNNzJuYU9EdmRfdW9naWJ4SzdrOTcybm9TTFRueXpKVTFqV0NRRHVYWlVMSkQ2ckVmbGQ4cDdNckV0dnNnZHJPcVQ4dFR1TGpJUFNyMDhGY3VzZ0Zxamh5eGR2aWc0ZDJ3eFdvdkNtY25QU00tbzN0SUduc1lxRnAtaFAyWjZfQjlsT3dIOHlyR3hCYlFGQ2NVM3BBS1o?oc=5",
+      "publishedAt": "2027-01-02T17:08:00.000Z"
+    },
+    {
+      "id": "tx_peace_3_nsdnn5",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Good News Network",
+      "title": "Liệu pháp hít vào mang lại ‘cú đấm 1-2’ chống lại dạng ung thư da nguy hiểm nhất",
+      "title_orig": "Inhalable Therapy Delivers a ‘1-2 Punch’ Against Deadliest Form of Skin Cancer",
+      "summary": "Một liệu pháp mới bằng đường hít có thể mang lại ‘cú đấm có một không hai’ chống lại dạng ung thư da nguy hiểm nhất. Kỹ thuật này cung cấp hai loại protein trị liệu trực tiếp đến phổi để giúp chống lại khối u ác tính tiến triển. Các thử nghiệm trên chuột cho thấy nó “ức chế đáng…",
+      "link": "https://www.goodnewsnetwork.org/inhalable-therapy-aims-for-1-2-punch-against-deadliest-form-of-skin-cancer/",
+      "publishedAt": "2027-01-02T16:59:43.000Z"
+    },
+    {
+      "id": "tx_climate_4_qf3y6e",
+      "cat": "climate",
+      "lang": "en",
+      "region": "US",
+      "source": "CleanTechnica",
+      "title": "Nhìn lại năm 2026 - Sự phát triển vượt bậc của xe điện, sự mở rộng xe điện của Trung Quốc, sự trỗi dậy của Robotaxis, các cột mốc quan trọng về năng lượng mặt trời",
+      "title_orig": "Looking Back on 2026 — Massive EV Growth, Chinese EV Expansion, Robotaxis Rise Up, Solar Milestones",
+      "summary": "Gần đây, Larry Evans và tôi đã ngồi lại và nhìn lại một số câu chuyện tổng thể hàng đầu về công nghệ sạch của năm 2026. Các chủ đề bao gồm sự tăng trưởng mạnh mẽ của xe điện ở các thị trường phi truyền thống trên khắp thế giới, việc mở rộng rộng rãi doanh số bán xe điện của…",
+      "link": "https://cleantechnica.com/2027/01/02/looking-back-on-2026-massive-ev-growth-chinese-ev-expansion-robotaxis-rise-up-solar-milestones/",
+      "publishedAt": "2027-01-02T16:58:31.000Z"
+    },
+    {
+      "id": "tx_vegan_5_fu7b7v",
+      "cat": "vegan",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "TorontoToday.ca",
+      "title": "Nhà hàng Mexico có nguồn gốc thực vật nổi tiếng đóng cửa địa điểm Dupont",
+      "title_orig": "Popular plant-based Mexican restaurant closing Dupont location",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOWE1zeEZBQ256bDliOXZtdjdLRDgybnd6NjVlVzM0WXUtVDNJMkVuM0lhUGNkVWo1RmotQzhZYXpMdDlXMkZ1SDhFd0pfSXZOdkVWWmRzRUk1U1FIaUhrdzBhVFVUTi0wODl2WmcyV2xVTmlzeTRDSWtpM3RNdU1SNWg4Z0hQRS16aVFMaHc0YkhCVFBIdENTXy1ZNG9jZGU2ajZjZjNFckNiY0Rna2c?oc=5",
+      "publishedAt": "2027-01-02T16:38:59.000Z"
+    },
+    {
+      "id": "tx_climate_6_gzhp3b",
+      "cat": "climate",
+      "lang": "en",
+      "region": "EU",
+      "source": "CleanTechnica",
+      "title": "Ukraine bổ sung thêm năng lượng gió khi “Chiến tranh năng lượng” của Putin kết thúc",
+      "title_orig": "Ukraine Adds More Wind Power As Putin’s “Energy War” Sputters",
+      "summary": "Công ty năng lượng tái tạo DTEK của Ukraine là một trong những bên liên quan trong ngành xây dựng các trang trại gió mới ở nước này, ngay cả khi Tổng thống Nga Vladimir Putin tiếp tục tấn công cơ sở hạ tầng năng lượng dân sự quan trọng. Bài đăng Ukraine bổ sung thêm năng lượng…",
+      "link": "https://cleantechnica.com/2027/01/02/ukraine-wind-farms-rise-despite-putin-attacks/",
+      "publishedAt": "2027-01-02T16:37:11.000Z"
+    },
+    {
+      "id": "tx_peace_7_hluio6",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "ClashReport",
+      "title": "Kyrylo Budanov nói lãnh thổ là vấn đề khó khăn nhất trong các cuộc đàm phán hòa bình ở Nga",
+      "title_orig": "Kyrylo Budanov Says Territory Is Hardest Issue in Russia Peace Talks",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPd0dxNXpiLWZreVM3RlY3MTUzYm1LTDl5NHR0Vl9QY3B1RUlLM1dTaGZUTG9uWDU0LS1xNU9PNnFvOW9QMWlJeFNDMi04NFdyWF9sa0ZYVzZoZTZZS0UzRlJfQ3E3N055NGFoZXhtR0tldUk3Y0NqdERKczNsQnB1WVNmajBfbWI2V2RESFFVbXdFVndld0QyczZBTndQa184bUVzS0w4X0hndzUxLVpPNlhDYXlXc0JRVUVKVnFsWTd0Zw?oc=5",
+      "publishedAt": "2027-01-02T16:31:00.000Z"
+    },
+    {
+      "id": "tx_peace_8_sw9w38",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "PhoneArena",
+      "title": "Người hâm mộ Apple quan tâm đến iPhone Duo 2 nhận được tin vui",
+      "title_orig": "Apple fans interested in the iPhone Duo 2 receive good news",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNckhxb1pYU0xuWmtMZHpSWmE4UG56UHN3eHotMnRFd0NNYWNiRHRzeFRaTmRyZGwwdm1GcDRsb3B1REdkVzNLQ2dfSGpnSGRXeDBSZVlwb2JscmVSRHVDX0NsOE9FeGlDTDRsYmF1emo5R002SEdZNjJJTGU0QUlNM25mcjJFVEp1MjFNMmxFYW5JVXRucnRPNm15dUg?oc=5",
+      "publishedAt": "2027-01-02T16:13:32.000Z"
+    },
+    {
+      "id": "tx_vegan_9_9ugzu1",
+      "cat": "vegan",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Facebook",
+      "title": "\"Công thức tuyệt vời, dễ dàng. Tôi và chồng đã phải thương lượng căng thẳng về phần thức ăn thừa!\" Ai nói đậu phụ nhạt nhẽo hay nhàm chán thì chưa từng ăn đậu phụ Mapo. Bạn có thể làm phiên bản thuần chay này tại nhà chỉ trong 30 phút.",
+      "title_orig": "\"Great recipe, easy. My husband and I had tense negotiations for the leftovers!\" Anyone who says tofu is bland or boring hasn’t eaten mapo tofu. You can make this vegan version at home in just 30 minutes.",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOeXVwSHJsWFN6M3ZJR0tycHp6VGJMbWxJZ0JCUm1ySTB1Sm1fMnV2TUtsSndxZk1NNjZtbTF2X3Ata2xseXRWWkc0R2M0bGRBS19PTDdBbDdBOFVGcHZRNjZfd1M1NDdvWHFpbWNRcjBHUUd0RXpaZkFEalJ5eERDMG1kdW9yTzlNU24tQmRoemg1VzJ4dENsWk5YTm1zb1NvT0FYMmxDRXdpNlBXOU42dEYtZ2c2WmRQTXU2MVRxZUF0QmdRbGg1TjAyMk43M1M2WmEtaw?oc=5",
+      "publishedAt": "2027-01-02T16:10:03.000Z"
+    },
+    {
+      "id": "tx_peace_10_xe0y7k",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "IMDb",
+      "title": "Xếp hạng tin tức buổi tối của NBC, ABC & CBS: Tony Dokoupil cuối cùng cũng nhận được tin tốt",
+      "title_orig": "NBC, ABC & CBS Evening News Ratings: Tony Dokoupil Finally Gets Good News",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB1eEZSTndHa2dVODdldmc4WnkxOFhRN1FVMGMtQlU3UmQtNFhRQW1iZWk2U3R0MnljNGZORi1kQzd0MkJDdGlRRGE3Q2dYdGJlR19OYVdCYTgtZnhhQ191Tkx6c21QQQ?oc=5",
+      "publishedAt": "2027-01-02T16:08:57.000Z"
+    },
+    {
+      "id": "tx_peace_11_apf8c7",
+      "cat": "peace",
+      "lang": "en",
+      "region": "EU",
+      "source": "Good News Network",
+      "title": "Hàng trăm quả 'ngỗng biển' giống như đá cẩm thạch trôi dạt trên bãi biển như những chiếc đèn lồng nhỏ",
+      "title_orig": "Hundreds of Marble-like ‘Sea Gooseberries’ Wash Up on Beach Like Little Lanterns",
+      "summary": "Hàng trăm sinh vật biển giống đá cẩm thạch đã trôi dạt vào một bãi biển ở Anh, gây ngạc nhiên cho những người đi bộ hàng ngày chưa từng nhìn thấy chúng trước đây. Những vật thể bí ẩn được Debbie Hutton phát hiện trên bãi biển Littlehaven ở South Shields vào ngày 28 tháng 12, khi…",
+      "link": "https://www.goodnewsnetwork.org/hundreds-of-marble-like-sea-gooseberries-wash-up-on-beach/",
+      "publishedAt": "2027-01-02T16:06:05.000Z"
+    },
+    {
+      "id": "tx_vegan_12_nwnomk",
+      "cat": "vegan",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Philstar.com",
+      "title": "Nhu cầu thực phẩm thuần chay tăng nhanh",
+      "title_orig": "Demand for vegan food growing fast",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNdzZvZ2dmS3FyTnFHWFBqeG15dnRaakxPeUszTDRaTnVGcTlKNGRDNUxmQWpvQmJ1Z29waHk4d0hMWEcxekNDdjA5YTRoZXVJQ2UzRFBHcTBhVGE2cEpJc3ZoUkVjcjJ3S0RGOGw5emVLZEVPT2J6ZTJ1MUY5b25UZndLZEdrNTRvTHZj0gGSAUFVX3lxTE1abVRBN0VtRnY0VGVDQzAzX1VOV3VpM1hBZXVGc0k4ZmlfN1FYZlhXUGIxTGYwUTVzb09ObGRfYXpkeTNremJJX29IQi1jYld5MXBmWWw4c08zR2J2eGlmai1McWdSSXZPMWxpUGxyOXUyWUFNZzladk1LVWVoYlExcW9kbkV6Z1NyN3EwZzAyYzBn?oc=5",
+      "publishedAt": "2027-01-02T16:00:00.000Z"
+    },
+    {
+      "id": "tx_nuclear_13_dl28wo",
+      "cat": "nuclear",
+      "lang": "en",
+      "region": "US",
+      "source": "Washington Examiner",
+      "title": "Các cuộc tấn công Iran mới của Trump tạo cơ sở cho năng lượng hạt nhân tại các căn cứ của Mỹ",
+      "title_orig": "Trump’s new Iran strikes make the case for nuclear power on US bases",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNTThmaDdlcF92UTFranZtcC1NV1F5d05vT1JSaUJydjhwTURSS1ZNVEdOWU0wSDZoMGFIdDFaZ1V1WG05anhqLVhaWW45a0VSZy1YTVFPNFg0Z0JJbDg3UU9hbVNrQnFldDBqSE9XbjBYU253Nk54QWFFNDdNalVsRDh4dnVwdEdMejNhTA?oc=5",
+      "publishedAt": "2027-01-02T16:00:00.000Z"
+    },
+    {
+      "id": "tx_vegan_14_lzf83n",
+      "cat": "vegan",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "WFMZ.com",
+      "title": "Đội cứu hỏa ứng phó với sự cố tiệm bánh Bethlehem (CẬP NHẬT)",
+      "title_orig": "Fire crews respond to Bethlehem bakery incident (UPDATE)",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNZ1h2a19SZ1BkTkNqd28xLXJNbUtOUExpWHNIT2dGdDVGT2V0Nm8weEJqSXFaU2NoZEZqWXdrTUlsMVJEN2ItQU1HNlpIenJpNmFtMW9faUpaSEJ3TS1NZ2RPRnNRNWNnc0FJTF9wQnNvbnRYVlZ1d1ZFWl9GaXBwU3JjbVhrdGRMeE5hbElueE9abUxqeEQwaTVfUXdiUlFUN2hHNFlIYjhpNzhKSElSb09ld21xT1J3MU83RlBUcUVWR0h5UGZIaHBoOGZPVk1Eem1DY1lR?oc=5",
+      "publishedAt": "2027-01-02T15:45:00.000Z"
+    },
+    {
+      "id": "tx_peace_15_rsr7po",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Rock Chalk Talk",
+      "title": "Kansas vs West Virginia: Các đội nhận được tin vui về báo cáo chấn thương",
+      "title_orig": "Kansas vs. West Virginia: Teams Receive Good News On Injury Report",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxQTUNqMWhKa053ejMtYWtwLTRlbGI0YzNybTV0Y09iTjdkVXhiREtVcG9uRXRBa1FTZE5wLUloM0FwbjdFZXYyMkN3UEFiWk9tTUhDSGtaVFRZTTNtWmppTWx3dkl3anJaLVlZU0FCdDcxSTlpQ3gwOXdWVnJsQzFYR1N2VkJ4aWV4enJ5Vnh5MnhCVGtfUWgxeXI1cDVTRzVBMFdycXo0cUc1Sm9XZmU1ZGVtQmFTbDMySF9MNVFjRlZrdU1NWmc?oc=5",
+      "publishedAt": "2027-01-02T15:41:50.000Z"
+    },
+    {
+      "id": "tx_animal_16_taa0dw",
+      "cat": "animal",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Yahoo",
+      "title": "Những động vật này có thể sớm được liệt kê theo Đạo luật về các loài có nguy cơ tuyệt chủng",
+      "title_orig": "These animals might soon be listed under the Endangered Species Act",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQd3VETnJxT2VieDdZMDZSd3Z1NU1NQUdPRUdEVDNGYjFRQmlnM2dBUWpyZzIySUZZMEF0SVFPWTdBOGZRWXBYSGp0YmRISy1JS3owSkoyc3pOMFJUcHJUZFZNQWVMNHQ1b2NsRHBRVUV0TWxmMDVfME1MTVl3blNGNnJIM09GcjcyejJLdElDVHZsYWhU?oc=5",
+      "publishedAt": "2027-01-02T15:17:00.000Z"
+    },
+    {
+      "id": "tx_peace_17_ymrcln",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Sports Illustrated",
+      "title": "Sự hoài nghi của người trong cuộc đối với sự trở lại NFL của Bill Belichick là tin tốt cho những chàng cao bồi",
+      "title_orig": "Insider's Skepticism Over Bill Belichick's NFL Return is Good News For Cowboys",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNYXhHRWoyRUZEZU9zb2FEY09GcWxKSVJPWDIyTmlIZmd6UGs3NjVIOHNhallJTXFYeXFQRlZHcGF4alZReGlSSTNxTUhZU3U1R3gwbVVUZXpRWUFwOVJPMDBEM3hBQXdKNzY2NDBWRWJHM0luZ085UnVqMXJWZjhjM1J6M2VZU2tiSlh6d3VDMGR2TmxsODNUZXJwcklYQVJENXliV0Z4MV8?oc=5",
+      "publishedAt": "2027-01-02T14:45:00.000Z"
+    },
+    {
+      "id": "tx_peace_18_thyhc9",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Argus Leader",
+      "title": "Gặp gỡ 5 người dân Nam Dakota được vinh danh vì đã truyền cảm hứng cho tình yêu âm nhạc",
+      "title_orig": "Meet 5 South Dakotans honored for inspiring a love of music",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQOG5vcmR3UVdaTHhQTURnNXpCT3p3X2NObUptUFI2aVdJNE9GTjBaNUNFUUdORlR6RHJOTDBHMk5BaEh1dWFnd0pkTHQ0MzRQNkg5cWpmOXgzWWg5V2NuUE83elZVT254cnJ2UDRxcEdjQktaLWJpeWVBMG1kZHBES0gyeW9xUlV2Zlp0eGVoSzN0U21MRXBDM1FsSXFEVVp6bENlRlVoSU1abUVMeVhyRjZ2WklDZWZDMnRjM2lCM2hPc1h2NktOZVAxeFdtUQ?oc=5",
+      "publishedAt": "2027-01-02T14:31:00.000Z"
+    },
+    {
+      "id": "tx_vegan_19_gqe98o",
+      "cat": "vegan",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "HELLO!",
+      "title": "Ella, con gái của John Travolta, 26 tuổi, chia sẻ bức ảnh áo tắm nổi bật từ chiếc thuyền sang trọng với cái nhìn hiếm hoi về phong cách sống trên máy bay phản lực - XIN CHÀO!",
+      "title_orig": "John Travolta's daughter Ella, 26, shares striking swimsuit photo from luxury boat in rare glimpse into jet-setting lifestyle - HELLO!",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPT3QyUFpCQXg4M2taaXZhbUJEaDdBSGdzVjJzazdOeVZwRF81UENvd0xnS1c4VDFYUFZQTzkwX3RoaXRyN1hPVjAtZ1UzVVFQZDJOMldzMWtaRkRlSG15QlRhYW5qVDNNYTQ2U0pDcE84eW9xRk55aUpvTjFqa0tnZTBNdThUbFd0bmNGSU1jaExQVncycnRGMHZJWFFfcHdnQ1BOSEgwMnlVTWE0ZnhEa3Nub1RyQzNX?oc=5",
+      "publishedAt": "2027-01-02T14:06:21.000Z"
+    },
+    {
+      "id": "tx_peace_20_actqi",
       "cat": "peace",
       "lang": "en",
       "region": "GLOBAL",
@@ -26,7 +254,31 @@
       "publishedAt": "2027-01-02T13:50:18.000Z"
     },
     {
-      "id": "tx_peace_2_omkzei",
+      "id": "tx_peace_21_qbi0b2",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "The Motley Fool",
+      "title": "Lịch sử cho biết cổ phiếu thường giảm 14% trong năm sau khi tăng lãi suất Đây là tin tốt cho các nhà đầu tư.",
+      "title_orig": "History Says Stocks Typically Fall 14% in the Year After a Rate Hike. Here's the Good News for Investors.",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPdUg5TEg0VnFkRmlpNmg3dzZYRkgtN0JEaGY5LS1XazlISnpMSS16WUprUHUxeTFjYkpnUW1ybjN6aW9Cb2FleEtEMDI2YTRUXzZRNnRiYkxQT0tZSGE4ZVNXRHY3Y0llMjlqYUVnQVBScmo0U2FxU3hYQ0FGSW5MQzBFQTFYMzJ0QTNUaDV1bFRpNHBtS0JpdEM0bVV1d1lDdUlYZi1nTnBNRXVsalhYY1d0ZTRFd3NqV2FTdzRpeEpIc0FLNDR5Mk15ZHBrMXU0UGVkcVRwbW1EM3BS?oc=5",
+      "publishedAt": "2027-01-02T13:45:01.000Z"
+    },
+    {
+      "id": "tx_nuclear_22_d87qxg",
+      "cat": "nuclear",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Українська правда",
+      "title": "Nhà máy điện hạt nhân Zaporizhzhia lại bị mất điện",
+      "title_orig": "Zaporizhzhia Nuclear Power Plant suffers another blackout",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBOQk9Hb0k5MEg4N3ZMSEVudmJZempCT3ZiZmdOUGhsdi1UMXRDbTZfM3FwN3lrbWVIUWhieVl5enQ4YTc1Y2c2T2lnYzZVRk9yUGtqUzF3OTA2MTlkNUtuYzhQeknSAXBBVV95cUxQcVpMakpEWG8wR21fOUVpZ25vZGVvbWRKTHJTWHBYT2F3d0IwaWxaeW8tMDhoVmpEZDl4eThTbnlHR2xJT3pSc0VfMWc2ZHd2d2psdkxJYUpjQlpNTXlGb1ZtbFo2RU9wVGlldXhLR2NS?oc=5",
+      "publishedAt": "2027-01-02T13:23:00.000Z"
+    },
+    {
+      "id": "tx_peace_23_omkzei",
       "cat": "peace",
       "lang": "en",
       "region": "GLOBAL",
@@ -38,7 +290,31 @@
       "publishedAt": "2027-01-02T13:03:00.000Z"
     },
     {
-      "id": "tx_climate_3_35zvn0",
+      "id": "tx_animal_24_ynwal0",
+      "cat": "animal",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "NewsBreak: Local News & Alerts",
+      "title": "Cơ quan bảo tồn động vật hoang dã cho biết linh dương Ả Rập đã biến mất khỏi tự nhiên vào năm 1972 - Ngày nay, hơn 1.000 con lại lang thang trên sa mạc",
+      "title_orig": "Wildlife Conservation Says the Arabian Oryx Vanished From the Wild in 1972 – Today More Than 1,000 Roam the Desert Once More",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiowJBVV95cUxNSG1UVG04a3M4cnl5MUF0OXpsakUxNWxINXFkN05BTnpJUlBCbkVBeVhKeUJXMjMtRzVjV01rTmxEejFEc3BvOElUWVVlR3dVYWtZVjRPQ1lwVWNMSV9VS09RYnFwSzVZWEFQQnNCWFp0MmdnMlZUaG9PbnZYbmhxT3BfUk9YV1A3MjdkTVpISDZrWTRHeUNXMi1jWnlackFHNTlLTWpUaXVpd1dVeEdwcTZSV0laR01waEgzSU15NWthYllicWg1YVpubDJRWnp6LXRTNTVzcmcxSzBMQ215a1VKbzVHZWpSR25zR0ZzQUh2bUJpR2pmRWFWdVExUFdSVzhaa0ttNEx5V3lsYXh3cDJzWlFUMFo1YWtvaEJWb2s1WVE?oc=5",
+      "publishedAt": "2027-01-02T13:01:50.000Z"
+    },
+    {
+      "id": "tx_climate_25_6onb9t",
+      "cat": "climate",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Wolters Kluwer",
+      "title": "Nội dung Tạp chí Trọng tài Quốc tế, Số đặc biệt về Biến đổi Khí hậu và Trọng tài Quốc tế, Tập 43, Số 6 (Tháng 12 năm 2026)",
+      "title_orig": "The Contents of Journal of International Arbitration, Special Issue on Climate Change and International Arbitration, Volume 43, Issue 6 (December 2026)",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiqAJBVV95cUxOTjMza2NEQ05GeEpGZURwR0MyaDZoSEFVQ3VJZFdObURYUUhhdGw1WmFSckxvbGdyckZDZ0N2cTV3YzVoWHJ3S2JIWWFodF9mSkU2UUFvRnVFR1hYcWpYaXpOakFSV1pmVE1VekQ1N1pIdDVBcXNXX1NoTTBRcWFOdGtGSDUzRmZSZGVGUmRoQTNuY2x4U1d6S011LTJDOWstNXNVSTVRWHBCYkstYTM2X2lSandubEtNT25lMnYtS3RtWGk5YnlkLW5FMzFTbXJ1eWVWV1hDYmJoamwzdEs1YmdxdHFsd3VqT1ZCa1ZTZUlZRVQ4dVpvajVudHl0XzRkTFNmRzNEQjN0RGJDb3NHMElpVEFIZHlsZnVWTFpDM1Byb1dMWFdYcg?oc=5",
+      "publishedAt": "2027-01-02T13:00:48.000Z"
+    },
+    {
+      "id": "tx_climate_26_35zvn0",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
@@ -50,19 +326,7 @@
       "publishedAt": "2027-01-02T12:40:00.000Z"
     },
     {
-      "id": "tx_climate_4_u855u6",
-      "cat": "climate",
-      "lang": "en",
-      "region": "EU",
-      "source": "Shockya",
-      "title": "Cơ quan giám sát quảng cáo của Vương quốc Anh phát hiện quảng cáo Net Zero Fuel của Repsol gây hiểu lầm",
-      "title_orig": "UK Advertising Watchdog Found Repsol’s Net Zero Fuel Advert Misleading",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNX2dOLW5KMEpfZTlTeXZDcURucUQ0MmtyVkxZVER4dGNWQTUydzFBb2RkQmV0bkFIMmV0WUJpMS1KcDdnWnFfY25yanF6RHhrREZhYWw4bWtOdldCRHpTR3hWVkstRGN3MExwYjhxcnBza0ZOWjRkaEhyVWREUkZNUzNwVVI0aVRXc2wxMkJXVFozTjZ0ZnRUcnFCcUNoNmQ0Y3RQSUFCSWlQdkVzdU44?oc=5",
-      "publishedAt": "2027-01-02T12:39:08.000Z"
-    },
-    {
-      "id": "tx_nuclear_5_7pr3yd",
+      "id": "tx_nuclear_27_7pr3yd",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -71,10 +335,34 @@
       "title_orig": "Rosatom: Situation Around Bushehr Nuclear Plant Calm",
       "summary": "",
       "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5jRVpmcnhUbWdrbUJrSU1oaF9YNlRLYWUtd2V4MnVEWGhMTkE2TWJaUmJYT2cyMFVtUEtrTFFDVzNCUnM4QVFzek5ZQk9XMnMyLXd0M0YxTEtESzQ1ckw0c3VBX1R3NGlwMnJOaG5MU3hMZHZ0VEtqallKTQ?oc=5",
-      "publishedAt": "2027-01-02T12:19:24.000Z"
+      "publishedAt": "2027-01-02T12:24:22.000Z"
     },
     {
-      "id": "tx_climate_6_784l3q",
+      "id": "tx_climate_28_b8rebj",
+      "cat": "climate",
+      "lang": "en",
+      "region": "LATAM_AF",
+      "source": "RFI",
+      "title": "Cơn sốt khai thác khoáng sản năng lượng sạch gây áp lực lên người dân bản địa ở lưu vực Congo",
+      "title_orig": "Rush for clean energy minerals puts pressure on Congo Basin’s indigenous peoples",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPbkpKN3RtT1hRZXZIR3VwbWFacW0xMEY2QzFyYVY0b0ZySUhVX25XeTBoWlZjMVB5cDhZU3dENXFRa1RsSFZVZ25UTERReXl5UVpyUG9rUmFqNHc3NGlJOC0td0tQLUx4bzhFYmg5a19LV3A0VTI1dVVnaGxhSV9seXN0Vkg4c244Tlpwenl2YzZxM3BfNlgzWHBHcEJNWHdj?oc=5",
+      "publishedAt": "2027-01-02T12:16:10.000Z"
+    },
+    {
+      "id": "tx_climate_29_wr3qm",
+      "cat": "climate",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "afm.aero",
+      "title": "Fiji Airways đầu tư vào cơ sở hạ tầng năng lượng tái tạo tại Cơ sở đào tạo phi công",
+      "title_orig": "Fiji Airways Invests in Renewable Energy Infrastructure at Pilot Training Facility",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPWUFmRHZ5d0J0aVNUSWU1aGg2ejRsU2VXSnBEX01NcVRnQjFmRFVURlZUZWxtUzhOY3ZZY3g5U2NtaWE4LUliYlVSZEROVHE3NnRfbTlpVTZKSkdmN3JsX0VmRFBEUXJMa2RRUTRYUW5DM0E5amtONnZZN0ZDVVgtbGV1WDFRbm9mT1NMcjlwY1prUTdDZlJBVUtKaWNNYW1j?oc=5",
+      "publishedAt": "2027-01-02T12:14:09.000Z"
+    },
+    {
+      "id": "tx_climate_30_784l3q",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
@@ -86,7 +374,19 @@
       "publishedAt": "2027-01-02T12:00:07.000Z"
     },
     {
-      "id": "tx_peace_7_la0ngb",
+      "id": "tx_climate_31_hmovcm",
+      "cat": "climate",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "UN News - Global perspective Human stories",
+      "title": "Hàng dệt không mong muốn của Ghana tìm thấy sức sống mới dưới dạng tấm cách âm và loa",
+      "title_orig": "Ghana’s unwanted textiles find new life as acoustic panels and speakers",
+      "summary": "Ở Ghana, hàng dệt may không bán được đang được chuyển thành tấm cách âm và loa, cho thấy lượng rác thải quần áo ngày càng tăng của quốc gia Tây Phi này có thể trở thành một nguồn tài nguyên như thế nào.",
+      "link": "https://news.un.org/feed/view/en/story/2027/01/1169097",
+      "publishedAt": "2027-01-02T12:00:00.000Z"
+    },
+    {
+      "id": "tx_peace_32_la0ngb",
       "cat": "peace",
       "lang": "vi",
       "region": "VN",
@@ -98,7 +398,19 @@
       "publishedAt": "2027-01-02T11:49:57.000Z"
     },
     {
-      "id": "tx_nuclear_8_z8433i",
+      "id": "tx_peace_33_tx9vmr",
+      "cat": "peace",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "Motor1.com",
+      "title": "Truyền cảm hứng cho thế hệ cơ học tiếp theo",
+      "title_orig": "Inspiring The Next Generation Of Mechanics",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBNeU9ZXzFJZDB3X0JZTWVlTURFYzhWTWhOTndXRnBoVmN1OENQQXN5UHVCZjJRaU9VX3NkeDNIVlhYNjlrSmI3eGVOVXQ1dzhKWHVvWHI5eWVIVnBnbnVGUFJUNGxjNkxjeTAyYkFB?oc=5",
+      "publishedAt": "2027-01-02T11:45:06.000Z"
+    },
+    {
+      "id": "tx_nuclear_34_z8433i",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -110,7 +422,7 @@
       "publishedAt": "2027-01-02T11:45:00.000Z"
     },
     {
-      "id": "tx_peace_9_lvjelc",
+      "id": "tx_peace_35_lvjelc",
       "cat": "peace",
       "lang": "en",
       "region": "GLOBAL",
@@ -122,7 +434,7 @@
       "publishedAt": "2027-01-02T11:37:05.000Z"
     },
     {
-      "id": "tx_climate_10_fd06t5",
+      "id": "tx_climate_36_fd06t5",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
@@ -134,19 +446,7 @@
       "publishedAt": "2027-01-02T11:35:00.000Z"
     },
     {
-      "id": "tx_peace_11_23ji9a",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "The Boston Globe",
-      "title": "Bỏ qua phần tự lực: Tám cuốn sách mới về những khởi đầu mới đầy cảm hứng",
-      "title_orig": "Skip the self-help section: Eight new books about inspiring fresh starts",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1iLXBnOUFfUGVaTTU4RTBoMmJobE5zWXYzQU12TVRvSVNOQXVxeVcyVXp4WFUtdEN4Uy1QUVktb1BvN2ZEakxWTUJ5eUpNc2Q2TFpXMmVkY2pfNW5GR200VDlBZmlEU0RyNU5PbDdPRkl0dWs?oc=5",
-      "publishedAt": "2027-01-02T11:32:29.000Z"
-    },
-    {
-      "id": "tx_animal_12_qkp00m",
+      "id": "tx_animal_37_qkp00m",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -158,31 +458,19 @@
       "publishedAt": "2027-01-02T11:18:52.000Z"
     },
     {
-      "id": "tx_peace_13_2v7p38",
+      "id": "tx_peace_38_23ji9a",
       "cat": "peace",
       "lang": "en",
       "region": "GLOBAL",
-      "source": "Good News Network",
-      "title": "Tử vi hàng tuần năm 2027 của bạn: 'Chiêm tinh ý chí tự do' của Rob Brezsny",
-      "title_orig": "Your 2027 Weekly Horoscope: ‘Free Will Astrology’ by Rob Brezsny",
-      "summary": "Đối tác của chúng tôi, Rob Brezsny, người có cuốn sách mới nhất là Khai sáng cho những kẻ nổi loạn: Tôn vinh bản thân trần thế hoang dã và thiêng liêng của chúng ta, cung cấp kiến ​​thức hàng tuần của anh ấy để soi sáng suy nghĩ và thúc đẩy tâm trạng của chúng ta. Chiêm tinh học…",
-      "link": "https://www.goodnewsnetwork.org/horoscope-from-rob-brezsnys-free-will-astrology-1-2-2027/",
-      "publishedAt": "2027-01-02T11:00:02.000Z"
-    },
-    {
-      "id": "tx_peace_14_fmg2bf",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "PennLive.com",
-      "title": "Tin vui cho các nhà hàng ở Quận Perry sau cuộc thanh tra của tiểu bang",
-      "title_orig": "Good news for Perry County restaurants after state inspections",
+      "source": "The Boston Globe",
+      "title": "Bỏ qua phần tự lực: Tám cuốn sách mới về những khởi đầu mới đầy cảm hứng",
+      "title_orig": "Skip the self-help section: Eight new books about inspiring fresh starts",
       "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxORzd2Q1ozbXpLczRnNVNVSWU4dm1sREJuYnhiNzlZY2JKTGJ5c19CUFhyWDZNWVFXLWFTMjJRQzhFM3Q0cVAtWVF3dkI5bWRyOWlwZGNIUUFaSjVZc2laRmFjbW5pOEw4WmYzMVh6bDdEaEFBLTF4a05LWldnbllPaEhvZFdSV2J4OXZPRmFBS3BNcFh5RUJsS3ZUQlJNYVRkaW44dUpqTno?oc=5",
-      "publishedAt": "2027-01-02T11:00:00.000Z"
+      "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1iLXBnOUFfUGVaTTU4RTBoMmJobE5zWXYzQU12TVRvSVNOQXVxeVcyVXp4WFUtdEN4Uy1QUVktb1BvN2ZEakxWTUJ5eUpNc2Q2TFpXMmVkY2pfNW5GR200VDlBZmlEU0RyNU5PbDdPRkl0dWs?oc=5",
+      "publishedAt": "2027-01-02T11:01:36.000Z"
     },
     {
-      "id": "tx_climate_15_xory8o",
+      "id": "tx_climate_39_xory8o",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
@@ -194,7 +482,7 @@
       "publishedAt": "2027-01-02T11:00:00.000Z"
     },
     {
-      "id": "tx_climate_16_nxswyd",
+      "id": "tx_climate_40_nxswyd",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
@@ -206,7 +494,7 @@
       "publishedAt": "2027-01-02T10:47:00.000Z"
     },
     {
-      "id": "tx_climate_17_v1xshx",
+      "id": "tx_climate_41_v1xshx",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
@@ -218,7 +506,7 @@
       "publishedAt": "2027-01-02T10:25:26.000Z"
     },
     {
-      "id": "tx_animal_18_azm6eo",
+      "id": "tx_animal_42_azm6eo",
       "cat": "animal",
       "lang": "vi",
       "region": "VN",
@@ -230,7 +518,7 @@
       "publishedAt": "2027-01-02T10:15:00.000Z"
     },
     {
-      "id": "tx_vegan_19_zakxl8",
+      "id": "tx_vegan_43_zakxl8",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -242,19 +530,19 @@
       "publishedAt": "2027-01-02T10:00:00.000Z"
     },
     {
-      "id": "tx_climate_20_x2wgry",
+      "id": "tx_climate_44_vjozxc",
       "cat": "climate",
       "lang": "en",
       "region": "GLOBAL",
-      "source": "The Business Standard",
-      "title": "AI, chiến tranh hạt nhân và biến đổi khí hậu: Tại sao các chuyên gia không đồng ý về tương lai của nhân loại",
-      "title_orig": "AI, nuclear war, and climate change: Why experts disagree on humanity's future",
+      "source": "tuscolatoday.com",
+      "title": "Thị trấn Akron mở rộng các hạn chế về năng lượng tái tạo",
+      "title_orig": "Akron Township Expands Renewable Energy Restrictions",
       "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNZGN4VEl3dzBQbXNIV0ZTSXJ2R1N2RERHbmx1TmdWdmVJOGc4Sm9iY0Y1NDhxVEpLWlN0VHhXVlhJSlh6Qm5mQU9McmpseWJ0Z055azFSUW85SXlYbkR3N3dSdDRJcmNqT21ZREUwMU91QllaencxM05JODVMY2puOVFUZkdzVV9yV0U3c0tfNTB6VFlVWkpGV0JvVmszRlNGaF9XVW5OYlA0WlVsd01V?oc=5",
-      "publishedAt": "2027-01-02T09:53:05.000Z"
+      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNbEtzLVRzbzNOaWxLd3R4Q1hRREtTWTRYdXhDU0JfSWxGRF9RUTFldDZKQnhLcG4ybkRFdVEwb19DbzBpTEQyLUFILVo3RWZ2aDczTklhTFM0bGhTUmh4RGxXUU9hYk9hUFdZMkpiUFNBWmZDUWtCSkNqTXlqWUNPNlduaWRNeWhvMWhzU3AtTExXUnRER0wyamlzSS13NU05T1NmcmI1UGdXTXdqUDdjZV9nY3NNaV93ZnVXd1FPeU00aWpFN1dOUmRCX0M2TVZMWlE?oc=5",
+      "publishedAt": "2027-01-02T10:00:00.000Z"
     },
     {
-      "id": "tx_climate_21_nju0ik",
+      "id": "tx_climate_45_nju0ik",
       "cat": "climate",
       "lang": "en",
       "region": "ASIA",
@@ -266,7 +554,31 @@
       "publishedAt": "2027-01-02T09:52:31.000Z"
     },
     {
-      "id": "tx_vegan_22_ry4lxv",
+      "id": "tx_climate_46_mgzsok",
+      "cat": "climate",
+      "lang": "vi",
+      "region": "VN",
+      "source": "Báo Dân Việt",
+      "title": "Dự án trồng rừng ven biển, đầm phá và đơn vị quản lý hơn 76.000ha rừng ở Huế vào diện thanh tra",
+      "title_orig": "",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQVnpURVZJdVl4dFBmSC1YWGM1NzQ1YmdpN1hjRXFUdlFvc0ZYbkhzUC1PVktDSTM0Vm1DZXJzdWZlazU0ZWlaUWwwaXRtaGRNMzlxVGwwMGJxX2RBa00zU2VOakNwaXRCSldrYUNuZUEtc05RS0REZUNBVEJUaVZtMmJqUXFITmdJYjdRdk5zUWdBczZNWVdva3VoQ0tKSm5fREtYMXcwaEsxLXlsbThlQmlIeTRuelAtMUI0YVFCc0dxbnZpS1VzVzlfcjE?oc=5",
+      "publishedAt": "2027-01-02T09:49:03.000Z"
+    },
+    {
+      "id": "tx_animal_47_atiqbu",
+      "cat": "animal",
+      "lang": "en",
+      "region": "GLOBAL",
+      "source": "The Impressive Times",
+      "title": "Sự mất mát của Eskimo Curlew tiết lộ điều gì về việc bảo tồn động vật hoang dã",
+      "title_orig": "What the loss of the Eskimo Curlew reveals about wildlife conservation",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPbTQyLV9MbnRtLUxzemxzVzg5UmhXLXh1MzM3eFU3RzFhVG1rNXBRaHhIVS1aV3VRZkg2NnZNZlhranowV3lELWtFNlhsUy1tLUtkTDVXYkhGNlhBUno3UUxHZEJneUtheEVUdXo2VXZMS2pYc19paUk2anQzY0tnUFh6TjBwZUE1eXpiUWtIaWI3cFF0X1NSaGRqTk51SklvU0k5WE9fRHlxUQ?oc=5",
+      "publishedAt": "2027-01-02T09:30:15.000Z"
+    },
+    {
+      "id": "tx_vegan_48_ry4lxv",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -278,7 +590,7 @@
       "publishedAt": "2027-01-02T09:00:00.000Z"
     },
     {
-      "id": "tx_vegan_23_nhx8a8",
+      "id": "tx_vegan_49_nhx8a8",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -290,7 +602,7 @@
       "publishedAt": "2027-01-02T09:00:00.000Z"
     },
     {
-      "id": "tx_animal_24_3gosoi",
+      "id": "tx_animal_50_3gosoi",
       "cat": "animal",
       "lang": "vi",
       "region": "VN",
@@ -302,43 +614,7 @@
       "publishedAt": "2027-01-02T08:36:24.000Z"
     },
     {
-      "id": "tx_animal_25_u6m53o",
-      "cat": "animal",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "fundsforNGOs",
-      "title": "Làm thế nào các tổ chức phi chính phủ Nigeria có thể đảm bảo các khoản tài trợ bảo tồn môi trường cho nạn phá rừng, kiểm soát ô nhiễm và bảo vệ đa dạng sinh học",
-      "title_orig": "How Nigerian NGOs Can Secure Environmental Conservation Grants for Deforestation, Pollution Control and Biodiversity Protection",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMinwJBVV95cUxORktuWWRpS2duZmE3X25CS0VLdl8xZlJTTmdqQVpDeEo5ZzhCMkVQYTNlbUpvZ2FyeGNxUk9pWTJLMjVfYUExYlpRSmRVaklYa0ppSi11R2d2S2VKV2tLc2FINlp6YkQxdU1KU09keU5tN1pCejBuZUY0Q0dfV3BkdmFnVEo0bWlURmpQcklVOFlaLW1tQ21tQUo4UFlybnV2RUhzcTRIcV9xQ2ZCSXBGcUdpVFdpb1lnNFJqd0VVcjhBdnUweFppMF9EX2NpZ0NhTlFEaV8yMWJtWm5qcDRUYUdzNEJnbVE2b1J0OEJpcEx6QmdHQjRIV1owcHZGdTR3b0VFUTBiWURyX3hMeUtqRE1zNGRSUVphZFRtb19sb9IBpAJBVV95cUxQaVY1YUNEMFhPQkVLTFBQeEFZYm9zWF9EVXhIbERJTFZHQ2JldUNYc2hIdzRUa1V4amp5QmxzSkt4SWNpWFA1MkVyaWg4X25QbzFTc0dzbEtCVE9yRTg1RlEwS2VTWmVLWGlickFZcFI4TFlIZjMydkxwNFRxb2txaEFOR1VySTNsa285b20ybzI5Wmc0emVEcWt0ZHpqbmR0QmpIN3BDSFYwQlFpZTdfOUtRNWJMc2pUV0JxYllYRFNIYTQ3UlVNVFlKc1A2WFdwUDJLVW9JXzNDemdyNDN6Qk5JWEw2UFVfWWg3RWFFMm1WTVJsMmVGN2Q1eDZ6NXl2U2dXU1JYMkV1dkI2SG9Mb3N6VElQc0k5cnlZZmdlS1lPSUlH?oc=5",
-      "publishedAt": "2027-01-02T07:41:24.000Z"
-    },
-    {
-      "id": "tx_climate_26_x9nawf",
-      "cat": "climate",
-      "lang": "en",
-      "region": "US",
-      "source": "WFMZ.com",
-      "title": "Cách các ứng cử viên (lặng lẽ) nói về biến đổi khí hậu – 3 chiến lược bầu cử bạn sẽ thấy trên khắp Hoa Kỳ",
-      "title_orig": "How candidates are (quietly) talking about climate change – 3 election strategies you’ll see across the US",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMisAJBVV95cUxOOWZsdGZVend3VGtNc1owcHJVVloyMGFHYUlzY0VMY01iUURMUzV1Slh2MEVOcEdZNHloZEtPd1J4eGlDMF9pTlVaYVg3dWtueU9vZzRUOWxfR3BSbGNjcFhuYWp2ZGNpaWNWMWxBZThjc2tuTmNLOXcwYlZ5YldWZ18taEkxbTRJeE9Yd2hNcHhWY25qUEJ3ai1yQk5QQ1ZRWjhvWVdDNGJ3TjViUlZjZy1kQ3ZUREpTMVdLdmRoQTBuY0pXY3dvTFAtSGpxYWpidzR6bG5PbUdXaW9EOU9lQ1NKUEJBT0QtSEVVS3ZkQU1VY2VGRlVHRllsc3FzNmFEdnRnUG9ERTVoY1lZSXlPQ3NqNXk0LTBDU0RCR1o0UG5aY2JWcENRcmlpMEowbGxK?oc=5",
-      "publishedAt": "2027-01-02T07:38:19.000Z"
-    },
-    {
-      "id": "tx_climate_27_leilq6",
-      "cat": "climate",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "SolarQuarter",
-      "title": "IEA dự án công suất năng lượng tái tạo toàn cầu sẽ đạt 9.700 GW vào năm 2030, thiếu mục tiêu tăng gấp ba lần COP28",
-      "title_orig": "IEA Projects Global Renewable Energy Capacity To Reach 9,700 GW By 2030, Missing COP28 Tripling Target",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTHd6a3ZCdGJSamxTRWpLX2FZck5nUnlsYXA1d0QwOXE3aFhiX2tNaDFxdnZFOEhYSkY5elNpWlJEUW03cVRKWU9pdC1MRktWaWVtbGN3MElCS2oyb016UmV4OUZpcmJKNW8zcUhVRHlMbkhNRjE5WW4wTGQwR0c0RG5kdGkzaFZUZ2NwQS1tV2YyQzJxOGU2dUE1dVBqTExLdk5qd01JY2tZVjJLa0Zia0dnSXpENU9PdGoyVk1RdTJjd3Y0NnY4Ukt5SGFGQWVKZUlj?oc=5",
-      "publishedAt": "2027-01-02T07:35:06.000Z"
-    },
-    {
-      "id": "tx_climate_28_y5een2",
+      "id": "tx_climate_51_y5een2",
       "cat": "climate",
       "lang": "vi",
       "region": "VN",
@@ -350,19 +626,7 @@
       "publishedAt": "2027-01-02T07:07:00.000Z"
     },
     {
-      "id": "tx_climate_29_90s7or",
-      "cat": "climate",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Energynews.pro",
-      "title": "Năng lượng sinh học: nguồn năng lượng hàng đầu của IEA trong kịch bản Net Zero",
-      "title_orig": "Bioenergy: the IEA’s flagship energy source in its Net Zero scenario",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPMDBzNmhwX2lOT2lxUW15OVAzRGtlMHo2N2tMcUNkN2N1dXJ6ZUdoam9oS25GdVJUcXRiX3JjaG5iRHVKRkNlV2dJbmxOSGZjRm15cVU4SWNPajMtR1VNOVNCVlVQRG5OYjM0Z25vTEVOV0VhV2gycGxLc0xVMU5fdXVVcE4yWFNBM2psNThVU2N5UUU?oc=5",
-      "publishedAt": "2027-01-02T06:22:36.000Z"
-    },
-    {
-      "id": "tx_animal_30_mb18c6",
+      "id": "tx_animal_52_mb18c6",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -374,19 +638,7 @@
       "publishedAt": "2027-01-02T06:08:56.000Z"
     },
     {
-      "id": "tx_peace_31_w4pcxy",
-      "cat": "peace",
-      "lang": "en",
-      "region": "US",
-      "source": "Caspian Post",
-      "title": "Kazakhstan đề nghị tổ chức các cuộc đàm phán hòa bình Mỹ-Iran",
-      "title_orig": "Kazakhstan Offers to Host US-Iran Peace Talks",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOVzZFdXRLc1RyOEM3QlZtT2pMRmVBWl80NWotRzc1bWlubk5wVThQQ1o5ajIyUVlWRl9Hd2JWSG9VOUZJQnBPSzM5b2FhdGZQNGtSbDk2SXBVSTB6YkczcTB2Z2hHc2FQQzdGd0dwbjhUUFgxWGZXNk13XzJIVy1oZ1VOdWdXYm8?oc=5",
-      "publishedAt": "2027-01-02T06:07:46.000Z"
-    },
-    {
-      "id": "tx_climate_32_sfjvs5",
+      "id": "tx_climate_53_sfjvs5",
       "cat": "climate",
       "lang": "vi",
       "region": "VN",
@@ -398,19 +650,7 @@
       "publishedAt": "2027-01-02T05:56:00.000Z"
     },
     {
-      "id": "tx_climate_33_69u0qf",
-      "cat": "climate",
-      "lang": "en",
-      "region": "ASIA",
-      "source": "Connected to India",
-      "title": "Tuần lễ Năng lượng Ấn Độ 2027: Chính phủ báo cáo công suất năng lượng tái tạo 309,70 GW khi đạt được mục tiêu năm 2030",
-      "title_orig": "India Energy Week 2027: Government reports 309.70 GW renewable energy capacity as it advances 2030 target",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxObnM2RmgwQTNWS054TU9wT29aaDBSN0VmT1ZTXzVPSUVOckZJakdJaVVGdjBVdU90VnBDTnhVdFhPTWVDaF9zX2tBbzV5NzN4eTE5R091Vi1MZ1pMR2xGVWE0dnZyU1dEcVo1YXYySmtma2JkNGZNNDUyT0VoV3pBOW1hRTEzVGV6Zm1WWmUwNDJ0MTFTQ2xHdVVMdF94d0NHU1NfQjBJdEFlaWtGWmE2M2RwNGVKcUZDeHJiOUZPNjYxZHRiZ3FvcVhqTEV1NlZpVjN4MA?oc=5",
-      "publishedAt": "2027-01-02T05:07:20.000Z"
-    },
-    {
-      "id": "tx_vegan_34_nw8t0h",
+      "id": "tx_vegan_54_nw8t0h",
       "cat": "vegan",
       "lang": "vi",
       "region": "VN",
@@ -422,19 +662,7 @@
       "publishedAt": "2027-01-02T05:06:00.000Z"
     },
     {
-      "id": "tx_climate_35_bm31lm",
-      "cat": "climate",
-      "lang": "en",
-      "region": "ASIA",
-      "source": "Bloomberg.com",
-      "title": "Các băng đảng tống tiền đang phá vỡ sự bùng nổ năng lượng tái tạo của Ấn Độ",
-      "title_orig": "Extortion Gangs Are Disrupting India’s Renewable-Energy Boom",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNRDVnSDR0Z1YtQV9EUnIxaXhCV1pjZFNqbHlmU0pOYlB4RUlUQnVIWnNjS3dMbWVLdVh3NUw3ajVUOWJvQjA2NFczMWhGSDg4S3ZoR0h3dmVaYjNsSzdmWFlwTDdaaDlNSnBjS3JYUmlFS3J4VmdPYk01TmhkUl9uSGdBNW4yLVdZZVI5UTlGQVBPaXJrb3p5Z1RZanRpdXFNVlhmcnhiX3RpcW1YZ2hjOU1WdmxtVmZ0ZTlB?oc=5",
-      "publishedAt": "2027-01-02T05:01:00.000Z"
-    },
-    {
-      "id": "tx_animal_36_nery0s",
+      "id": "tx_animal_55_nery0s",
       "cat": "animal",
       "lang": "vi",
       "region": "VN",
@@ -446,7 +674,7 @@
       "publishedAt": "2027-01-02T04:10:00.000Z"
     },
     {
-      "id": "tx_vegan_37_48125z",
+      "id": "tx_vegan_56_48125z",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -458,7 +686,7 @@
       "publishedAt": "2027-01-02T03:49:49.000Z"
     },
     {
-      "id": "tx_climate_38_fxyjs",
+      "id": "tx_climate_57_fxyjs",
       "cat": "climate",
       "lang": "vi",
       "region": "VN",
@@ -470,7 +698,7 @@
       "publishedAt": "2027-01-02T03:00:00.000Z"
     },
     {
-      "id": "tx_nuclear_39_jbxb41",
+      "id": "tx_nuclear_58_jbxb41",
       "cat": "nuclear",
       "lang": "en",
       "region": "ASIA",
@@ -482,7 +710,7 @@
       "publishedAt": "2027-01-02T02:14:00.000Z"
     },
     {
-      "id": "tx_animal_40_92vdyt",
+      "id": "tx_animal_59_92vdyt",
       "cat": "animal",
       "lang": "vi",
       "region": "VN",
@@ -494,7 +722,7 @@
       "publishedAt": "2027-01-02T02:09:37.000Z"
     },
     {
-      "id": "tx_climate_41_xzpa9g",
+      "id": "tx_climate_60_xzpa9g",
       "cat": "climate",
       "lang": "vi",
       "region": "VN",
@@ -506,31 +734,31 @@
       "publishedAt": "2027-01-02T01:42:01.000Z"
     },
     {
-      "id": "tx_animal_42_tmsv7c",
+      "id": "tx_animal_61_rqgfyx",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
-      "source": "Yahoo",
+      "source": "AOL.com",
       "title": "Giải cứu vẹt Zeus kỷ niệm việc nhận con nuôi sau 20 năm tại Khu bảo tồn động vật Best Friends",
       "title_orig": "Rescue Parrot Zeus Celebrates Adoption After 20 Years at Best Friends Animal Sanctuary",
       "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNWFpRMGpwMGxBcXB1NFNRQUIwS1NLU0J4bVNaaDdJanYzX0xLaGZLNmxkQXQ3b29ZclBOaFltVGh1dHhRTFlTUzI5a3VYSmRfYnFHcXVmdTM1dXNQbnZzMFoyREFGV29ReEZPLXpqUkF2TG9SaUpaM1ZvVElEZEdDOU5lX2Q5cU9sMTNBUXFsajRyOUtIdXR1MUZ4RU0zR0UyeXZiRzR3dW9qcWM?oc=5",
+      "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPWjl2eTVMT0kwNUk5a3JINzBpOWRrX0lYZFp3U1hTTzJVQUo4VU9PTWRKc1dCMEVEQ1BXNWpwcVhDTjBlakFQbFJwazh1SWhGRnZCTUdBR2Rza2htWVBHaVJnVGdpY1ExZlFsVVYwLUZrVU1jbzJqX2hoTXJWV01EQTBXUkI4U2ZOZHc?oc=5",
       "publishedAt": "2027-01-02T01:40:00.000Z"
     },
     {
-      "id": "tx_peace_43_dtwdvm",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "WTHR",
-      "title": "Cựu sinh viên Crispus Attucks, lãnh đạo thành phố Indianapolis tổ chức Lễ Tuyên bố Giải phóng Hàng năm | Indiana truyền cảm hứng",
-      "title_orig": "Crispus Attucks alumni, Indianapolis city leaders celebrate Annual Emancipation Proclamation Service | Inspiring Indiana",
+      "id": "tx_vegan_62_mgmp4e",
+      "cat": "vegan",
+      "lang": "vi",
+      "region": "VN",
+      "source": "moitruong.net.vn",
+      "title": "Người Hà Nội nô nức xuống phố, chào đón năm mới 2027",
+      "title_orig": "",
       "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxOdDZlTUZKT2xkYlVGT2M4WkxNWVE1UzJzcTZpTV9GdXI1LUtrd1BVWU5kNXpnNkpUZGlRQnJlMFo2S09NTWQ2VTY5eUVjU1Z0U2ZVQmF4ZWxfbXVyVF9xeU9ockkyWXAxeFFGbmw3WjduWF90cTJjMENfWDMzNWtHaU9tZHZUelRTZXBZckFzMFhkejlzb0tEVjZfdTFZMGNMZHZPZlV4VlJabWtVb1owVXhVdTJHTld6YjNmNkJHelB4eTVpQWlYczRRM0stS3JSWjFJSlhVLVhmdmZLck9WbHZyMXBaZkwxVTVWaXVsQUJnZXRwSVVDTkhYNG9wcXhGOGZjOXNlV09BSFpqcWR3Ykhra2pnT0VYaUZGOVJsNmozakRCMXhXX2llci1XT3RGcWVVSVJOSjVGMnNMZDBlUA?oc=5",
-      "publishedAt": "2027-01-02T01:35:00.000Z"
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNSjlKWlpPZXdlS2RfTjhmMjVTdDNjMWJwc1lfYkxkMklsTTRMeHdPZkJ5WHlyZTRlYy15RXh3a0tVcGUxdTljU21NSV9wYnVOU0JVZDg5WlJyLXVXdUxWY0lLdXg5UElEUkhLSVdFdG1jRmVOUE5VdDd0ZlEtdHd4VEZWMzF3YXhDSFN6QzhIY0E0Zw?oc=5",
+      "publishedAt": "2027-01-02T01:37:01.000Z"
     },
     {
-      "id": "tx_animal_44_nf546k",
+      "id": "tx_animal_63_nf546k",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -542,31 +770,7 @@
       "publishedAt": "2027-01-02T01:32:48.000Z"
     },
     {
-      "id": "tx_peace_45_gt1sft",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Augusta Good News",
-      "title": "Trong ảnh: Polar Plunge 2027",
-      "title_orig": "In pictures: Polar Plunge 2027",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5icUZOWXJ0SXlMMzBqNWQ2amZFTS1heGNDTF9FRUhjdU9qdlU2TU9qczdtMDA2R2NGeUpOWWc4SkktRnF5ZU9qVWVEWHZrZTIwalVLUnFpcWFod3NQY0l2VUUzZHQ1dWhwalE?oc=5",
-      "publishedAt": "2027-01-02T01:29:23.000Z"
-    },
-    {
-      "id": "tx_peace_46_kokday",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "KVOA",
-      "title": "Quần thể sóc đỏ Mount Graham phát triển ở vùng núi địa phương",
-      "title_orig": "Mount Graham red squirrel population grows in local mountains",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPaENuek1JTl9rYkZsRGRQVVRTaG5NeU9aRjhCTFpIbl9NUmMyc3VwUE9KXzN5QnBCQktESzlZZE1vRk5KM3B1NV9fT0JoaE5nYzVXMFdoT0xXdWRuS2FGMmRFLVVhQmx1TnB3ODZScHZ4cHh6MUJQSGRodE1PQXFaaW1LLWhpckdCRGRWaGtocTFpbE5iSWEzZE9qREVIaGhJOFlxRHZWU3dXWV9UcFdQcnUwRDBqcHBZbFRRb3hyRHdUSDdZMVQ1M01HZTAzTUdlZVVFWUZCU3F2R2VYYmdOZQ?oc=5",
-      "publishedAt": "2027-01-02T01:12:00.000Z"
-    },
-    {
-      "id": "tx_peace_47_sjuaax",
+      "id": "tx_peace_64_sjuaax",
       "cat": "peace",
       "lang": "vi",
       "region": "VN",
@@ -578,7 +782,7 @@
       "publishedAt": "2027-01-02T01:09:50.000Z"
     },
     {
-      "id": "tx_nuclear_48_lsa6df",
+      "id": "tx_nuclear_65_lsa6df",
       "cat": "nuclear",
       "lang": "vi",
       "region": "VN",
@@ -590,7 +794,7 @@
       "publishedAt": "2027-01-02T01:00:00.000Z"
     },
     {
-      "id": "tx_animal_49_yfdusx",
+      "id": "tx_animal_66_yfdusx",
       "cat": "animal",
       "lang": "vi",
       "region": "VN",
@@ -602,7 +806,7 @@
       "publishedAt": "2027-01-02T00:40:27.000Z"
     },
     {
-      "id": "tx_vegan_50_cqm89e",
+      "id": "tx_vegan_67_cqm89e",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -614,7 +818,7 @@
       "publishedAt": "2027-01-02T00:23:56.000Z"
     },
     {
-      "id": "tx_vegan_51_lr6llu",
+      "id": "tx_vegan_68_lr6llu",
       "cat": "vegan",
       "lang": "vi",
       "region": "VN",
@@ -626,7 +830,7 @@
       "publishedAt": "2027-01-02T00:00:01.000Z"
     },
     {
-      "id": "tx_animal_52_tzock1",
+      "id": "tx_animal_69_tzock1",
       "cat": "animal",
       "lang": "vi",
       "region": "VN",
@@ -638,7 +842,19 @@
       "publishedAt": "2027-01-02T00:00:00.000Z"
     },
     {
-      "id": "tx_nuclear_53_ui6pp4",
+      "id": "tx_climate_70_etjkzh",
+      "cat": "climate",
+      "lang": "vi",
+      "region": "VN",
+      "source": "VTVgo",
+      "title": "Tìm hiểu về biến đổi khí hậu",
+      "title_orig": "",
+      "summary": "",
+      "link": "https://news.google.com/rss/articles/CBMiQEFVX3lxTE5JalVjd291NC1ua09nRUc2NFlYNjhyYzc5SWRaM1JsckFhcmxBNmZweGpWQVB1Zlg2VHRwMGlpMzA?oc=5",
+      "publishedAt": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "id": "tx_nuclear_71_ui6pp4",
       "cat": "nuclear",
       "lang": "vi",
       "region": "VN",
@@ -650,43 +866,7 @@
       "publishedAt": "2027-01-01T23:22:00.000Z"
     },
     {
-      "id": "tx_peace_54_tms5uo",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "kare11.com",
-      "title": "Tin vui của bạn: Mary, Brenda, Gary",
-      "title_orig": "Your Good News: Mary, Brenda, Gary",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQMnJTc2FwRlhSY3EtalA5THFMVld4ZnJkQmlFeXEtRGNhbHFYWkpidWlwUkdwS1ZRWFNzdDc0LTZwY3JPbERzMWR6ekhNSGlLalFYVEg4a0ZVYms1MEM1cGlNUVYybTVvdjktUV9GUFpPSDRGcDJVY0tkSWtFdWlwMGFNbW5uTXR1ZmJiaEwzUG95cHhFNk8wWGtjZ3Q1Vk1pWWxCcXdtZ1ViUks5ZnRqdnVFbWdBbGxFOFMyT09ISWFMaklTU25BZV9NZkljSzU2OVE?oc=5",
-      "publishedAt": "2027-01-01T22:38:13.000Z"
-    },
-    {
-      "id": "tx_peace_55_3sdki9",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "CougCenter",
-      "title": "Cougs nhận tin vui khởi đầu năm 2027, trở lại 4 cầu thủ",
-      "title_orig": "Cougs receive good news to start 2027, returning four players",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPSFdTMzNTZlV1ZlRNOElNMGRTMlM2SGFQTFpXS3FUdmFzdVJTbTBHaXlSOHUtT1JLLWt4ZjJIVEg4akZlSzREbFJtb3h4dkpQUV92Y25SSE5hOE9RLVd0N2tZTEZoLWpMQ1lDaTUwMjF1Nk1mU2xRNExWYXhDM0xEQm10QW50UGNzRDRGLXlKMUhidFh2RC1RXzdkZkxLTXY0NVc4VVhoOHdOaU5pZWhoeHRvYWk?oc=5",
-      "publishedAt": "2027-01-01T22:20:44.000Z"
-    },
-    {
-      "id": "tx_peace_56_d91g4u",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Detroit Football Network",
-      "title": "Tin tốt, tin xấu: Hàng tấn công của Lions được tăng cường, nhưng khả năng phòng thủ sẽ suy giảm khi bắt đầu đảm bảo an toàn trước Bears",
-      "title_orig": "Good news, bad news: Lions’ offensive line set to get a boost, but defense will be down starting safeties against the Bears",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9CdnJGU3JxSk8wMlAzWFl4SUp1RVNNWjc1RnRjYUtsWlRlOWFzMFowV0FhOHByQTVSLU9pME0zUVk5UUxBeXNxcTRSMEFCT1M3X1AyblcyZC02X0VxMk9RQ01tWl9sRThoZXQxNDJiR2JqSVV3VFNR?oc=5",
-      "publishedAt": "2027-01-01T21:33:10.000Z"
-    },
-    {
-      "id": "tx_vegan_57_1q5yk4",
+      "id": "tx_vegan_72_1q5yk4",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -698,19 +878,7 @@
       "publishedAt": "2027-01-01T21:26:11.000Z"
     },
     {
-      "id": "tx_peace_58_dk6er6",
-      "cat": "peace",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "MLive.com",
-      "title": "Detroit Lions loại trừ 2 đội an toàn hàng đầu; tân binh OT nhận tin vui cho game Bears",
-      "title_orig": "Detroit Lions rule out top 2 safeties; rookie OT gets good news for Bears game",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOMFI4WGFfcDNyeVIwTkVhUVl2RlpUa2VnMUZKTHo1aE1WSm9CRWtHSmtwOHlYc2hDMjRaR1VSU2RPWmE0c1lNOWEtX3owSzBDT3FoOGVMR1FHdnduVjNRbktIdUVQWFh3aHpUWXZSaDZodFlrX21HUkRibnQ2dFJoU2g0eVlHWDJRQm5fSUNTRFRCSzJMZ0hzYXcyek5OcFpvbHJoRi1WS1otZHNtOW0wNk9vZC1YajllcVE?oc=5",
-      "publishedAt": "2027-01-01T21:24:00.000Z"
-    },
-    {
-      "id": "tx_nuclear_59_uhs58j",
+      "id": "tx_nuclear_73_uhs58j",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -722,19 +890,7 @@
       "publishedAt": "2027-01-01T21:20:25.000Z"
     },
     {
-      "id": "tx_animal_60_6pskqg",
-      "cat": "animal",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "New Age BD",
-      "title": "Đa dạng sinh học rất quan trọng cho sự sống còn",
-      "title_orig": "Biodiversity crucial for survival",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9CTFVVWXRGLU1hTG1UZVVHbTlXZ2lZM3ExRlMxVmNUZlVUaE9hUUVoU1d4RUZqeGNsYmtNbUstQXZoUER6Y0dwZkZ0MDFMbTNyZFJLdWNzTTgyRmdTQ0pjVVhhdzM1cy1iNmhSbzBmU0NhLTJtOFB5TWVNR04?oc=5",
-      "publishedAt": "2027-01-01T21:19:45.000Z"
-    },
-    {
-      "id": "tx_vegan_61_cmnwit",
+      "id": "tx_vegan_74_cmnwit",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -746,7 +902,7 @@
       "publishedAt": "2027-01-01T20:59:00.000Z"
     },
     {
-      "id": "tx_animal_62_l11f4a",
+      "id": "tx_animal_75_l11f4a",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -758,7 +914,7 @@
       "publishedAt": "2027-01-01T20:49:40.000Z"
     },
     {
-      "id": "tx_vegan_63_bkdq7j",
+      "id": "tx_vegan_76_bkdq7j",
       "cat": "vegan",
       "lang": "vi",
       "region": "VN",
@@ -770,7 +926,7 @@
       "publishedAt": "2027-01-01T20:41:01.000Z"
     },
     {
-      "id": "tx_animal_64_dgai63",
+      "id": "tx_animal_77_dgai63",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -782,19 +938,7 @@
       "publishedAt": "2027-01-01T19:56:05.000Z"
     },
     {
-      "id": "tx_nuclear_65_5pga2v",
-      "cat": "nuclear",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Sequatchie Valley Now",
-      "title": "Bốn người bị bắt sau vụ đột nhập tại nhà máy hạt nhân Bellefonte",
-      "title_orig": "Four Arrested Following Break-Ins at Bellefonte Nuclear Plant",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOWVZXaUFVNlZIeDloVFFxZ09JR3RidG5GbmZLR0RpbDMwSkNGeFdMc1piRWlTNWhlZUJwUnoxVjJjUFJITkVnZ0ptMVJ2SmNNTXV6ZzROMDJ5Y2FlbkxxWGNlaGFUQ1RSeU5lQnRFV3hQQnlJWUJmaUVKVXI2YjUtVVBodENwaVFoU3Q1WmZRRU1ZVU9qbGlobjBJbErSAaIBQVVfeXFMTzgwdlF4ZTBYMGNIQmZ5NXRsSGl6RlBqWUdLTk53LURSbG92RzJtbFJpVFRENDIydEtTMHQtNTZ5WXdsU3h4cVYtcUxDRy0zWmgxaXpSck5iSXVBLTlyd3NidG5KYWl6Tmd2dk1aMnp5dm9tbFUtYlc5X3ktRVZUa1ZUNndRRzRVQnA1VXF6WXhvR0dSWUktQ0VkSERYQUVHRkJ3?oc=5",
-      "publishedAt": "2027-01-01T19:48:31.000Z"
-    },
-    {
-      "id": "tx_animal_66_5dgiuw",
+      "id": "tx_animal_78_5dgiuw",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -806,7 +950,7 @@
       "publishedAt": "2027-01-01T19:30:00.000Z"
     },
     {
-      "id": "tx_nuclear_67_g7fx16",
+      "id": "tx_nuclear_79_g7fx16",
       "cat": "nuclear",
       "lang": "en",
       "region": "EU",
@@ -818,7 +962,7 @@
       "publishedAt": "2027-01-01T17:35:00.000Z"
     },
     {
-      "id": "tx_vegan_68_6spcz3",
+      "id": "tx_vegan_80_6spcz3",
       "cat": "vegan",
       "lang": "en",
       "region": "GLOBAL",
@@ -830,19 +974,7 @@
       "publishedAt": "2027-01-01T17:20:00.000Z"
     },
     {
-      "id": "tx_climate_69_50ie69",
-      "cat": "climate",
-      "lang": "vi",
-      "region": "VN",
-      "source": "Tuổi Trẻ Khoa học",
-      "title": "8 điểm sáng mang lại hy vọng cho Trái đất năm 2027",
-      "title_orig": "",
-      "summary": "Bò rừng trở lại sau 100 năm, ô nhiễm giảm, phố an toàn hơn... 8 câu chuyện mang đến hy vọng về những chuyển biến tích cực của hành tinh xanh.",
-      "link": "https://tuoitre.vn/8-diem-sang-mang-lai-hy-vong-cho-trai-dat-nam-2027-100270101154821007.htm",
-      "publishedAt": "2027-01-01T17:00:00.000Z"
-    },
-    {
-      "id": "tx_animal_70_rdlssn",
+      "id": "tx_animal_81_rdlssn",
       "cat": "animal",
       "lang": "en",
       "region": "US",
@@ -854,7 +986,7 @@
       "publishedAt": "2027-01-01T16:47:23.000Z"
     },
     {
-      "id": "tx_animal_71_n3u9wm",
+      "id": "tx_animal_82_n3u9wm",
       "cat": "animal",
       "lang": "en",
       "region": "EU",
@@ -866,31 +998,7 @@
       "publishedAt": "2027-01-01T15:17:20.000Z"
     },
     {
-      "id": "tx_vegan_72_oxzajc",
-      "cat": "vegan",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Plant Based News",
-      "title": "5 Đồ Uống Ấm Áp Từ Thực Vật Giúp Bạn Ấm Áp Ngày Mưa",
-      "title_orig": "5 Warm Plant-Based Drinks To Cozy Up Your Rainy Day",
-      "summary": "Trước khi bạn tìm đến một loại cà phê khác, hãy đọc bài viết này.",
-      "link": "https://plantbasednews.org/lifestyle/food/warm-plant-based-drinks/",
-      "publishedAt": "2027-01-01T15:00:00.000Z"
-    },
-    {
-      "id": "tx_vegan_73_ihtgoj",
-      "cat": "vegan",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Business Insider",
-      "title": "Home Cooks Sử dụng Protein có nguồn gốc thực vật và Thực phẩm giàu chất xơ để khởi động các quyết tâm cho năm mới 2027",
-      "title_orig": "Home Cooks Embrace Plant-Based Proteins and Fiber-Rich Foods to Kick Off New Year’s Resolutions in 2027",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMikAJBVV95cUxQMTI4Y1VqVG1jMlVmZ25pc0hnS2dYNHhfZ19iZFpfTlVYSEtFT3dZbjBXbkpXZkZKX1ZqUERURzl1VmZXdHBxeGVjV3NoN0tpd1duRndfN3lpXzRwQVJ5c2VfVTdZd1ZvWVg1eDVsSTRROTdzR2tReVB4ODNyZEVzVWhmbXRqU2VsNzVuWDZEZGNpSlRPT25fSkt4dWExYVJEUE5TQ3FORHlSNWxuS25KS1lzeTNTYXpkODJsTkhYMjEybzh1Q2wtcVgyYzRuT3J6TkNkbEtMVnlPcFZSVlk0aTVLQ2ozWFBkWDJoVTJmdlhpSnY5b09fbmNuTV8yLUpQZEF6a2tsblRUYWEtbEM5dA?oc=5",
-      "publishedAt": "2027-01-01T14:45:00.000Z"
-    },
-    {
-      "id": "tx_nuclear_74_w8gs3b",
+      "id": "tx_nuclear_83_w8gs3b",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -902,7 +1010,7 @@
       "publishedAt": "2027-01-01T14:22:13.000Z"
     },
     {
-      "id": "tx_nuclear_75_j4yaya",
+      "id": "tx_nuclear_84_j4yaya",
       "cat": "nuclear",
       "lang": "en",
       "region": "US",
@@ -914,7 +1022,7 @@
       "publishedAt": "2027-01-01T14:15:49.000Z"
     },
     {
-      "id": "tx_nuclear_76_hml60x",
+      "id": "tx_nuclear_85_hml60x",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -926,7 +1034,7 @@
       "publishedAt": "2027-01-01T13:47:22.000Z"
     },
     {
-      "id": "tx_vegan_77_8gbb5k",
+      "id": "tx_vegan_86_8gbb5k",
       "cat": "vegan",
       "lang": "vi",
       "region": "VN",
@@ -938,7 +1046,7 @@
       "publishedAt": "2027-01-01T13:00:00.000Z"
     },
     {
-      "id": "tx_animal_78_83zve6",
+      "id": "tx_animal_87_83zve6",
       "cat": "animal",
       "lang": "en",
       "region": "US",
@@ -950,19 +1058,7 @@
       "publishedAt": "2027-01-01T12:25:52.000Z"
     },
     {
-      "id": "tx_vegan_79_5ng9yl",
-      "cat": "vegan",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Vocal",
-      "title": "Mỗi một trong số 212 loại thực phẩm có nguồn gốc thực vật được thử nghiệm đều chứa độc tố nấm: Đây là ý nghĩa thực sự của điều đó",
-      "title_orig": "Every Single One of 212 Plant-Based Foods Tested Contained Fungal Toxins: Here Is What That Actually Means",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNUEsyQkEtc0NHalp5cVpiTUpXMUJVU1NzQUdaYldlbVN4YzRHVkFFcTlNdGZtNmVuSFNqcFRKRzNmNmhXTy1hUVFBMVYwODk3RDY1aG1LM2JIVVdGS0dta1NscHZSVXI2S3Jaa2NpNndiLUIweXdwUTBIdGxCZmpoelNpNk1VMGs5ZlMycVpDX3BBbGVFb0YzNkdrS2RqeUxMRXlQM1lzZUItRVc0OUpKWXFmdTFWSWM3Q19jOE9JNFlTbEVUd0dEaXpPZw?oc=5",
-      "publishedAt": "2027-01-01T12:23:24.000Z"
-    },
-    {
-      "id": "tx_animal_80_iv111w",
+      "id": "tx_animal_88_iv111w",
       "cat": "animal",
       "lang": "en",
       "region": "GLOBAL",
@@ -974,7 +1070,7 @@
       "publishedAt": "2027-01-01T12:06:30.000Z"
     },
     {
-      "id": "tx_peace_81_e2cxn1",
+      "id": "tx_peace_89_e2cxn1",
       "cat": "peace",
       "lang": "vi",
       "region": "VN",
@@ -986,43 +1082,7 @@
       "publishedAt": "2027-01-01T12:02:02.000Z"
     },
     {
-      "id": "tx_animal_82_njhycw",
-      "cat": "animal",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "NewsBreak: Local News & Alerts",
-      "title": "Cơ quan bảo tồn động vật hoang dã cho biết Taiko trên đảo Chatham đã được phát hiện lại vào năm 1978 sau khi các nhà khoa học đã trải qua hàng thập kỷ mà không xác nhận được sự tồn tại của nó",
-      "title_orig": "Wildlife Conservation Says the Chatham Island Taiko Was Rediscovered in 1978 After Scientists Had Gone Decades Without Confirming Its Survival",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMivgJBVV95cUxPbFlMWThuazhfNWxEU3RyR2RVeUVzZl93SEp0RXI0WHBkZzUwWUoyalpQdjdzRTFJU1BudlBJaXB1TGlnX3JRazVycERPYmlHUlFtVjI5d3JiM1ZfTGNqQXhLMTByeGFBUU9uRjBOTjg3OVc0VndjX0liaDNYVkpGZEgtRUxoUUtfaXhnVnlLNXlibW9DNXNVSk5DWDJkNU1mUHdsTzdHTGs2T3lGYmRic3ZzUDVFRXpJSFpHN0N4VkdROXUwZXJlMzRUVEplRXN4dXlIanY5ZnhGOUFLVGVQRFc4SUdXNkVnc0lWQmJUYzZ0SjZxNW5VWXpzVE5wSFpRd2l5eVR2bmRCMnp3YnJRd21WOXh4MlRtSUtUREl5dUxta0h3UlVpV05lUlRxVm44STVRU1VXdTJQWjRtamc?oc=5",
-      "publishedAt": "2027-01-01T11:57:30.000Z"
-    },
-    {
-      "id": "tx_climate_83_my29g3",
-      "cat": "climate",
-      "lang": "vi",
-      "region": "VN",
-      "source": "Báo Dân trí",
-      "title": "5 lý do để hy vọng dù thế giới vẫn đang biến đổi khí hậu nghiêm trọng",
-      "title_orig": "",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQWlV5amw3U1FZS2lrTG94bDZxR1RtdUZ2MWhmbmtqX0FLMGNKcm56dXc3MWFlTTlzaXpEVUlWMG1LVGtzcGZMbnZhcVFHRkJRZW5BZVZsNEhGNHJwUzlZd0oxdXlfRy1xMVY0VzlhcmNRYnVzYVlxTTB5THctM01vOUZMeTBIX2J0U3J0MXg1QW9IQmIwOFAtNUZlTVpXeURGTk1pNjdtVF83aUFDaVpOOGVLVEpKWnBQRjZfdkNNT2o5Zw?oc=5",
-      "publishedAt": "2027-01-01T10:46:37.000Z"
-    },
-    {
-      "id": "tx_vegan_84_rvww9o",
-      "cat": "vegan",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Ynetnews",
-      "title": "Beyond Meat hứa sẽ thay thế thịt. Sau đó nó mất đi 99% giá trị",
-      "title_orig": "Beyond Meat promised to replace meat. Then it lost 99% of its value",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1LTW9jOW9PZDAxMktELVdEVzR6LW5fbjlCUUdweHBranJaMlVQV3lva0sxX3IwN05NaEpLQ3hQUmMtSmR6Szl2Z0g3ZXR2bWNaSU5yY0h2S3oyNVNOdy1wdERLdw?oc=5",
-      "publishedAt": "2027-01-01T09:51:22.000Z"
-    },
-    {
-      "id": "tx_peace_85_4bj94a",
+      "id": "tx_peace_90_4bj94a",
       "cat": "peace",
       "lang": "vi",
       "region": "VN",
@@ -1034,19 +1094,7 @@
       "publishedAt": "2027-01-01T09:43:00.000Z"
     },
     {
-      "id": "tx_vegan_86_9n9e4o",
-      "cat": "vegan",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Plant Based News",
-      "title": "Những món ăn được người hâm mộ yêu thích này đã quay trở lại Aldi dành cho người ăn chay",
-      "title_orig": "These Fan Favorites Are Back At Aldi For Veganuary",
-      "summary": "Bánh sừng bò thuần chay và phết sô cô la đã có mặt trở lại trong các cửa hàng cho Mùa chay năm 2027.",
-      "link": "https://plantbasednews.org/lifestyle/food/fan-favorites-back-at-aldi-veganuary/",
-      "publishedAt": "2027-01-01T09:00:00.000Z"
-    },
-    {
-      "id": "tx_nuclear_87_i5uv6r",
+      "id": "tx_nuclear_91_i5uv6r",
       "cat": "nuclear",
       "lang": "vi",
       "region": "VN",
@@ -1058,19 +1106,7 @@
       "publishedAt": "2027-01-01T08:26:00.000Z"
     },
     {
-      "id": "tx_vegan_88_o07tv7",
-      "cat": "vegan",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "Simon Fraser University",
-      "title": "Tạo Hải Sản Thực Vật Với ​​Save Da Sea",
-      "title_orig": "Creating Plant-Based Seafood With Save Da Sea",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9YdmVhQlEwTXZFT2twUTBRYzFyUHNOWkFlbGwwTXdJcGphakk0MDZkMnJweVI5OGVVVFE3dkVudkJkVGlWWnVZSmRmYjBGZU9YdGo2UVRjT1A?oc=5",
-      "publishedAt": "2027-01-01T07:56:14.000Z"
-    },
-    {
-      "id": "tx_peace_89_syndjr",
+      "id": "tx_peace_92_syndjr",
       "cat": "peace",
       "lang": "vi",
       "region": "VN",
@@ -1082,31 +1118,7 @@
       "publishedAt": "2027-01-01T02:14:46.000Z"
     },
     {
-      "id": "tx_vegan_90_adrxqy",
-      "cat": "vegan",
-      "lang": "vi",
-      "region": "VN",
-      "source": "VnExpress",
-      "title": "Siêu mẫu 72 tuổi ăn chay, tập luyện mỗi ngày giữ dáng",
-      "title_orig": "",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNcUJHa0c1QW1jR1lIOHFCS1RfNjJUeWFBU1IxOTRjYjN5T3dkQ3ZpcHZ2bVdJcFRYQUJMWmIyNVM1WTNIeWFvdU9aNlJiZGdmbnByMW5abnFFVHdFR1YyY25GUjRnSW5aQ1hobTdualdBS3NyT25OOVJSeHdZcnBVM0lTbTNMX29fZnVMMDY2bGZNTTRVdzBPZUZUcw?oc=5",
-      "publishedAt": "2027-01-01T01:56:02.000Z"
-    },
-    {
-      "id": "tx_vegan_91_dwvw8a",
-      "cat": "vegan",
-      "lang": "vi",
-      "region": "VN",
-      "source": "VTVgo",
-      "title": "SỐNG XANH| Để những cánh rừng mãi xanh",
-      "title_orig": "",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiQEFVX3lxTE9wMUI4UThhSTdQc1N3Y2R1WXV1UFVrTld0QmoxQjZKWFpGOXpkRTNjNDBRaW91TVdRYTBOOE9OMWE?oc=5",
-      "publishedAt": "2027-01-01T00:00:00.000Z"
-    },
-    {
-      "id": "tx_nuclear_92_cjtykp",
+      "id": "tx_nuclear_93_cjtykp",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -1118,7 +1130,7 @@
       "publishedAt": "2026-12-31T17:59:57.000Z"
     },
     {
-      "id": "tx_nuclear_93_3jzo55",
+      "id": "tx_nuclear_94_3jzo55",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -1130,7 +1142,7 @@
       "publishedAt": "2026-12-31T17:23:02.000Z"
     },
     {
-      "id": "tx_nuclear_94_7hpvsg",
+      "id": "tx_nuclear_95_7hpvsg",
       "cat": "nuclear",
       "lang": "vi",
       "region": "VN",
@@ -1142,7 +1154,7 @@
       "publishedAt": "2026-12-31T16:04:01.000Z"
     },
     {
-      "id": "tx_nuclear_95_17bk2p",
+      "id": "tx_nuclear_96_17bk2p",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -1154,7 +1166,7 @@
       "publishedAt": "2026-12-31T15:03:03.000Z"
     },
     {
-      "id": "tx_nuclear_96_z1lz0q",
+      "id": "tx_nuclear_97_z1lz0q",
       "cat": "nuclear",
       "lang": "en",
       "region": "GLOBAL",
@@ -1166,28 +1178,16 @@
       "publishedAt": "2026-12-31T14:57:00.000Z"
     },
     {
-      "id": "tx_nuclear_97_3ial15",
-      "cat": "nuclear",
-      "lang": "en",
-      "region": "GLOBAL",
-      "source": "WWMT",
-      "title": "Holtec cho biết các nhóm của Nhà máy điện hạt nhân Palisades bắt đầu giai đoạn cuối của quá trình khởi động lò phản ứng",
-      "title_orig": "Holtec says Palisades Nuclear Power Plant teams begin final stages of reactor startup",
-      "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOWDFzU1VVQU1yd2ZPbENzcVBkTlNCMk9ZQ3NpcWJIZlp5MHVkeFNDTHlSeFphUVJSZ19kN0JRRFlURkJtY0gwNV9SaUxYT0NhRV81am5wZzBkaTRQNTVaUWh5QXlveUZ0LUgtQkZwZUlXQVI4RDAwUU9CemgwX0R1OTYyd3ZhQ3JZZUdLNVZDeS1jMVdscWZwdzFKSlJ3SmhyMTJCZGl3YjhBMWdBa3NPVXhQeW9Qbm5VSU1ZeXZaS3dFcDE4NzN6Mg?oc=5",
-      "publishedAt": "2026-12-31T14:38:28.000Z"
-    },
-    {
-      "id": "tx_peace_98_ayc428",
+      "id": "tx_peace_98_jzei2g",
       "cat": "peace",
       "lang": "vi",
       "region": "VN",
-      "source": "Trung tâm Nội dung số và Truyền thông",
-      "title": "Cuba gửi gắm khát vọng hòa bình năm mới",
+      "source": "Báo Phú Thọ",
+      "title": "Giáo dục vùng ven hồ Hòa Bình chuyển mình sau sáp nhập",
       "title_orig": "",
       "summary": "",
-      "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNZGdUSHAybXdKOW1WT3ZLMk1ELXpKWXFBeXJ1bnMtMTRGQy05d3FNeVcyUTNYQW95cmI0MTVmVXlBU0FhZmlhZVU5ZHcyc0RrenJZMjRtRUI0TGx1blNVNnQtZWZYNl9RX0RBbG1VVWZNNVRfbEF1Yy1qamJFenBlT1g4RnFwVzlyaHBvb0duQWQ?oc=5",
-      "publishedAt": "2026-12-31T12:33:38.000Z"
+      "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOYUlNbVkxdWlfYURoVHh4QU5kNjYxX2VpZ1VfSWJuTEkzNC1ldkpsbjhkdldZVHAwZ0oweExmeGRsNHluRVB3Z3RLVEY3RVdSWGx6V2Q5SHRjV1ptdXhXLTltWWp2azNQbFhqdGxPSnZoQkxQamdDanJkRGJjT3hMRldibzNDR1RfYlhUUVNHZw?oc=5",
+      "publishedAt": "2026-12-31T08:54:00.000Z"
     },
     {
       "id": "tx_nuclear_99_7jlc2q",
